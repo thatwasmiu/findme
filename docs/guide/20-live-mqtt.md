@@ -84,7 +84,11 @@ refusing never delays or drops an upload.
 
 ## 7. In the background
 
-- **Android:** geolocator's foreground service keeps the app alive, so the connection stays open with the screen off.
+- **Android:** geolocator's foreground service keeps the app alive, but alive is not awake: with the screen off the
+  CPU sleeps, GPS fixes pile up until the next wake, and Dart's timers stop, so `mqtt_client`'s keep-alive ping
+  never leaves and the broker closes the link at 1.5 × 60 s. A real phone showed exactly that (one publish, then
+  "dropped after 90 s", over and over). So the service holds a partial wake lock while recording
+  (`enableWakeLock: true` in `geolocator_source.dart`, `WAKE_LOCK` in the manifest).
 - **iPhone:** the app runs in the background only while iOS hands it locations. Standing still, iOS pauses them and
   suspends the app; the socket dies and friends keep your last (retained) position with its time. The next wake
   reconnects. No new background mode or permission was added.

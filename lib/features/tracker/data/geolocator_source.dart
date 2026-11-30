@@ -64,6 +64,10 @@ class GeolocatorSource implements LocationSource {
             notificationText: 'Chạm để mở',
             notificationChannelName: 'Ghi hành trình',
             setOngoing: true,
+            // A partial wake lock while recording. Without it the phone sleeps with the screen off: fixes arrive in
+            // a batch at the next wake, and Dart's timers stop with the CPU, so the live link's MQTT ping never
+            // leaves and the broker drops it at 1.5 x keep-alive (seen on a real phone: one publish, dropped at 90 s).
+            enableWakeLock: true,
           ),
         ),
       };

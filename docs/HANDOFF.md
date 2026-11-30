@@ -4,6 +4,17 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **Live positions stalled with the screen off** (2026-11-30, branch `findme`, own commit; bug from a real Android
+  phone). 🐞 → MQTT showed one `published` per connection, then `dropped after 90 s`, every time. Cause: the
+  tracker's foreground service held no wake lock, so the phone slept between GPS wakes. Fixes then arrive in a batch
+  at the next wake (the drop), and Dart timers stop with the CPU, so `mqtt_client`'s 60 s PINGREQ never left and
+  Aedes closed the link at 1.5 × keep-alive = 90 s (the 2 s retry also took 5–11 s). Fix: `enableWakeLock: true` in
+  `GeolocatorSource` (Android) + `WAKE_LOCK` in the manifest; test in `geolocator_source_test.dart`. Broker, nginx
+  (300 s), Cloudflare (~100 s idle) and the 15-minute pass ruled out, unchanged. Cost: the CPU stays on while
+  recording (GPS already dominates). **Verified:** 501 tests (tracker_controller flake as below), `flutter analyze`
+  clean. **Not yet seen** on the phone: expect `published` on each move and no 90 s drops with the screen off. If
+  Wi-Fi still drops it, try `enableWifiLock`. iOS untouched (background location keeps the app running while moving).
+
 - **Plans and limits** (2026-11-30, branch `findme`, not merged; follows travel-heatmap trips-and-sharing step 1,
   not deployed; guide chapter 09). Share links offer only 1 giờ / 1 ngày (custom ≤ 24 h), expired links can only be
   removed, and the link limit (409 `limit`) and friend limit show their messages. **Verified:** 497 unit + widget

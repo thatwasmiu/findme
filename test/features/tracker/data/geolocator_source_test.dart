@@ -1,5 +1,6 @@
 import 'package:findme/features/tracker/data/geolocator_source.dart';
 import 'package:findme/features/tracker/domain/location_source.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 
@@ -20,6 +21,14 @@ class FakeGeolocator extends GeolocatorPlatform {
     final a = requestAnswers[requests.clamp(0, requestAnswers.length - 1)];
     requests++;
     return a;
+  }
+
+  LocationSettings? asked;
+
+  @override
+  Stream<Position> getPositionStream({LocationSettings? locationSettings}) {
+    asked = locationSettings;
+    return const Stream.empty();
   }
 }
 
@@ -53,5 +62,19 @@ void main() {
     g.granted = LocationPermission.whileInUse;
     expect(await r, LocationAccess.whileInUse);
     expect(g.requests, 2);
+  });
+
+  // Without a wake lock Android sleeps with the screen off: fixes arrive in a batch at the next wake, and the Dart
+  // timers stop with the CPU, so the MQTT keep-alive ping never leaves and the broker drops the link at 1.5 x 60 s.
+  test('Android keeps the CPU awake while recording', () async {
+    final g = FakeGeolocator(LocationPermission.always, [
+      LocationPermission.always,
+    ]);
+    GeolocatorPlatform.instance = g;
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    await GeolocatorSource().fixes().drain<void>();
+    final s = g.asked! as AndroidSettings;
+    expect(s.foregroundNotificationConfig!.enableWakeLock, isTrue);
   });
 }
