@@ -125,9 +125,10 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
   Future<void> _create() async {
     _say();
     if (_label.text.trim().isEmpty) return _say(err: _invalid['label']!);
-    final expires = _preset == 'custom'
+    final picked = _preset == 'custom'
         ? _custom
         : _now().add(_presets[_preset]!.$2);
+    final expires = picked == null ? null : capExpiry(picked, _now());
     if (expires == null) return _say(err: _invalid['expiresAt']!);
     setState(() => _busy = true);
     final s = await _run(
@@ -532,7 +533,7 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                         style: PillStyle.lav,
                         onTap: () => _edit(
                           s,
-                          expiresAt: isoMs(_now().add(d)),
+                          expiresAt: isoMs(capExpiry(_now().add(d), _now())),
                           done: 'Đã gia hạn "${s.label}" thêm $text ✨',
                         ),
                       ),

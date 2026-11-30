@@ -1,6 +1,7 @@
 import 'package:findme/core/time/format.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/pill.dart';
+import 'package:findme/features/friends/presentation/friends_controller.dart';
 import 'package:findme/features/trail/presentation/date_filter.dart';
 import 'package:findme/features/trail/presentation/trail_controller.dart';
 import 'package:flutter/material.dart';
@@ -69,7 +70,14 @@ class TopBar extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 6),
-          DateFilter(value: s.range, onChange: ctl.setRange, now: now),
+          DateFilter(
+            value: s.range,
+            onChange: ctl.setRange,
+            now: now,
+            historyDays: ref.watch(
+              friendsControllerProvider.select((f) => f.me?.historyDays),
+            ),
+          ),
           if (s.loading)
             const Padding(
               padding: EdgeInsets.only(top: 4),

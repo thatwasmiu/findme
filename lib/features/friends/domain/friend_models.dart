@@ -3,6 +3,9 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'friend_models.freezed.dart';
 part 'friend_models.g.dart';
 
+Object? _historyDays(Map<dynamic, dynamic> json, String _) =>
+    (json['limits'] as Map<String, dynamic>?)?['historyDays'];
+
 @freezed
 abstract class Me with _$Me {
   const factory Me({
@@ -14,6 +17,9 @@ abstract class Me with _$Me {
 
     /// The original (legacy) account, which cannot be deleted.
     @Default(false) bool owner,
+
+    /// The plan's history limit in days (GET /me `limits.historyDays`); null = no limit.
+    @JsonKey(readValue: _historyDays) int? historyDays,
   }) = _Me;
   factory Me.fromJson(Map<String, dynamic> json) => _$MeFromJson(json);
 }

@@ -82,4 +82,22 @@ void main() {
       expect(liveTo(y, now: now), y.to);
     });
   });
+
+  group('plan limits', () {
+    test('oldestDay: the earliest local midnight a plan keeps (90 days incl. today); none → null', () {
+      expect(oldestDay(90, DateTime(2026, 11, 30, 10)), DateTime(2026, 9, 2));
+      expect(oldestDay(null, DateTime(2026, 11, 30, 10)), isNull);
+    });
+    test('capExpiry: a link never asks for more than 24 h from now', () {
+      final now = DateTime.utc(2026, 11, 30, 10);
+      expect(
+        capExpiry(now.add(const Duration(hours: 30)), now),
+        now.add(const Duration(hours: 24)),
+      );
+      expect(
+        capExpiry(now.add(const Duration(hours: 1)), now),
+        now.add(const Duration(hours: 1)),
+      );
+    });
+  });
 }

@@ -101,3 +101,13 @@ String liveTo(DateRange r, {DateTime? now}) {
   if (r.to.compareTo(s) > 0) return r.to;
   return isLive(r, now: n) ? s : r.to;
 }
+
+/// The earliest local midnight a plan keeps: [historyDays] days including today (the web's `oldestDay`). null = no limit.
+DateTime? oldestDay(int? historyDays, DateTime now) =>
+    historyDays == null ? null : _localMidnight(now, historyDays - 1);
+
+/// A share link lives at most 24 h: a later expiry is asked as now + 24 h (the web's `capExpiry`).
+DateTime capExpiry(DateTime t, DateTime now) {
+  final max = now.add(const Duration(hours: 24));
+  return t.isAfter(max) ? max : t;
+}

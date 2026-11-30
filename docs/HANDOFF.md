@@ -7,7 +7,10 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 - **Plans and limits** (2026-11-30, branch `findme`, not merged; follows travel-heatmap trips-and-sharing step 1,
   not deployed; guide chapter 09). Share links offer only 1 giờ / 1 ngày (custom ≤ 24 h), expired links can only be
   removed, and the link limit (409 `limit`) and friend limit show their messages. **Verified:** 497 unit + widget
-  tests, `flutter analyze` clean. **Not yet seen** against the server (needs its deploy).
+  tests, `flutter analyze` clean. **Not yet seen** against the server (needs its deploy). Follow-up the same day: the date filter stops at
+  the plan's history (`Me.historyDays` from `GET /me` `limits`), and every share expiry is capped at now + 24 h on the
+  phone (`capExpiry`). Known flaky: `tracker_controller_test.dart` ("turning off sends what waits", "plugged in")
+  fails now and then on a full run and passes alone; not from this change.
 
 - **Track button on the map** (2026-11-26, on `main`, not committed yet; guide chapter 15). 🧭 left the top bar: a
   round ▶/■ sits above 📷 (`track_button.dart`). Always on: ▶ turns recording on, ■ off. Trip mode: ▶ asks for a

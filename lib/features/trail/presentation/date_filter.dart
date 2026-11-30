@@ -10,8 +10,11 @@ class DateFilter extends StatefulWidget {
     required this.onChange,
     super.key,
     this.now,
+    this.historyDays,
   });
 
+  /// The plan's history limit (GET /me): older days cannot be picked.
+  final int? historyDays;
   final DateRange value;
   final ValueChanged<DateRange> onChange;
   final DateTime Function()? now;
@@ -28,13 +31,15 @@ class _DateFilterState extends State<DateFilter> {
   Future<void> _pick() async {
     final from = DateTime.parse(widget.value.from).toLocal();
     final to = DateTime.parse(widget.value.to).toLocal();
+    final first = oldestDay(widget.historyDays, _now()) ?? DateTime(2020);
+    DateTime atLeast(DateTime d) => d.isBefore(first) ? first : d;
     final picked = await showDateRangePicker(
       context: context,
-      firstDate: DateTime(2020),
+      firstDate: first,
       lastDate: _now(),
       initialDateRange: DateTimeRange(
-        start: DateUtils.dateOnly(from),
-        end: DateUtils.dateOnly(to.isAfter(_now()) ? _now() : to),
+        start: atLeast(DateUtils.dateOnly(from)),
+        end: atLeast(DateUtils.dateOnly(to.isAfter(_now()) ? _now() : to)),
       ),
       helpText: 'Chọn ngày',
       saveText: 'Xong',
