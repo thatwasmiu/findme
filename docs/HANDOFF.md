@@ -4,6 +4,13 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **Trips** (2026-12-01, branch `findme`, not deployed; follows travel-heatmap trips-and-sharing step 2; guide
+  chapter 19 rewritten). The "Luôn bật / Chỉ khi đi" mode is gone: recording (📍 switch) and trips live side by side.
+  ▶ / tile / widget start a named trip (`POST /trips`, auto name, the links ticked in 🧳); its end turns recording off
+  only if the trip turned it on. 🧳 sheet: end, rename, delete, make from the range on the map. Share links pick trips,
+  "Ảnh chia sẻ", "Túi đồ". **Verified:** 505 unit + widget tests, `flutter analyze` clean. **Not yet seen** on a
+  device or against the deployed server.
+
 - **Live positions stalled with the screen off** (2026-11-30, branch `findme`, own commit; bug from a real Android
   phone). 🐞 → MQTT showed one `published` per connection, then `dropped after 90 s`, every time. Cause: the
   tracker's foreground service held no wake lock, so the phone slept between GPS wakes. Fixes then arrive in a batch
