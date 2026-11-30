@@ -25,18 +25,16 @@ class SharesRepository {
   Future<Share> create({
     required String label,
     required String expiresAt,
-    bool route = false,
-    String? routeFrom,
+    List<String> trips = const [],
+    bool pins = false,
     bool bag = false,
-    bool pics = false,
   }) async => Share.fromJson(
     await _send('POST', '/shares', {
       'label': label,
       'expiresAt': expiresAt,
-      'route': route,
-      if (route && routeFrom != null) 'routeFrom': routeFrom,
+      if (trips.isNotEmpty) 'trips': trips,
+      if (pins) 'pins': true,
       if (bag) 'bag': true,
-      if (pics) 'pics': true,
     }) as Map<String, dynamic>,
   );
 
@@ -48,21 +46,19 @@ class SharesRepository {
     ];
   }
 
-  /// A new expiry, the route on/off, the day it starts, the bag and/or "Ảnh" on/off (expired links too).
+  /// A live link: a new expiry, its trips, shared photos and/or the bag on/off.
   Future<Share> edit(
     String id, {
     String? expiresAt,
-    bool? route,
-    String? routeFrom,
+    List<String>? trips,
+    bool? pins,
     bool? bag,
-    bool? pics,
   }) async => Share.fromJson(
     await _send('PATCH', '/shares/${Uri.encodeComponent(id)}', {
       'expiresAt': ?expiresAt,
-      'route': ?route,
-      'routeFrom': ?routeFrom,
+      'trips': ?trips,
+      'pins': ?pins,
       'bag': ?bag,
-      'pics': ?pics,
     }) as Map<String, dynamic>,
   );
 

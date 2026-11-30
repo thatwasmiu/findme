@@ -3,7 +3,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'share.freezed.dart';
 part 'share.g.dart';
 
-/// A share link as the owner sees it (the id IS the secret in the URL).
+/// A share link as the owner sees it (the id IS the secret in the URL). `trips`: the trips it shows.
 @freezed
 abstract class Share with _$Share {
   const factory Share({
@@ -11,16 +11,13 @@ abstract class Share with _$Share {
     required String label,
     required String createdAt,
     required String expiresAt,
-    @Default(false) bool route,
+    @Default(<String>[]) List<String> trips,
 
-    /// First local day of the shared route ("YYYY-MM-DD"); null = today only.
-    String? routeFrom,
+    /// "Ảnh chia sẻ": anyone holding the link sees the photos switched to "Chia sẻ".
+    @Default(false) bool pins,
 
     /// Anyone holding the link can open the bag.
     @Default(false) bool bag,
-
-    /// "Ảnh": anyone holding the link sees the photos switched to "Chia sẻ".
-    @Default(false) bool pics,
   }) = _Share;
   const Share._();
 

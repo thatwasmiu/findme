@@ -11,10 +11,11 @@ _Share _$ShareFromJson(Map<String, dynamic> json) => _Share(
   label: json['label'] as String,
   createdAt: json['createdAt'] as String,
   expiresAt: json['expiresAt'] as String,
-  route: json['route'] as bool? ?? false,
-  routeFrom: json['routeFrom'] as String?,
+  trips:
+      (json['trips'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+      const <String>[],
+  pins: json['pins'] as bool? ?? false,
   bag: json['bag'] as bool? ?? false,
-  pics: json['pics'] as bool? ?? false,
 );
 
 Map<String, dynamic> _$ShareToJson(_Share instance) => <String, dynamic>{
@@ -22,8 +23,7 @@ Map<String, dynamic> _$ShareToJson(_Share instance) => <String, dynamic>{
   'label': instance.label,
   'createdAt': instance.createdAt,
   'expiresAt': instance.expiresAt,
-  'route': instance.route,
-  'routeFrom': instance.routeFrom,
+  'trips': instance.trips,
+  'pins': instance.pins,
   'bag': instance.bag,
-  'pics': instance.pics,
 };

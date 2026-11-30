@@ -1,0 +1,140 @@
+import 'package:findme/core/theme/app_theme.dart';
+import 'package:findme/features/shares/domain/share.dart';
+import 'package:findme/features/tracker/presentation/tracker_controller.dart';
+import 'package:findme/features/trail/domain/date_range.dart';
+import 'package:findme/features/trail/presentation/trail_controller.dart';
+import 'package:findme/features/trips/domain/trip.dart';
+import 'package:findme/features/trips/presentation/trips_sheet.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../helpers/fakes.dart';
+import '../../../helpers/tracker_fakes.dart';
+
+final now = DateTime.utc(2026, 11, 30, 5);
+final running = TripView(
+  id: 't1',
+  name: 'Đi chợ',
+  from: now,
+  until: null,
+  running: true,
+);
+final done = TripView(
+  id: 't0',
+  name: 'Huế',
+  from: DateTime.utc(2026, 11, 20, 1),
+  until: DateTime.utc(2026, 11, 20, 9),
+  running: false,
+);
+final link = Share(
+  id: 'l' * 22,
+  label: 'Mẹ',
+  createdAt: isoMs(now),
+  expiresAt: isoMs(now.add(const Duration(hours: 5))),
+);
+const range = DateRange(
+  from: '2026-11-29T17:00:00.000Z',
+  to: '2026-11-30T16:59:59.999Z',
+);
+
+void main() {
+  late MockTrips trips;
+  late MockShares shares;
+  late MemoryTrackerStore store;
+  late FakeTracker tracker;
+
+  setUpAll(() => registerFallbackValue(DateTime.utc(2026)));
+
+  Future<void> pump(
+    WidgetTester t,
+    List<TripView> list, {
+    String? tripId,
+  }) async {
+    trips = MockTrips();
+    shares = MockShares();
+    store = MemoryTrackerStore();
+    tracker = FakeTracker(TrackerState(tripId: tripId));
+    when(trips.list).thenAnswer((_) async => list);
+    when(shares.list).thenAnswer((_) async => [link]);
+    tallView(t);
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...baseOverrides(
+            auth: fakeAuth(),
+            trips: trips,
+            shares: shares,
+            trackerStore: store,
+            fakeTracker: false,
+          ),
+          trackerControllerProvider.overrideWith(() => tracker),
+          nowProvider.overrideWithValue(() => now),
+        ],
+        child: MaterialApp(
+          theme: buildTheme(),
+          home: const Scaffold(body: TripsSheet(range: range)),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+  }
+
+  testWidgets('empty: says so', (t) async {
+    await pump(t, []);
+    expect(find.text('Chưa có chuyến đi nào.'), findsOneWidget);
+  });
+
+  testWidgets(
+    'the list: Kết thúc only on the running trip; Đổi tên, Xoá on each',
+    (t) async {
+      await pump(t, [running, done], tripId: 't1'); // this phone's trip
+      expect(find.text('Đi chợ'), findsOneWidget);
+      expect(find.text('Đang đi'), findsOneWidget);
+      expect(find.text('Kết thúc'), findsOneWidget);
+      expect(find.text('Đổi tên'), findsNWidgets(2));
+      await t.tap(find.text('Kết thúc'));
+      await t.pumpAndSettle();
+      expect(tracker.calls, ['endTrip']);
+    },
+  );
+
+  testWidgets('Xoá asks with the trip name first', (t) async {
+    await pump(t, [done]);
+    when(() => trips.delete('t0')).thenAnswer((_) async {});
+    await t.tap(find.text('Xoá'));
+    await t.pumpAndSettle();
+    expect(
+      find.text(
+        'Xoá chuyến đi "Huế"? Đường đi vẫn còn trong hành trình của bạn.',
+      ),
+      findsOneWidget,
+    );
+    await t.tap(find.widgetWithText(TextButton, 'Xoá'));
+    await t.pumpAndSettle();
+    verify(() => trips.delete('t0')).called(1);
+  });
+
+  testWidgets('Tạo từ hành trình đang xem: the range on the map, the typed name, the ticked links; '
+      'the links are kept for the next trip', (t) async {
+    await pump(t, []);
+    when(
+      () => trips.fromHistory(any(), any(), any(), links: any(named: 'links')),
+    ).thenAnswer((_) async => done);
+    await t.enterText(find.byKey(const Key('tripName')), 'Chợ sáng');
+    await t.tap(find.text('🔗 Mẹ'));
+    await t.pumpAndSettle();
+    expect(store.links, [link.id]);
+    await t.tap(find.text('Tạo từ hành trình đang xem'));
+    await t.pumpAndSettle();
+    verify(
+      () => trips.fromHistory(
+        'Chợ sáng',
+        DateTime.parse(range.from),
+        now, // the range reaches past now: cut at now
+        links: [link.id],
+      ),
+    ).called(1);
+  });
+}

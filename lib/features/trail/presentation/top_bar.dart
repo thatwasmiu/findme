@@ -4,6 +4,7 @@ import 'package:findme/core/widgets/pill.dart';
 import 'package:findme/features/friends/presentation/friends_controller.dart';
 import 'package:findme/features/trail/presentation/date_filter.dart';
 import 'package:findme/features/trail/presentation/trail_controller.dart';
+import 'package:findme/features/trips/presentation/trips_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -65,6 +66,11 @@ class TopBar extends ConsumerWidget {
                     : 'Bạn bè',
                 badge: incomingCount,
                 onTap: onFriends,
+              ),
+              Pill(
+                label: '🧳',
+                semanticLabel: 'Chuyến đi',
+                onTap: () => TripsSheet.open(context, s.range),
               ),
               Pill(label: '👤', semanticLabel: 'Tài khoản', onTap: onAccount),
             ],

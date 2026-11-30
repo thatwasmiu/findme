@@ -18,8 +18,7 @@ final shareJson = <String, Object?>{
   'label': 'Mẹ',
   'createdAt': '2026-10-27T00:00:00.000Z',
   'expiresAt': '2026-10-28T00:00:00.000Z',
-  'route': false,
-  'routeFrom': null,
+  'trips': <String>[],
 };
 
 void main() {
@@ -38,23 +37,16 @@ void main() {
     expect(sentBody(adapter.requests.single), {
       'label': 'Mẹ',
       'expiresAt': '2026-10-28T00:00:00.000Z',
-      'route': false,
     });
   });
 
-  test('create with the route sends routeFrom', () async {
+  test('create with trips sends them', () async {
     adapter = FakeAdapter((_) => (status: 201, body: shareJson));
-    await repo().create(
-      label: 'a',
-      expiresAt: 'x',
-      route: true,
-      routeFrom: '2026-10-20',
-    );
+    await repo().create(label: 'a', expiresAt: 'x', trips: ['t1']);
     expect(sentBody(adapter.requests.single), {
       'label': 'a',
       'expiresAt': 'x',
-      'route': true,
-      'routeFrom': '2026-10-20',
+      'trips': ['t1'],
     });
   });
 
@@ -96,9 +88,9 @@ void main() {
 
   test('edit PATCHes only what changes, id URL-encoded', () async {
     adapter = FakeAdapter((_) => (status: 200, body: shareJson));
-    await repo().edit('a b', route: true);
+    await repo().edit('a b', pins: true);
     expect(adapter.calls, ['PATCH https://api.test/shares/a%20b']);
-    expect(sentBody(adapter.requests.single), {'route': true});
+    expect(sentBody(adapter.requests.single), {'pins': true});
   });
 
   test('the bag: sent only when on, read back from the link', () async {
@@ -118,22 +110,25 @@ void main() {
     expect(sentBody(adapter.requests.last), {'bag': false});
   });
 
-  test('"Ảnh": sent only when on, read back from the link', () async {
-    adapter = FakeAdapter(
-      (_) => (status: 200, body: {...shareJson, 'pics': true}),
-    );
-    final s = await repo().create(label: 'Mẹ', expiresAt: 'x', pics: true);
-    expect(s.pics, isTrue);
-    expect((sentBody(adapter.requests.single)! as Map)['pics'], true);
-    adapter = FakeAdapter((_) => (status: 200, body: shareJson));
-    expect((await repo().create(label: 'Mẹ', expiresAt: 'x')).pics, isFalse);
-    expect(
-      (sentBody(adapter.requests.single)! as Map).containsKey('pics'),
-      isFalse,
-    );
-    await repo().edit('a', pics: false);
-    expect(sentBody(adapter.requests.last), {'pics': false});
-  });
+  test(
+    '"Ảnh chia sẻ" (pins): sent only when on, read back from the link',
+    () async {
+      adapter = FakeAdapter(
+        (_) => (status: 200, body: {...shareJson, 'pins': true}),
+      );
+      final s = await repo().create(label: 'Mẹ', expiresAt: 'x', pins: true);
+      expect(s.pins, isTrue);
+      expect((sentBody(adapter.requests.single)! as Map)['pins'], true);
+      adapter = FakeAdapter((_) => (status: 200, body: shareJson));
+      expect((await repo().create(label: 'Mẹ', expiresAt: 'x')).pins, isFalse);
+      expect(
+        (sentBody(adapter.requests.single)! as Map).containsKey('pins'),
+        isFalse,
+      );
+      await repo().edit('a', pins: false);
+      expect(sentBody(adapter.requests.last), {'pins': false});
+    },
+  );
 
   test('revoke sends DELETE', () async {
     adapter = FakeAdapter((_) => (status: 204, body: null));
