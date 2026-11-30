@@ -68,12 +68,25 @@ void main() {
     expect(r, IngestResult.ok);
   });
 
-  test('200 ok with trip false -> tripOver (stored, no trip on)', () async {
-    final (r, _) = await answer(
-      (_) => (status: 200, body: {'result': 'ok', 'trip': false}),
-    );
-    expect(r, IngestResult.tripOver);
-  });
+  test(
+    '200 ok with runningTrip null -> tripOver (stored, no trip running)',
+    () async {
+      final (r, _) = await answer(
+        (_) => (status: 200, body: {'result': 'ok', 'runningTrip': null}),
+      );
+      expect(r, IngestResult.tripOver);
+      final (r2, _) = await answer(
+        (_) => (
+          status: 200,
+          body: {
+            'result': 'ok',
+            'runningTrip': {'id': 't1', 'until': null},
+          },
+        ),
+      );
+      expect(r2, IngestResult.ok);
+    },
+  );
 
   test('200 with another body -> retry', () async {
     final (r, _) = await answer((_) => (status: 200, body: {'x': 1}));

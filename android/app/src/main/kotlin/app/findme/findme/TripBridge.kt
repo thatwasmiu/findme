@@ -38,7 +38,9 @@ object TripBridge {
     private fun prefs(c: Context): SharedPreferences =
         c.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
 
-    fun tripMode(c: Context) = prefs(c).getString("flutter.findme.sharing", null) == "trip"
+    // Every account can start a trip now (travel-heatmap trips-and-sharing step 2): the tile and widget always offer it.
+    @Suppress("UNUSED_PARAMETER")
+    fun tripMode(c: Context) = true
 
     fun recording(c: Context) = prefs(c).getBoolean("flutter.findme.tracking", false)
 

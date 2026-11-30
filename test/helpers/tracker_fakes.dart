@@ -51,15 +51,30 @@ class MemoryTrackerStore implements TrackerStore {
     saved = (token: raw.trim(), sub: sub);
   }
 
-  String? sharing;
+  String? tripIdSaved;
+  bool startedTracking = false;
+  List<String> links = const [];
   DateTime? until;
   TripPreset preset = TripPreset.h1;
   String? pending;
 
   @override
-  Future<String?> sharingMode() async => sharing;
+  Future<String?> tripId() async => tripIdSaved;
   @override
-  Future<void> setSharingMode(String? mode) async => sharing = mode;
+  Future<void> setTripId(String? id) async => tripIdSaved = id;
+
+  @override
+  Future<bool> tripStartedTracking() async => startedTracking;
+
+  @override
+  Future<void> setTripStartedTracking({required bool on}) async =>
+      startedTracking = on;
+
+  @override
+  Future<List<String>> lastLinks() async => links;
+
+  @override
+  Future<void> setLastLinks(List<String> ids) async => links = ids;
   @override
   Future<DateTime?> tripUntil() async => until;
   @override
@@ -83,7 +98,8 @@ class MemoryTrackerStore implements TrackerStore {
     saved = null;
     owned = null;
     on = false;
-    sharing = null;
+    tripIdSaved = null;
+    startedTracking = false;
     until = null;
     pending = null;
   }
@@ -159,14 +175,6 @@ class FakeTracker extends TrackerController {
   Future<void> endTrip() async => calls.add('endTrip');
   @override
   Future<void> toggleTrip() async => calls.add('toggleTrip');
-
-  /// Throws this instead when set.
-  Exception? failMode;
-  @override
-  Future<void> setMode({required bool trip}) async {
-    if (failMode != null) throw failMode!;
-    calls.add('setMode:${trip ? 'trip' : 'always'}');
-  }
 }
 
 /// The iOS significant-change bridge, by hand: counts start/stop, [fire] a wake.

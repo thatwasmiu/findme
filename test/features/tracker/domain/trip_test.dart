@@ -57,22 +57,4 @@ void main() {
     expect(tripLeft(now.add(const Duration(hours: 2)), now), 'còn 2 giờ');
     expect(tripLeft(now, now), 'còn 0 phút');
   });
-
-  test('sharingFromJson', () {
-    expect(sharingFromJson({'name': 'A'}), isNull); // server without trip mode
-    expect(sharingFromJson({'sharing': 'always', 'trip': false}), (
-      tripMode: false,
-      on: false,
-      until: null,
-    ));
-    expect(
-      sharingFromJson({
-        'sharing': 'trip',
-        'trip': true,
-        'tripFrom': '2026-11-13T10:00:00.000Z',
-        'tripUntil': '2026-11-13T11:00:00.000Z',
-      }),
-      (tripMode: true, on: true, until: DateTime.utc(2026, 11, 13, 11)),
-    );
-  });
 }

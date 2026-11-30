@@ -164,29 +164,30 @@ void main() {
     expect(find.text('10 giây'), findsNothing);
   });
 
-  testWidgets('trip mode, no trip: no switch, presets after the disclosure', (
-    t,
-  ) async {
-    await pump(t, const TrackerState(sharing: 'trip'));
-    expect(find.byType(Switch), findsNothing);
-    expect(find.text('Không trong chuyến đi'), findsOneWidget);
-    expect(find.text('Bắt đầu chuyến đi'), findsOneWidget);
-    expect(find.text('Kết thúc'), findsNothing);
-    await t.tap(find.text('1 giờ'));
-    await t.pumpAndSettle();
-    await t.tap(find.text('Đồng ý'));
-    await t.pumpAndSettle();
-    expect(tracker.calls, ['startTrip:1h']);
-    await t.tap(find.text('đến khi tắt'));
-    await t.pumpAndSettle();
-    expect(tracker.calls, ['startTrip:1h', 'startTrip:open']);
-  });
+  testWidgets(
+    'no trip: the recording switch and the presets (after the disclosure)',
+    (t) async {
+      await pump(t, const TrackerState());
+      expect(find.byType(Switch), findsOneWidget);
+      expect(find.text('Đã tắt'), findsOneWidget);
+      expect(find.text('Bắt đầu chuyến đi'), findsOneWidget);
+      expect(find.text('Kết thúc'), findsNothing);
+      await t.tap(find.text('1 giờ'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Đồng ý'));
+      await t.pumpAndSettle();
+      expect(tracker.calls, ['startTrip:1h']);
+      await t.tap(find.text('đến khi tắt'));
+      await t.pumpAndSettle();
+      expect(tracker.calls, ['startTrip:1h', 'startTrip:open']);
+    },
+  );
 
   testWidgets('on a trip: time left and Kết thúc', (t) async {
     await pump(
       t,
       TrackerState(
-        sharing: 'trip',
+        tripId: 't1',
         on: true,
         tripUntil: now.add(const Duration(minutes: 42)),
       ),
@@ -198,7 +199,7 @@ void main() {
   });
 
   testWidgets('an open trip says until switched off', (t) async {
-    await pump(t, const TrackerState(sharing: 'trip', on: true));
+    await pump(t, const TrackerState(tripId: 't1', on: true));
     expect(find.text('Đang đi · đến khi tắt'), findsOneWidget);
   });
 }

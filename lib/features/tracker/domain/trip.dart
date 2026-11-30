@@ -1,5 +1,4 @@
-/// Trip mode (travel-heatmap guide chapter 22): a trip-mode account records and is seen only during a trip, a timer
-/// started here. Always-on accounts never see any of this.
+/// Start-now presets for a trip (travel-heatmap trips-and-sharing step 2): a named window that ends by itself.
 enum TripPreset {
   m15('15m', '15 phút'),
   h1('1h', '1 giờ'),
@@ -8,7 +7,7 @@ enum TripPreset {
 
   TripPreset(this.key, this.label);
 
-  /// What `PUT /me/sharing {start}` takes.
+  /// What `POST /trips {start}` takes.
   final String key;
   final String label;
 }
@@ -18,22 +17,6 @@ TripPreset? presetOf(String? key) {
     if (p.key == key) return p;
   }
   return null;
-}
-
-/// The account's mode and running trip as `GET /me` / `PUT /me/sharing` answer them. `until` null with `on` = "đến
-/// khi tắt".
-typedef Sharing = ({bool tripMode, bool on, DateTime? until});
-
-/// null: the server has no trip mode yet (not deployed), so nothing changes.
-Sharing? sharingFromJson(Map<String, dynamic> j) {
-  final s = j['sharing'];
-  if (s is! String) return null;
-  final u = j['tripUntil'];
-  return (
-    tripMode: s == 'trip',
-    on: j['trip'] == true,
-    until: u is String ? DateTime.parse(u) : null,
-  );
 }
 
 const _vn = Duration(hours: 7);

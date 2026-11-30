@@ -42,11 +42,12 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
   Future<void> _tap(TrackerState s) async {
     final ctl = ref.read(trackerControllerProvider.notifier);
     unawaited(HapticFeedback.selectionClick());
-    if (s.on) return await _run(s.tripMode ? ctl.endTrip : ctl.turnOff);
-    final p = s.tripMode ? await _pickPreset() : null;
-    if (s.tripMode && p == null) return;
+    // On a trip: ■ ends it. Recording without one: ■ stops it. Off: ▶ starts a trip (recording alone: 📍 sheet).
+    if (s.on) return await _run(s.onTrip ? ctl.endTrip : ctl.turnOff);
+    final p = await _pickPreset();
+    if (p == null) return;
     if (!mounted || !await trackerDisclosed(context)) return;
-    await _run(p == null ? ctl.turnOn : () => ctl.startTrip(p));
+    await _run(() => ctl.startTrip(p));
   }
 
   /// Spinner only while the controller works (GPS prompt, server), not while a sheet or dialog is open.
@@ -95,9 +96,9 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
   Widget build(BuildContext context) {
     final s = ref.watch(trackerControllerProvider);
     final (status, bad) = trackerStatus(s, ref.watch(nowProvider)());
-    final action = s.tripMode
-        ? (s.on ? 'Kết thúc chuyến đi' : 'Bắt đầu chuyến đi')
-        : (s.on ? 'Dừng ghi hành trình' : 'Bắt đầu ghi hành trình');
+    final action = s.onTrip
+        ? 'Kết thúc chuyến đi'
+        : (s.on ? 'Dừng ghi hành trình' : 'Bắt đầu chuyến đi');
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [

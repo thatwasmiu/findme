@@ -1,10 +1,11 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:findme/core/errors/app_errors.dart';
 import 'package:findme/features/auth/data/auth_repository.dart';
 import 'package:findme/features/auth/data/session_store.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
-import 'package:findme/features/friends/data/friends_repository.dart';
+
 import 'package:findme/features/tracker/data/charging.dart';
 import 'package:findme/features/tracker/data/ingest_client.dart';
 import 'package:findme/features/tracker/data/live_sender.dart';
@@ -17,6 +18,8 @@ import 'package:findme/features/tracker/domain/location_source.dart';
 import 'package:findme/features/tracker/domain/trip.dart';
 import 'package:findme/features/tracker/domain/upload_policy.dart';
 import 'package:findme/features/trail/domain/colors.dart';
+import 'package:findme/features/trips/data/trips_repository.dart';
+import 'package:findme/features/trips/domain/trip.dart';
 import 'package:findme/features/widget/domain/trail_widget.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -37,14 +40,13 @@ class TrackerState {
     this.lastFix,
     this.sending = false,
     this.indicator = false,
-    this.sharing,
+    this.tripId,
     this.tripUntil,
     this.picker = 0,
   });
 
-  /// The account's mode as the server last said ('always' / 'trip'); null = not known (or no trip mode on the
-  /// server yet): the tracker behaves as always on.
-  final String? sharing;
+  /// The running trip (`POST /trips`); null = none. `'pending'`: started offline, not on the server yet.
+  final String? tripId;
 
   /// When the running trip stops by itself; null = an open trip, or no trip.
   final DateTime? tripUntil;
@@ -52,7 +54,8 @@ class TrackerState {
   /// Counts the tile's long-presses while the app runs: each one opens the preset picker.
   final int picker;
 
-  bool get tripMode => sharing == 'trip';
+  /// A trip runs (recording may also be on without one).
+  bool get onTrip => tripId != null;
 
   /// Recording right now.
   final bool on;
@@ -77,11 +80,11 @@ class TrackerState {
     DateTime? lastFix,
     bool? sending,
     bool? indicator,
-    String? sharing,
+    Object? tripId = _keep,
     Object? tripUntil = _keep,
     int? picker,
   }) => TrackerState(
-    sharing: sharing ?? this.sharing,
+    tripId: identical(tripId, _keep) ? this.tripId : tripId as String?,
     tripUntil: identical(tripUntil, _keep)
         ? this.tripUntil
         : tripUntil as DateTime?,
@@ -96,6 +99,8 @@ class TrackerState {
     indicator: indicator ?? this.indicator,
   );
 }
+
+const _pendingId = 'pending';
 
 /// copyWith's "not given" for a field that can be set to null.
 const _keep = Object();
@@ -140,7 +145,7 @@ class TrackerController extends Notifier<TrackerState> {
   }
 
   TripChannel get _trip => ref.read(tripChannelProvider);
-  FriendsRepository get _sharing => ref.read(friendsRepositoryProvider);
+  TripsRepository get _trips => ref.read(tripsRepositoryProvider);
 
   /// From Android: the tile or widget was tapped, the end-of-trip alarm rang, the tile was long-pressed.
   Future<void> _command(String c) async {
@@ -178,7 +183,7 @@ class TrackerController extends Notifier<TrackerState> {
     await _refresh();
     state = state.copyWith(
       indicator: await _store.indicator(),
-      sharing: await _store.sharingMode(),
+      tripId: await _store.tripId(),
       tripUntil: await _store.tripUntil(),
     );
     if (await _store.enabled() && !await _expired()) {
@@ -192,36 +197,22 @@ class TrackerController extends Notifier<TrackerState> {
     await syncTrip();
   }
 
-  // ---- Trip mode (travel-heatmap chapter 22). Always-on accounts never reach any of it: their tripUntil stays
-  // null, so nothing ever stops by itself.
+  // ---- Trips (travel-heatmap trips-and-sharing step 2). Only the phone starts a trip; it may end here, on the web
+  // or on its own timer. A trip that turned recording on turns it off again when it ends.
 
-  /// Asks the server whether a trip is on (app open, back to the app): a trip ended elsewhere (the web, its timer,
-  /// the mode switched) stops GPS here. Offline or signed out: keeps what it has.
+  /// Asks the server for the running trip (app open, back to the app): one ended elsewhere ends here too. Offline
+  /// or signed out: keeps what it has.
   Future<void> syncTrip() async {
     if (!await _flushPending()) return;
-    final Sharing? s;
+    if (state.tripId == null || state.tripId == _pendingId) return;
+    final List<TripView> all;
     try {
-      s = await _sharing.sharing();
+      all = await _trips.list();
     } on Object {
       return;
     }
-    await _apply(s);
-  }
-
-  /// Takes the server's word for the mode and the running trip.
-  Future<void> _apply(Sharing? s) async {
-    if (s == null) return; // the server has no trip mode yet
-    final mode = s.tripMode ? 'trip' : 'always';
-    await _store.setSharingMode(mode);
-    state = state.copyWith(sharing: mode);
-    if (!s.tripMode) return;
-    if (!s.on) {
-      if (state.on || state.tripUntil != null || await _store.enabled()) {
-        await turnOff();
-      }
-    } else if (state.on) {
-      await _setUntil(s.until); // restarted elsewhere: the server's end wins
-    }
+    final t = all.where((x) => x.running && x.id == state.tripId).firstOrNull;
+    t == null ? await _tripEnded() : await _setUntil(t.until);
   }
 
   Future<void> _setUntil(DateTime? at) async {
@@ -230,10 +221,24 @@ class TrackerController extends Notifier<TrackerState> {
     await _trip.sync(at);
   }
 
-  /// Past the trip's own end: GPS off. True when it stopped (or was already over).
+  /// The trip is over (its end passed, or the server says so): recording stops if the trip started it.
+  Future<void> _tripEnded() async {
+    final started = await _store.tripStartedTracking();
+    await _clearTrip();
+    if (started && state.on) await turnOff();
+  }
+
+  Future<void> _clearTrip() async {
+    await _store.setTripId(null);
+    await _store.setTripStartedTracking(on: false);
+    state = state.copyWith(tripId: null);
+    await _setUntil(null);
+  }
+
+  /// Past the trip's own end: the trip is over. True when it ended (or was already over).
   Future<bool> _expired() async {
     if (!tripOver(state.tripUntil, _now())) return false;
-    await turnOff();
+    await _tripEnded();
     return true;
   }
 
@@ -242,28 +247,44 @@ class TrackerController extends Notifier<TrackerState> {
   }
 
   /// A start or end that could not reach the server, sent now. False: still offline (nothing else should go).
+  /// A start whose own end has passed meanwhile is dropped, never made late.
   Future<bool> _flushPending() async {
-    final p = await _store.tripPending();
-    if (p == null) return true;
+    final raw = await _store.tripPending();
+    if (raw == null) return true;
+    final p = jsonDecode(raw) as Map<String, dynamic>;
     try {
-      final s = await _sharing.setSharing(
-        p == 'end' ? {'end': true} : {'start': p},
-      );
-      await _store.setTripPending(null);
-      if (p != 'end' && s != null && s.on && state.on) await _setUntil(s.until);
-    } on FriendError {
-      await _store.setTripPending(
-        null,
-      ); // 400: no longer in trip mode; nothing to retry
+      if (p['end'] is String) {
+        await _trips.end(p['end'] as String);
+      } else {
+        final preset = presetOf(p['start'] as String?) ?? TripPreset.h1;
+        final at = DateTime.fromMillisecondsSinceEpoch(
+          p['at'] as int,
+          isUtc: true,
+        );
+        if (!tripOver(localEnd(preset, at), _now())) {
+          final t = await _trips.start(
+            preset,
+            name: p['name'] as String,
+            links: [for (final l in p['links'] as List<dynamic>) l as String],
+          );
+          if (state.tripId == _pendingId) {
+            await _store.setTripId(t.id);
+            state = state.copyWith(tripId: t.id);
+            await _setUntil(t.until);
+          }
+        }
+      }
+    } on TripError {
+      // refused (another trip runs, a link went away, already ended): nothing to retry
     } on Object {
       return false;
     }
+    await _store.setTripPending(null);
     return true;
   }
 
-  /// "Bắt đầu chuyến đi": what is queued goes first (it belongs to an earlier trip's window), then the server
-  /// opens the window, then GPS. Offline: GPS starts with the end worked out here and the start is retried before
-  /// the next upload (the server drops points until it has the window). Starting while on restarts the timer.
+  /// "Bắt đầu chuyến đi": what is queued goes first, then the server makes the trip (auto name, the last links),
+  /// then GPS. Offline: GPS starts with the end worked out here and the start is sent before the next upload.
   Future<void> startTrip(TripPreset p) async {
     await _store.setLastPreset(p);
     if (await _gps.request() != LocationAccess.always) {
@@ -275,64 +296,69 @@ class TrackerController extends Notifier<TrackerState> {
     } on Object {
       // best effort
     }
+    final at = _now();
+    final name = autoName(at);
+    final links = await _store.lastLinks();
+    String id;
     DateTime? until;
     try {
-      final s = await _sharing.setSharing({'start': p.key});
-      await _store.setTripPending(null);
-      until = s?.until;
-    } on FriendError {
-      unawaited(
-        syncTrip(),
-      ); // 400: not in trip mode any more (switched on the web)
-      return;
+      final t = await _trips.start(p, name: name, links: links);
+      id = t.id;
+      until = t.until;
+    } on TripError {
+      return; // another trip runs (from another phone), or a link went away: nothing started
     } on Object {
-      until = localEnd(p, _now());
-      await _store.setTripPending(p.key);
+      id = _pendingId;
+      until = localEnd(p, at);
+      await _store.setTripPending(
+        jsonEncode({
+          'start': p.key,
+          'at': at.millisecondsSinceEpoch,
+          'name': name,
+          'links': links,
+        }),
+      );
     }
+    await _store.setTripId(id);
+    await _store.setTripStartedTracking(on: !state.on);
+    state = state.copyWith(tripId: id);
     await _store.setTripUntil(until);
     state = state.copyWith(tripUntil: until);
-    await turnOn();
+    if (!state.on) await turnOn();
     await _trip.sync(
       state.tripUntil,
     ); // after turnOn: the tile and widget read "recording" from the prefs
   }
 
-  /// "Kết thúc": GPS off at once, what is queued goes, then the server closes the window (retried at the next app
-  /// open when offline).
-  // ponytail: an offline end of an open trip reaches the server only when the app next opens; friends see the last
-  // spot until then. Retry from the alarm / a WorkManager job if that matters.
+  /// "Kết thúc": the trip ends now (recording too, if the trip started it), what is queued goes, then the server
+  /// closes it (retried before the next upload when offline).
   Future<void> endTrip() async {
-    await turnOff();
+    final id = state.tripId;
+    if (id == null) return;
+    await _tripEnded();
     try {
       await sendNow().timeout(const Duration(seconds: 10));
     } on Object {
       // best effort
     }
+    if (id == _pendingId) {
+      await _store.setTripPending(
+        null,
+      ); // never reached the server: nothing to end there
+      return;
+    }
     try {
-      await _sharing.setSharing({'end': true});
-      await _store.setTripPending(null);
-    } on FriendError {
-      await _store.setTripPending(null);
+      await _trips.end(id);
+    } on TripError {
+      // already over there
     } on Object {
-      await _store.setTripPending('end');
+      await _store.setTripPending(jsonEncode({'end': id}));
     }
   }
 
   /// The tile or the widget button: ends a running trip, else starts one with the last preset.
   Future<void> toggleTrip() async {
-    if (!state.tripMode) return;
-    state.on ? await endTrip() : await startTrip(await _store.lastPreset());
-  }
-
-  /// "Luôn bật" / "Chỉ khi đi" in 👤. To trip mode: no trip is on, so GPS stops. To always on: recording carries on
-  /// with no end. Throws like [FriendsRepository.setSharing].
-  Future<void> setMode({required bool trip}) async {
-    final s = await _sharing.setSharing({'mode': trip ? 'trip' : 'always'});
-    if (!trip) {
-      await _store.setTripPending(null);
-      await _setUntil(null);
-    }
-    await _apply(s);
+    state.onTrip ? await endTrip() : await startTrip(await _store.lastPreset());
   }
 
   /// The user turned the switch on (after the disclosure screen).
@@ -366,7 +392,7 @@ class TrackerController extends Notifier<TrackerState> {
       tripUntil: null,
     );
     await _trip.sync(null);
-    unawaited(flush()); // a trip ended, or sharing went off: the rest goes now
+    unawaited(flush()); // recording stopped: the rest goes now
   }
 
   Future<void> sendNow() {
@@ -619,11 +645,11 @@ class TrackerController extends Notifier<TrackerState> {
           _failures = 0;
           _notBefore = null;
           state = state.copyWith(lastOk: _now());
-          if (r == IngestResult.tripOver) {
-            // No trip on (ended on the web, or by its timer): GPS off here too.
-            await _store.setSharingMode('trip');
-            state = state.copyWith(sharing: 'trip');
-            if (state.on) await turnOff(); // the rest of the queue still goes: it may be from inside the trip
+          if (r == IngestResult.tripOver &&
+              state.tripId != null &&
+              state.tripId != _pendingId) {
+            // The server has no running trip (ended on the web, or by its timer): it ends here too.
+            await _tripEnded(); // the rest of the queue still goes: it may be from inside the trip
           }
         } else if (r == IngestResult.rejected) {
           await q.reject(batch.length);

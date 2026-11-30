@@ -46,6 +46,12 @@ class ShareInvalid extends AppError {
   final String field;
 }
 
+/// The trips API said no with a reason: `running`, `name`, `window`, `links`, `end`, `not found`.
+class TripError extends AppError {
+  const TripError(this.code);
+  final String code;
+}
+
 /// The friends API said no with a reason: `self`, `already`, `pending`, `code`, `not found`…
 class FriendError extends AppError {
   const FriendError(this.code);

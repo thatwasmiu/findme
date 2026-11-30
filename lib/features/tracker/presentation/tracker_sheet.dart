@@ -58,13 +58,8 @@ Future<bool> trackerDisclosed(BuildContext context) async {
         true,
       ),
       TrackerProblem.none =>
-        s.tripMode
-            ? (
-                s.on
-                    ? 'Đang đi · ${tripLeft(s.tripUntil, now)}'
-                    : 'Không trong chuyến đi',
-                false,
-              )
+        s.onTrip
+            ? ('Đang đi · ${tripLeft(s.tripUntil, now)}', false)
             : (s.on ? 'Đang ghi' : 'Đã tắt', false),
     };
 
@@ -106,6 +101,8 @@ class _TrackerSheetState extends ConsumerState<TrackerSheet> {
   Future<void> _switch({required bool on}) async {
     final ctl = ref.read(trackerControllerProvider.notifier);
     if (!on) {
+      // Recording off ends a running trip too: a trip with nothing recorded would show nothing.
+      if (ref.read(trackerControllerProvider).onTrip) await ctl.endTrip();
       await ctl.turnOff();
       return;
     }
@@ -144,19 +141,18 @@ class _TrackerSheetState extends ConsumerState<TrackerSheet> {
                   style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
                 ),
               ),
-              if (!s.tripMode)
-                Switch(
-                  value: s.on,
-                  activeThumbColor: Palette.pink,
-                  onChanged: (v) => unawaited(_switch(on: v)),
-                ),
+              Switch(
+                value: s.on,
+                activeThumbColor: Palette.pink,
+                onChanged: (v) => unawaited(_switch(on: v)),
+              ),
             ],
           ),
           Notice(status, error: bad),
-          // Trip mode: recording only during a trip, which ends by itself.
-          if (s.tripMode) ...[
+          // A trip: a named window that ends by itself; it turns recording on, and off again if it did.
+          ...[
             const SizedBox(height: 8),
-            if (s.on)
+            if (s.onTrip)
               Align(
                 alignment: Alignment.centerLeft,
                 child: Pill(
@@ -166,7 +162,7 @@ class _TrackerSheetState extends ConsumerState<TrackerSheet> {
                 ),
               ),
             Text(
-              s.on ? 'Đi tiếp' : 'Bắt đầu chuyến đi',
+              s.onTrip ? 'Đi tiếp' : 'Bắt đầu chuyến đi',
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 4),

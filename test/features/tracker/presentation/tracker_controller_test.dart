@@ -12,6 +12,7 @@ import 'package:findme/features/tracker/domain/fix.dart';
 import 'package:findme/features/tracker/domain/location_source.dart';
 import 'package:findme/features/tracker/domain/trip.dart';
 import 'package:findme/features/tracker/presentation/tracker_controller.dart';
+import 'package:findme/features/trips/domain/trip.dart';
 import 'package:findme/features/widget/domain/trail_widget.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -68,6 +69,7 @@ void main() {
   });
 
   late MockFriends friends;
+  late MockTrips trips;
   late FakeTripChannel trip;
 
   late Directory dir;
@@ -106,6 +108,7 @@ void main() {
     when(() => ingest.newToken()).thenAnswer((_) async => 'issued');
     trail = FakeTrailWidget();
     friends = quietFriends();
+    trips = quietTrips();
     trip = FakeTripChannel();
     power = StreamController<bool>.broadcast();
     base = [
@@ -113,6 +116,7 @@ void main() {
         auth: fakeAuth(token: jwt('sub-1')),
         trackerStore: store,
         friends: friends,
+        trips: trips,
         trip: trip,
         charging: power.stream,
         fakeTracker: false,
@@ -660,115 +664,179 @@ void main() {
   });
 
   group('trip', () {
-    Sharing tripOn(DateTime? until) => (tripMode: true, on: true, until: until);
-    const noTrip = (tripMode: true, on: false, until: null);
-    void serverStarts() =>
-        when(() => friends.setSharing(any()))
-            .thenAnswer((_) async => tripOn(now.add(const Duration(hours: 1))));
+    TripView made(String id, DateTime? until) =>
+        TripView(id: id, name: 'x', from: now, until: until, running: true);
+    void serverStarts({String id = 't1'}) => when(
+      () => trips.start(
+        any(),
+        name: any(named: 'name'),
+        links: any(named: 'links'),
+      ),
+    ).thenAnswer((_) async => made(id, now.add(const Duration(hours: 1))));
 
-    setUp(() {
-      store.sharing = 'trip';
-      serverStarts();
-    });
+    setUpAll(() => registerFallbackValue(TripPreset.h1));
+    setUp(serverStarts);
 
-    test('start: the queue goes first, then {start}, then GPS until the '
-        "answer's end", () async {
+    test('start: the queue goes first, then POST /trips (auto name, last '
+        "links), then GPS until the answer's end", () async {
+      store.links = ['l1'];
       await ctl().resume();
       await queue.append(fx());
       await ctl().startTrip(TripPreset.h1);
       verifyInOrder([
         () => ingest.send('tok', any(that: hasLength(1)), any()),
-        () => friends.setSharing({'start': '1h'}),
+        () => trips.start(TripPreset.h1, name: autoName(now), links: ['l1']),
       ]);
       final end = now.add(const Duration(hours: 1));
       expect(st().on, isTrue);
-      expect(store.on, isTrue);
+      expect(st().onTrip, isTrue);
+      expect(store.tripIdSaved, 't1');
+      expect(store.startedTracking, isTrue);
       expect(st().tripUntil, end);
-      expect(store.until, end);
       expect(trip.synced.last, end);
       expect(store.preset, TripPreset.h1);
     });
 
-    test('a fix after the end is dropped and GPS goes off', () async {
+    test('a fix after the end: the trip ends and GPS goes off (the trip '
+        'started it)', () async {
       await ctl().resume();
       await ctl().startTrip(TripPreset.m15);
       now = now.add(const Duration(hours: 2));
       await emit(1);
       expect(st().on, isFalse);
+      expect(st().onTrip, isFalse);
       expect(gps.listening, isFalse);
-      expect(st().queued, 0);
       expect(store.until, isNull);
       expect(trip.synced.last, isNull);
     });
 
-    test('the alarm (expire) stops GPS only once the end has passed', () async {
+    test('a trip started while already recording: its end keeps recording '
+        'on', () async {
       await ctl().resume();
+      await ctl().turnOn();
       await ctl().startTrip(TripPreset.h1);
-      trip.fire('expire');
-      await settle();
-      expect(st().on, isTrue);
-      now = now.add(const Duration(hours: 1));
-      trip.fire('expire');
-      await settle();
-      expect(st().on, isFalse);
-    });
-
-    test('/ingest says no trip (ended on the web) -> tracker off', () async {
-      await ctl().resume();
-      await ctl().startTrip(TripPreset.open);
-      answer(IngestResult.tripOver);
+      expect(store.startedTracking, isFalse);
+      now = now.add(const Duration(hours: 2));
       await emit(1);
-      expect(st().on, isFalse);
-      expect(store.on, isFalse);
-      expect(st().queued, 0); // stored all the same
-    });
-
-    test('offline start: GPS on with the local end; the PUT is retried '
-        'before any upload', () async {
-      when(() => friends.setSharing(any())).thenThrow(const NetworkError());
-      await ctl().resume();
-      await ctl().startTrip(TripPreset.m15);
+      expect(st().onTrip, isFalse);
       expect(st().on, isTrue);
-      expect(store.until, now.add(const Duration(minutes: 15)));
-      expect(store.pending, '15m');
-      await emit(1);
-      verifyNever(() => ingest.send(any(), any(), any()));
-      expect(st().queued, 1);
-      serverStarts();
-      await ctl().sendNow();
-      verify(() => friends.setSharing({'start': '15m'})).called(3);
-      verify(() => ingest.send('tok', any(), any())).called(1);
-      expect(store.pending, isNull);
-      expect(store.until, now.add(const Duration(hours: 1))); // the server's
-    });
-
-    test('app open: the server says no trip -> tracker off', () async {
-      store
-        ..on = true
-        ..until = now.add(const Duration(hours: 1));
-      when(friends.sharing).thenAnswer((_) async => noTrip);
-      await ctl().resume();
-      expect(st().on, isFalse);
-      expect(store.on, isFalse);
-      expect(store.until, isNull);
-      expect(gps.listening, isFalse);
     });
 
     test(
-      'end: GPS off, {end: true}; offline -> retried at the next open',
+      'the alarm (expire) ends the trip only once the end has passed',
       () async {
         await ctl().resume();
         await ctl().startTrip(TripPreset.h1);
-        when(() => friends.setSharing({'end': true}))
-            .thenThrow(const NetworkError());
+        trip.fire('expire');
+        await settle();
+        expect(st().on, isTrue);
+        now = now.add(const Duration(hours: 1));
+        trip.fire('expire');
+        await settle();
+        expect(st().on, isFalse);
+      },
+    );
+
+    test(
+      '/ingest says no running trip (ended on the web) -> the trip ends',
+      () async {
+        await ctl().resume();
+        await ctl().startTrip(TripPreset.open);
+        answer(IngestResult.tripOver);
+        await emit(1);
+        expect(st().onTrip, isFalse);
+        expect(st().on, isFalse);
+        expect(st().queued, 0); // stored all the same
+      },
+    );
+
+    test('/ingest says no running trip while recording without one: '
+        'nothing changes', () async {
+      await ctl().resume();
+      await ctl().turnOn();
+      answer(IngestResult.tripOver);
+      await emit(1);
+      expect(st().on, isTrue);
+    });
+
+    test('offline start: GPS on with the local end; the POST is retried '
+        'before any upload', () async {
+      when(
+        () => trips.start(
+          any(),
+          name: any(named: 'name'),
+          links: any(named: 'links'),
+        ),
+      ).thenThrow(const NetworkError());
+      await ctl().resume();
+      await ctl().startTrip(TripPreset.m15);
+      expect(st().on, isTrue);
+      expect(store.tripIdSaved, 'pending');
+      expect(store.until, now.add(const Duration(minutes: 15)));
+      expect(store.pending, isNotNull);
+      await emit(1);
+      verifyNever(() => ingest.send(any(), any(), any()));
+      serverStarts();
+      await ctl().sendNow();
+      verify(() => ingest.send('tok', any(), any())).called(1);
+      expect(store.pending, isNull);
+      expect(store.tripIdSaved, 't1');
+      expect(store.until, now.add(const Duration(hours: 1))); // the server's
+    });
+
+    test('offline start whose own end passed before the retry: dropped, '
+        'never made late', () async {
+      when(
+        () => trips.start(
+          any(),
+          name: any(named: 'name'),
+          links: any(named: 'links'),
+        ),
+      ).thenThrow(const NetworkError());
+      await ctl().resume();
+      await ctl().startTrip(TripPreset.m15);
+      serverStarts();
+      now = now.add(const Duration(minutes: 20));
+      await ctl().syncTrip();
+      expect(store.pending, isNull);
+      verify(
+        () => trips.start(
+          any(),
+          name: any(named: 'name'),
+          links: any(named: 'links'),
+        ),
+      ).called(
+        1,
+      ); // the offline try in startTrip only: none once its end has passed
+    });
+
+    test(
+      'app open: the server has no such running trip -> the trip ends',
+      () async {
+        await ctl().resume();
+        await ctl().startTrip(TripPreset.h1);
+        when(trips.list).thenAnswer((_) async => []);
+        await ctl().resume();
+        expect(st().onTrip, isFalse);
+        expect(st().on, isFalse);
+        expect(store.until, isNull);
+        expect(gps.listening, isFalse);
+      },
+    );
+
+    test(
+      'end: GPS off, PATCH end; offline -> retried before the next upload',
+      () async {
+        await ctl().resume();
+        await ctl().startTrip(TripPreset.h1);
+        when(() => trips.end('t1')).thenThrow(const NetworkError());
         await ctl().endTrip();
         expect(st().on, isFalse);
-        expect(store.pending, 'end');
-        when(() => friends.setSharing({'end': true}))
-            .thenAnswer((_) async => noTrip);
-        when(friends.sharing).thenAnswer((_) async => noTrip);
-        await ctl().resume();
-        verify(() => friends.setSharing({'end': true})).called(2);
+        expect(st().onTrip, isFalse);
+        expect(store.pending, contains('"end":"t1"'));
+        when(() => trips.end('t1')).thenAnswer((_) async => made('t1', now));
+        await ctl().syncTrip();
+        verify(() => trips.end('t1')).called(2);
         expect(store.pending, isNull);
       },
     );
@@ -777,30 +845,26 @@ void main() {
       'tile / widget toggle: starts with the last preset, then ends',
       () async {
         store.preset = TripPreset.m15;
+        when(() => trips.end('t1')).thenAnswer((_) async => made('t1', now));
         await ctl().resume();
         trip.fire('toggle');
         await settle();
         await ctl().idle();
-        verify(() => friends.setSharing({'start': '15m'})).called(1);
+        verify(
+          () => trips.start(
+            TripPreset.m15,
+            name: any(named: 'name'),
+            links: any(named: 'links'),
+          ),
+        ).called(1);
         expect(st().on, isTrue);
-        when(() => friends.setSharing({'end': true}))
-            .thenAnswer((_) async => noTrip);
         trip.fire('toggle');
         await settle();
         await ctl().idle();
         expect(st().on, isFalse);
-        verify(() => friends.setSharing({'end': true})).called(1);
+        verify(() => trips.end('t1')).called(1);
       },
     );
-
-    test('toggle does nothing for an always-on account', () async {
-      store.sharing = 'always';
-      await ctl().resume();
-      trip.fire('toggle');
-      await settle();
-      expect(st().on, isFalse);
-      verifyNever(() => friends.setSharing(any()));
-    });
 
     test('long-press while open: picker counter goes up', () async {
       st(); // built: the channel handler is set
@@ -808,43 +872,14 @@ void main() {
       await settle();
       expect(st().picker, 1);
     });
-
-    test(
-      'switch to always on while on a trip: keeps recording, no end',
-      () async {
-        await ctl().resume();
-        await ctl().startTrip(TripPreset.h1);
-        when(() => friends.setSharing({'mode': 'always'}))
-            .thenAnswer((_) async => (tripMode: false, on: false, until: null));
-        await ctl().setMode(trip: false);
-        expect(st().on, isTrue);
-        expect(st().sharing, 'always');
-        expect(store.until, isNull);
-        now = now.add(const Duration(hours: 5));
-        await emit(1);
-        expect(st().on, isTrue);
-      },
-    );
-
-    test('switch to trip mode stops recording (no trip is on)', () async {
-      store.sharing = 'always';
-      await ctl().resume();
-      await ctl().turnOn();
-      when(() => friends.setSharing({'mode': 'trip'}))
-          .thenAnswer((_) async => noTrip);
-      await ctl().setMode(trip: true);
-      expect(st().on, isFalse);
-      expect(st().sharing, 'trip');
-    });
   });
 
-  test('always-on account: no end, fixes never stop it', () async {
-    store.sharing = 'always';
+  test('recording without a trip: no end, fixes never stop it', () async {
     await ctl().resume();
     await ctl().turnOn();
     now = now.add(const Duration(days: 2));
     await emit(1);
     expect(st().on, isTrue);
-    expect(st().queued + 1, greaterThan(0));
+    expect(st().onTrip, isFalse);
   });
 }

@@ -35,10 +35,17 @@ abstract interface class TrackerStore {
   Future<bool> indicator();
   Future<void> setIndicator({required bool on});
 
-  /// The account's sharing mode as the server last said: 'always', 'trip', or null (not known yet). Android's tile
-  /// and widget read it natively (`flutter.findme.sharing`) to offer the trip button only in trip mode.
-  Future<String?> sharingMode();
-  Future<void> setSharingMode(String? mode);
+  /// The running trip's id (`POST /trips`); null = no trip. `'pending'`: started offline, not on the server yet.
+  Future<String?> tripId();
+  Future<void> setTripId(String? id);
+
+  /// The trip turned recording on (it was off before): the trip's end turns it off again.
+  Future<bool> tripStartedTracking();
+  Future<void> setTripStartedTracking({required bool on});
+
+  /// The links the last trip went onto: the tile and the widget reuse them. A phone setting: [forget] keeps it.
+  Future<List<String>> lastLinks();
+  Future<void> setLastLinks(List<String> ids);
 
   /// When the running trip stops by itself; null = no end (an open trip, or no trip). Read natively by the tile
   /// (`flutter.findme.tripUntil`, epoch ms).
@@ -49,7 +56,7 @@ abstract interface class TrackerStore {
   Future<TripPreset> lastPreset();
   Future<void> setLastPreset(TripPreset p);
 
-  /// A trip start (its preset key) or `'end'` that could not reach the server yet.
+  /// A trip start (`{"start": key, "at": ms, "name", "links"}`) or end (`{"end": id}`) not on the server yet, as JSON.
   Future<String?> tripPending();
   Future<void> setTripPending(String? p);
 }
@@ -71,7 +78,9 @@ class SecureTrackerStore implements TrackerStore {
   static const _onKey = 'findme.tracking';
   static const _ownerKey = 'findme.trackerOwner';
   static const _indicatorKey = 'findme.trackerIndicator';
-  static const _sharingKey = 'findme.sharing';
+  static const _tripIdKey = 'findme.tripId';
+  static const _startedKey = 'findme.tripStartedTracking';
+  static const _linksKey = 'findme.lastLinks';
   static const _untilKey = 'findme.tripUntil';
   static const _presetKey = 'findme.tripPreset';
   static const _pendingKey = 'findme.tripPending';
@@ -123,7 +132,8 @@ class SecureTrackerStore implements TrackerStore {
     final p = await SharedPreferences.getInstance();
     await p.remove(_onKey);
     await p.remove(_ownerKey);
-    await p.remove(_sharingKey);
+    await p.remove(_tripIdKey);
+    await p.remove(_startedKey);
     await p.remove(_untilKey);
     await p.remove(_pendingKey);
   }
@@ -134,11 +144,30 @@ class SecureTrackerStore implements TrackerStore {
   }
 
   @override
-  Future<String?> sharingMode() async =>
-      (await SharedPreferences.getInstance()).getString(_sharingKey);
+  Future<String?> tripId() async =>
+      (await SharedPreferences.getInstance()).getString(_tripIdKey);
 
   @override
-  Future<void> setSharingMode(String? mode) => _put(_sharingKey, mode);
+  Future<void> setTripId(String? id) => _put(_tripIdKey, id);
+
+  @override
+  Future<bool> tripStartedTracking() async =>
+      (await SharedPreferences.getInstance()).getBool(_startedKey) ?? false;
+
+  @override
+  Future<void> setTripStartedTracking({required bool on}) async {
+    await (await SharedPreferences.getInstance()).setBool(_startedKey, on);
+  }
+
+  @override
+  Future<List<String>> lastLinks() async =>
+      (await SharedPreferences.getInstance()).getStringList(_linksKey) ??
+      const [];
+
+  @override
+  Future<void> setLastLinks(List<String> ids) async {
+    await (await SharedPreferences.getInstance()).setStringList(_linksKey, ids);
+  }
 
   @override
   Future<DateTime?> tripUntil() async {

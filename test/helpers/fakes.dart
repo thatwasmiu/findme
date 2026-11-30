@@ -12,6 +12,7 @@ import 'package:findme/features/tracker/presentation/tracker_controller.dart';
 import 'package:findme/features/trail/data/track_repository.dart';
 import 'package:findme/features/trail/domain/date_range.dart';
 import 'package:findme/features/trail/domain/models.dart';
+import 'package:findme/features/trips/data/trips_repository.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -92,11 +93,19 @@ MockPins quietPins() {
 }
 
 /// A friends API with no friends and no requests.
+class MockTrips extends Mock implements TripsRepository;
+
+/// No trips on the server.
+MockTrips quietTrips() {
+  final t = MockTrips();
+  when(t.list).thenAnswer((_) async => []);
+  return t;
+}
+
 MockFriends quietFriends() {
   final f = MockFriends();
   when(f.me).thenAnswer((_) async => const Me(name: 'Đạt', friendCode: 'K'));
   when(f.relations).thenAnswer((_) async => Relations.empty);
-  when(f.sharing).thenAnswer((_) async => null);
   return f;
 }
 
@@ -120,6 +129,7 @@ List<Override> baseOverrides({
   MockTrack? track,
   MockShares? shares,
   MockFriends? friends,
+  MockTrips? trips,
   MockPins? pins,
   MemoryPrefs? prefs,
   MemoryTrackerStore? trackerStore,
@@ -135,6 +145,7 @@ List<Override> baseOverrides({
   if (track != null) trackRepositoryProvider.overrideWithValue(track),
   if (shares != null) sharesRepositoryProvider.overrideWithValue(shares),
   friendsRepositoryProvider.overrideWithValue(friends ?? quietFriends()),
+  tripsRepositoryProvider.overrideWithValue(trips ?? quietTrips()),
   pinsRepositoryProvider.overrideWithValue(pins ?? quietPins()),
   trackerStoreProvider.overrideWithValue(trackerStore ?? MemoryTrackerStore()),
   if (fakeTracker) trackerControllerProvider.overrideWith(FakeTracker.new),
