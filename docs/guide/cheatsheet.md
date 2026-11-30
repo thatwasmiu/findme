@@ -191,3 +191,4 @@ another account signs in, never by an expired session.
 | iPhone without a Mac | Sideloadly (Windows, free, third-party) + `findme-unsigned-ipa` from CI, second Apple ID; chapter 14 A2 |
 | `FINDME_DEV_CONFIG` | GitHub Actions secret = content of `config/dev.json`; CI's APK / `.ipa` use it (else placeholders) |
 | Google Play Console | 25 USD once; new personal accounts: 12 testers × 14 days before production |
+| Plan limits | links ≤ 24 h, 3 live links, 10 friends incl. pending (server 409 `limit`); see travel-heatmap guide ch. 25 §8 |

@@ -16,6 +16,12 @@ The sheet opens from **🔗 Chia sẻ**:
 The link is `WEB_ORIGIN/s/<id>` and opens the **web** share page: the person you send it to does not need the app.
 That is why `WEB_ORIGIN` is in the config ([chapter 02](02-running-the-app.md)).
 
+### Limits (2026-11-30)
+
+A link lives at most 24 hours (1 giờ / 1 ngày, or a time within a day); an expired link is gone on the server, so the
+app only offers Xoá. A free account has at most 3 live links and 10 friends (pending requests count); over that the
+server answers 409 `limit` and the sheets say so.
+
 ## 👥 Friends
 
 Files: `lib/features/friends/` (`data/friends_repository.dart`, `presentation/friends_controller.dart`,

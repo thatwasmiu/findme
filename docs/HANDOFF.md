@@ -4,6 +4,11 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **Plans and limits** (2026-11-30, branch `findme`, not merged; follows travel-heatmap trips-and-sharing step 1,
+  not deployed; guide chapter 09). Share links offer only 1 giờ / 1 ngày (custom ≤ 24 h), expired links can only be
+  removed, and the link limit (409 `limit`) and friend limit show their messages. **Verified:** 497 unit + widget
+  tests, `flutter analyze` clean. **Not yet seen** against the server (needs its deploy).
+
 - **Track button on the map** (2026-11-26, on `main`, not committed yet; guide chapter 15). 🧭 left the top bar: a
   round ▶/■ sits above 📷 (`track_button.dart`). Always on: ▶ turns recording on, ■ off. Trip mode: ▶ asks for a
   preset, ■ ends the trip. A chip beside it shows the status ("Đang ghi", "Đang đi · còn 42 phút", problems in red)
