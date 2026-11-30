@@ -33,11 +33,11 @@ const _hour = Duration(hours: 1);
 const _presets = <String, (String, Duration)>{
   '1h': ('1 giờ', _hour),
   '1d': ('1 ngày', Duration(days: 1)),
-  '7d': ('7 ngày', Duration(days: 7)),
 };
 const _invalid = {
   'label': 'Tên cần từ 1 đến 40 ký tự nhé.',
-  'expiresAt': 'Hạn dùng phải ở tương lai và tối đa 365 ngày.',
+  'expiresAt': 'Hạn dùng phải ở tương lai và tối đa 24 giờ.',
+  'limit': 'Bạn đã có đủ số link tối đa. Thu hồi một link cũ để tạo link mới.',
   'routeFrom': 'Ngày bắt đầu đường đi phải là hôm nay hoặc trước đó.',
 };
 
@@ -277,7 +277,9 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
     final d = await showDatePicker(
       context: context,
       firstDate: _now(),
-      lastDate: _now().add(const Duration(days: 365)),
+      lastDate: _now().add(
+        const Duration(days: 1),
+      ), // links live at most 24 h; the server checks the hour
       helpText: 'Hết hạn lúc',
     );
     if (d == null || !mounted) return;
@@ -444,13 +446,14 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                       style: PillStyle.lav,
                       onTap: () => _send(s),
                     ),
-                  Pill(
-                    label: expired ? 'Gia hạn' : 'Sửa',
-                    style: expired ? PillStyle.on : PillStyle.lav,
-                    onTap: () => setState(
-                      () => _extending = _extending == s.id ? '' : s.id,
+                  if (!expired) // an expired link is gone on the server: it can only be removed
+                    Pill(
+                      label: 'Sửa',
+                      style: PillStyle.lav,
+                      onTap: () => setState(
+                        () => _extending = _extending == s.id ? '' : s.id,
+                      ),
                     ),
-                  ),
                   Pill(
                     label: '🐾',
                     style: PillStyle.lav,

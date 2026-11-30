@@ -14,7 +14,10 @@ class SharesRepository {
     try {
       return await _api.send(method, path, body: body);
     } on ApiStatus catch (e) {
-      if (e.status == 400) throw ShareInvalid(e.reason ?? 'body');
+      // 400: a refused field; 409 `limit`: the plan's link limit.
+      if (e.status == 400 || e.status == 409) {
+        throw ShareInvalid(e.reason ?? 'body');
+      }
       throw HttpError(e.status);
     }
   }

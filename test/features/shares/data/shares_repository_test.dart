@@ -73,6 +73,14 @@ void main() {
     await expectLater(repo().list(), throwsA(isA<AuthExpired>()));
   });
 
+  test('409 limit (plan link limit) -> ShareInvalid(limit)', () async {
+    adapter = FakeAdapter((_) => (status: 409, body: {'error': 'limit'}));
+    await expectLater(
+      repo().create(label: 'a', expiresAt: 'x'),
+      throwsA(isA<ShareInvalid>().having((e) => e.field, 'field', 'limit')),
+    );
+  });
+
   test('list returns the shares', () async {
     adapter = FakeAdapter(
       (_) => (

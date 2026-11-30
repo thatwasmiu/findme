@@ -162,6 +162,34 @@ void main() {
     expect(find.text('Đã tắt ảnh với "Mẹ".'), findsOneWidget);
   });
 
+  testWidgets('the link limit shows the web wording', (t) async {
+    await pump(t, []);
+    when(
+      () => repo.create(
+        label: any(named: 'label'),
+        expiresAt: any(named: 'expiresAt'),
+        route: any(named: 'route'),
+        routeFrom: any(named: 'routeFrom'),
+      ),
+    ).thenThrow(const ShareInvalid('limit'));
+    await t.enterText(find.byKey(const Key('label')), 'x');
+    await t.tap(find.text('Tạo link 💖'));
+    await t.pumpAndSettle();
+    expect(
+      find.text(
+        'Bạn đã có đủ số link tối đa. Thu hồi một link cũ để tạo link mới.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('expiry choices stop at one day', (t) async {
+    await pump(t, []);
+    expect(find.text('1 giờ'), findsWidgets);
+    expect(find.text('1 ngày'), findsWidgets);
+    expect(find.text('7 ngày'), findsNothing);
+  });
+
   testWidgets('a refused label shows the web wording', (t) async {
     await pump(t, []);
     when(
@@ -208,13 +236,16 @@ void main() {
   });
 
   testWidgets(
-    'expired share: no copy/send, Gia hạn and Xoá; extend for 7 days',
+    'expired share: no copy/send, no renewal, only Xoá; a live one renews for 1 day',
     (t) async {
       await pump(t, [old]);
       expect(find.textContaining('đã hết hạn'), findsOneWidget);
       expect(find.text('Sao chép'), findsNothing);
       expect(find.text('Gửi'), findsNothing);
+      expect(find.text('Gia hạn'), findsNothing);
       expect(find.text('Xoá'), findsOneWidget);
+      await t.pumpWidget(const SizedBox());
+      await pump(t, [live]);
       when(
         () => repo.edit(
           any(),
@@ -224,19 +255,19 @@ void main() {
         ),
       ).thenAnswer(
         (_) async =>
-            old.copyWith(expiresAt: isoMs(now.add(const Duration(days: 7)))),
+            live.copyWith(expiresAt: isoMs(now.add(const Duration(days: 1)))),
       );
-      await t.tap(find.text('Gia hạn'));
+      await t.tap(find.text('Sửa'));
       await t.pumpAndSettle();
-      await t.tap(find.text('7 ngày').last);
+      await t.tap(find.text('1 ngày').last);
       await t.pumpAndSettle();
       verify(
         () => repo.edit(
-          old.id,
-          expiresAt: isoMs(now.add(const Duration(days: 7))),
+          live.id,
+          expiresAt: isoMs(now.add(const Duration(days: 1))),
         ),
       ).called(1);
-      expect(find.text('Đã gia hạn "Ba" thêm 7 ngày ✨'), findsOneWidget);
+      expect(find.text('Đã gia hạn "Mẹ" thêm 1 ngày ✨'), findsOneWidget);
     },
   );
 

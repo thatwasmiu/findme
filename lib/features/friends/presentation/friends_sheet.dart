@@ -20,6 +20,7 @@ const _why = {
   'self': 'Đây là mã của bạn mà 😄',
   'already': 'Hai bạn đã là bạn bè rồi.',
   'pending': 'Đã gửi lời mời rồi, chờ bạn ấy nhé.',
+  'limit': 'Bạn đã đủ số bạn tối đa (tính cả lời mời đang chờ).',
 };
 
 /// 👥 Bạn bè (the web's FriendsPanel.tsx): your code, send a request, answer requests, show friends on the map.

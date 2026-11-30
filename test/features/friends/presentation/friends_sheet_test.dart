@@ -70,6 +70,14 @@ void main() {
     await t.tap(find.text('Gửi lời mời'));
     await t.pump();
     expect(find.text('Đây là mã của bạn mà 😄'), findsOneWidget);
+    when(() => repo.sendRequest(any())).thenThrow(const FriendError('limit'));
+    await t.enterText(find.byKey(const Key('code')), 'k7qm 3xpa');
+    await t.tap(find.text('Gửi lời mời'));
+    await t.pump();
+    expect(
+      find.text('Bạn đã đủ số bạn tối đa (tính cả lời mời đang chờ).'),
+      findsOneWidget,
+    );
     await t.pumpWidget(const SizedBox());
   });
 
