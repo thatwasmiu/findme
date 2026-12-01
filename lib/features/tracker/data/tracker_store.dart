@@ -87,6 +87,9 @@ class SecureTrackerStore implements TrackerStore {
   static const _tripIdKey = 'findme.tripId';
   static const _liveKey = 'findme.live';
   static const _recordKey = 'findme.record';
+
+  /// Written by the app before the switches: the running trip had turned recording on. Read as "both off".
+  static const _oldStartedKey = 'findme.tripStartedTracking';
   static const _linksKey = 'findme.lastLinks';
   static const _friendsKey = 'findme.lastFriends';
   static const _untilKey = 'findme.tripUntil';
@@ -143,6 +146,7 @@ class SecureTrackerStore implements TrackerStore {
     await p.remove(_tripIdKey);
     await p.remove(_liveKey);
     await p.remove(_recordKey);
+    await p.remove(_oldStartedKey);
     await p.remove(_untilKey);
     await p.remove(_pendingKey);
   }
@@ -160,8 +164,14 @@ class SecureTrackerStore implements TrackerStore {
   Future<void> setTripId(String? id) => _put(_tripIdKey, id);
 
   @override
-  Future<bool?> live() async =>
-      (await SharedPreferences.getInstance()).getBool(_liveKey);
+  Future<bool?> live() => _switch(_liveKey);
+
+  /// A saved switch; null = never saved, unless the old app's running trip had started recording (then off).
+  Future<bool?> _switch(String key) async {
+    final p = await SharedPreferences.getInstance();
+    return p.getBool(key) ??
+        ((p.getBool(_oldStartedKey) ?? false) ? false : null);
+  }
 
   @override
   Future<void> setLive({required bool on}) async {
@@ -169,8 +179,7 @@ class SecureTrackerStore implements TrackerStore {
   }
 
   @override
-  Future<bool?> record() async =>
-      (await SharedPreferences.getInstance()).getBool(_recordKey);
+  Future<bool?> record() => _switch(_recordKey);
 
   @override
   Future<void> setRecord({required bool on}) async {

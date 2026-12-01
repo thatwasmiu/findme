@@ -42,7 +42,11 @@ object TripBridge {
     @Suppress("UNUSED_PARAMETER")
     fun tripMode(c: Context) = true
 
+    /** GPS is running (live, record or a trip): boot restarts it. */
     fun recording(c: Context) = prefs(c).getBoolean("flutter.findme.tracking", false)
+
+    /** A trip runs (also one started offline): the tile and the widget show ⏹ only then. */
+    fun onTrip(c: Context) = prefs(c).getString("flutter.findme.tripId", null) != null
 
     /**
      * A trip can start without a screen: location "all the time" is granted and the disclosure was accepted.

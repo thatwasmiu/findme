@@ -361,6 +361,38 @@ void main() {
     expect(st().problem, TrackerProblem.needAlways);
   });
 
+  test('review: access lost, then both switches off: no red chip, the tile is told GPS is off', () async {
+    store.on = true;
+    gps.granted = LocationAccess.whileInUse;
+    await ctl().resume();
+    await ctl().setLive(on: false); // record still on: GPS still needs "Always"
+    expect(gps.listening, isFalse);
+    expect(st().problem, TrackerProblem.needAlways);
+    await ctl().setRecord(on: false);
+    expect(st().problem, TrackerProblem.none);
+    expect(store.on, isFalse);
+  });
+
+  test('review: live only with no ingest token: none is asked for, the chip is not red', () async {
+    store.saved = null;
+    issues(() async => 'fresh');
+    await ctl().resume();
+    await ctl().setLive(on: true);
+    await emit(2);
+    now = now.add(const Duration(minutes: 5));
+    await emit(1);
+    await ctl().idle();
+    expect(st().problem, TrackerProblem.none);
+    verifyNever(() => ingest.newToken());
+  });
+
+  test('review: live on redraws the tile (trip channel synced)', () async {
+    await ctl().resume();
+    trip.synced.clear();
+    await ctl().setLive(on: true);
+    expect(trip.synced, isNotEmpty);
+  });
+
   test('forget tries one last upload, then clears queue and token', () async {
     answer(IngestResult.retry);
     await ctl().turnOn();

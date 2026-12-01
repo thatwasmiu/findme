@@ -208,14 +208,8 @@ class TrackerController extends Notifier<TrackerState> {
       live: live,
       record: record,
     );
-    if (_wanted && !await _expired()) {
-      if (await _gps.access() != LocationAccess.always) {
-        state = state.copyWith(on: false, problem: TrackerProblem.needAlways);
-      } else {
-        await _apply();
-        await _trip.sync(state.tripUntil); // alarms do not survive a reboot
-      }
-    }
+    // _apply also re-syncs the trip alarm, which does not survive a reboot.
+    if (_wanted && !await _expired()) await _apply();
     await syncTrip();
   }
 
@@ -494,12 +488,22 @@ class TrackerController extends Notifier<TrackerState> {
       await _store.setEnabled(
         on: true,
       ); // the tile and the widget read it as "GPS running"
-      if (_fixes == null) await _start();
+      if (_fixes == null) {
+        if (await _gps.access() != LocationAccess.always) {
+          state = state.copyWith(on: false, problem: TrackerProblem.needAlways);
+          return;
+        }
+        await _start();
+      }
+      await _trip.sync(state.tripUntil); // redraws the tile and the widget
       return;
     }
-    if (_fixes == null && !state.on) return;
-    _stop();
-    await ref.read(wakeChannelProvider).stop();
+    // Nothing wanted: also when GPS never started (no "Always"), so the red chip and the tile's ⏹ go too.
+    final running = _fixes != null || state.on;
+    if (running) {
+      _stop();
+      await ref.read(wakeChannelProvider).stop();
+    }
     await _store.setEnabled(on: false);
     await _store.setTripUntil(null);
     state = state.copyWith(
@@ -510,7 +514,9 @@ class TrackerController extends Notifier<TrackerState> {
       tripUntil: null,
     );
     await _trip.sync(null);
-    unawaited(flush()); // nothing records any more: the rest goes now
+    if (running) {
+      unawaited(flush()); // nothing records any more: the rest goes now
+    }
   }
 
   /// "Vị trí trực tiếp" (after the disclosure screen when turned on).
@@ -610,7 +616,8 @@ class TrackerController extends Notifier<TrackerState> {
     final token = await _readToken();
     state = state.copyWith(
       on: true,
-      problem: token != null || _locked
+      // Live only needs no ingest token (it uses /mqtt-pass's): no "Chưa có token".
+      problem: token != null || _locked || (!state.record && !state.onTrip)
           ? TrackerProblem.none
           : state.problem == TrackerProblem.noAccount
           ? null
@@ -769,6 +776,9 @@ class TrackerController extends Notifier<TrackerState> {
       if (_locked) return; // Keychain locked: the token is there, just not readable yet; next tick tries again
       var fresh = false;
       if (token == null || state.problem == TrackerProblem.badToken) {
+        if (!state.record && !state.onTrip) {
+          return; // live only: no recording token is made
+        }
         if (!force && _notBefore != null && _now().isBefore(_notBefore!)) {
           return;
         }

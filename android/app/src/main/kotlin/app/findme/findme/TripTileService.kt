@@ -46,7 +46,7 @@ class TripTileService : TileService() {
         val c = applicationContext
         val (state, sub) = when {
             !TripBridge.tripMode(c) -> Tile.STATE_UNAVAILABLE to "Luôn bật"
-            TripBridge.recording(c) -> Tile.STATE_ACTIVE to TripBridge.left(c)
+            TripBridge.onTrip(c) -> Tile.STATE_ACTIVE to TripBridge.left(c)
             else -> Tile.STATE_INACTIVE to "Bắt đầu"
         }
         t.label = "Chuyến đi"

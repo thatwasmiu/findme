@@ -54,7 +54,7 @@ class TrailWidgetProvider : HomeWidgetProvider() {
             views.setViewVisibility(R.id.trail_widget_trip, View.GONE)
             return
         }
-        val on = TripBridge.recording(context)
+        val on = TripBridge.onTrip(context)
         views.setViewVisibility(R.id.trail_widget_trip, View.VISIBLE)
         views.setTextViewText(R.id.trail_widget_trip, if (on) "⏹ ${TripBridge.left(context)}" else "⏺ Đi")
         val tap = if (on || TripBridge.ready(context)) {

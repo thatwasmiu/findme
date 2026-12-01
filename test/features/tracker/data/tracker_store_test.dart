@@ -14,6 +14,18 @@ void main() {
     s = SecureTrackerStore();
   });
 
+  test('review: a phone mid-trip from before the switches (the trip started recording): both off', () async {
+    SharedPreferences.setMockInitialValues({
+      'findme.tracking': true,
+      'findme.tripStartedTracking': true,
+    });
+    expect(await s.live(), isFalse);
+    expect(await s.record(), isFalse);
+    await s.forget();
+    final p = await SharedPreferences.getInstance();
+    expect(p.containsKey('findme.tripStartedTracking'), isFalse);
+  });
+
   test('saveToken trims spaces and newlines', () async {
     await s.saveToken('  ab12\n', 'sub-1');
     expect((await s.token())!.token, 'ab12');
