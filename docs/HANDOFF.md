@@ -4,6 +4,13 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **Three switches and store texts** (2026-12-01, branch `findme`; follows travel-heatmap step 4, plan
+  `travel-heatmap/docs/superpowers/plans/2026-12-01-three-switches.md`; chapters 15, 19, `play-store-location.md`).
+  Live location (MQTT), recording (`/ingest`) and trips are independent: GPS iff any is on, MQTT iff live, uploads
+  iff record or a trip; a trip no longer turns recording on. 📍 sheet has the two switches; the round button is
+  trips only; chip texts per state. New iOS purpose strings, disclosure, notification "Find Me đang dùng vị trí",
+  Play declaration drafts. **Verified:** 526 tests, analyze clean. **Not yet seen** on a device.
+
 - **Per-friend setup** (2026-12-01, branch `findme`; follows travel-heatmap step 3, not deployed). 👥 rows show what
   each friend gives you and a Chia sẻ panel (live, trips, photos, bag); friends' prints are no longer cut at today;
   trips go to the friends ticked in 🧳. **Verified:** 512 tests, analyze clean. **Not yet seen** on a device.

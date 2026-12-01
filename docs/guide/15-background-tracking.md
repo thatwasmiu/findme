@@ -1,7 +1,16 @@
 # 15. Background tracking (Find Me replaces Overland)
 
 Until now every account needed a second app, **Overland**, to record GPS and send it to `/ingest`. Find Me now does
-that itself, on Android and iPhone: tap the round **▶** above 📷 on the map, allow location "always".
+that itself, on Android and iPhone: tap the status chip above 📷 on the map, turn a switch on in the **📍 Vị trí**
+sheet, allow location "always".
+
+> Since 2026-12-01 (travel-heatmap trips-and-sharing step 4) location is used for three independent things, any
+> combination: **Vị trí trực tiếp** (`live`: friends you chose see where you are now, over MQTT, nothing kept),
+> **Ghi hành trình** (`record`: your own trail, uploaded to `/ingest`) and a running **trip** (chapter 19; its
+> fixes are uploaded too). GPS and the notification run iff one of them is on; the MQTT sender only for live; the
+> `/ingest` queue only for record or a trip. `TrackerController._apply()` derives all of it, and `TrackerState.on`
+> now means "GPS running". The switches are saved as `findme.live` / `findme.record`; the native tile and widget
+> still read `findme.enabled` as "GPS running". A phone from before (enabled, nothing saved) starts with both on.
 
 Design: `docs/superpowers/specs/2026-11-04-findme-tracker-design.md`. Server side (unchanged): `travel-heatmap`
 `docs/guide/04-overland.md` and `lambdas/src/ingest.ts`.
@@ -15,7 +24,7 @@ and the two systems grant it differently:
 
 | | Android | iPhone |
 |---|---|---|
-| What keeps the app alive | A **foreground service**: a piece of the app the OS treats as "the user knows this is running". It must show a notification the whole time (**Find Me đang ghi hành trình**). | The **location background mode** (`UIBackgroundModes: location` in `Info.plist`): while location updates are on, iOS keeps the app running. A small blue/arrow indicator may show. |
+| What keeps the app alive | A **foreground service**: a piece of the app the OS treats as "the user knows this is running". It must show a notification the whole time (**Find Me đang dùng vị trí**). | The **location background mode** (`UIBackgroundModes: location` in `Info.plist`): while location updates are on, iOS keeps the app running. A small blue/arrow indicator may show. |
 | Permission | "While using the app", then separately **"Allow all the time"**. On Android 11+ the second step is only in Settings, never a pop-up. | "While using", then **"Always"** (iOS asks the second time on its own, sometimes days later, or you set it in Settings → Find Me → Location). |
 | When it still stops | Some brands (Xiaomi, Oppo, Samsung's battery saver) kill apps anyway. Exempt Find Me from battery optimisation. | You **force-quit** it (swipe up in the app switcher). Low Power Mode. The 7-day sideload signature running out (chapter 14). |
 
@@ -154,8 +163,8 @@ dies with the screen when you swipe the app out of Recents, and recording stops 
 flutter run --flavor dev --dart-define-from-file=config/dev.json
 ```
 
-1. Sign in, tap **▶** above 📷.
-2. Turn **Ghi hành trình** on. Read the explanation, **Đồng ý**. Allow location; on Android 11+ the app shows
+1. Sign in, tap the status chip above 📷 (**Đã tắt**).
+2. Turn **Ghi hành trình** (or **Vị trí trực tiếp**) on. Read the explanation, **Đồng ý**. Allow location; on Android 11+ the app shows
    **Thiếu quyền vị trí "Luôn luôn"**: tap **Mở cài đặt** → Permissions → Location → **Allow all the time**, come
    back, switch on again.
 
@@ -169,8 +178,10 @@ The emulator has no GPS, but it can replay a route:
 
 ## 4. Look
 
-- The button turns pink ■ while recording; the chip says "Đang ghi" with a pink dot.
-- The sheet: status, waiting count, last upload, last fix, **Gửi ngay**.
+- The chip says what is on, with a pink dot while GPS runs: "Đang chia sẻ vị trí · đang ghi", "Đang chia sẻ vị trí",
+  "Đang ghi" or "Đã tắt". The round button is for trips only: pink ■ while one runs (chip "Đang đi · còn …").
+- The sheet: status, the two switches, trip presets, waiting count, last upload, last fix, **Gửi ngay**.
+- Live only: the waiting count stays 0 and nothing goes to `/ingest`; the friend's marker moves.
 - The 🐞 console (dev builds): `POST /api/ingest 200`; tap it: the body shows `coordinates: •••` (never the real
   numbers).
 - The map of that account (on the phone or the web) gets the new paw prints within a minute after an upload.
@@ -190,7 +201,7 @@ On devices (by hand; not done automatically):
 |---|---|---|
 | Records in the background | Emulator route playing, press Home, wait 5 min, reopen | Points kept coming (Điểm cuối recent), uploads happened |
 | Offline | Emulator: turn Wi-Fi + data off, walk the route, turn back on, **Gửi ngay** | Điểm chờ gửi back to 0, nothing missing on the map |
-| Reboot (Android) | Tracking on, then `adb reboot`, wait for the home screen, play the route | The notification **Find Me đang ghi hành trình** is back without opening the app, Điểm cuối moves |
+| Reboot (Android) | Tracking on, then `adb reboot`, wait for the home screen, play the route | The notification **Find Me đang dùng vị trí** is back without opening the app, Điểm cuối moves |
 | iPhone relaunch | Sideloaded build (chapter 14), tracking on, leave it in the background for hours (iOS kills it eventually), walk > 1 km | Points from after the walk appear; a gap of ≤ ~500 m is normal |
 | Sign-out | 👤 → 👋, sign in again | Đã tắt, Điểm chờ gửi 0 |
 

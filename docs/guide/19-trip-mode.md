@@ -1,14 +1,17 @@
 # Chapter 19: Trips
 
 > Rewritten 2026-11-30 (travel-heatmap trips-and-sharing step 2; its guide chapter 22 has the server). The old
-> "Luôn bật / Chỉ khi đi" mode is gone: recording and trips now live side by side.
+> "Luôn bật / Chỉ khi đi" mode is gone: recording and trips now live side by side. Step 4 (2026-12-01): live
+> location, recording and trips are three independent switches (chapter 15); a trip no longer turns recording on.
 
 ## What it is
 
-- **Recording** (📍 sheet switch): the phone records your trail for you, no end. Nobody else sees it as a route.
+- **Vị trí trực tiếp** and **Ghi hành trình** (📍 sheet switches, chapter 15): your live position for the friends you
+  chose, and your own trail (no end; nobody else sees it as a route).
 - **A trip**: a named window that others can be given. ▶ above 📷 (or the Quick Settings tile, or the widget's ⏺)
   starts one with a preset (15 phút · 1 giờ · đến tối nay · đến khi tắt) and an automatic name like
-  `Chuyến đi 30/11 14:05`. If recording was off, the trip turns it on, and turns it off again when it ends.
+  `Chuyến đi 30/11 14:05`. While it runs GPS is on and its fixes are uploaded, whatever the switches; when it ends,
+  GPS keeps going only for live or record, uploads only for record. The round button is trips only: ▶ starts, ■ ends.
 - **🧳 Chuyến đi** (top bar): your trips — Kết thúc, Đổi tên, Xoá — and "Tạo từ hành trình đang xem" to make a trip
   from the range on the map. The links ticked there ("Link được xem chuyến đi này") get every new trip, also the ones
   started with ▶, the tile or the widget.
@@ -21,8 +24,8 @@
 
 - `lib/features/trips/`: `TripsRepository` (`GET/POST /trips`, `PATCH` end / rename, `DELETE`), `TripView`,
   `autoName`, and the 🧳 sheet.
-- The tracker (`tracker_controller.dart`) keeps `tripId`, `tripUntil` and whether the trip started recording
-  (`tripStartedTracking`). The trip ends on its own end (alarm, each fix, upload tick), on `/ingest` answering
+- The tracker (`tracker_controller.dart`) keeps `tripId` and `tripUntil` beside the `live` / `record` switches;
+  `_apply()` turns GPS, the live sender and the queue on or off after every change. The trip ends on its own end (alarm, each fix, upload tick), on `/ingest` answering
   `runningTrip: null`, on app open when `GET /trips` no longer lists it as running, or on Kết thúc.
 - Offline start: GPS starts with the end worked out on the phone; the `POST` is sent before the next upload, and
   dropped if the trip's own end has passed meanwhile. Offline end: retried the same way.
