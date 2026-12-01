@@ -90,6 +90,42 @@ void main() {
     });
   });
 
+  test('a pass request that never answers (Android cut the network) is given up and retried', () {
+    fakeAsync((a) {
+      var hang = false;
+      live = LiveSender(
+        link,
+        () async => token,
+        (t) => hang ? Completer<String?>().future : pass(t),
+        now: () => DateTime.utc(2026, 11, 24, 8).add(a.elapsed),
+      );
+      live.start();
+      a.flushMicrotasks();
+      a.elapse(const Duration(minutes: 15));
+      hang = true;
+      link.drop();
+      a.elapse(const Duration(minutes: 1));
+      hang = false;
+      a.elapse(const Duration(minutes: 2));
+      expect(link.connects, hasLength(2));
+    });
+  });
+
+  test('a broker connect that never answers is given up and retried', () {
+    fakeAsync((a) {
+      make(a);
+      live.start();
+      a.flushMicrotasks();
+      link.hang = true;
+      link.drop();
+      a.elapse(const Duration(minutes: 1));
+      link.hang = false;
+      a.elapse(const Duration(minutes: 2));
+      expect(link.connects.length, greaterThanOrEqualTo(3));
+      expect(link.up, isTrue);
+    });
+  });
+
   test('clear after a long gap gets a fresh pass', () {
     fakeAsync((a) {
       make(a);

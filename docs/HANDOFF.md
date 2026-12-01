@@ -4,6 +4,14 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **Live positions stopped for good in the background** (2026-12-01, bug from an Android 12 phone). 🐞 → MQTT: the
+  15-minute pass kick (`dropped after ~897 s`, expected) was followed by `retry in 2 s` and then nothing. The reconnect
+  waited on `/mqtt-pass` (Dio has no connect timeout) or the broker socket, which never answer while Android cuts a
+  background app's network (Doze / standby). Fix: `LiveSender` gives the token, the pass and the broker connect 20 s
+  each, then retries (`live_sender_test.dart`, two tests). **Not yet seen** on the phone: expect `no pass` or
+  `refused or unreachable` lines and a reconnect, never silence. If the gaps are long, exempt Find Me from battery
+  optimisation (📍 sheet → Mở cài đặt).
+
 - **Three switches and store texts** (2026-12-01, branch `findme`; follows travel-heatmap step 4, plan
   `travel-heatmap/docs/superpowers/plans/2026-12-01-three-switches.md`; chapters 15, 19, `play-store-location.md`).
   Live location (MQTT), recording (`/ingest`) and trips are independent: GPS iff any is on, MQTT iff live, uploads

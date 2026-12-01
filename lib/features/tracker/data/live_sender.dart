@@ -147,6 +147,10 @@ class LiveSender {
   static const _most = Duration(seconds: 60);
   static const _gap = Duration(seconds: 1);
 
+  /// Longest wait for the token, the pass or the broker. In the background Android may cut the network (Doze, app
+  /// standby): a request or socket then never answers, and without a limit the sender would wait forever.
+  static const _limit = Duration(seconds: 20);
+
   bool _running = false;
   int _gen = 0;
   bool _up = false;
@@ -216,7 +220,7 @@ class LiveSender {
     _retry = null;
     IngestToken? t;
     try {
-      t = await _token();
+      t = await _token().timeout(_limit);
     } on Object {
       t = null; // Keychain locked: later
     }
@@ -237,7 +241,15 @@ class LiveSender {
       return _later();
     }
     _log?.call('connecting');
-    final ok = await _link.connect(clientId: who.clientId, password: pass);
+    final ok = await _link
+        .connect(clientId: who.clientId, password: pass)
+        .timeout(
+          _limit,
+          onTimeout: () {
+            _link.disconnect(); // a late answer must not leave a second connection behind
+            return false;
+          },
+        );
     if (gen != _gen) {
       if (ok) _link.disconnect(); // stopped meanwhile
       return;
@@ -257,7 +269,7 @@ class LiveSender {
 
   Future<String?> _passOrNull(String token) async {
     try {
-      return await _pass(token);
+      return await _pass(token).timeout(_limit);
     } on Object {
       return null;
     }

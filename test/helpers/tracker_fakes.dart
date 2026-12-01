@@ -241,6 +241,9 @@ class FakeLink implements LiveLink {
   int disconnects = 0;
   Completer<bool>? hold;
 
+  /// Each connect while true never answers (a socket stuck in Android's background network cut).
+  bool hang = false;
+
   @override
   void Function()? onDrop;
 
@@ -250,6 +253,7 @@ class FakeLink implements LiveLink {
     required String password,
   }) async {
     connects.add((clientId: clientId, password: password));
+    if (hang) return await Completer<bool>().future;
     final ok = hold != null ? await hold!.future : accept;
     up = ok;
     return ok;
