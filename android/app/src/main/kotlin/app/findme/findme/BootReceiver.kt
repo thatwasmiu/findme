@@ -7,7 +7,7 @@ import io.flutter.embedding.engine.FlutterEngineCache
 
 /**
  * After a reboot, if tracking was on, start Dart without a screen (`trackerBoot` in lib/main.dart): it resumes the
- * tracker, whose GPS runs in geolocator's foreground service with the "Find Me đang ghi hành trình" notification.
+ * tracker, whose GPS runs in geolocator's foreground service with the "Find Me đang dùng vị trí" notification.
  */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {

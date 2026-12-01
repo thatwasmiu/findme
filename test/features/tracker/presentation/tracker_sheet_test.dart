@@ -122,6 +122,21 @@ void main() {
     expect(tracker.calls, isEmpty);
   });
 
+  testWidgets('the disclosure says exactly what each switch does', (t) async {
+    await pump(t, const TrackerState());
+    await t.tap(find.byKey(const Key('record')));
+    await t.pumpAndSettle();
+    expect(
+      find.text(
+        'Find Me sẽ dùng vị trí của bạn ở chế độ nền, kể cả khi bạn đóng ứng dụng, chỉ cho những gì bạn bật: '
+        'Vị trí trực tiếp (bạn bè bạn chọn thấy bạn đang ở đâu), Ghi hành trình (hành trình chỉ bạn xem) và '
+        'Chuyến đi (bạn bè và link bạn chọn xem đường đi của chuyến đó). Khi đang dùng luôn có thông báo, và '
+        'bạn tắt được bất cứ lúc nào.',
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('Đồng ý turns live on, and is not asked again for record', (
     t,
   ) async {

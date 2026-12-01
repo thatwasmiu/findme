@@ -16,9 +16,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Google Play's "prominent disclosure": shown once, before the first location prompt.
 const _disclosureKey = 'findme.trackerDisclosure';
 const _disclosure =
-    'Find Me sẽ ghi lại vị trí của bạn ở chế độ nền, kể cả khi bạn đóng ứng dụng. '
-    'Vị trí được gửi về máy chủ Find Me để vẽ hành trình của bạn, và chỉ hiện cho bạn bè '
-    'cùng những link chia sẻ mà bạn chọn. Bạn có thể tắt bất cứ lúc nào.';
+    'Find Me sẽ dùng vị trí của bạn ở chế độ nền, kể cả khi bạn đóng ứng dụng, chỉ cho những gì bạn bật: '
+    'Vị trí trực tiếp (bạn bè bạn chọn thấy bạn đang ở đâu), Ghi hành trình (hành trình chỉ bạn xem) và '
+    'Chuyến đi (bạn bè và link bạn chọn xem đường đi của chuyến đó). Khi đang dùng luôn có thông báo, và '
+    'bạn tắt được bất cứ lúc nào.';
 
 /// Google Play's disclosure, once, before anything asks for location. False: declined.
 Future<bool> trackerDisclosed(BuildContext context) async {

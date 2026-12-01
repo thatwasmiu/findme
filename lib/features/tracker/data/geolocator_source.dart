@@ -60,9 +60,9 @@ class GeolocatorSource implements LocationSource {
           // POST_NOTIFICATIONS is not requested. ponytail: Android 13+ hides this notification until the user allows
           // notifications; the service still runs. Request it if users miss the notification.
           foregroundNotificationConfig: const ForegroundNotificationConfig(
-            notificationTitle: 'Find Me đang ghi hành trình',
+            notificationTitle: 'Find Me đang dùng vị trí',
             notificationText: 'Chạm để mở',
-            notificationChannelName: 'Ghi hành trình',
+            notificationChannelName: 'Vị trí',
             setOngoing: true,
             // A partial wake lock while recording. Without it the phone sleeps with the screen off: fixes arrive in
             // a batch at the next wake, and Dart's timers stop with the CPU, so the live link's MQTT ping never

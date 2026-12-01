@@ -6,39 +6,48 @@ change; check the current pages in Play Console before submitting.
 
 ## 1. In-app prominent disclosure (done in the app)
 
-Shown once, before any location prompt, from the map's ▶ button or the tracker sheet (`trackerDisclosed` in `lib/features/tracker/presentation/tracker_sheet.dart`):
+Shown once, before any location prompt, the first time one of the three is turned on (the map's ▶ for a trip, or a
+switch in the 📍 sheet; `trackerDisclosed` in `lib/features/tracker/presentation/tracker_sheet.dart`):
 
-> Find Me sẽ ghi lại vị trí của bạn ở chế độ nền, kể cả khi bạn đóng ứng dụng. Vị trí được gửi về máy chủ Find Me
-> để vẽ hành trình của bạn, và chỉ hiện cho bạn bè cùng những link chia sẻ mà bạn chọn. Bạn có thể tắt bất cứ lúc nào.
+> Find Me sẽ dùng vị trí của bạn ở chế độ nền, kể cả khi bạn đóng ứng dụng, chỉ cho những gì bạn bật: Vị trí trực
+> tiếp (bạn bè bạn chọn thấy bạn đang ở đâu), Ghi hành trình (hành trình chỉ bạn xem) và Chuyến đi (bạn bè và link
+> bạn chọn xem đường đi của chuyến đó). Khi đang dùng luôn có thông báo, và bạn tắt được bất cứ lúc nào.
 
-Buttons **Không** (nothing is asked, tracking stays off) and **Đồng ý** (then the system prompts follow).
+Buttons **Không** (nothing is asked, everything stays off) and **Đồng ý** (then the system prompts follow).
+
+The iOS purpose strings (`ios/Runner/Info.plist`) say the same: *When in use* names the three things; *Always* says
+"chỉ cho những gì bạn bật" and that it can be turned off any time.
 
 ## 2. Background location declaration (Play Console → App content → Sensitive permissions)
 
 **Core feature that uses background location (draft):**
 
-> Find Me records the user's position in the background, while the app is closed, to draw their travel trail on a
-> map and to show their current position to the friends and share links they choose. Recording starts only when
-> the user turns on "Ghi hành trình" in the app, after an in-app explanation, and stops when they turn it off or
-> sign out. A notification is shown the whole time it runs.
+> Find Me uses the user's location in the background, while the app is closed, only for the features the user
+> turns on, each with its own switch: "Vị trí trực tiếp" shows their current position to the friends they choose
+> (like a family locator); "Ghi hành trình" keeps their travel trail for themselves only; a "Chuyến đi" (trip) is a
+> time-limited window whose route the friends and links they choose can follow. Nothing runs until the user turns
+> one on, after an in-app explanation; each stops when turned off, a trip at its end, everything at sign-out. A
+> notification is shown the whole time location is in use.
 
-**Why foreground use is not enough:** the trail is the user's day of movement; it must keep recording with the phone
-in a pocket and the app closed.
+**Why foreground use is not enough:** friends see where you are now while the phone is in a pocket, and a trail or
+a trip is a journey of hours; both must keep going with the app closed. Location is not used for ads or analytics.
 
 ## 3. Demo video (≤ 30 s, unlisted YouTube link)
 
 Record on a phone or the emulator, in this order:
 
-1. Open Find Me, tap **▶** above 📷.
-2. Turn **Ghi hành trình** on: the disclosure dialog appears; tap **Đồng ý**.
+1. Open Find Me, tap the status chip above 📷: the **📍 Vị trí** sheet with its two switches and the trip presets.
+2. Turn **Vị trí trực tiếp** on: the disclosure dialog appears; tap **Đồng ý**.
 3. The system location prompt; then Settings → **Allow all the time**.
-4. Back in the app: status **Đang ghi**; leave the app; the notification **Find Me đang ghi hành trình** is visible.
-5. Reopen: **Điểm cuối** shows a recent time; the trail on the map.
+4. Back in the app: status **Đang chia sẻ vị trí**; leave the app; the notification **Find Me đang dùng vị trí** is
+   visible; on a second phone signed in as a friend, the marker moves.
+5. Turn it off: the notification goes away and the friend's marker clears.
 
 ## 4. Foreground service type (Play Console → App content → Foreground service permissions)
 
-Type **location**. Draft: "Continuous location tracking that the user started (travel trail). The user sees a
-notification the whole time and can stop it in the app."
+Type **location**. Draft: "Continuous location that the user turned on: sharing their current location with
+chosen friends, recording their own trail, or a trip they share. The user sees a notification the whole time and
+can stop it in the app."
 
 ## 5. Privacy policy (done)
 
@@ -55,7 +64,7 @@ When the app starts sending a new kind of data, update the page, `ios/Runner/Pri
 | Data types | **Location → Precise location**; **Personal info → Email address, Name, User IDs**; **Photos and videos → Photos, Videos**; **App activity → Other user-generated content** (pin notes, bag items) |
 | Shared with third parties? | No (AWS and Look Back are service providers, which Play does not count as sharing; friends and link holders the user picks are the app's function, not sharing) |
 | Processed ephemerally? | No (stored) |
-| Required or optional? | Email, name, user ID: required (account). Location, photos/videos, user content: optional (only when the user records, pins or fills the bag) |
+| Required or optional? | Email, name, user ID: required (account). Location, photos/videos, user content: optional (only when the user turns on live location, recording or a trip, pins, or fills the bag) |
 | Purpose | App functionality (all); Account management (email, name, user ID) |
 | Encrypted in transit? | Yes (HTTPS) |
 | Can users request deletion? | Yes: in the app (👤 → 🗑️ Xoá tài khoản) or by email |

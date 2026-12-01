@@ -73,9 +73,9 @@
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Find Me mở thư viện ảnh để bạn chọn ảnh và video ghim lên bản đồ.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Find Me ghi lại vị trí của bạn để vẽ hành trình trên bản đồ.</string>
+	<string>Find Me dùng vị trí của bạn để hiện bạn trên bản đồ, và cho những gì bạn bật: chia sẻ vị trí với bạn bè, ghi hành trình, chuyến đi.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>Find Me ghi hành trình cả khi bạn đóng ứng dụng, để vẽ đường đi của bạn và chia sẻ với bạn bè bạn chọn.</string>
+	<string>Find Me dùng vị trí cả khi bạn đóng ứng dụng, chỉ cho những gì bạn bật: chia sẻ vị trí hiện tại với bạn bè bạn chọn, ghi hành trình cho riêng bạn, hoặc một chuyến đi bạn chia sẻ. Bạn tắt được bất cứ lúc nào.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>location</string>
