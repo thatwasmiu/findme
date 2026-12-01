@@ -246,41 +246,72 @@ class TrackerController extends Notifier<TrackerState> {
     if (!await _expired()) await _upload();
   }
 
-  /// A start or end that could not reach the server, sent now. False: still offline (nothing else should go).
-  /// A start whose own end has passed meanwhile is dropped, never made late.
-  Future<bool> _flushPending() async {
+  /// Starts and ends that could not reach the server, in order. A value the old app saved (plain text, not a
+  /// JSON list) is dropped.
+  Future<List<Map<String, dynamic>>> _pending() async {
     final raw = await _store.tripPending();
-    if (raw == null) return true;
-    final p = jsonDecode(raw) as Map<String, dynamic>;
+    if (raw == null) return [];
     try {
-      if (p['end'] is String) {
-        await _trips.end(p['end'] as String);
-      } else {
-        final preset = presetOf(p['start'] as String?) ?? TripPreset.h1;
-        final at = DateTime.fromMillisecondsSinceEpoch(
-          p['at'] as int,
-          isUtc: true,
-        );
-        if (!tripOver(localEnd(preset, at), _now())) {
-          final t = await _trips.start(
-            preset,
-            name: p['name'] as String,
-            links: [for (final l in p['links'] as List<dynamic>) l as String],
+      final v = jsonDecode(raw);
+      final list = v is List ? v : [v];
+      return [for (final x in list) Map<String, dynamic>.from(x as Map)];
+    } on Object {
+      await _store.setTripPending(null);
+      return [];
+    }
+  }
+
+  Future<void> _savePending(List<Map<String, dynamic>> ops) =>
+      _store.setTripPending(ops.isEmpty ? null : jsonEncode(ops));
+
+  /// The queued starts and ends, sent now in order. False: still offline (nothing else should go). A start whose
+  /// own end has passed meanwhile is dropped, never made late; a start dropped or refused ends the local trip.
+  Future<bool> _flushPending() async {
+    final ops = await _pending();
+    while (ops.isNotEmpty) {
+      final op = ops.first;
+      try {
+        if (op['end'] is String) {
+          await _trips.end(op['end'] as String);
+        } else {
+          final preset = presetOf(op['start'] as String?) ?? TripPreset.h1;
+          final at = DateTime.fromMillisecondsSinceEpoch(
+            op['at'] as int,
+            isUtc: true,
           );
-          if (state.tripId == _pendingId) {
-            await _store.setTripId(t.id);
-            state = state.copyWith(tripId: t.id);
-            await _setUntil(t.until);
+          if (tripOver(localEnd(preset, at), _now())) {
+            await _pendingStartFailed();
+          } else {
+            final t = await _trips.start(
+              preset,
+              name: op['name'] as String,
+              links: [
+                for (final l in op['links'] as List<dynamic>) l as String,
+              ],
+              at: at,
+            );
+            if (state.tripId == _pendingId) {
+              await _store.setTripId(t.id);
+              state = state.copyWith(tripId: t.id);
+              await _setUntil(t.until);
+            }
           }
         }
+      } on TripError {
+        // refused (another trip runs, already ended): nothing to retry; a refused start ends the local trip
+        if (op['end'] is! String) await _pendingStartFailed();
+      } on Object {
+        await _savePending(ops);
+        return false;
       }
-    } on TripError {
-      // refused (another trip runs, a link went away, already ended): nothing to retry
-    } on Object {
-      return false;
+      ops.removeAt(0);
+      await _savePending(ops);
     }
-    await _store.setTripPending(null);
     return true;
+  }
+
+  Future<void> _pendingStartFailed() async {
+    if (state.tripId == _pendingId) await _tripEnded();
   }
 
   /// "Bắt đầu chuyến đi": what is queued goes first, then the server makes the trip (auto name, the last links),
@@ -310,14 +341,15 @@ class TrackerController extends Notifier<TrackerState> {
     } on Object {
       id = _pendingId;
       until = localEnd(p, at);
-      await _store.setTripPending(
-        jsonEncode({
+      await _savePending([
+        ...await _pending(), // an earlier offline end goes first
+        {
           'start': p.key,
           'at': at.millisecondsSinceEpoch,
           'name': name,
           'links': links,
-        }),
-      );
+        },
+      ]);
     }
     await _store.setTripId(id);
     await _store.setTripStartedTracking(on: !state.on);
@@ -342,9 +374,11 @@ class TrackerController extends Notifier<TrackerState> {
       // best effort
     }
     if (id == _pendingId) {
-      await _store.setTripPending(
-        null,
-      ); // never reached the server: nothing to end there
+      // never reached the server: its queued start goes, nothing to end there (an earlier queued end stays)
+      await _savePending([
+        for (final op in await _pending())
+          if (op['end'] is String) op,
+      ]);
       return;
     }
     try {
@@ -352,7 +386,10 @@ class TrackerController extends Notifier<TrackerState> {
     } on TripError {
       // already over there
     } on Object {
-      await _store.setTripPending(jsonEncode({'end': id}));
+      await _savePending([
+        ...await _pending(),
+        {'end': id},
+      ]);
     }
   }
 

@@ -761,13 +761,18 @@ void main() {
 
     test('offline start: GPS on with the local end; the POST is retried '
         'before any upload', () async {
+      var online = false;
       when(
         () => trips.start(
           any(),
           name: any(named: 'name'),
           links: any(named: 'links'),
+          at: any(named: 'at'),
         ),
-      ).thenThrow(const NetworkError());
+      ).thenAnswer((_) async {
+        if (!online) throw const NetworkError();
+        return made('t1', now.add(const Duration(hours: 1)));
+      });
       await ctl().resume();
       await ctl().startTrip(TripPreset.m15);
       expect(st().on, isTrue);
@@ -776,7 +781,7 @@ void main() {
       expect(store.pending, isNotNull);
       await emit(1);
       verifyNever(() => ingest.send(any(), any(), any()));
-      serverStarts();
+      online = true;
       await ctl().sendNow();
       verify(() => ingest.send('tok', any(), any())).called(1);
       expect(store.pending, isNull);
@@ -865,6 +870,116 @@ void main() {
         verify(() => trips.end('t1')).called(1);
       },
     );
+
+    test(
+      'review: the offline retry sends the time the trip was started',
+      () async {
+        when(
+          () => trips.start(
+            any(),
+            name: any(named: 'name'),
+            links: any(named: 'links'),
+            at: any(named: 'at'),
+          ),
+        ).thenThrow(const NetworkError());
+        await ctl().resume();
+        final started = now;
+        await ctl().startTrip(TripPreset.h1);
+        serverStarts();
+        now = now.add(const Duration(minutes: 10));
+        await ctl().syncTrip();
+        verify(
+          () => trips.start(
+            TripPreset.h1,
+            name: any(named: 'name'),
+            links: any(named: 'links'),
+            at: started,
+          ),
+        ).called(1);
+      },
+    );
+
+    test('review: an offline end, then an offline start: both are sent, '
+        'the end first', () async {
+      var online = true;
+      when(
+        () => trips.start(
+          any(),
+          name: any(named: 'name'),
+          links: any(named: 'links'),
+          at: any(named: 'at'),
+        ),
+      ).thenAnswer((i) async {
+        if (!online) throw const NetworkError();
+        return made(
+          i.namedArguments[#at] == null ? 't1' : 't2',
+          now.add(const Duration(hours: 1)),
+        );
+      });
+      when(() => trips.end('t1')).thenAnswer((_) async {
+        if (!online) throw const NetworkError();
+        return made('t1', now);
+      });
+      await ctl().resume();
+      await ctl().startTrip(TripPreset.open); // t1 on the server
+      online = false;
+      await ctl().endTrip();
+      await ctl().startTrip(TripPreset.h1);
+      online = true;
+      when(trips.list).thenAnswer(
+        (_) async => [made('t2', now.add(const Duration(hours: 1)))],
+      );
+      await ctl().syncTrip();
+      verifyInOrder([
+        () => trips.end('t1'),
+        () => trips.start(
+          TripPreset.h1,
+          name: any(named: 'name'),
+          links: any(named: 'links'),
+          at: any(named: 'at', that: isNotNull),
+        ),
+      ]);
+      expect(store.pending, isNull);
+      expect(st().tripId, 't2');
+    });
+
+    test(
+      'review: a pending start the server refuses ends the local trip',
+      () async {
+        when(
+          () => trips.start(
+            any(),
+            name: any(named: 'name'),
+            links: any(named: 'links'),
+            at: any(named: 'at'),
+          ),
+        ).thenThrow(const NetworkError());
+        await ctl().resume();
+        await ctl().startTrip(TripPreset.open);
+        when(
+          () => trips.start(
+            any(),
+            name: any(named: 'name'),
+            links: any(named: 'links'),
+            at: any(named: 'at'),
+          ),
+        ).thenThrow(const TripError('running'));
+        await ctl().syncTrip();
+        expect(st().onTrip, isFalse);
+        expect(st().on, isFalse);
+        expect(store.pending, isNull);
+      },
+    );
+
+    test('review: a pending value saved by the old app (plain text) is '
+        'cleared and uploads go on', () async {
+      store.pending = 'end';
+      await ctl().resume();
+      await ctl().turnOn();
+      await emit(1);
+      expect(store.pending, isNull);
+      verify(() => ingest.send('tok', any(), any())).called(greaterThan(0));
+    });
 
     test('long-press while open: picker counter goes up', () async {
       st(); // built: the channel handler is set

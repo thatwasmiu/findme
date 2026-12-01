@@ -31,16 +31,19 @@ class TripsRepository {
     return [for (final t in b['trips'] as List<dynamic>) _trip(t)];
   }
 
-  /// Start now (only the phone records): [p]'s end, the trip goes onto [links].
+  /// Start now (only the phone records): [p]'s end, the trip goes onto [links]. [at]: when it was started, for a
+  /// start made offline and sent later (the window starts then).
   Future<TripView> start(
     TripPreset p, {
     required String name,
     List<String> links = const [],
+    DateTime? at,
   }) async => _trip(
     await _send('POST', '/trips', {
       'name': name,
       'start': p.key,
       if (links.isNotEmpty) 'links': links,
+      if (at != null) 'at': isoMs(at),
     }),
   );
 
