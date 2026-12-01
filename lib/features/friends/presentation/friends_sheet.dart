@@ -8,9 +8,13 @@ import 'package:findme/core/widgets/pill.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
 import 'package:findme/features/bag/presentation/bag_sheet.dart';
 import 'package:findme/features/bag/presentation/bag_widgets.dart';
+import 'package:findme/features/friends/data/friends_repository.dart';
+import 'package:findme/features/friends/domain/friend_models.dart';
 import 'package:findme/features/friends/presentation/friends_controller.dart';
 import 'package:findme/features/trail/domain/colors.dart';
 import 'package:findme/features/trail/presentation/trail_controller.dart';
+import 'package:findme/features/trips/data/trips_repository.dart';
+import 'package:findme/features/trips/domain/trip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,6 +25,7 @@ const _why = {
   'already': 'Hai bạn đã là bạn bè rồi.',
   'pending': 'Đã gửi lời mời rồi, chờ bạn ấy nhé.',
   'limit': 'Bạn đã đủ số bạn tối đa (tính cả lời mời đang chờ).',
+  'friends': 'Có người không còn là bạn bè, chọn lại nhé.',
 };
 
 /// 👥 Bạn bè (the web's FriendsPanel.tsx): your code, send a request, answer requests, show friends on the map.
@@ -42,6 +47,85 @@ class FriendsSheet extends ConsumerStatefulWidget {
 class _FriendsSheetState extends ConsumerState<FriendsSheet> {
   final _code = TextEditingController();
   bool _busy = false;
+  String _setupOf = ''; // the friend whose "Chia sẻ" panel is open
+  List<TripView> _myTrips = [];
+
+  Future<void> _openSetup(String id) async {
+    setState(() => _setupOf = _setupOf == id ? '' : id);
+    if (_setupOf.isEmpty) return;
+    try {
+      final trips = await ref.read(tripsRepositoryProvider).list();
+      if (mounted) setState(() => _myTrips = trips);
+    } on Object {
+      // no trips to pick: the other switches still work
+    }
+  }
+
+  Future<void> _change(Friend f, Map<String, Object> edit) => _act(() async {
+    await ref.read(friendsRepositoryProvider).setSetup(f.id, edit);
+    await ref.read(friendsControllerProvider.notifier).refresh();
+    return null;
+  }, 'Đã đổi những gì ${f.name} được xem.');
+
+  /// One tappable switch row (a CheckboxListTile cannot sit inside the friend card's decoration).
+  Widget _check(
+    String label, {
+    required bool value,
+    required ValueChanged<bool> onChanged,
+  }) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTap: _busy ? null : () => onChanged(!value),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Checkbox(
+          value: value,
+          onChanged: _busy ? null : (v) => onChanged(v ?? false),
+        ),
+        Flexible(child: Text(label)),
+      ],
+    ),
+  );
+
+  /// "Chia sẻ với {name}" (the web's FriendsPanel): what this friend sees of you.
+  Widget _setupPanel(Friend f) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        'Chia sẻ với ${f.name}',
+        style: const TextStyle(fontWeight: FontWeight.w700),
+      ),
+      _check(
+        'Vị trí trực tiếp',
+        value: f.mine.live,
+        onChanged: (v) => unawaited(_change(f, {'live': v})),
+      ),
+      const Text('Chuyến đi được xem'),
+      for (final t in _myTrips)
+        _check(
+          t.name,
+          value: f.mine.trips.contains(t.id),
+          onChanged: (_) => unawaited(
+            _change(f, {
+              'trips': f.mine.trips.contains(t.id)
+                  ? f.mine.trips.where((x) => x != t.id).toList()
+                  : [...f.mine.trips, t.id],
+            }),
+          ),
+        ),
+      if (_myTrips.isEmpty) const Notice('Chưa có chuyến đi nào.'),
+      _check(
+        'Ảnh chia sẻ',
+        value: f.mine.pins,
+        onChanged: (v) => unawaited(_change(f, {'pins': v})),
+      ),
+      _check(
+        'Túi đồ',
+        value: f.mine.bag,
+        onChanged: (v) => unawaited(_change(f, {'bag': v})),
+      ),
+    ],
+  );
   String _err = '';
   String _note = '';
 
@@ -236,12 +320,11 @@ class _FriendsSheetState extends ConsumerState<FriendsSheet> {
                 border: friendColor(f.id),
                 fallback: Initial(f.name, friendColor(f.id)),
               ),
-              title: f.name,
-              subtitle: f.trip == false
-                  ? 'không trong chuyến đi'
-                  : f.lastTs != null
+              title:
+                  '${f.name}${f.gives.trips.isNotEmpty ? ' · 🧳 ${f.gives.trips.length} chuyến đi' : ''}${f.gives.pins ? ' · 🖼️' : ''}${f.gives.bag ? ' · 🎒' : ''}',
+              subtitle: f.lastTs != null
                   ? 'thấy ${ago(f.lastTs!, now: now())}'
-                  : 'chưa thấy hôm nay',
+                  : '',
               actions: [
                 Row(
                   mainAxisSize: MainAxisSize.min,
@@ -253,17 +336,25 @@ class _FriendsSheetState extends ConsumerState<FriendsSheet> {
                     const Text('Hiện trên bản đồ'),
                   ],
                 ),
-                Pill(
-                  label: '🎒 Túi',
-                  semanticLabel: 'Mở túi của ${f.name}',
-                  onTap: () => openFriendBag(
-                    context,
-                    ref,
-                    id: f.id,
-                    name: f.name,
-                    avatar: f.avatar,
+                if (f.gives.bag)
+                  Pill(
+                    label: '🎒 Túi',
+                    semanticLabel: 'Mở túi của ${f.name}',
+                    onTap: () => openFriendBag(
+                      context,
+                      ref,
+                      id: f.id,
+                      name: f.name,
+                      avatar: f.avatar,
+                    ),
                   ),
+                Pill(
+                  label: 'Chia sẻ',
+                  style: PillStyle.lav,
+                  selected: _setupOf == f.id,
+                  onTap: () => unawaited(_openSetup(f.id)),
                 ),
+                if (_setupOf == f.id) _setupPanel(f),
                 Pill(
                   label: 'Xoá bạn',
                   style: PillStyle.ghost,

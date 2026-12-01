@@ -38,11 +38,13 @@ class TripsRepository {
     required String name,
     List<String> links = const [],
     DateTime? at,
+    List<String> friends = const [],
   }) async => _trip(
     await _send('POST', '/trips', {
       'name': name,
       'start': p.key,
       if (links.isNotEmpty) 'links': links,
+      if (friends.isNotEmpty) 'friends': friends,
       if (at != null) 'at': isoMs(at),
     }),
   );
@@ -53,12 +55,14 @@ class TripsRepository {
     DateTime from,
     DateTime until, {
     List<String> links = const [],
+    List<String> friends = const [],
   }) async => _trip(
     await _send('POST', '/trips', {
       'name': name,
       'from': isoMs(from),
       'until': isoMs(until),
       if (links.isNotEmpty) 'links': links,
+      if (friends.isNotEmpty) 'friends': friends,
     }),
   );
 

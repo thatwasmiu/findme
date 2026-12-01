@@ -5,6 +5,7 @@ import 'package:findme/features/friends/domain/friend_models.dart';
 import 'package:findme/features/friends/presentation/friends_sheet.dart';
 import 'package:findme/features/trail/domain/date_range.dart';
 import 'package:findme/features/trail/presentation/trail_controller.dart';
+import 'package:findme/features/trips/domain/trip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -98,8 +99,21 @@ void main() {
             id: 'd',
             name: 'Dũng',
             since: 'S',
-            trip: false,
             lastTs: isoMs(now),
+            gives: FriendGives(
+              live: true,
+              trips: [
+                TripView(
+                  id: 't',
+                  name: 'Huế',
+                  from: now,
+                  until: now,
+                  running: false,
+                ),
+              ],
+              pins: true,
+              bag: true,
+            ),
           ),
         ],
         outgoing: const [Pending(id: 'o', name: 'Minh', at: 'A')],
@@ -108,9 +122,9 @@ void main() {
     expect(find.text('Lời mời đến'), findsOneWidget);
     expect(find.text('muốn làm bạn với bạn'), findsOneWidget);
     expect(find.text('Bạn bè (3)'), findsOneWidget);
-    expect(find.text('không trong chuyến đi'), findsOneWidget);
+    expect(find.text('Dũng · 🧳 1 chuyến đi · 🖼️ · 🎒'), findsOneWidget);
     expect(find.text('thấy 3 giờ trước'), findsOneWidget);
-    expect(find.text('chưa thấy hôm nay'), findsOneWidget);
+    expect(find.text('🎒 Túi'), findsOneWidget); // only Dũng gives the bag
     expect(find.text('Đang chờ'), findsOneWidget);
     when(() => repo.answer(any(), accept: any(named: 'accept')))
         .thenAnswer((_) async {});
@@ -136,4 +150,23 @@ void main() {
     'fallback for DateRange mocks',
     () => registerFallbackValue(const DateRange(from: '', to: '')),
   );
+
+  testWidgets('Chia sẻ: what one friend sees of you, one switch at a time', (
+    t,
+  ) async {
+    await pump(
+      t,
+      const Relations(
+        friends: [Friend(id: 'b', name: 'Bình', since: 'S')],
+      ),
+    );
+    when(() => repo.setSetup(any(), any()))
+        .thenAnswer((_) async => FriendSetup.none);
+    await t.tap(find.text('Chia sẻ'));
+    await t.pumpAndSettle();
+    expect(find.text('Chia sẻ với Bình'), findsOneWidget);
+    await t.tap(find.text('Túi đồ'));
+    await t.pumpAndSettle();
+    verify(() => repo.setSetup('b', {'bag': true})).called(1);
+  });
 }

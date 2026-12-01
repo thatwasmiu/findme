@@ -289,6 +289,10 @@ class TrackerController extends Notifier<TrackerState> {
                 for (final l in op['links'] as List<dynamic>) l as String,
               ],
               at: at,
+              friends: [
+                for (final f in (op['friends'] as List<dynamic>?) ?? const [])
+                  f as String,
+              ],
             );
             if (state.tripId == _pendingId) {
               await _store.setTripId(t.id);
@@ -330,10 +334,16 @@ class TrackerController extends Notifier<TrackerState> {
     final at = _now();
     final name = autoName(at);
     final links = await _store.lastLinks();
+    final friends = await _store.lastFriends();
     String id;
     DateTime? until;
     try {
-      final t = await _trips.start(p, name: name, links: links);
+      final t = await _trips.start(
+        p,
+        name: name,
+        links: links,
+        friends: friends,
+      );
       id = t.id;
       until = t.until;
     } on TripError {
@@ -348,6 +358,7 @@ class TrackerController extends Notifier<TrackerState> {
           'at': at.millisecondsSinceEpoch,
           'name': name,
           'links': links,
+          'friends': friends,
         },
       ]);
     }

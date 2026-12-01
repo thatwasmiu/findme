@@ -47,6 +47,10 @@ abstract interface class TrackerStore {
   Future<List<String>> lastLinks();
   Future<void> setLastLinks(List<String> ids);
 
+  /// The friends the last trip went to: the tile and the widget reuse them. A phone setting: [forget] keeps it.
+  Future<List<String>> lastFriends();
+  Future<void> setLastFriends(List<String> ids);
+
   /// When the running trip stops by itself; null = no end (an open trip, or no trip). Read natively by the tile
   /// (`flutter.findme.tripUntil`, epoch ms).
   Future<DateTime?> tripUntil();
@@ -81,6 +85,7 @@ class SecureTrackerStore implements TrackerStore {
   static const _tripIdKey = 'findme.tripId';
   static const _startedKey = 'findme.tripStartedTracking';
   static const _linksKey = 'findme.lastLinks';
+  static const _friendsKey = 'findme.lastFriends';
   static const _untilKey = 'findme.tripUntil';
   static const _presetKey = 'findme.tripPreset';
   static const _pendingKey = 'findme.tripPending';
@@ -157,6 +162,19 @@ class SecureTrackerStore implements TrackerStore {
   @override
   Future<void> setTripStartedTracking({required bool on}) async {
     await (await SharedPreferences.getInstance()).setBool(_startedKey, on);
+  }
+
+  @override
+  Future<List<String>> lastFriends() async =>
+      (await SharedPreferences.getInstance()).getStringList(_friendsKey) ??
+      const [];
+
+  @override
+  Future<void> setLastFriends(List<String> ids) async {
+    await (await SharedPreferences.getInstance()).setStringList(
+      _friendsKey,
+      ids,
+    );
   }
 
   @override

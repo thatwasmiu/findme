@@ -1,4 +1,5 @@
 import 'package:findme/core/theme/app_theme.dart';
+import 'package:findme/features/friends/domain/friend_models.dart';
 import 'package:findme/features/shares/domain/share.dart';
 import 'package:findme/features/tracker/presentation/tracker_controller.dart';
 import 'package:findme/features/trail/domain/date_range.dart';
@@ -44,6 +45,7 @@ void main() {
   late MockShares shares;
   late MemoryTrackerStore store;
   late FakeTracker tracker;
+  late MockFriends friends;
 
   setUpAll(() => registerFallbackValue(DateTime.utc(2026)));
 
@@ -58,6 +60,12 @@ void main() {
     tracker = FakeTracker(TrackerState(tripId: tripId));
     when(trips.list).thenAnswer((_) async => list);
     when(shares.list).thenAnswer((_) async => [link]);
+    friends = MockFriends();
+    when(friends.relations).thenAnswer(
+      (_) async => const Relations(
+        friends: [Friend(id: 'b', name: 'Bơ', since: 'S')],
+      ),
+    );
     tallView(t);
     await t.pumpWidget(
       ProviderScope(
@@ -66,6 +74,7 @@ void main() {
             auth: fakeAuth(),
             trips: trips,
             shares: shares,
+            friends: friends,
             trackerStore: store,
             fakeTracker: false,
           ),
@@ -120,12 +129,21 @@ void main() {
       'the links are kept for the next trip', (t) async {
     await pump(t, []);
     when(
-      () => trips.fromHistory(any(), any(), any(), links: any(named: 'links')),
+      () => trips.fromHistory(
+        any(),
+        any(),
+        any(),
+        links: any(named: 'links'),
+        friends: any(named: 'friends'),
+      ),
     ).thenAnswer((_) async => done);
     await t.enterText(find.byKey(const Key('tripName')), 'Chợ sáng');
     await t.tap(find.text('🔗 Mẹ'));
     await t.pumpAndSettle();
     expect(store.links, [link.id]);
+    await t.tap(find.text('👥 Bơ'));
+    await t.pumpAndSettle();
+    expect(store.friendIds, ['b']);
     await t.tap(find.text('Tạo từ hành trình đang xem'));
     await t.pumpAndSettle();
     verify(
@@ -134,6 +152,7 @@ void main() {
         DateTime.parse(range.from),
         now, // the range reaches past now: cut at now
         links: [link.id],
+        friends: ['b'],
       ),
     ).called(1);
   });

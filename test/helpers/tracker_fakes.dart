@@ -54,6 +54,7 @@ class MemoryTrackerStore implements TrackerStore {
   String? tripIdSaved;
   bool startedTracking = false;
   List<String> links = const [];
+  List<String> friendIds = const [];
   DateTime? until;
   TripPreset preset = TripPreset.h1;
   String? pending;
@@ -69,6 +70,12 @@ class MemoryTrackerStore implements TrackerStore {
   @override
   Future<void> setTripStartedTracking({required bool on}) async =>
       startedTracking = on;
+
+  @override
+  Future<List<String>> lastFriends() async => friendIds;
+
+  @override
+  Future<void> setLastFriends(List<String> ids) async => friendIds = ids;
 
   @override
   Future<List<String>> lastLinks() async => links;

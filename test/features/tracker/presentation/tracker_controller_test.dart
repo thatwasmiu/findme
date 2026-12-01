@@ -768,6 +768,7 @@ void main() {
           name: any(named: 'name'),
           links: any(named: 'links'),
           at: any(named: 'at'),
+          friends: any(named: 'friends'),
         ),
       ).thenAnswer((_) async {
         if (!online) throw const NetworkError();
@@ -880,6 +881,7 @@ void main() {
             name: any(named: 'name'),
             links: any(named: 'links'),
             at: any(named: 'at'),
+            friends: any(named: 'friends'),
           ),
         ).thenThrow(const NetworkError());
         await ctl().resume();
@@ -908,6 +910,7 @@ void main() {
           name: any(named: 'name'),
           links: any(named: 'links'),
           at: any(named: 'at'),
+          friends: any(named: 'friends'),
         ),
       ).thenAnswer((i) async {
         if (!online) throw const NetworkError();
@@ -937,6 +940,7 @@ void main() {
           name: any(named: 'name'),
           links: any(named: 'links'),
           at: any(named: 'at', that: isNotNull),
+          friends: any(named: 'friends'),
         ),
       ]);
       expect(store.pending, isNull);
@@ -952,6 +956,7 @@ void main() {
             name: any(named: 'name'),
             links: any(named: 'links'),
             at: any(named: 'at'),
+            friends: any(named: 'friends'),
           ),
         ).thenThrow(const NetworkError());
         await ctl().resume();
@@ -962,6 +967,7 @@ void main() {
             name: any(named: 'name'),
             links: any(named: 'links'),
             at: any(named: 'at'),
+            friends: any(named: 'friends'),
           ),
         ).thenThrow(const TripError('running'));
         await ctl().syncTrip();
@@ -979,6 +985,21 @@ void main() {
       await emit(1);
       expect(store.pending, isNull);
       verify(() => ingest.send('tok', any(), any())).called(greaterThan(0));
+    });
+
+    test('step 3: a started trip goes to the remembered friends too', () async {
+      store.friendIds = ['b'];
+      await ctl().resume();
+      await ctl().startTrip(TripPreset.h1);
+      verify(
+        () => trips.start(
+          TripPreset.h1,
+          name: any(named: 'name'),
+          links: any(named: 'links'),
+          at: any(named: 'at'),
+          friends: ['b'],
+        ),
+      ).called(1);
     });
 
     test('long-press while open: picker counter goes up', () async {

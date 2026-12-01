@@ -26,6 +26,12 @@ class FriendsRepository {
   Future<Me> me() async =>
       Me.fromJson(await _send('GET', '/me') as Map<String, dynamic>);
 
+  /// What one friend sees of you; only the given fields (`live`, `trips`, `pins`, `bag`).
+  Future<FriendSetup> setSetup(String id, Map<String, Object> edit) async =>
+      FriendSetup.fromJson(
+        await _send('PUT', '/friends/${Uri.encodeComponent(id)}/setup', edit),
+      );
+
   /// Deletes your whole account for good (App Store 5.1.1(v)); FriendError('owner') for the original account.
   Future<void> deleteMe() => _send('DELETE', '/me');
 

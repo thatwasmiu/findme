@@ -107,4 +107,17 @@ void main() {
       throwsA(isA<FriendError>().having((e) => e.code, 'code', 'not found')),
     );
   });
+
+  test('setSetup: PUT /friends/{id}/setup with only the given fields; the setup back', () async {
+    adapter = FakeAdapter(
+      (_) => (
+        status: 200,
+        body: {'live': false, 'trips': <String>[], 'pins': false, 'bag': false},
+      ),
+    );
+    final s = await repo().setSetup('b c', {'live': false});
+    expect(s.live, isFalse);
+    expect(adapter.calls.last, 'PUT https://api.test/friends/b%20c/setup');
+    expect(sentBody(adapter.requests.last), {'live': false});
+  });
 }

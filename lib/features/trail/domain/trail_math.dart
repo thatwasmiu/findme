@@ -165,29 +165,16 @@ String friendAsk(String id, FriendTrail? d, String todayIso) {
   return '$id~${tailFrom(Track(points: d.points), todayIso)}~${d.last?.ts ?? ''}';
 }
 
-/// Fold a friend's answer into what we hold (the web's `friendMerge`). Prints from before today ([todayStart], epoch
-/// ms) are dropped: friends only share today; so are prints from before their trip started (`visibleFrom`).
-/// `trip: false`: their trip ended, nothing at all.
+/// Fold a friend's answer into what we hold (the web's `friendMerge`): what we have before `from` stays, the answer
+/// replaces the rest, and its `last` wins (null = no running trip given). The server sends only what the friend gives
+/// you (travel-heatmap step 3), so nothing is cut here; [todayStart] (epoch ms) is `from` when the answer has none.
 FriendTrail friendMerge(FriendTrail? prev, FriendPart got, int todayStart) {
   if (got.unchanged && prev != null) return prev;
-  if (got.trip == false) return (points: const [], last: null);
-  final vf = got.visibleFrom == null
-      ? 0
-      : DateTime.parse(got.visibleFrom!).millisecondsSinceEpoch;
-  final floor = vf > todayStart ? vf : todayStart;
-  final last = prev?.last;
-  final base = Track(
-    points: [...?prev?.points.where((p) => p.t * 1000 >= floor)],
-    last:
-        last != null && DateTime.parse(last.ts).millisecondsSinceEpoch >= floor
-        ? last
-        : null,
-  );
   final m = mergeTail(
-    base,
+    Track(points: [...?prev?.points], last: prev?.last),
     Track(points: got.points, last: got.last),
     got.from ??
         isoMs(DateTime.fromMillisecondsSinceEpoch(todayStart, isUtc: true)),
   );
-  return (points: m.points, last: m.last);
+  return (points: m.points, last: got.last);
 }

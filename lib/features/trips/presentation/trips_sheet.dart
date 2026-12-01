@@ -4,6 +4,8 @@ import 'package:findme/core/errors/app_errors.dart';
 import 'package:findme/core/time/format.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/pill.dart';
+import 'package:findme/features/friends/data/friends_repository.dart';
+import 'package:findme/features/friends/domain/friend_models.dart';
 import 'package:findme/features/shares/data/shares_repository.dart';
 import 'package:findme/features/shares/domain/share.dart';
 import 'package:findme/features/tracker/data/tracker_store.dart';
@@ -21,6 +23,7 @@ const _why = {
   'name': 'Tên chuyến đi cần từ 1 đến 60 ký tự.',
   'window': 'Khoảng thời gian chưa hợp lệ (không ở tương lai, tối đa 31 ngày).',
   'links': 'Có chuyến đi không còn nữa, chọn lại nhé.',
+  'friends': 'Có người không còn là bạn bè, chọn lại nhé.',
 };
 
 /// 🧳 Chuyến đi (the web's TripsPanel.tsx): your trips; end, rename, delete; make one from the range on the map.
@@ -51,6 +54,8 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
   List<TripView> _trips = [];
   List<Share> _links = [];
   List<String> _picked = [];
+  List<Friend> _friends = [];
+  List<String> _pickedFriends = [];
   String _err = '';
   bool _busy = false;
 
@@ -75,11 +80,17 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
       final trips = await _repo.list();
       final links = await ref.read(sharesRepositoryProvider).list();
       final picked = await _store.lastLinks();
+      final rel = await ref.read(friendsRepositoryProvider).relations();
+      final pickedFriends = await _store.lastFriends();
       if (!mounted) return;
       setState(() {
         _trips = trips;
         _links = links.where((s) => !s.expiredAt(_now())).toList();
         _picked = picked.where((id) => _links.any((s) => s.id == id)).toList();
+        _friends = rel.friends;
+        _pickedFriends = pickedFriends
+            .where((id) => _friends.any((f) => f.id == id))
+            .toList();
       });
     } on Object catch (e) {
       if (mounted) setState(() => _err = _message(e));
@@ -103,6 +114,14 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  Future<void> _toggleFriend(String id) async {
+    final next = _pickedFriends.contains(id)
+        ? _pickedFriends.where((x) => x != id).toList()
+        : [..._pickedFriends, id];
+    setState(() => _pickedFriends = next);
+    await _store.setLastFriends(next);
   }
 
   Future<void> _toggleLink(String id) async {
@@ -179,6 +198,7 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
       DateTime.parse(widget.range.from),
       to.isAfter(now) ? now : to,
       links: _picked,
+      friends: _pickedFriends,
     );
     _name.text = autoName(_now());
   });
@@ -274,6 +294,20 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
               value: _picked.contains(s.id),
               onChanged: (_) => unawaited(_toggleLink(s.id)),
               title: Text('🔗 ${s.label}'),
+            ),
+        ],
+        if (_friends.isNotEmpty) ...[
+          const Text(
+            'Bạn được xem chuyến đi này',
+            style: TextStyle(fontWeight: FontWeight.w700),
+          ),
+          for (final f in _friends)
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              value: _pickedFriends.contains(f.id),
+              onChanged: (_) => unawaited(_toggleFriend(f.id)),
+              title: Text('👥 ${f.name}'),
             ),
         ],
         const SizedBox(height: 8),

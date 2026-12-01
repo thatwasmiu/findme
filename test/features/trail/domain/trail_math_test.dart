@@ -201,7 +201,7 @@ void main() {
     });
 
     test('friendMerge: unchanged keeps what we have; new prints go after '
-        '`from`; yesterday is dropped', () {
+        '`from`; prints from before today stay (a given trip)', () {
       final FriendTrail had = (
         points: [TrackPoint(1, 1, s0 - 60), p(10), p(20)],
         last: last(20),
@@ -224,29 +224,24 @@ void main() {
         ),
         ms,
       );
-      expect(m.points, [p(10), p(25)]);
+      expect(m.points, [TrackPoint(1, 1, s0 - 60), p(10), p(25)]);
       expect(m.last, last(25));
     });
 
-    test('friendMerge: trip over clears all; prints and last from before '
-        'visibleFrom are dropped', () {
+    test('friendMerge: a full answer replaces what we hold, its last too '
+        '(null = no running trip given)', () {
       final FriendTrail had = (points: [p(10), p(20)], last: last(20));
-      final ms = t0.millisecondsSinceEpoch;
-      final gone = friendMerge(had, const FriendPart(id: 'f', trip: false), ms);
-      expect(gone.points, isEmpty);
-      expect(gone.last, isNull);
-      // a new trip started at minute 30: the morning's prints and spot go
+      final y = TrackPoint(1, 1, s0 - 3600);
       final m = friendMerge(
         had,
         FriendPart(
           id: 'f',
-          visibleFrom: isoMs(t0.add(const Duration(minutes: 30))),
-          from: isoMs(t0.add(const Duration(minutes: 30))),
-          points: [p(35)],
+          from: isoMs(t0.subtract(const Duration(hours: 2))),
+          points: [y],
         ),
-        ms,
+        t0.millisecondsSinceEpoch,
       );
-      expect(m.points, [p(35)]);
+      expect(m.points, [y]);
       expect(m.last, isNull);
     });
   });

@@ -1,3 +1,4 @@
+import 'package:findme/features/trips/domain/trip.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'friend_models.freezed.dart';
@@ -5,6 +6,75 @@ part 'friend_models.g.dart';
 
 Object? _historyDays(Map<dynamic, dynamic> json, String _) =>
     (json['limits'] as Map<String, dynamic>?)?['historyDays'];
+
+/// What one person lets one friend see (travel-heatmap step 3). Absent = live on, everything else off.
+class FriendSetup {
+  const FriendSetup({
+    required this.live,
+    required this.trips,
+    required this.pins,
+    required this.bag,
+  });
+
+  factory FriendSetup.fromJson(Object? j) {
+    final m = j is Map ? j : const <String, Object?>{};
+    return FriendSetup(
+      live: m['live'] != false,
+      trips: [
+        for (final t in (m['trips'] as List<dynamic>?) ?? const []) t as String,
+      ],
+      pins: m['pins'] == true,
+      bag: m['bag'] == true,
+    );
+  }
+
+  static const none = FriendSetup(
+    live: true,
+    trips: [],
+    pins: false,
+    bag: false,
+  );
+
+  final bool live;
+  final List<String> trips;
+  final bool pins;
+  final bool bag;
+}
+
+/// A friend's setup for you, with their trips' names.
+class FriendGives {
+  const FriendGives({
+    required this.live,
+    required this.trips,
+    required this.pins,
+    required this.bag,
+  });
+
+  factory FriendGives.fromJson(Object? j) {
+    final m = j is Map ? j : const <String, Object?>{};
+    return FriendGives(
+      live: m['live'] != false,
+      trips: [
+        for (final t in (m['trips'] as List<dynamic>?) ?? const [])
+          TripView.fromJson(Map<String, dynamic>.from(t as Map)),
+      ],
+      pins: m['pins'] == true,
+      bag: m['bag'] == true,
+    );
+  }
+
+  static const none = FriendGives(
+    live: true,
+    trips: [],
+    pins: false,
+    bag: false,
+  );
+
+  final bool live;
+  final List<TripView> trips;
+  final bool pins;
+  final bool bag;
+}
 
 @freezed
 abstract class Me with _$Me {
@@ -33,8 +103,15 @@ abstract class Friend with _$Friend {
     String? lastTs,
     String? avatar,
 
-    /// Only for a trip-mode friend: false = not on a trip, nothing to see.
-    bool? trip,
+    /// What this friend lets you see (their trips with names).
+    @JsonKey(fromJson: FriendGives.fromJson, includeToJson: false)
+    @Default(FriendGives.none)
+    FriendGives gives,
+
+    /// What you let this friend see.
+    @JsonKey(fromJson: FriendSetup.fromJson, includeToJson: false)
+    @Default(FriendSetup.none)
+    FriendSetup mine,
   }) = _Friend;
   factory Friend.fromJson(Map<String, dynamic> json) => _$FriendFromJson(json);
 }
