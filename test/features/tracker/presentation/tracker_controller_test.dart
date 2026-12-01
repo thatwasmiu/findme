@@ -429,7 +429,9 @@ void main() {
     expect(wake.starts, 1);
     await ctl().turnOff();
     expect(wake.stops, 1);
-    store.on = true;
+    store
+      ..on = true
+      ..recordSaved = true; // left recording
     await ctl().resume();
     expect(wake.starts, 2); // iOS wants it restarted after a relaunch
     await ctl().forget();
@@ -617,6 +619,112 @@ void main() {
       expect(link.sent.last.payload, '');
     });
 
+    TripView made4(String id, DateTime? until) =>
+        TripView(id: id, name: 'x', from: now, until: until, running: true);
+    void trips4() => when(
+      () => trips.start(
+        any(),
+        name: any(named: 'name'),
+        links: any(named: 'links'),
+        at: any(named: 'at'),
+        friends: any(named: 'friends'),
+      ),
+    ).thenAnswer((_) async => made4('t1', now.add(const Duration(hours: 1))));
+
+    test(
+      'step 4: live only: positions go live, nothing is queued or uploaded',
+      () async {
+        await ctl().resume();
+        await ctl().setLive(on: true);
+        await settle();
+        expect(link.connects, hasLength(1));
+        await emit(1);
+        expect(link.sent.map((s) => s.topic), ['live/sub-1']);
+        expect(st().queued, 0);
+        verifyNever(() => ingest.send(any(), any(), any()));
+        expect(st().on, isTrue);
+        expect(st().live, isTrue);
+        expect(st().record, isFalse);
+      },
+    );
+
+    test(
+      'step 4: record only: uploads, the live sender never connects',
+      () async {
+        await ctl().resume();
+        await ctl().setRecord(on: true);
+        await emit(1);
+        expect(link.connects, isEmpty);
+        verify(() => ingest.send('tok', any(), any())).called(1);
+      },
+    );
+
+    test('step 4: live off during a trip: the marker clears, the trip keeps uploading', () async {
+      registerFallbackValue(TripPreset.h1);
+      trips4();
+      await ctl().resume();
+      await ctl().setLive(on: true);
+      await ctl().startTrip(TripPreset.open);
+      await ctl().setLive(on: false);
+      await settle();
+      await ctl().idle();
+      expect(link.sent.last.payload, '');
+      await emit(1);
+      verify(() => ingest.send('tok', any(), any())).called(greaterThan(0));
+      expect(gps.listening, isTrue);
+    });
+
+    test('step 4: a trip ends while live is on and record off: GPS keeps running, uploads stop', () async {
+      registerFallbackValue(TripPreset.h1);
+      trips4();
+      await ctl().resume();
+      await ctl().setLive(on: true);
+      await ctl().startTrip(TripPreset.m15);
+      now = now.add(
+        const Duration(minutes: 70),
+      ); // trips4 ends the trip after an hour
+      await emit(1); // past the end: the trip ends
+      clearInteractions(ingest);
+      await emit(1);
+      expect(gps.listening, isTrue);
+      expect(st().onTrip, isFalse);
+      expect(st().queued, 0);
+      verifyNever(() => ingest.send(any(), any(), any()));
+    });
+
+    test('step 4: the switches come back as saved after a restart', () async {
+      store
+        ..on = true
+        ..liveSaved = true
+        ..recordSaved = false;
+      await ctl().resume();
+      await settle();
+      expect(st().live, isTrue);
+      expect(st().record, isFalse);
+      expect(link.connects, hasLength(1));
+    });
+
+    test(
+      'step 4: a phone tracking from before the switches: both on',
+      () async {
+        store.on =
+            true; // findme.enabled from the old app, no live/record saved yet
+        await ctl().resume();
+        expect(st().live, isTrue);
+        expect(st().record, isTrue);
+      },
+    );
+
+    test('step 4: the tile toggle with live on and no trip starts a trip, live untouched', () async {
+      registerFallbackValue(TripPreset.h1);
+      trips4();
+      await ctl().resume();
+      await ctl().setLive(on: true);
+      await ctl().toggleTrip();
+      expect(st().onTrip, isTrue);
+      expect(st().live, isTrue);
+    });
+
     test('a broker that is down never holds up /ingest', () async {
       link.accept = false;
       await ctl().turnOn();
@@ -691,7 +799,6 @@ void main() {
       expect(st().on, isTrue);
       expect(st().onTrip, isTrue);
       expect(store.tripIdSaved, 't1');
-      expect(store.startedTracking, isTrue);
       expect(st().tripUntil, end);
       expect(trip.synced.last, end);
       expect(store.preset, TripPreset.h1);
@@ -715,7 +822,6 @@ void main() {
       await ctl().resume();
       await ctl().turnOn();
       await ctl().startTrip(TripPreset.h1);
-      expect(store.startedTracking, isFalse);
       now = now.add(const Duration(hours: 2));
       await emit(1);
       expect(st().onTrip, isFalse);

@@ -39,9 +39,11 @@ abstract interface class TrackerStore {
   Future<String?> tripId();
   Future<void> setTripId(String? id);
 
-  /// The trip turned recording on (it was off before): the trip's end turns it off again.
-  Future<bool> tripStartedTracking();
-  Future<void> setTripStartedTracking({required bool on});
+  /// "Vị trí trực tiếp" and "Ghi hành trình" (step 4); null = never set (an app from before the switches).
+  Future<bool?> live();
+  Future<void> setLive({required bool on});
+  Future<bool?> record();
+  Future<void> setRecord({required bool on});
 
   /// The links the last trip went onto: the tile and the widget reuse them. A phone setting: [forget] keeps it.
   Future<List<String>> lastLinks();
@@ -83,7 +85,8 @@ class SecureTrackerStore implements TrackerStore {
   static const _ownerKey = 'findme.trackerOwner';
   static const _indicatorKey = 'findme.trackerIndicator';
   static const _tripIdKey = 'findme.tripId';
-  static const _startedKey = 'findme.tripStartedTracking';
+  static const _liveKey = 'findme.live';
+  static const _recordKey = 'findme.record';
   static const _linksKey = 'findme.lastLinks';
   static const _friendsKey = 'findme.lastFriends';
   static const _untilKey = 'findme.tripUntil';
@@ -138,7 +141,8 @@ class SecureTrackerStore implements TrackerStore {
     await p.remove(_onKey);
     await p.remove(_ownerKey);
     await p.remove(_tripIdKey);
-    await p.remove(_startedKey);
+    await p.remove(_liveKey);
+    await p.remove(_recordKey);
     await p.remove(_untilKey);
     await p.remove(_pendingKey);
   }
@@ -156,12 +160,21 @@ class SecureTrackerStore implements TrackerStore {
   Future<void> setTripId(String? id) => _put(_tripIdKey, id);
 
   @override
-  Future<bool> tripStartedTracking() async =>
-      (await SharedPreferences.getInstance()).getBool(_startedKey) ?? false;
+  Future<bool?> live() async =>
+      (await SharedPreferences.getInstance()).getBool(_liveKey);
 
   @override
-  Future<void> setTripStartedTracking({required bool on}) async {
-    await (await SharedPreferences.getInstance()).setBool(_startedKey, on);
+  Future<void> setLive({required bool on}) async {
+    await (await SharedPreferences.getInstance()).setBool(_liveKey, on);
+  }
+
+  @override
+  Future<bool?> record() async =>
+      (await SharedPreferences.getInstance()).getBool(_recordKey);
+
+  @override
+  Future<void> setRecord({required bool on}) async {
+    await (await SharedPreferences.getInstance()).setBool(_recordKey, on);
   }
 
   @override

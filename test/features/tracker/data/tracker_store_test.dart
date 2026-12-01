@@ -83,20 +83,23 @@ void main() {
     'trip fields round-trip under native keys; forget keeps the preset',
     () async {
       expect(await s.tripId(), isNull);
-      expect(await s.tripStartedTracking(), isFalse);
+      expect(await s.live(), isNull);
+      expect(await s.record(), isNull);
       expect(await s.lastLinks(), isEmpty);
       expect(await s.tripUntil(), isNull);
       expect(await s.lastPreset(), TripPreset.h1);
       expect(await s.tripPending(), isNull);
       final at = DateTime.utc(2026, 11, 13, 11);
       await s.setTripId('t1');
-      await s.setTripStartedTracking(on: true);
+      await s.setLive(on: true);
+      await s.setRecord(on: false);
       await s.setLastLinks(['l1']);
       await s.setTripUntil(at);
       await s.setLastPreset(TripPreset.m15);
       await s.setTripPending('end');
       expect(await s.tripId(), 't1');
-      expect(await s.tripStartedTracking(), isTrue);
+      expect(await s.live(), isTrue);
+      expect(await s.record(), isFalse);
       expect(await s.tripUntil(), at);
       expect(await s.tripPending(), 'end');
       final p = await SharedPreferences.getInstance();
@@ -104,7 +107,7 @@ void main() {
       expect(p.getString('findme.tripId'), 't1');
       await s.forget();
       expect(await s.tripId(), isNull);
-      expect(await s.tripStartedTracking(), isFalse);
+      expect(await s.live(), isNull); // forget clears the switches
       expect(await s.lastLinks(), ['l1']); // a phone setting, like the preset
       expect(await s.tripUntil(), isNull);
       expect(await s.tripPending(), isNull);

@@ -52,7 +52,8 @@ class MemoryTrackerStore implements TrackerStore {
   }
 
   String? tripIdSaved;
-  bool startedTracking = false;
+  bool? liveSaved;
+  bool? recordSaved;
   List<String> links = const [];
   List<String> friendIds = const [];
   DateTime? until;
@@ -65,11 +66,16 @@ class MemoryTrackerStore implements TrackerStore {
   Future<void> setTripId(String? id) async => tripIdSaved = id;
 
   @override
-  Future<bool> tripStartedTracking() async => startedTracking;
+  Future<bool?> live() async => liveSaved;
 
   @override
-  Future<void> setTripStartedTracking({required bool on}) async =>
-      startedTracking = on;
+  Future<void> setLive({required bool on}) async => liveSaved = on;
+
+  @override
+  Future<bool?> record() async => recordSaved;
+
+  @override
+  Future<void> setRecord({required bool on}) async => recordSaved = on;
 
   @override
   Future<List<String>> lastFriends() async => friendIds;
@@ -106,7 +112,8 @@ class MemoryTrackerStore implements TrackerStore {
     owned = null;
     on = false;
     tripIdSaved = null;
-    startedTracking = false;
+    liveSaved = null;
+    recordSaved = null;
     until = null;
     pending = null;
   }

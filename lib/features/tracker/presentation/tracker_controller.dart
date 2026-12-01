@@ -41,6 +41,8 @@ class TrackerState {
     this.sending = false,
     this.indicator = false,
     this.tripId,
+    this.live = false,
+    this.record = false,
     this.tripUntil,
     this.picker = 0,
   });
@@ -54,10 +56,16 @@ class TrackerState {
   /// Counts the tile's long-presses while the app runs: each one opens the preset picker.
   final int picker;
 
+  /// "Vị trí trực tiếp": friends you chose see where you are now (MQTT). Independent of [record] and trips.
+  final bool live;
+
+  /// "Ghi hành trình": the trail is uploaded and kept for you.
+  final bool record;
+
   /// A trip runs (recording may also be on without one).
   bool get onTrip => tripId != null;
 
-  /// Recording right now.
+  /// GPS is running: for [live], [record] or a trip.
   final bool on;
   final TrackerProblem problem;
 
@@ -81,10 +89,14 @@ class TrackerState {
     bool? sending,
     bool? indicator,
     Object? tripId = _keep,
+    bool? live,
+    bool? record,
     Object? tripUntil = _keep,
     int? picker,
   }) => TrackerState(
     tripId: identical(tripId, _keep) ? this.tripId : tripId as String?,
+    live: live ?? this.live,
+    record: record ?? this.record,
     tripUntil: identical(tripUntil, _keep)
         ? this.tripUntil
         : tripUntil as DateTime?,
@@ -132,6 +144,7 @@ class TrackerController extends Notifier<TrackerState> {
   /// Kept, not read each time: [_stop] also runs from onDispose, where ref can no longer be used.
   late TrailWidget _widget;
   LiveSender? _live;
+  bool _liveOn = false; // the live sender is running
 
   @override
   TrackerState build() {
@@ -181,16 +194,25 @@ class TrackerController extends Notifier<TrackerState> {
   Future<void> resume() async {
     unawaited(_widget.refresh());
     await _refresh();
+    final enabled = await _store
+        .enabled(); // an app from before the switches: "on" meant both
+    final indicator = await _store.indicator();
+    final tripId = await _store.tripId();
+    final tripUntil = await _store.tripUntil();
+    final live = await _store.live() ?? enabled;
+    final record = await _store.record() ?? enabled;
     state = state.copyWith(
-      indicator: await _store.indicator(),
-      tripId: await _store.tripId(),
-      tripUntil: await _store.tripUntil(),
+      indicator: indicator,
+      tripId: tripId,
+      tripUntil: tripUntil,
+      live: live,
+      record: record,
     );
-    if (await _store.enabled() && !await _expired()) {
+    if (_wanted && !await _expired()) {
       if (await _gps.access() != LocationAccess.always) {
         state = state.copyWith(on: false, problem: TrackerProblem.needAlways);
       } else {
-        await _start();
+        await _apply();
         await _trip.sync(state.tripUntil); // alarms do not survive a reboot
       }
     }
@@ -198,7 +220,7 @@ class TrackerController extends Notifier<TrackerState> {
   }
 
   // ---- Trips (travel-heatmap trips-and-sharing step 2). Only the phone starts a trip; it may end here, on the web
-  // or on its own timer. A trip that turned recording on turns it off again when it ends.
+  // or on its own timer. While it runs its fixes are uploaded; at its end GPS goes on only for live or record.
 
   /// Asks the server for the running trip (app open, back to the app): one ended elsewhere ends here too. Offline
   /// or signed out: keeps what it has.
@@ -221,16 +243,14 @@ class TrackerController extends Notifier<TrackerState> {
     await _trip.sync(at);
   }
 
-  /// The trip is over (its end passed, or the server says so): recording stops if the trip started it.
+  /// The trip is over (its end passed, or the server says so): GPS and uploads go on only for live or record.
   Future<void> _tripEnded() async {
-    final started = await _store.tripStartedTracking();
     await _clearTrip();
-    if (started && state.on) await turnOff();
+    await _apply();
   }
 
   Future<void> _clearTrip() async {
     await _store.setTripId(null);
-    await _store.setTripStartedTracking(on: false);
     state = state.copyWith(tripId: null);
     await _setUntil(null);
   }
@@ -397,11 +417,12 @@ class TrackerController extends Notifier<TrackerState> {
       ]);
     }
     await _store.setTripId(id);
-    await _store.setTripStartedTracking(on: !state.on);
     state = state.copyWith(tripId: id);
     await _store.setTripUntil(until);
     state = state.copyWith(tripUntil: until);
-    if (!state.on) await turnOn();
+    await _own();
+    await _apply();
+    await _upload(); // fetches the ingest token now, not at the first fix
     await _trip.sync(
       state.tripUntil,
     ); // after turnOn: the tile and widget read "recording" from the prefs
@@ -443,25 +464,40 @@ class TrackerController extends Notifier<TrackerState> {
     state.onTrip ? await endTrip() : await startTrip(await _store.lastPreset());
   }
 
-  /// The user turned the switch on (after the disclosure screen).
-  Future<void> turnOn() async {
-    if (await _gps.request() != LocationAccess.always) {
-      state = state.copyWith(on: false, problem: TrackerProblem.needAlways);
-      return;
-    }
-    await _store.setEnabled(on: true);
-    // Whose points these are, even before a token is pasted: another account signing in ends them (AuthController).
+  /// GPS is wanted: for live, record or a running trip.
+  bool get _wanted => state.live || state.record || state.onTrip;
+
+  /// Whose points these are, even before a token is pasted: another account signing in ends them (AuthController).
+  Future<void> _own() async {
     final access = await ref.read(authRepositoryProvider).getAccessToken();
     final sub = subOf(access ?? '');
     if (sub != null) await _store.setOwner(sub);
     if (state.problem == TrackerProblem.noAccount) {
       state = state.copyWith(problem: TrackerProblem.none);
     }
-    await _start();
-    await _upload(); // fetches the ingest token now, not at the first fix
   }
 
-  Future<void> turnOff() async {
+  /// What runs follows what is on: GPS for live, record or a trip; the live sender only for live. (Fixes go to the
+  /// /ingest queue only for record or a trip: see [_onFix].)
+  Future<void> _apply() async {
+    if (state.live && !_liveOn) {
+      _liveOn = true;
+      _live?.start();
+    } else if (!state.live && _liveOn) {
+      _liveOn = false;
+      unawaited(_live?.stop()); // clears the live position
+    }
+    // Saved with every change: `enabled` with no switches saved means a phone from before them (resume).
+    await _store.setLive(on: state.live);
+    await _store.setRecord(on: state.record);
+    if (_wanted) {
+      await _store.setEnabled(
+        on: true,
+      ); // the tile and the widget read it as "GPS running"
+      if (_fixes == null) await _start();
+      return;
+    }
+    if (_fixes == null && !state.on) return;
     _stop();
     await ref.read(wakeChannelProvider).stop();
     await _store.setEnabled(on: false);
@@ -474,7 +510,37 @@ class TrackerController extends Notifier<TrackerState> {
       tripUntil: null,
     );
     await _trip.sync(null);
-    unawaited(flush()); // recording stopped: the rest goes now
+    unawaited(flush()); // nothing records any more: the rest goes now
+  }
+
+  /// "Vị trí trực tiếp" (after the disclosure screen when turned on).
+  Future<void> setLive({required bool on}) => _set(live: on);
+
+  /// "Ghi hành trình" (after the disclosure screen when turned on).
+  Future<void> setRecord({required bool on}) => _set(record: on);
+
+  Future<void> _set({bool? live, bool? record}) async {
+    if ((live ?? false) || (record ?? false)) {
+      if (await _gps.request() != LocationAccess.always) {
+        state = state.copyWith(problem: TrackerProblem.needAlways);
+        return;
+      }
+      await _own();
+    }
+    state = state.copyWith(live: live, record: record);
+    await _apply();
+    if (record ?? false) {
+      await _upload(); // fetches the ingest token now, not at the first fix
+    }
+  }
+
+  /// Both switches on (the old single switch, kept for its callers).
+  Future<void> turnOn() => _set(live: true, record: true);
+
+  /// Everything off: a running trip ends first, then live and record.
+  Future<void> turnOff() async {
+    if (state.onTrip) await endTrip();
+    await _set(live: false, record: false);
   }
 
   Future<void> sendNow() {
@@ -539,7 +605,6 @@ class TrackerController extends Notifier<TrackerState> {
       },
       onError: (Object _) {}, // no battery info: no flush on charge
     );
-    _live?.start();
     _widget.start();
     await ref.read(wakeChannelProvider).start();
     final token = await _readToken();
@@ -560,7 +625,10 @@ class TrackerController extends Notifier<TrackerState> {
     _tick = null;
     unawaited(_power?.cancel());
     _power = null;
-    unawaited(_live?.stop()); // clears the live position first
+    if (_liveOn) {
+      _liveOn = false;
+      unawaited(_live?.stop()); // clears the live position first
+    }
     _widget.stop();
   }
 
@@ -579,10 +647,20 @@ class TrackerController extends Notifier<TrackerState> {
             minMoveM) {
       _lastMove = _now();
     }
-    try {
-      _live?.onFix(f); // at once, beside the queue: MQTT never holds up /ingest
-    } on Object catch (e) {
-      debugPrint('live fix failed: ${e.runtimeType}');
+    if (state.live) {
+      try {
+        _live?.onFix(
+          f,
+        ); // at once, beside the queue: MQTT never holds up /ingest
+      } on Object catch (e) {
+        debugPrint('live fix failed: ${e.runtimeType}');
+      }
+    }
+    if (!state.record && !state.onTrip) {
+      state = state.copyWith(
+        lastFix: f.at,
+      ); // live only: nothing is kept or uploaded
+      return;
     }
     _work = _work.then((_) async {
       await (await _queue).append(f);
@@ -616,10 +694,10 @@ class TrackerController extends Notifier<TrackerState> {
 
   Future<void> _refresh() async {
     final q = await _queue;
-    state = state.copyWith(
-      queued: await q.count(),
-      rejected: await q.rejectedCount(),
-    );
+    // Awaited first: `state.copyWith(x: await …)` reads `state` before the await and would write back a stale one.
+    final queued = await q.count();
+    final rejected = await q.rejectedCount();
+    state = state.copyWith(queued: queued, rejected: rejected);
   }
 
   void _failed() {
