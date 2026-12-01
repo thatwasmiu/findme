@@ -152,29 +152,32 @@ Track mergeTail(Track prev, Track tail, String from) {
   );
 }
 
-/// What to ask /track for one shown friend: `<id>~<since>~<have>`. Nothing yet, or only yesterday's: the whole day
-/// (empty since). Else only the newest part (like your own trail) and the newest time we hold, so an unchanged friend
-/// costs the server one tiny read.
-String friendAsk(String id, FriendTrail? d, String todayIso) {
-  if (d == null ||
-      d.points.isEmpty ||
-      d.points.first.t * 1000 <
-          DateTime.parse(todayIso).millisecondsSinceEpoch) {
-    return '$id~~';
-  }
+/// What to ask /track for one shown friend: `<id>~<since>~<have>` (the web's `friendAsk`). A full read until we hold
+/// a full answer ([v], the version of what they give); then only the newest part, also for a trip over several days.
+String friendAsk(String id, FriendTrail? d, String? v, String todayIso) {
+  if (d == null || d.points.isEmpty || v == null) return '$id~~';
   return '$id~${tailFrom(Track(points: d.points), todayIso)}~${d.last?.ts ?? ''}';
 }
 
-/// Fold a friend's answer into what we hold (the web's `friendMerge`): what we have before `from` stays, the answer
-/// replaces the rest, and its `last` wins (null = no running trip given). The server sends only what the friend gives
-/// you (travel-heatmap step 3), so nothing is cut here; [todayStart] (epoch ms) is `from` when the answer has none.
-FriendTrail friendMerge(FriendTrail? prev, FriendPart got, int todayStart) {
-  if (got.unchanged && prev != null) return prev;
+/// Fold a friend's answer into what we hold (the web's `friendMerge`). A full answer replaces it all; an incremental
+/// one with the same version goes after `from`; a changed version (a trip taken away or added) drops it all, so the
+/// next ask is full. The answer's `last` wins (null = no running trip given).
+({FriendTrail trail, String? v}) friendMerge(
+  FriendTrail? prev,
+  String? prevV,
+  FriendPart got,
+  int todayStart,
+) {
+  if (got.unchanged && prev != null) return (trail: prev, v: prevV);
+  if (got.full) return (trail: (points: got.points, last: got.last), v: got.v);
+  if (prev == null || prevV == null || got.v != prevV) {
+    return (trail: (points: const <TrackPoint>[], last: got.last), v: null);
+  }
   final m = mergeTail(
-    Track(points: [...?prev?.points], last: prev?.last),
+    Track(points: prev.points, last: prev.last),
     Track(points: got.points, last: got.last),
     got.from ??
         isoMs(DateTime.fromMillisecondsSinceEpoch(todayStart, isUtc: true)),
   );
-  return (points: m.points, last: got.last);
+  return (trail: (points: m.points, last: got.last), v: prevV);
 }

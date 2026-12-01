@@ -75,7 +75,13 @@ void main() {
       const last = LastPoint(lon: 2, lat: 1, ts: 'T0');
       ctl.apply(
         [
-          FriendPart(id: 'b', points: [TrackPoint(2, 1, s0 + 60)], last: last),
+          FriendPart(
+            id: 'b',
+            full: true, // asked with no since: a full answer
+            v: 'a:',
+            points: [TrackPoint(2, 1, s0 + 60)],
+            last: last,
+          ),
         ],
         'b~~',
         now,

@@ -1002,6 +1002,29 @@ void main() {
       ).called(1);
     });
 
+    test('review: a remembered friend who is no longer one: the trip starts '
+        'without friends and the list is cleared', () async {
+      store.friendIds = ['gone'];
+      when(
+        () => trips.start(
+          any(),
+          name: any(named: 'name'),
+          links: any(named: 'links'),
+          at: any(named: 'at'),
+          friends: any(named: 'friends'),
+        ),
+      ).thenAnswer((i) async {
+        if ((i.namedArguments[#friends] as List<String>).isNotEmpty) {
+          throw const TripError('friends');
+        }
+        return made('t1', now.add(const Duration(hours: 1)));
+      });
+      await ctl().resume();
+      await ctl().startTrip(TripPreset.h1);
+      expect(st().tripId, 't1');
+      expect(store.friendIds, isEmpty);
+    });
+
     test('long-press while open: picker counter goes up', () async {
       st(); // built: the channel handler is set
       trip.fire('picker');

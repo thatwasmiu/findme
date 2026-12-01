@@ -22,6 +22,7 @@ class FriendsState {
     this.relations = Relations.empty,
     this.shownIds = const [],
     this.today = const {},
+    this.versions = const {},
   });
 
   final Me? me;
@@ -30,6 +31,9 @@ class FriendsState {
 
   /// Shown friends' prints and newest point today, filled in by the trail's /track request.
   final Map<String, FriendTrail> today;
+
+  /// The version of what each shown friend gives, from the last full answer (none: read them in full).
+  final Map<String, String> versions;
 
   /// Only current friends can be on the map: a removed friend drops out by itself.
   List<String> get shown =>
@@ -40,11 +44,13 @@ class FriendsState {
     Relations? relations,
     List<String>? shownIds,
     Map<String, FriendTrail>? today,
+    Map<String, String>? versions,
   }) => FriendsState(
     me: me ?? this.me,
     relations: relations ?? this.relations,
     shownIds: shownIds ?? this.shownIds,
     today: today ?? this.today,
+    versions: versions ?? this.versions,
   );
 }
 
@@ -112,7 +118,7 @@ class FriendsController extends Notifier<FriendsState> {
   String ask(DateTime now) {
     final day = isoMs(midnightOf(now));
     return state.shown
-        .map((id) => friendAsk(id, state.today[id], day))
+        .map((id) => friendAsk(id, state.today[id], state.versions[id], day))
         .join(',');
   }
 
@@ -127,13 +133,17 @@ class FriendsController extends Notifier<FriendsState> {
   ) {
     final start = midnightOf(now).millisecondsSinceEpoch;
     final next = {...state.today};
+    final versions = {...state.versions};
     for (final a in asked.split(',').where((a) => a.isNotEmpty)) {
       next.remove(a.split('~').first);
+      versions.remove(a.split('~').first);
     }
     for (final p in parts) {
-      next[p.id] = friendMerge(state.today[p.id], p, start);
+      final m = friendMerge(state.today[p.id], state.versions[p.id], p, start);
+      next[p.id] = m.trail;
+      if (m.v != null) versions[p.id] = m.v!;
     }
-    state = state.copyWith(today: next);
+    state = state.copyWith(today: next, versions: versions);
     return next;
   }
 

@@ -92,6 +92,11 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
             .where((id) => _friends.any((f) => f.id == id))
             .toList();
       });
+      // Remembered links and friends that are gone are dropped for good, so ▶, the tile and the widget never send them.
+      if (_picked.length != picked.length) await _store.setLastLinks(_picked);
+      if (_pickedFriends.length != pickedFriends.length) {
+        await _store.setLastFriends(_pickedFriends);
+      }
     } on Object catch (e) {
       if (mounted) setState(() => _err = _message(e));
     }

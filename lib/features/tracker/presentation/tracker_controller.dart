@@ -282,7 +282,7 @@ class TrackerController extends Notifier<TrackerState> {
           if (tripOver(localEnd(preset, at), _now())) {
             await _pendingStartFailed();
           } else {
-            final t = await _trips.start(
+            final t = await _startOnServer(
               preset,
               name: op['name'] as String,
               links: [
@@ -314,6 +314,40 @@ class TrackerController extends Notifier<TrackerState> {
     return true;
   }
 
+  /// POST /trips; a remembered link that expired or a friend who is no longer one (400 `links` / `friends`) is
+  /// dropped from what the phone remembers and the trip starts without them, rather than not at all.
+  Future<TripView> _startOnServer(
+    TripPreset p, {
+    required String name,
+    required List<String> links,
+    required List<String> friends,
+    DateTime? at,
+  }) async {
+    var ls = links;
+    var fs = friends;
+    for (var attempt = 0; ; attempt++) {
+      try {
+        return await _trips.start(
+          p,
+          name: name,
+          links: ls,
+          friends: fs,
+          at: at,
+        );
+      } on TripError catch (e) {
+        if (attempt < 2 && e.code == 'links' && ls.isNotEmpty) {
+          ls = const [];
+          await _store.setLastLinks(const []);
+        } else if (attempt < 2 && e.code == 'friends' && fs.isNotEmpty) {
+          fs = const [];
+          await _store.setLastFriends(const []);
+        } else {
+          rethrow;
+        }
+      }
+    }
+  }
+
   Future<void> _pendingStartFailed() async {
     if (state.tripId == _pendingId) await _tripEnded();
   }
@@ -338,7 +372,7 @@ class TrackerController extends Notifier<TrackerState> {
     String id;
     DateTime? until;
     try {
-      final t = await _trips.start(
+      final t = await _startOnServer(
         p,
         name: name,
         links: links,

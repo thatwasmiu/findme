@@ -53,10 +53,11 @@ void main() {
     WidgetTester t,
     List<TripView> list, {
     String? tripId,
+    List<String> remembered = const [],
   }) async {
     trips = MockTrips();
     shares = MockShares();
-    store = MemoryTrackerStore();
+    store = MemoryTrackerStore()..friendIds = remembered;
     tracker = FakeTracker(TrackerState(tripId: tripId));
     when(trips.list).thenAnswer((_) async => list);
     when(shares.list).thenAnswer((_) async => [link]);
@@ -156,4 +157,12 @@ void main() {
       ),
     ).called(1);
   });
+
+  testWidgets(
+    'remembered friends who are no longer friends are dropped from the stored list',
+    (t) async {
+      await pump(t, [], remembered: ['b', 'gone']);
+      expect(store.friendIds, ['b']);
+    },
+  );
 }

@@ -184,65 +184,80 @@ void main() {
       ts: isoMs(t0.add(Duration(minutes: min))),
     );
 
-    test('friendAsk: nothing yet (or only yesterday) → the whole day; '
-        'else since the tail start, with the newest time held', () {
-      expect(friendAsk('f', null, today), 'f~~');
+    test('friendAsk: nothing held, or no version yet → a full read; else only '
+        'the newest part, also for a trip over several days', () {
+      final y = TrackPoint(1, 1, s0 - 86400);
+      expect(friendAsk('f', null, null, today), 'f~~');
       expect(
-        friendAsk('f', (
-          points: [TrackPoint(1, 1, s0 - 60)],
-          last: null,
-        ), today),
+        friendAsk('f', (points: [y, p(10)], last: null), null, today),
         'f~~',
       );
       expect(
-        friendAsk('f', (points: [p(0), p(600)], last: last(600)), today),
+        friendAsk('f', (points: [p(0), p(600)], last: last(600)), 'a:', today),
         'f~${isoMs(t0.add(const Duration(minutes: 585)))}~${last(600).ts}',
+      );
+      expect(
+        friendAsk('f', (points: [y, p(10)], last: null), 'a:', today),
+        startsWith('f~2'),
       );
     });
 
-    test('friendMerge: unchanged keeps what we have; new prints go after '
-        '`from`; prints from before today stay (a given trip)', () {
-      final FriendTrail had = (
-        points: [TrackPoint(1, 1, s0 - 60), p(10), p(20)],
-        last: last(20),
-      );
+    test('friendMerge: unchanged keeps what we have; a full answer replaces '
+        'it all (a trip taken away goes)', () {
+      final y = TrackPoint(1, 1, s0 - 86400);
+      final FriendTrail had = (points: [y, p(10)], last: last(10));
       final ms = t0.millisecondsSinceEpoch;
-      expect(
-        identical(
-          friendMerge(had, const FriendPart(id: 'f', unchanged: true), ms),
-          had,
-        ),
-        isTrue,
+      final same = friendMerge(
+        had,
+        'a:',
+        const FriendPart(id: 'f', unchanged: true),
+        ms,
       );
+      expect(identical(same.trail, had), isTrue);
+      expect(same.v, 'a:');
+      final full = friendMerge(
+        had,
+        'a:,b:',
+        FriendPart(id: 'f', full: true, v: 'b:', from: today, points: [p(20)]),
+        ms,
+      );
+      expect(full.trail.points, [p(20)]);
+      expect(full.trail.last, isNull);
+      expect(full.v, 'b:');
+    });
+
+    test('friendMerge: same version → merged after `from`; a changed version '
+        'drops all and the next ask is full', () {
+      final y = TrackPoint(1, 1, s0 - 86400);
+      final FriendTrail had = (points: [y, p(10)], last: null);
+      final ms = t0.millisecondsSinceEpoch;
       final m = friendMerge(
         had,
+        'a:',
         FriendPart(
           id: 'f',
+          v: 'a:',
           from: isoMs(t0.add(const Duration(minutes: 15))),
-          points: [p(25)],
-          last: last(25),
+          points: [p(20)],
         ),
         ms,
       );
-      expect(m.points, [TrackPoint(1, 1, s0 - 60), p(10), p(25)]);
-      expect(m.last, last(25));
-    });
-
-    test('friendMerge: a full answer replaces what we hold, its last too '
-        '(null = no running trip given)', () {
-      final FriendTrail had = (points: [p(10), p(20)], last: last(20));
-      final y = TrackPoint(1, 1, s0 - 3600);
-      final m = friendMerge(
+      expect(m.trail.points, [y, p(10), p(20)]);
+      expect(m.v, 'a:');
+      final changed = friendMerge(
         had,
+        'a:',
         FriendPart(
           id: 'f',
-          from: isoMs(t0.subtract(const Duration(hours: 2))),
-          points: [y],
+          v: 'b:',
+          from: isoMs(t0.add(const Duration(minutes: 15))),
+          points: [p(20)],
         ),
-        t0.millisecondsSinceEpoch,
+        ms,
       );
-      expect(m.points, [y]);
-      expect(m.last, isNull);
+      expect(changed.trail.points, isEmpty);
+      expect(changed.v, isNull);
+      expect(friendAsk('f', changed.trail, changed.v, today), 'f~~');
     });
   });
 }

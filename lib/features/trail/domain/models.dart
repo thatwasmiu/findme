@@ -98,16 +98,16 @@ class FriendPart {
     this.from,
     this.points = const [],
     this.last,
-    this.trip,
-    this.visibleFrom,
+    this.v,
+    this.full = false,
   });
 
   factory FriendPart.fromJson(Map<String, dynamic> j) => FriendPart(
     id: j['id'] as String,
     unchanged: j['unchanged'] == true,
     from: j['from'] as String?,
-    trip: j['trip'] as bool?,
-    visibleFrom: j['visibleFrom'] as String?,
+    v: j['v'] as String?,
+    full: j['full'] == true,
     points: trackPointsFromJson(j['points']),
     last: j['last'] == null
         ? null
@@ -120,11 +120,11 @@ class FriendPart {
   final List<TrackPoint> points;
   final LastPoint? last;
 
-  /// false: a trip-mode friend not on a trip; nothing of them may be shown (travel-heatmap chapter 22).
-  final bool? trip;
+  /// What the friend gives you, as a version: when it changes, what we hold is dropped and read again in full.
+  final String? v;
 
-  /// Nothing before this may be shown (their trip started later than midnight).
-  final String? visibleFrom;
+  /// A full read (no `since` asked): it replaces what we hold.
+  final bool full;
 }
 
 /// What `GET /track` answers: your trail (or [unchanged]: nothing new since `have`, only [Track.last] is filled) and
