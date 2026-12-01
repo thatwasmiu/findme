@@ -109,9 +109,12 @@ object TripBridge {
             return
         }
         if (cmd == "expire") {
-            // Nothing runs, so GPS is already off; only make sure a reboot does not start it again.
-            prefs(context).edit()
-                .putBoolean("flutter.findme.tracking", false)
+            // Nothing runs, so GPS is already off. A reboot starts it again only for live or record (the trip is over).
+            val p = prefs(context)
+            val keep = p.getBoolean("flutter.findme.live", false) || p.getBoolean("flutter.findme.record", false)
+            p.edit()
+                .putBoolean("flutter.findme.tracking", keep)
+                .remove("flutter.findme.tripId") // the server ends it at its own end; the tile shows no ⏹
                 .remove("flutter.findme.tripUntil")
                 .apply()
             refresh(context)

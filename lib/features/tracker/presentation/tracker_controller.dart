@@ -419,10 +419,10 @@ class TrackerController extends Notifier<TrackerState> {
     await _upload(); // fetches the ingest token now, not at the first fix
     await _trip.sync(
       state.tripUntil,
-    ); // after turnOn: the tile and widget read "recording" from the prefs
+    ); // the tile and the widget read the trip from the prefs
   }
 
-  /// "Kết thúc": the trip ends now (recording too, if the trip started it), what is queued goes, then the server
+  /// "Kết thúc": the trip ends now (GPS too, unless live or record is on), what is queued goes, then the server
   /// closes it (retried before the next upload when offline).
   Future<void> endTrip() async {
     final id = state.tripId;
@@ -598,10 +598,15 @@ class TrackerController extends Notifier<TrackerState> {
         .fixes(indicator: indicator)
         .listen(
           _onFix,
-          onError: (Object _) => state = state.copyWith(
-            on: false,
-            problem: TrackerProblem.needAlways,
-          ),
+          onError: (Object _) {
+            // The stream is dead (location off, permission taken): drop it, so the next switch-on starts a new one.
+            unawaited(_fixes?.cancel());
+            _fixes = null;
+            state = state.copyWith(
+              on: false,
+              problem: TrackerProblem.needAlways,
+            );
+          },
         );
     // Standing still sends no fixes; this still uploads what waits once its time is up.
     _tick ??= Timer.periodic(movingEvery, (_) => unawaited(_onTick()));

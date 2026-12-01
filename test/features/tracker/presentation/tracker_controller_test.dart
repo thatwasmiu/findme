@@ -393,6 +393,34 @@ void main() {
     expect(trip.synced, isNotEmpty);
   });
 
+  test(
+    'review: after a GPS error, turning a switch on starts GPS again',
+    () async {
+      await ctl().resume();
+      await ctl().setRecord(on: true);
+      gps.ctl.addError(StateError('location off'));
+      await settle();
+      expect(st().on, isFalse);
+      await ctl().setLive(on: true);
+      expect(gps.listens, 2);
+      expect(st().on, isTrue);
+      expect(st().problem, TrackerProblem.none);
+    },
+  );
+
+  test('review: off and on at the same moment: GPS ends up running', () async {
+    await ctl().resume();
+    await ctl().setRecord(on: true);
+    final off = ctl().setRecord(on: false);
+    final on = ctl().setLive(on: true);
+    await off;
+    await on;
+    await settle();
+    expect(gps.listening, isTrue);
+    expect(st().on, isTrue);
+    expect(store.on, isTrue);
+  });
+
   test('forget tries one last upload, then clears queue and token', () async {
     answer(IngestResult.retry);
     await ctl().turnOn();
