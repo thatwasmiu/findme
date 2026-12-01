@@ -10,8 +10,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// The map's round start/stop button (above 📷) and its status chip. Always on: ▶ turns recording on, ■ off.
-/// Trip mode: ▶ picks a preset and starts a trip, ■ ends it. The chip (or a long press) opens the full sheet.
+/// The map's round trip button (above 📷) and its status chip: ■ ends the running trip, otherwise ▶ picks a preset
+/// and starts one. Live and record are switched in the 📍 sheet, which the chip (or a long press) opens.
 class TrackButton extends ConsumerStatefulWidget {
   const TrackButton({super.key});
 
@@ -42,8 +42,7 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
   Future<void> _tap(TrackerState s) async {
     final ctl = ref.read(trackerControllerProvider.notifier);
     unawaited(HapticFeedback.selectionClick());
-    // On a trip: ■ ends it. Recording without one: ■ stops it. Off: ▶ starts a trip (recording alone: 📍 sheet).
-    if (s.on) return await _run(s.onTrip ? ctl.endTrip : ctl.turnOff);
+    if (s.onTrip) return await _run(ctl.endTrip);
     final p = await _pickPreset();
     if (p == null) return;
     if (!mounted || !await trackerDisclosed(context)) return;
@@ -96,15 +95,13 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
   Widget build(BuildContext context) {
     final s = ref.watch(trackerControllerProvider);
     final (status, bad) = trackerStatus(s, ref.watch(nowProvider)());
-    final action = s.onTrip
-        ? 'Kết thúc chuyến đi'
-        : (s.on ? 'Dừng ghi hành trình' : 'Bắt đầu chuyến đi');
+    final trip = s.onTrip;
+    final action = trip ? 'Kết thúc chuyến đi' : 'Bắt đầu chuyến đi';
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        // Off and fine: the chip names what the button does, so a first-timer knows.
         _Chip(
-          text: s.on || bad ? status : 'Ghi hành trình',
+          text: status,
           live: s.on && !bad,
           bad: bad,
           onTap: () => TrackerSheet.open(context),
@@ -115,7 +112,7 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
           label: action,
           excludeSemantics: true,
           child: Material(
-            color: s.on ? Palette.pink : Colors.white,
+            color: trip ? Palette.pink : Colors.white,
             shape: const CircleBorder(),
             elevation: 4,
             shadowColor: Palette.pink,
@@ -130,13 +127,13 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
                         padding: const EdgeInsets.all(18),
                         child: CircularProgressIndicator(
                           strokeWidth: 2.5,
-                          color: s.on ? Colors.white : Palette.pink,
+                          color: trip ? Colors.white : Palette.pink,
                         ),
                       )
                     : Icon(
-                        s.on ? Icons.stop_rounded : Icons.play_arrow_rounded,
+                        trip ? Icons.stop_rounded : Icons.play_arrow_rounded,
                         size: 32,
-                        color: s.on ? Colors.white : Palette.pink,
+                        color: trip ? Colors.white : Palette.pink,
                       ),
               ),
             ),
@@ -147,7 +144,7 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
   }
 }
 
-/// White rounded status label; a pink dot while recording, red text on a problem.
+/// White rounded status label; a pink dot while GPS runs, red text on a problem.
 class _Chip extends StatelessWidget {
   const _Chip({
     required this.text,

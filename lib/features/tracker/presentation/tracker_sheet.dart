@@ -28,7 +28,7 @@ Future<bool> trackerDisclosed(BuildContext context) async {
   final ok = await showDialog<bool>(
     context: context,
     builder: (c) => AlertDialog(
-      title: const Text('Ghi hành trình'),
+      title: const Text('Vị trí ở chế độ nền'),
       content: const Text(_disclosure),
       actions: [
         TextButton(
@@ -60,10 +60,18 @@ Future<bool> trackerDisclosed(BuildContext context) async {
       TrackerProblem.none =>
         s.onTrip
             ? ('Đang đi · ${tripLeft(s.tripUntil, now)}', false)
-            : (s.on ? 'Đang ghi' : 'Đã tắt', false),
+            : (
+                switch ((s.live, s.record)) {
+                  (true, true) => 'Đang chia sẻ vị trí · đang ghi',
+                  (true, false) => 'Đang chia sẻ vị trí',
+                  (false, true) => 'Đang ghi',
+                  (false, false) => 'Đã tắt',
+                },
+                false,
+              ),
     };
 
-/// 📍 Ghi hành trình: the switch and what the tracker is doing. The ingest token is fetched by the controller.
+/// 📍 Vị trí: the live and record switches, trips, and what the tracker is doing. The ingest token is fetched by the controller.
 class TrackerSheet extends ConsumerStatefulWidget {
   const TrackerSheet({super.key});
 
@@ -98,16 +106,32 @@ class _TrackerSheetState extends ConsumerState<TrackerSheet> {
     super.dispose();
   }
 
-  Future<void> _switch({required bool on}) async {
-    final ctl = ref.read(trackerControllerProvider.notifier);
-    if (!on) {
-      // Recording off ends a running trip too: a trip with nothing recorded would show nothing.
-      if (ref.read(trackerControllerProvider).onTrip) await ctl.endTrip();
-      await ctl.turnOff();
-      return;
-    }
-    if (await trackerDisclosed(context)) await ctl.turnOn();
+  /// Off at once; on only after the disclosure (shown once).
+  Future<void> _switch(
+    Future<void> Function({required bool on}) set, {
+    required bool on,
+  }) async {
+    if (!on || await trackerDisclosed(context)) await set(on: on);
   }
+
+  Widget _row(
+    String key,
+    String label, {
+    required bool value,
+    required Future<void> Function({required bool on}) set,
+  }) => Row(
+    children: [
+      Expanded(
+        child: Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
+      ),
+      Switch(
+        key: Key(key),
+        value: value,
+        activeThumbColor: Palette.pink,
+        onChanged: (v) => unawaited(_switch(set, on: v)),
+      ),
+    ],
+  );
 
   Future<void> _start(TripPreset p) async {
     if (await trackerDisclosed(context)) {
@@ -133,23 +157,16 @@ class _TrackerSheetState extends ConsumerState<TrackerSheet> {
       ),
       child: ListView(
         children: [
-          Row(
-            children: [
-              const Expanded(
-                child: Text(
-                  '📍 Ghi hành trình',
-                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
-                ),
-              ),
-              Switch(
-                value: s.on,
-                activeThumbColor: Palette.pink,
-                onChanged: (v) => unawaited(_switch(on: v)),
-              ),
-            ],
+          const Text(
+            '📍 Vị trí',
+            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
           ),
+          const SizedBox(height: 4),
           Notice(status, error: bad),
-          // A trip: a named window that ends by itself; it turns recording on, and off again if it did.
+          // Any combination: live = friends see you now (MQTT); record = your own trail (/ingest).
+          _row('live', 'Vị trí trực tiếp', value: s.live, set: ctl.setLive),
+          _row('record', 'Ghi hành trình', value: s.record, set: ctl.setRecord),
+          // A trip: a named window that ends by itself; its route is uploaded while it runs, whatever the switches.
           ...[
             const SizedBox(height: 8),
             if (s.onTrip)

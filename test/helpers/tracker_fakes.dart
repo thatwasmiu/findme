@@ -175,6 +175,11 @@ class FakeTracker extends TrackerController {
   @override
   Future<void> turnOff() async => calls.add('turnOff');
   @override
+  Future<void> setLive({required bool on}) async => calls.add('setLive:$on');
+  @override
+  Future<void> setRecord({required bool on}) async =>
+      calls.add('setRecord:$on');
+  @override
   Future<void> sendNow() async => calls.add('sendNow');
   @override
   Future<void> setIndicator({required bool on}) async =>

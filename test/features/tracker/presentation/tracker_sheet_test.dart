@@ -48,7 +48,12 @@ void main() {
   }
 
   for (final (state, text) in [
-    (const TrackerState(on: true), 'Đang ghi'),
+    (
+      const TrackerState(on: true, live: true, record: true),
+      'Đang chia sẻ vị trí · đang ghi',
+    ),
+    (const TrackerState(on: true, live: true), 'Đang chia sẻ vị trí'),
+    (const TrackerState(on: true, record: true), 'Đang ghi'),
     (const TrackerState(), 'Đã tắt'),
     (
       const TrackerState(problem: TrackerProblem.needAlways),
@@ -109,7 +114,7 @@ void main() {
 
   testWidgets('first switch-on: Không keeps it off', (t) async {
     await pump(t, const TrackerState());
-    await t.tap(find.byType(Switch));
+    await t.tap(find.byKey(const Key('live')));
     await t.pumpAndSettle();
     expect(find.textContaining('kể cả khi bạn đóng ứng dụng'), findsOneWidget);
     await t.tap(find.text('Không'));
@@ -117,24 +122,30 @@ void main() {
     expect(tracker.calls, isEmpty);
   });
 
-  testWidgets('Đồng ý turns it on, and is not asked again', (t) async {
+  testWidgets('Đồng ý turns live on, and is not asked again for record', (
+    t,
+  ) async {
     await pump(t, const TrackerState());
-    await t.tap(find.byType(Switch));
+    await t.tap(find.byKey(const Key('live')));
     await t.pumpAndSettle();
     await t.tap(find.text('Đồng ý'));
     await t.pumpAndSettle();
-    expect(tracker.calls, ['turnOn']);
-    await t.tap(find.byType(Switch));
+    expect(tracker.calls, ['setLive:true']);
+    await t.tap(find.byKey(const Key('record')));
     await t.pumpAndSettle();
     expect(find.text('Đồng ý'), findsNothing);
-    expect(tracker.calls, ['turnOn', 'turnOn']);
+    expect(tracker.calls, ['setLive:true', 'setRecord:true']);
   });
 
-  testWidgets('switch off calls turnOff', (t) async {
-    await pump(t, const TrackerState(on: true));
-    await t.tap(find.byType(Switch));
+  testWidgets('the two switches show and turn off their own thing', (t) async {
+    await pump(t, const TrackerState(on: true, live: true, record: true));
+    expect(find.text('Vị trí trực tiếp'), findsOneWidget);
+    expect(find.text('Ghi hành trình'), findsOneWidget);
+    await t.tap(find.byKey(const Key('live')));
     await t.pumpAndSettle();
-    expect(tracker.calls, ['turnOff']);
+    await t.tap(find.byKey(const Key('record')));
+    await t.pumpAndSettle();
+    expect(tracker.calls, ['setLive:false', 'setRecord:false']);
   });
 
   testWidgets('iPhone: indicator switch calls setIndicator', (t) async {
@@ -165,10 +176,10 @@ void main() {
   });
 
   testWidgets(
-    'no trip: the recording switch and the presets (after the disclosure)',
+    'no trip: the two switches and the presets (after the disclosure)',
     (t) async {
       await pump(t, const TrackerState());
-      expect(find.byType(Switch), findsOneWidget);
+      expect(find.byType(Switch), findsNWidgets(2));
       expect(find.text('Đã tắt'), findsOneWidget);
       expect(find.text('Bắt đầu chuyến đi'), findsOneWidget);
       expect(find.text('Kết thúc'), findsNothing);

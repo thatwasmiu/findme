@@ -47,19 +47,31 @@ void main() {
     await t.pump();
   }
 
-  testWidgets('off: the chip names it; ▶ is "Bắt đầu chuyến đi"', (t) async {
+  testWidgets('off: the chip says so; ▶ is "Bắt đầu chuyến đi"', (t) async {
     await pump(t, const TrackerState());
-    expect(find.text('Ghi hành trình'), findsOneWidget);
+    expect(find.text('Đã tắt'), findsOneWidget);
     expect(find.bySemanticsLabel('Bắt đầu chuyến đi'), findsOneWidget);
   });
 
-  testWidgets('recording without a trip: ■ turns it off', (t) async {
-    await pump(t, const TrackerState(on: true));
-    expect(find.text('Đang ghi'), findsOneWidget);
-    await t.tap(find.bySemanticsLabel('Dừng ghi hành trình'));
-    await t.pumpAndSettle();
-    expect(tracker.calls, ['turnOff']);
-  });
+  for (final (state, text) in [
+    (
+      const TrackerState(on: true, live: true, record: true),
+      'Đang chia sẻ vị trí · đang ghi',
+    ),
+    (const TrackerState(on: true, live: true), 'Đang chia sẻ vị trí'),
+    (const TrackerState(on: true, record: true), 'Đang ghi'),
+  ]) {
+    testWidgets('$text without a trip: ▶ still starts a trip', (t) async {
+      await pump(t, state);
+      expect(find.text(text), findsOneWidget);
+      expect(find.bySemanticsLabel('Kết thúc chuyến đi'), findsNothing);
+      await t.tap(find.bySemanticsLabel('Bắt đầu chuyến đi'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('1 giờ'));
+      await t.pumpAndSettle();
+      expect(tracker.calls, ['startTrip:1h']);
+    });
+  }
 
   testWidgets('off: ▶ asks for a preset and starts a trip', (t) async {
     await pump(t, const TrackerState());
@@ -89,6 +101,6 @@ void main() {
     await pump(t, const TrackerState(problem: TrackerProblem.needAlways));
     await t.tap(find.text('Thiếu quyền vị trí "Luôn luôn"'));
     await t.pumpAndSettle();
-    expect(find.text('📍 Ghi hành trình'), findsOneWidget);
+    expect(find.text('📍 Vị trí'), findsOneWidget);
   });
 }
