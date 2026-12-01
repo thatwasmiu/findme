@@ -13,6 +13,9 @@
   from the range on the map. The links ticked there ("Link được xem chuyến đi này") get every new trip, also the ones
   started with ▶, the tile or the widget.
 - **Share links** (🔗): pick the trips a link shows, plus "Ảnh chia sẻ" and "Túi đồ".
+- **Friends** (👥, step 3): each friend row shows what they give you (🧳 trips, 🖼️, 🎒) and a **Chia sẻ** panel for what
+  they see of you: Vị trí trực tiếp, Chuyến đi được xem, Ảnh chia sẻ, Túi đồ (default: only the live position). The
+  🧳 sheet's "Bạn được xem chuyến đi này" picks friends for new trips, remembered like the links.
 
 ## How it works
 

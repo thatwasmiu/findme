@@ -4,6 +4,10 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **Per-friend setup** (2026-12-01, branch `findme`; follows travel-heatmap step 3, not deployed). 👥 rows show what
+  each friend gives you and a Chia sẻ panel (live, trips, photos, bag); friends' prints are no longer cut at today;
+  trips go to the friends ticked in 🧳. **Verified:** 512 tests, analyze clean. **Not yet seen** on a device.
+
 - **Trips** (2026-12-01, branch `findme`, not deployed; follows travel-heatmap trips-and-sharing step 2; guide
   chapter 19 rewritten). The "Luôn bật / Chỉ khi đi" mode is gone: recording (📍 switch) and trips live side by side.
   ▶ / tile / widget start a named trip (`POST /trips`, auto name, the links ticked in 🧳); its end turns recording off
