@@ -147,6 +147,10 @@ class LiveSender {
   static const _most = Duration(seconds: 60);
   static const _gap = Duration(seconds: 1);
 
+  /// Standing still sends nothing new, so friends would watch the age grow: every 5 minutes without a publish, the
+  /// last position goes again stamped now (the GPS reports any move over 10 m, so it is still where the phone is).
+  static const _beatEvery = Duration(minutes: 5);
+
   /// Longest wait for the token, the pass or the broker. In the background Android may cut the network (Doze, app
   /// standby): a request or socket then never answers, and without a limit the sender would wait forever.
   static const _limit = Duration(seconds: 20);
@@ -158,6 +162,7 @@ class LiveSender {
   Duration _wait = _first;
   Timer? _retry;
   Timer? _soon;
+  Timer? _beat;
 
   /// Waiting to go (connecting, or inside the one-second gap); the newest wins.
   Fix? _pending;
@@ -214,6 +219,16 @@ class LiveSender {
     _published = f;
     _pending = null;
     _sentAt = _now();
+    _beat?.cancel();
+    _beat = Timer(_beatEvery, _heartbeat);
+  }
+
+  void _heartbeat() {
+    _beat = null;
+    final p = _published;
+    if (!_running || p == null || _pending != null) return;
+    _pending = Fix(at: _now().toUtc(), lat: p.lat, lon: p.lon, acc: p.acc);
+    _send(); // down: goes on the reconnect
   }
 
   Future<void> _connect(int gen) async {
@@ -314,7 +329,8 @@ class LiveSender {
     _gen++;
     _retry?.cancel();
     _soon?.cancel();
-    _retry = _soon = null;
+    _beat?.cancel();
+    _retry = _soon = _beat = null;
     _pending = _published = _sentAt = null;
     final who = _who;
     final wasUp = _up;

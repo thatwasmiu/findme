@@ -262,6 +262,35 @@ void main() {
     });
   });
 
+  test(
+    'standing still: the last position again every 5 minutes, stamped now',
+    () {
+      fakeAsync((a) {
+        make(a);
+        live.start();
+        a.flushMicrotasks();
+        live.onFix(north(0));
+        a.elapse(const Duration(minutes: 4));
+        expect(link.sent, hasLength(1));
+        live.onFix(north(20)); // a move restarts the 5 minutes
+        a.elapse(const Duration(minutes: 4, seconds: 59));
+        expect(link.sent, hasLength(2));
+        a.elapse(const Duration(seconds: 1));
+        expect(link.sent, hasLength(3));
+        int ts(int i) =>
+            (jsonDecode(link.sent[i].payload) as Map<String, dynamic>)['ts']
+                as int;
+        expect(lats()[2], lats()[1]);
+        expect(
+          ts(2) - ts(1),
+          9 * 60,
+        ); // north() fixes are stamped at the clock start
+        a.elapse(const Duration(minutes: 5));
+        expect(link.sent, hasLength(4));
+      });
+    },
+  );
+
   test('stop clears the retained position, then disconnects', () {
     fakeAsync((a) {
       make(a);
