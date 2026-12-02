@@ -145,6 +145,7 @@ class TrackerController extends Notifier<TrackerState> {
   late TrailWidget _widget;
   LiveSender? _live;
   bool _liveOn = false; // the live sender is running
+  bool _gpsLive = false; // the running GPS stream was started for live (iPhone: no pause when still)
 
   @override
   TrackerState build() {
@@ -488,6 +489,12 @@ class TrackerController extends Notifier<TrackerState> {
       await _store.setEnabled(
         on: true,
       ); // the tile and the widget read it as "GPS running"
+      if (_fixes != null && _gpsLive != state.live) {
+        // Live switched while GPS runs: restart it with the matching pause setting (iPhone).
+        unawaited(_fixes!.cancel());
+        _fixes = null;
+        await _start();
+      }
       if (_fixes == null) {
         if (await _gps.access() != LocationAccess.always) {
           state = state.copyWith(on: false, problem: TrackerProblem.needAlways);
@@ -594,8 +601,9 @@ class TrackerController extends Notifier<TrackerState> {
   Future<void> _start() async {
     final indicator = await _store.indicator();
     // Checked again after the await, so two starts at once never subscribe twice.
+    if (_fixes == null) _gpsLive = state.live;
     _fixes ??= _gps
-        .fixes(indicator: indicator)
+        .fixes(indicator: indicator, keepWhenStill: state.live)
         .listen(
           _onFix,
           onError: (Object _) {

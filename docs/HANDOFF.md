@@ -7,6 +7,8 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 - **Live heartbeat** (2026-12-02). Standing still published nothing, so friends saw the age grow (🐞 → MQTT: 10 min
   gaps). `LiveSender` now sends the last position again, stamped now, after 5 minutes without a publish (chapter 20 §4,
   `live_sender_test.dart`). **Not yet seen** on the phone: expect a `published` line every ~5 min while still.
+  iPhone: while live is on, GPS no longer pauses when still (`keepWhenStill`; paused, iOS resumed only after the
+  ~500 m wake, freezing live and the heartbeat); recording alone still pauses. Not tried on an iPhone.
 
 - **Live positions stopped for good in the background** (2026-12-01, bug from an Android 12 phone). 🐞 → MQTT: the
   15-minute pass kick (`dropped after ~897 s`, expected) was followed by `retry in 2 s` and then nothing. The reconnect

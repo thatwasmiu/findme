@@ -559,6 +559,23 @@ void main() {
     },
   );
 
+  test(
+    'live keeps the iPhone GPS on when still; switching it restarts GPS',
+    () async {
+      await ctl().setRecord(on: true);
+      expect(gps.lastKeepWhenStill, isFalse);
+      await ctl().setLive(on: true);
+      expect(gps.listens, 2);
+      expect(gps.lastKeepWhenStill, isTrue);
+      await ctl().setLive(on: false);
+      expect(gps.listens, 3);
+      expect(gps.lastKeepWhenStill, isFalse);
+      expect(gps.listening, isTrue);
+      await ctl().setRecord(on: true); // nothing changed: no restart
+      expect(gps.listens, 3);
+    },
+  );
+
   test('indicator while off: saved, GPS not started', () async {
     await ctl().setIndicator(on: true);
     expect(gps.listens, 0);

@@ -12,7 +12,9 @@ abstract interface class LocationSource {
 
   /// Background-capable stream of fixes, until cancelled. [indicator]: iPhone shows its blue location indicator
   /// while recording in the background (Overland's "App using location" switch); ignored on Android.
-  Stream<Fix> fixes({bool indicator = false});
+  /// [keepWhenStill]: iPhone keeps GPS on while you stand still (live: friends watch now, and the heartbeat needs the
+  /// app awake) instead of pausing it to save battery; ignored on Android, which never pauses.
+  Stream<Fix> fixes({bool indicator = false, bool keepWhenStill = false});
   Future<void> openSettings();
 }
 

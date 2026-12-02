@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 
 /// The phone's GPS, with Overland's recommended settings baked in: about 100 m wanted accuracy on iPhone (GPS
-/// still answers, mostly 5-30 m), pause when still, and keep running with the app in the background.
+/// still answers, mostly 5-30 m), pause when still (not while live), and keep running with the app in the background.
 class GeolocatorSource implements LocationSource {
   @override
   Future<LocationAccess> access() async =>
@@ -27,8 +27,10 @@ class GeolocatorSource implements LocationSource {
   }
 
   @override
-  Stream<Fix> fixes({bool indicator = false}) =>
-      Geolocator.getPositionStream(locationSettings: _settings(indicator))
+  Stream<Fix> fixes({bool indicator = false, bool keepWhenStill = false}) =>
+      Geolocator.getPositionStream(
+            locationSettings: _settings(indicator, keepWhenStill),
+          )
           // Before a first fix some phones send 0,0 or a negative accuracy; the server would drop them anyway.
           .where(
             (p) => p.accuracy >= 0 && !(p.latitude == 0 && p.longitude == 0),
@@ -45,12 +47,14 @@ class GeolocatorSource implements LocationSource {
   @override
   Future<void> openSettings() => Geolocator.openAppSettings();
 
-  static LocationSettings _settings(bool indicator) =>
+  static LocationSettings _settings(bool indicator, bool keepWhenStill) =>
       switch (defaultTargetPlatform) {
         TargetPlatform.iOS => AppleSettings(
           accuracy: LocationAccuracy.medium, // kCLLocationAccuracyHundredMeters
           distanceFilter: 10,
-          pauseLocationUpdatesAutomatically: true,
+          // Paused, iOS never resumes on its own: the significant-change wake restarts it after ~500 m. Fine for a
+          // recording; live keeps it on (more battery) so friends see the move at once and the heartbeat fires.
+          pauseLocationUpdatesAutomatically: !keepWhenStill,
           showBackgroundLocationIndicator: indicator,
         ),
         _ => AndroidSettings(

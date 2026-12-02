@@ -1,17 +1,17 @@
 # Graph Report - findme  (2026-12-02)
 
 ## Corpus Check
-- 223 files · ~150,131 words
+- 223 files · ~150,437 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 41 file(s) not represented in the graph (top: .xml 15, (none) 5, .plist 5)
 
 ## Summary
-- 3156 nodes · 4807 edges · 181 communities (158 shown, 23 thin omitted)
+- 3158 nodes · 4809 edges · 179 communities (157 shown, 22 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 16 edges (avg confidence: 0.94)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `626951eb`
+- Built from commit: `44f28cbf`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -26,7 +26,7 @@
 - tracker_controller.dart
 - pin.dart
 - shares_sheet.dart
-- package:findme/core/errors/app_errors.dart
+- authControllerProvider
 - share.dart
 - fakes.dart
 - trail_math.dart
@@ -74,7 +74,7 @@
 - BootReceiver.kt
 - SpikeEntry
 - session_store.dart
-- _SharesSheetState
+- _TripsSheetState
 - friendsControllerProvider
 - trail_sheet.dart
 - file_day_log.dart
@@ -83,7 +83,7 @@
 - pins_controller.dart
 - colors.dart
 - tile_cache_test.dart
-- friends_controller_test.dart
+- bag_icons.dart
 - package:findme/features/tracker/domain/fix.dart
 - TrailWidgetProvider.kt
 - DateTime?
@@ -101,23 +101,24 @@
 - geolocator_source_test.dart
 - trips_sheet.dart
 - package:findme/features/trail/domain/colors.dart
-- app.dart
+- trips_sheet_test.dart
+- ConsumerState
 - freezed
-- @immutable
+- app_config.dart
 - List
 - tracker_sheet_test.dart
-- MemoryTrackerStore
+- pinsRepositoryProvider
 - upload_policy.dart
 - TripBridge.kt
-- dart:async
+- package:flutter_riverpod/flutter_riverpod.dart
 - Cheatsheet
 - friends_repository.dart
 - palette.dart
-- date_filter.dart
+- dart:convert
 - location_source.dart
 - guide/README.md
 - Review Focus
-- _HachiwareState
+- trackerControllerProvider
 - File Structure
 - Find Me tracker on real devices: review fixes, token API wiring, emulator/iPhone bugs, map polish
 - Find Me mobile app (Flutter): design
@@ -133,7 +134,7 @@
 - 04. Sign-in (Cognito) and secure storage
 - MainActivity.kt
 - 01. Install the tools on Windows
-- geolocator_source.dart
+- hachiware_test.dart
 - Review Focus
 - fake_adapter.dart
 - 02. Running the app
@@ -143,7 +144,7 @@
 - 14. Store accounts and app IDs (Apple and Google)
 - package:flutter/material.dart
 - 15. Background tracking (Find Me replaces Overland)
-- account_sheet_test.dart
+- package:findme/features/auth/presentation/auth_controller.dart
 - day_log.dart
 - Google Play: background location (drafts)
 - Evidence & Data
@@ -153,13 +154,13 @@
 - DebugEntry
 - 1. What and why
 - 03. Project structure
-- package:flutter_riverpod/flutter_riverpod.dart
+- package:flutter_test/flutter_test.dart
 - Chapter 18: The bag and your avatar
 - CLAUDE.md
 - 00. Flutter for web developers
 - 11. Code generation, lints, formatting
 - 12. CI with GitHub Actions
-- package:findme/features/tracker/data/tracker_store.dart
+- tracker_store_test.dart
 - 06. Date filter and live refresh
 - 08. Replay
 - 09. Share links and friends
@@ -171,19 +172,17 @@
 - LastPoint
 - Live positions over MQTT, phone side: design
 - 17. Home-screen widget (where am I now)
-- package:flutter/foundation.dart
+- package:findme/core/storage/prefs.dart
 - Handoff: Find Me mobile (Flutter)
 - Chapter 19: Trips
 - Files Changed
 - dart:math
 - TrackerController
-- LiveLink
-- package:findme/core/time/format.dart
+- _MapViewState
 - trail_painting.dart
 - upload_policy_test.dart
 - Fix
 - idle
-- package:flutter_test/flutter_test.dart
 - DebugLog
 - DebugHttpLog
 
@@ -214,7 +213,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (181 total, 23 thin omitted)
+## Communities (179 total, 22 thin omitted)
 
 ### Community 0 - "models.dart"
 Cohesion: 0.06
@@ -230,11 +229,11 @@ Nodes (40): add, appDio, at, clear, _code, _cut, debugConsoleEnabled, error (+32
 
 ### Community 3 - "tracker_fakes.dart"
 Cohesion: 0.02
-Nodes (89): accept, access, afterRequest, body, build, calls, connect, connects (+81 more)
+Nodes (90): accept, access, afterRequest, body, build, calls, connect, connects (+82 more)
 
 ### Community 4 - "map_view.dart"
 Cohesion: 0.05
-Nodes (39): avatar, build, clock, color, createState, didUpdateWidget, dispose, _fitted (+31 more)
+Nodes (36): avatar, build, clock, color, createState, didUpdateWidget, dispose, _fitted (+28 more)
 
 ### Community 5 - "replay_controller.dart"
 Cohesion: 0.08
@@ -246,7 +245,7 @@ Nodes (49): _api, _call, _cfg, _chunk, _clientOn, _clientStrike, _clientStrikes,
 
 ### Community 7 - "tracker_controller.dart"
 Cohesion: 0.03
-Nodes (70): _clearTrip, _command, copyWith, endTrip, _expired, _failed, _failures, _fixes (+62 more)
+Nodes (71): _clearTrip, _command, copyWith, endTrip, _expired, _failed, _failures, _fixes (+63 more)
 
 ### Community 8 - "pin.dart"
 Cohesion: 0.05
@@ -254,19 +253,19 @@ Nodes (39): best, bestM, Bubble, _cellPx, cells, count, createdAt, d (+31 more)
 
 ### Community 9 - "shares_sheet.dart"
 Cohesion: 0.05
-Nodes (37): _bag, _bagOk, build, _busy, _create, createState, _custom, dispose (+29 more)
+Nodes (40): _bag, _bagOk, build, _busy, _create, createState, _custom, dispose (+32 more)
 
-### Community 10 - "package:findme/core/errors/app_errors.dart"
-Cohesion: 0.17
-Nodes (8): FriendError, calls, main, res, adapter, cfg, main, repo
+### Community 10 - "authControllerProvider"
+Cohesion: 0.12
+Nodes (23): appConfigProvider, build, DebugSheet, _Env, _sessionExpiry, authControllerProvider, build, WelcomeScreen (+15 more)
 
 ### Community 11 - "share.dart"
 Cohesion: 0.14
 Nodes (24): bag, class, hash, id, identical, null, operator, orElse (+16 more)
 
 ### Community 12 - "fakes.dart"
-Cohesion: 0.04
-Nodes (40): MockBag, done, friends, link, main, now, pump, range (+32 more)
+Cohesion: 0.06
+Nodes (27): MockBag, a, baseOverrides, clear, clearToday, f, fakeAuth, MockAuth (+19 more)
 
 ### Community 13 - "trail_math.dart"
 Cohesion: 0.06
@@ -282,31 +281,31 @@ Nodes (31): env, name, runs-on, steps, CFG, TZ, if, name (+23 more)
 
 ### Community 16 - "tracker_controller_test.dart"
 Cohesion: 0.05
-Nodes (34): answer, base, c, clear, clears, ctl, dir, emit (+26 more)
+Nodes (39): TripChannel, WakeChannel, answer, base, c, clear, clears, ctl (+31 more)
 
 ### Community 17 - "AppDelegate"
 Cohesion: 0.19
 Nodes (4): 2. Code, First native code: how Dart and Swift / Kotlin talk, Task 10: iOS significant-location relaunch, AppDelegate
 
 ### Community 18 - "package:findme/core/errors/app_errors.dart"
-Cohesion: 0.06
-Nodes (32): api, apiUrl, AppConfig, authority, bad, clientId, cognitoHost, fromEnvironment (+24 more)
+Cohesion: 0.08
+Nodes (21): AppConfig, _cfg, _dio, send, _token, TokenGetter, call, _cfg (+13 more)
 
 ### Community 19 - "avatar_crop.dart"
-Cohesion: 0.07
-Nodes (31): AccountSheet, _AccountSheetState, authControllerProvider, SignInForm, _SignInFormState, bagRepositoryProvider, AvatarCrop, _AvatarCropState (+23 more)
+Cohesion: 0.10
+Nodes (20): bagRepositoryProvider, AvatarCrop, _AvatarCropState, _busy, c, _clear, createState, dispose (+12 more)
 
 ### Community 20 - "bag_widgets.dart"
-Cohesion: 0.05
-Nodes (40): _Centered, _avatarBg, _bagBody, bagCream, BagGrid, BagHead, bagInk, _bagRim (+32 more)
+Cohesion: 0.07
+Nodes (27): _avatarBg, _bagBody, bagCream, bagInk, _bagRim, _bagShape, border, borderWidth (+19 more)
 
 ### Community 21 - "dependencies"
 Cohesion: 0.05
 Nodes (41): dependencies, battery_plus, dio, flutter, flutter_image_compress, flutter_map, flutter_riverpod, flutter_secure_storage (+33 more)
 
 ### Community 22 - "pin_sheet.dart"
-Cohesion: 0.05
-Nodes (37): pinsRepositoryProvider, build, _act, build, by, _c, child, createState (+29 more)
+Cohesion: 0.06
+Nodes (28): _act, by, _c, child, createState, dispose, _err, _failed (+20 more)
 
 ### Community 23 - "card_box.dart"
 Cohesion: 0.17
@@ -317,8 +316,8 @@ Cohesion: 0.11
 Nodes (15): _CropPainter, best, bestD, build, camera, color, maxPx, nearestPrint (+7 more)
 
 ### Community 25 - "bag.dart"
-Cohesion: 0.05
-Nodes (36): avatarPath, BagItem, canAdd, clamp, copyWith, cropSquare, fromJson, href (+28 more)
+Cohesion: 0.08
+Nodes (25): avatarPath, canAdd, clamp, copyWith, cropSquare, fromJson, href, image (+17 more)
 
 ### Community 26 - "pins_ui_test.dart"
 Cohesion: 0.07
@@ -333,8 +332,8 @@ Cohesion: 0.08
 Nodes (24): cx, cy, half, hashCode, operator, sizePx, t, tileRect (+16 more)
 
 ### Community 29 - "pins_repository_test.dart"
-Cohesion: 0.08
-Nodes (24): api, bodies, calls, close, cookieOk, count, dio, down (+16 more)
+Cohesion: 0.07
+Nodes (25): main, api, bodies, calls, close, cookieOk, count, dio (+17 more)
 
 ### Community 30 - "widget_updater_test.dart"
 Cohesion: 0.08
@@ -345,7 +344,7 @@ Cohesion: 0.08
 Nodes (23): copyWith, error, _friends, go, load, loading, _now, _paused (+15 more)
 
 ### Community 32 - "auth_controller.dart"
-Cohesion: 0.16
+Cohesion: 0.17
 Nodes (17): prefsProvider, authRepositoryProvider, AuthController, AuthPhase, build, expired, noAccount, signIn (+9 more)
 
 ### Community 33 - "tracker_store.dart"
@@ -353,44 +352,44 @@ Cohesion: 0.05
 Nodes (43): _cached, enabled, forget, _friendsKey, indicator, _indicatorKey, lastFriends, lastLinks (+35 more)
 
 ### Community 34 - "trail_widget.dart"
-Cohesion: 0.13
-Nodes (14): clear, days, here, host, onFix, publish, refresh, refreshLabel (+6 more)
+Cohesion: 0.09
+Nodes (22): TrackerState, FriendPart, TrackAnswer, TrackPoint, DayTrail, TileKey, clear, days (+14 more)
 
 ### Community 35 - "map_screen.dart"
 Cohesion: 0.08
 Nodes (16): Spot, _adding, _closeSheets, createState, dispose, _life, onTap, _openPinId (+8 more)
 
 ### Community 36 - "render.dart"
-Cohesion: 0.11
-Nodes (14): area, bytes, canvas, cat, _decode, _hachiwareHeight, here, image (+6 more)
+Cohesion: 0.13
+Nodes (13): area, bytes, canvas, cat, _decode, _hachiwareHeight, here, image (+5 more)
 
 ### Community 37 - "friends_controller.dart"
 Cohesion: 0.08
 Nodes (23): answer, apply, ask, copyWith, FriendsController, friendsPollMs, FriendsState, _list (+15 more)
 
 ### Community 38 - "friends_sheet.dart"
-Cohesion: 0.10
-Nodes (20): actions, _busy, _change, _check, _code, _confirm, createState, dispose (+12 more)
+Cohesion: 0.09
+Nodes (23): actions, _busy, _change, _check, _code, _confirm, createState, dispose (+15 more)
 
 ### Community 39 - "bag_repository.dart"
 Cohesion: 0.08
 Nodes (24): _api, BagRepository, CardError, cardErrorText, delay, deleteCard, freshReceipts, friendBag (+16 more)
 
 ### Community 40 - "bag_sheet.dart"
-Cohesion: 0.08
-Nodes (29): appConfigProvider, DebugSheet, build, WelcomeScreen, Slots, _form, BagFull, BagSheet (+21 more)
+Cohesion: 0.11
+Nodes (16): BagItem, Slots, BagSheet, _BagSheetState, color, createState, _failed, initState (+8 more)
 
 ### Community 41 - "add_pin_sheet.dart"
-Cohesion: 0.09
-Nodes (23): _choose, _pickPicture, AddPinSheet, _AddPinSheetState, build, createState, dispose, _err (+15 more)
+Cohesion: 0.11
+Nodes (18): AddPinSheet, _AddPinSheetState, build, createState, dispose, _err, _fix, initState (+10 more)
 
 ### Community 42 - "fix.dart"
-Cohesion: 0.17
-Nodes (10): acc, at, deviceIdForPlatform, fromJson, hashCode, lat, lon, operator (+2 more)
+Cohesion: 0.15
+Nodes (11): acc, at, deviceIdForPlatform, Fix, fromJson, hashCode, lat, lon (+3 more)
 
 ### Community 44 - "hachiware.dart"
-Cohesion: 0.10
-Nodes (19): a, b, build, createState, didChangeDependencies, dispose, f, Fade (+11 more)
+Cohesion: 0.05
+Nodes (34): DebugOverlay, _DebugOverlayState, DateRange, _active, build, createState, DateFilter, _DateFilterState (+26 more)
 
 ### Community 45 - "replay_bar.dart"
 Cohesion: 0.19
@@ -401,8 +400,8 @@ Cohesion: 0.10
 Nodes (19): clear, _closed, _dirty, _draw, _drawing, _drawnAt, _generation, _log (+11 more)
 
 ### Community 47 - "tile_cache.dart"
-Cohesion: 0.11
-Nodes (15): client, _dir, _failedAt, _fetch, fetchOsmTile, _file, _freshFor, maxFiles (+7 more)
+Cohesion: 0.07
+Nodes (19): main, main, picture, client, _dir, _failedAt, _fetch, fetchOsmTile (+11 more)
 
 ### Community 48 - "render.dart"
 Cohesion: 0.13
@@ -421,8 +420,8 @@ Cohesion: 0.12
 Nodes (16): ago, d, dayMonth, dm, duration, h, hhmm, hhmmIso (+8 more)
 
 ### Community 52 - "debug_console.dart"
-Cohesion: 0.11
-Nodes (16): _at, _block, build, child, createState, _Env, _errorRow, _hms (+8 more)
+Cohesion: 0.12
+Nodes (13): _at, _block, child, createState, _errorRow, _hms, _httpRow, _list (+5 more)
 
 ### Community 53 - "welcome_screen.dart"
 Cohesion: 0.12
@@ -441,24 +440,24 @@ Cohesion: 0.13
 Nodes (10): describe(), .body, grantedGroups(), SpikeEntry, SpikeProvider, SpikeView, .body, View (+2 more)
 
 ### Community 57 - "session_store.dart"
-Cohesion: 0.12
-Nodes (15): access, expiresAt, fromJson, _key, load, refresh, save, SecureSessionStore (+7 more)
+Cohesion: 0.13
+Nodes (14): access, expiresAt, fromJson, _key, load, refresh, save, SecureSessionStore (+6 more)
 
-### Community 58 - "_SharesSheetState"
-Cohesion: 0.20
-Nodes (12): _delete, friendsRepositoryProvider, _openSetup, sharesRepositoryProvider, _refresh, shareLauncherProvider, SharesSheet, _SharesSheetState (+4 more)
+### Community 58 - "_TripsSheetState"
+Cohesion: 0.40
+Nodes (6): _delete, friendsRepositoryProvider, sharesRepositoryProvider, _refresh, TripsSheet, _TripsSheetState
 
 ### Community 59 - "friendsControllerProvider"
-Cohesion: 0.18
-Nodes (21): build, build, build, friendsControllerProvider, friendsOnMapProvider, build, friendPinsControllerProvider, _load (+13 more)
+Cohesion: 0.22
+Nodes (17): build, build, build, friendsControllerProvider, friendsOnMapProvider, build, friendPinsControllerProvider, pinsControllerProvider (+9 more)
 
 ### Community 60 - "trail_sheet.dart"
-Cohesion: 0.11
-Nodes (17): build, initialExtent, lead, _medals, muted, name, oneDay, onReplay (+9 more)
+Cohesion: 0.07
+Nodes (30): _Centered, BagGrid, BagHead, Initial, Pocket, PocketGrid, _Row, _Cell (+22 more)
 
 ### Community 61 - "file_day_log.dart"
-Cohesion: 0.10
-Nodes (14): append, clear, _day, _dir, _last, _parse, read, _readLast (+6 more)
+Cohesion: 0.15
+Nodes (10): append, clear, _day, _dir, _last, _parse, read, _readLast (+2 more)
 
 ### Community 62 - "track_button.dart"
 Cohesion: 0.14
@@ -480,13 +479,13 @@ Nodes (12): atan2, bearing, distanceM, dLat, dLon, dx, dy, friendColor (+4 more)
 Cohesion: 0.13
 Nodes (13): a, answer, b, c, cache, dir, fetch, fetches (+5 more)
 
-### Community 67 - "friends_controller_test.dart"
-Cohesion: 0.20
-Nodes (8): bob, c, main, prefs, rel, repo, s, start
+### Community 67 - "bag_icons.dart"
+Cohesion: 0.13
+Nodes (10): ItemType, BagIcon, build, _icons, _ink, _s, size, type (+2 more)
 
 ### Community 68 - "package:findme/features/tracker/domain/fix.dart"
-Cohesion: 0.08
-Nodes (15): main, main, picture, PointQueue, dir, fx, main, q (+7 more)
+Cohesion: 0.10
+Nodes (14): PointQueue, dir, fx, main, q, fix, main, dir (+6 more)
 
 ### Community 70 - "DateTime?"
 Cohesion: 0.17
@@ -498,35 +497,35 @@ Nodes (13): key, label, localEnd, m, null, presetOf, rest, s (+5 more)
 
 ### Community 72 - "authControllerProvider"
 Cohesion: 0.05
-Nodes (34): _beat, _beatEvery, _c, connect, disconnect, _dropped, _first, _gap (+26 more)
+Nodes (37): _beat, _beatEvery, _c, connect, disconnect, _dropped, _first, _gap (+29 more)
 
 ### Community 73 - "top_bar.dart"
-Cohesion: 0.10
-Nodes (23): initState, locationSourceProvider, _tap, trackerControllerProvider, build, _clock, createState, _disclosure (+15 more)
+Cohesion: 0.12
+Nodes (15): _clock, createState, _disclosure, _disclosureKey, dispose, initState, ok, open (+7 more)
 
 ### Community 74 - "main.dart"
-Cohesion: 0.09
-Nodes (14): c, read, startTrackerHeadless, c, _headless, main, startTrackerHeadless, trackerBoot (+6 more)
+Cohesion: 0.20
+Nodes (6): c, _headless, main, startTrackerHeadless, trackerBoot, tripCommand
 
 ### Community 75 - "home_widget_host.dart"
 Cohesion: 0.14
 Nodes (11): clear, HomeWidgetHost, _lastFixKey, _png, _pngKey, _provider, publish, refreshLabel (+3 more)
 
 ### Community 76 - "live_trail_widget.dart"
-Cohesion: 0.14
-Nodes (8): asset, create, dir, hachiware, _iosSpike, liveTrailWidget, _load, root
+Cohesion: 0.10
+Nodes (13): asset, create, dir, hachiware, _iosSpike, liveTrailWidget, _load, root (+5 more)
 
 ### Community 77 - "package:findme/core/theme/palette.dart"
-Cohesion: 0.10
-Nodes (15): base, buildTheme, copyWith, badge, build, label, onTap, Pill (+7 more)
+Cohesion: 0.12
+Nodes (12): base, buildTheme, copyWith, badge, build, label, onTap, Pill (+4 more)
 
 ### Community 78 - "prefs.dart"
 Cohesion: 0.11
 Nodes (17): clear, clearToday, _last, _p, Prefs, readToday, rememberStart, round4 (+9 more)
 
 ### Community 79 - "static const"
-Cohesion: 0.12
-Nodes (14): _android, _ch, onCommand, sync, takePicker, TripChannel, _ch, _ios (+6 more)
+Cohesion: 0.15
+Nodes (10): _android, _ch, onCommand, sync, takePicker, _ch, _ios, onWake (+2 more)
 
 ### Community 80 - "rules"
 Cohesion: 0.18
@@ -537,8 +536,8 @@ Cohesion: 0.06
 Nodes (31): CI failures (owner-pasted logs), Code Analysis, Commit log, Config / platform / CI, Dependencies (pubspec.yaml), Docs, Environment facts, Evidence & Data (+23 more)
 
 ### Community 82 - "geolocator_source_test.dart"
-Cohesion: 0.14
-Nodes (9): asked, checkPermission, FakeGeolocator, getPositionStream, granted, main, requestAnswers, requestPermission (+1 more)
+Cohesion: 0.09
+Nodes (15): access, fixes, _map, openSettings, request, _settings, asked, checkPermission (+7 more)
 
 ### Community 83 - "trips_sheet.dart"
 Cohesion: 0.07
@@ -548,53 +547,57 @@ Nodes (27): _act, build, _busy, createState, _delete, dispose, _end, _err (+19 m
 Cohesion: 0.29
 Nodes (6): advance, _minMs, _msPerPrint, nextSpeed, replayMs, speeds
 
-### Community 86 - "app.dart"
-Cohesion: 0.11
-Nodes (10): ConfigErrorApp, createState, FindMeApp, _FindMeAppState, message, _navigator, showTiles, main (+2 more)
+### Community 85 - "trips_sheet_test.dart"
+Cohesion: 0.15
+Nodes (12): done, friends, link, main, now, pump, range, running (+4 more)
+
+### Community 86 - "ConsumerState"
+Cohesion: 0.24
+Nodes (9): FindMeApp, _FindMeAppState, AccountSheet, _AccountSheetState, SignInForm, _SignInFormState, _PinVideo, _PinVideoState (+1 more)
 
 ### Community 87 - "freezed"
 Cohesion: 0.18
 Nodes (13): FriendPatterns, PendingPatterns, RelationsPatterns, StopPatterns, Friend, Pending, Relations, _Friend (+5 more)
 
-### Community 88 - "@immutable"
-Cohesion: 0.22
-Nodes (8): Fix, DateRange, FriendPart, TrackAnswer, TrackPoint, TileKey, WidgetParts, WidgetScene
+### Community 88 - "app_config.dart"
+Cohesion: 0.17
+Nodes (11): api, apiUrl, authority, bad, clientId, cognitoHost, fromEnvironment, fromMap (+3 more)
 
 ### Community 89 - "List"
-Cohesion: 0.12
-Nodes (18): build, signedInProvider, build, friendCountProvider, FriendPinsController, friendPinsRefresh, grantDue, _grantMarginS (+10 more)
+Cohesion: 0.11
+Nodes (19): build, signedInProvider, build, friendCountProvider, FriendPinsController, friendPinsRefresh, grantDue, _grantMarginS (+11 more)
 
 ### Community 90 - "tracker_sheet_test.dart"
-Cohesion: 0.14
-Nodes (10): friends, jwt, main, mine, gps, main, now, pump (+2 more)
+Cohesion: 0.25
+Nodes (6): gps, main, now, pump, store, tracker
 
-### Community 91 - "MemoryTrackerStore"
-Cohesion: 0.67
-Nodes (3): SecureTrackerStore, TrackerStore, MemoryTrackerStore
+### Community 91 - "pinsRepositoryProvider"
+Cohesion: 0.18
+Nodes (12): _choose, _pickPicture, pinsRepositoryProvider, _pick, build, build, initState, _more (+4 more)
 
 ### Community 92 - "upload_policy.dart"
 Cohesion: 0.15
 Nodes (11): backoff, every, m, maxAccuracyM, maxBatch, minMoveM, movingEvery, shouldUpload (+3 more)
 
-### Community 94 - "dart:async"
-Cohesion: 0.09
-Nodes (15): app, main, eight, main, pump, clipboard, live, main (+7 more)
+### Community 94 - "package:flutter_riverpod/flutter_riverpod.dart"
+Cohesion: 0.06
+Nodes (23): ConfigErrorApp, createState, message, _navigator, showTiles, _askName, _busy, createState (+15 more)
 
 ### Community 95 - "Cheatsheet"
 Cohesion: 0.11
 Nodes (17): Bag and avatar (chapter 18), Cheatsheet, Config keys (`config/dev.json`, `config/prod.json`), Flavors, Git and CI, Home-screen widget (chapter 17), Live positions (chapter 20), Photo pins (chapter 16) (+9 more)
 
 ### Community 96 - "friends_repository.dart"
-Cohesion: 0.08
+Cohesion: 0.07
 Nodes (24): ApiClient, apiClientProvider, auth, answer, _api, deleteMe, FriendsRepository, me (+16 more)
 
 ### Community 97 - "palette.dart"
 Cohesion: 0.18
 Nodes (10): card, error, ink, lavender, muted, page, Palette, pink (+2 more)
 
-### Community 98 - "date_filter.dart"
+### Community 98 - "dart:convert"
 Cohesion: 0.18
-Nodes (8): _active, build, createState, historyDays, _now, onChange, _pick, value
+Nodes (6): friends, jwt, main, mine, at, main
 
 ### Community 99 - "location_source.dart"
 Cohesion: 0.22
@@ -608,9 +611,9 @@ Nodes (3): 07. Trail panel (day diary and top places), Find Me mobile: learning 
 Cohesion: 0.20
 Nodes (9): Global Constraints, Review Focus, Task 1: Trip domain + friend store cut, Task 2: API: sharing calls and ingest `trip: false`, Task 3: Tracker drives the trip, Task 4: Trip UI (tracker sheet, account sheet, app resume, picker), Task 5: Android: tile, widget button, alarm, headless entrypoint, Task 6: Docs (+1 more)
 
-### Community 102 - "_HachiwareState"
-Cohesion: 0.28
-Nodes (6): DebugOverlay, _DebugOverlayState, DateFilter, _DateFilterState, Hachiware, _HachiwareState
+### Community 102 - "trackerControllerProvider"
+Cohesion: 0.24
+Nodes (11): initState, _load, locationSourceProvider, build, _tap, trackerControllerProvider, build, _start (+3 more)
 
 ### Community 103 - "File Structure"
 Cohesion: 0.10
@@ -660,9 +663,9 @@ Nodes (8): 04. Sign-in (Cognito) and secure storage, Account sheet and deleting 
 Cohesion: 0.17
 Nodes (12): 01. Install the tools on Windows, Done? Tell Claude, Fixing common doctor errors, Step 1. Turn on Developer Mode and virtualization, Step 2. Install the Flutter SDK, Step 3. Install Android Studio, Step 3b. No Android Studio: SDK and emulator from zip files, Step 4. Accept the Android licences (+4 more)
 
-### Community 122 - "geolocator_source.dart"
-Cohesion: 0.22
-Nodes (6): access, fixes, _map, openSettings, request, _settings
+### Community 122 - "hachiware_test.dart"
+Cohesion: 0.29
+Nodes (3): hopY, host, main
 
 ### Community 123 - "Review Focus"
 Cohesion: 0.20
@@ -677,8 +680,8 @@ Cohesion: 0.20
 Nodes (10): 02. Running the app, Building an APK to install on a phone, Running from VS Code, Seeing logs, Step 1. Get the packages, Step 2. Create your config file, Step 3. Start the emulator, Step 4. Run (+2 more)
 
 ### Community 126 - "package:findme/features/trail/domain/models.dart"
-Cohesion: 0.20
-Nodes (6): a, b, item, main, pin, main
+Cohesion: 0.17
+Nodes (8): _bubble, pins, _Waiting, a, b, item, main, pin
 
 ### Community 127 - "Chapter 16: Photo pins"
 Cohesion: 0.18
@@ -693,20 +696,20 @@ Cohesion: 0.20
 Nodes (10): 14. Store accounts and app IDs (Apple and Google), A2. Free, without a Mac: Sideloadly on Windows (third-party), A. Free: install on your own iPhone for 7 days, A. Free: install the APK directly, Android, B. Paid: Apple Developer Program (TestFlight and App Store), B. Paid: Google Play, iPhone (+2 more)
 
 ### Community 131 - "package:flutter/material.dart"
-Cohesion: 0.12
-Nodes (7): hopY, host, main, host, main, pts, stop
+Cohesion: 0.22
+Nodes (4): host, main, pts, stop
 
 ### Community 132 - "15. Background tracking (Find Me replaces Overland)"
 Cohesion: 0.22
 Nodes (9): 15. Background tracking (Find Me replaces Overland), 3. Run, 4. Look, 5. Test, 6. Moving an account from Overland to Find Me, 7. Google Play, 8. Troubleshooting, Fake a walk on the emulator (+1 more)
 
-### Community 133 - "account_sheet_test.dart"
-Cohesion: 0.29
-Nodes (5): confirmWith, main, pump, repo, tracker
+### Community 133 - "package:findme/features/auth/presentation/auth_controller.dart"
+Cohesion: 0.08
+Nodes (20): main, confirmWith, main, pump, repo, tracker, main, _scoped (+12 more)
 
 ### Community 134 - "day_log.dart"
-Cohesion: 0.15
-Nodes (12): FileDayLog, append, clear, DayLog, DayTrail, last, read, sameLocalDay (+4 more)
+Cohesion: 0.17
+Nodes (11): FileDayLog, append, clear, DayLog, last, read, sameLocalDay, today (+3 more)
 
 ### Community 135 - "Google Play: background location (drafts)"
 Cohesion: 0.25
@@ -740,9 +743,9 @@ Nodes (7): 1. What and why, Being polite to the map server, How a picture gets f
 Cohesion: 0.33
 Nodes (6): 03. Project structure, Folders, How state works: Riverpod in two minutes, Inside a feature: three layers, One request, end to end, Where errors are turned into words
 
-### Community 144 - "package:flutter_riverpod/flutter_riverpod.dart"
-Cohesion: 0.08
-Nodes (21): main, main, _scoped, settle, main, of, c, ctl (+13 more)
+### Community 144 - "package:flutter_test/flutter_test.dart"
+Cohesion: 0.06
+Nodes (30): main, main, bob, c, main, prefs, rel, repo (+22 more)
 
 ### Community 145 - "Chapter 18: The bag and your avatar"
 Cohesion: 0.33
@@ -764,6 +767,10 @@ Nodes (5): 11. Code generation, lints, formatting, Before every commit, Code gen
 Cohesion: 0.40
 Nodes (5): 12. CI with GitHub Actions, Reading a failed run, Step 1. Put the project on GitHub, Step 2. Watch it run, Why iOS runs less often
 
+### Community 150 - "tracker_store_test.dart"
+Cohesion: 0.10
+Nodes (11): backgroundSafeStorage, SecureTrackerStore, TrackerStore, main, _LockedStorage, main, read, s (+3 more)
+
 ### Community 151 - "06. Date filter and live refresh"
 Cohesion: 0.50
 Nodes (4): 06. Date filter and live refresh, Live refresh, exactly like the web, Testing time without waiting, The date filter
@@ -777,16 +784,16 @@ Cohesion: 0.50
 Nodes (4): 09. Share links and friends, 👥 Friends, Limits (2026-11-30), 🔗 Share links
 
 ### Community 155 - "account_sheet.dart"
-Cohesion: 0.10
-Nodes (11): _askName, _busy, createState, _err, open, incomingCount, onAccount, onFriends (+3 more)
+Cohesion: 0.14
+Nodes (6): incomingCount, onAccount, onFriends, onShare, host, main
 
 ### Community 157 - "trips_repository.dart"
-Cohesion: 0.09
-Nodes (18): TripError, _api, delete, end, fromHistory, list, rename, _send (+10 more)
+Cohesion: 0.11
+Nodes (15): _api, delete, end, fromHistory, list, rename, _send, start (+7 more)
 
 ### Community 158 - "package:findme/core/config/app_config.dart"
-Cohesion: 0.07
-Nodes (31): AccountMissing, ApiStatus, AppError, AuthError, AuthExpired, body, code, detail (+23 more)
+Cohesion: 0.06
+Nodes (42): AccountMissing, ApiStatus, AppError, AuthError, AuthExpired, body, code, detail (+34 more)
 
 ### Community 159 - "Chapter 20: Live positions over MQTT"
 Cohesion: 0.18
@@ -803,10 +810,6 @@ Nodes (10): Answered by the owner (2026-11-24), Background, Connection, Files, `
 ### Community 162 - "17. Home-screen widget (where am I now)"
 Cohesion: 0.33
 Nodes (5): 17. Home-screen widget (where am I now), 2. The real files, 3. What the emulator taught us, 4. Run and test, Troubleshooting
-
-### Community 163 - "package:flutter/foundation.dart"
-Cohesion: 0.29
-Nodes (5): WidgetUpdater, NoTrailWidget, TrailWidget, FakeTrailWidget, main
 
 ### Community 164 - "Handoff: Find Me mobile (Flutter)"
 Cohesion: 0.40
@@ -825,16 +828,12 @@ Cohesion: 0.22
 Nodes (6): livePayload, liveTopic, m, _round, worthPublishing, main
 
 ### Community 168 - "TrackerController"
-Cohesion: 0.15
-Nodes (15): chargingProvider, ingestClientProvider, liveSenderProvider, pointQueueProvider, wakeChannelProvider, _apply, build, forget (+7 more)
-
-### Community 169 - "LiveLink"
-Cohesion: 0.67
-Nodes (3): LiveLink, MqttLiveLink, FakeLink
+Cohesion: 0.16
+Nodes (14): chargingProvider, ingestClientProvider, liveSenderProvider, pointQueueProvider, wakeChannelProvider, _apply, build, forget (+6 more)
 
 ### Community 174 - "trail_painting.dart"
-Cohesion: 0.22
-Nodes (7): glow, paint, paintPaws, pastelMatrix, path, paw, _pawPath
+Cohesion: 0.14
+Nodes (10): c, read, startTrackerHeadless, glow, paint, paintPaws, pastelMatrix, path (+2 more)
 
 ### Community 176 - "upload_policy_test.dart"
 Cohesion: 0.40
@@ -844,22 +843,18 @@ Nodes (3): go, main, now
 Cohesion: 0.50
 Nodes (3): FixDenied, FixFailed, FixOk
 
-### Community 181 - "package:flutter_test/flutter_test.dart"
-Cohesion: 0.11
-Nodes (10): main, main, now, pump, repo, main, main, iso (+2 more)
-
 ## Knowledge Gaps
-- **1744 isolated node(s):** `main`, `main`, `picture`, `SwiftUI`, `WidgetKit` (+1739 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2251 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **23 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **1746 isolated node(s):** `main`, `main`, `picture`, `SwiftUI`, `WidgetKit` (+1741 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2253 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **22 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `FindMeWidget` connect `card_box.dart` to `SpikeEntry`, `Handoff: Find Me mobile (Flutter)`?**
-  _High betweenness centrality (0.222) - this node is a cross-community bridge._
+  _High betweenness centrality (0.221) - this node is a cross-community bridge._
 - **What connects `main`, `main`, `picture` to the rest of the system?**
-  _1744 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _1746 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `models.dart` be split into smaller, more focused modules?**
   _Cohesion score 0.06376811594202898 - nodes in this community are weakly interconnected._
 - **Why does `Where things stand` connect `Handoff: Find Me mobile (Flutter)` to `MainActivity.kt`, `AppDelegate`, `card_box.dart`?**

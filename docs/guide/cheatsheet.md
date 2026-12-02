@@ -97,7 +97,7 @@ another account signs in, never by an expired session.
 | Tracker upload | at 50 waiting fixes, or 1 min (moving) / 5 min (still) after the last ok, or Gửi ngay; at once on background, stop, plug-in; ≤ 500 per request |
 | Live publish (MQTT) | each fix ≥ max(5 m, acc/2) from the last sent, ≤ 1/s, acc ≤ 100 m; last one again every 5 min still (ts = now); reconnect 2 s doubling to 60 s |
 | Tracker backoff after a failure | 1, 2, 4, 8, 16, 30 min |
-| GPS | Android: every 10 s if moved 10 m; iPhone: ~100 m accuracy, pauses when still |
+| GPS | Android: every 10 s if moved 10 m; iPhone: ~100 m accuracy, pauses when still unless live is on (switching live restarts GPS) |
 
 ## Tracker (chapter 15)
 

@@ -53,7 +53,8 @@ trip-mode account whose trip the server does not know about yet) keeps the long 
 - After every (re)connect, the newest fix goes again.
 - **Heartbeat:** 5 minutes without a publish (you are standing still), the last position goes again with `ts` = now,
   so friends see "vừa xong" instead of an age that keeps growing. Android reports any move over 10 m, so the old
-  position is still where the phone is. Any real publish restarts the 5 minutes.
+  position is still where the phone is. Any real publish restarts the 5 minutes. On iPhone this needs the app awake:
+  while live is on GPS does not pause when still (chapter 15), so it is.
 
 The message: `{"lat":10.123457,"lon":106.987654,"ts":1795000000,"acc":12.3}` (6 decimals, `ts` in whole seconds),
 retained, QoS 0. The broker disconnects a client that sends anything else.

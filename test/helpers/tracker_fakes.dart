@@ -136,14 +136,18 @@ class FakeLocation implements LocationSource {
   @override
   Future<LocationAccess> request() async => granted = afterRequest;
   @override
-  Stream<Fix> fixes({bool indicator = false}) {
+  Stream<Fix> fixes({bool indicator = false, bool keepWhenStill = false}) {
     listens++;
     lastIndicator = indicator;
+    lastKeepWhenStill = keepWhenStill;
     return ctl.stream;
   }
 
   /// What the last [fixes] call asked for (iOS blue location indicator).
   bool? lastIndicator;
+
+  /// What the last [fixes] call asked for (iOS: no pause when still).
+  bool? lastKeepWhenStill;
 
   @override
   Future<void> openSettings() async => settingsOpened++;
