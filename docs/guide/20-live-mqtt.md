@@ -59,7 +59,7 @@ trip-mode account whose trip the server does not know about yet) keeps the long 
 The message: `{"lat":10.123457,"lon":106.987654,"ts":1795000000,"acc":12.3}` (6 decimals, `ts` in whole seconds),
 retained, QoS 0. The broker disconnects a client that sends anything else.
 
-How often a fix arrives is still up to the GPS settings of chapter 15 (Android: every 10 s if moved 10 m; iPhone:
+How often a fix arrives is still up to the GPS settings of chapter 15 (Android: every 5 s if moved 10 m; iPhone:
 after 10 m), so live updates come about that often, not every second. Kept on purpose: no extra battery.
 
 ## 5. Stopping

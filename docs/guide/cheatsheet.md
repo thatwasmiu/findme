@@ -25,7 +25,7 @@ All commands run in PowerShell in the project folder. Flutter lives in `C:\src\f
 | `flutter clean` | Deletes build output (when a build is stuck) |
 | `… --dart-define="APP_VERSION=$(git rev-parse --short HEAD) $((Get-Date).ToUniversalTime().ToString('yyyy-MM-dd HH:mm'))"` | Add to any build: commit + time shown as "Phiên bản …" in the 👥 sheet (else "dev") |
 
-Dev builds: the 🐞 button opens the debug console (HTTP calls with status and error code, errors, environment).
+Dev builds: the 🐞 button opens the debug console (HTTP calls with status and error code, errors, MQTT events, GPS fixes as `acc 12 m  +10 s  14 m  late 1 s`, environment).
 
 ## Quality
 
@@ -97,7 +97,7 @@ another account signs in, never by an expired session.
 | Tracker upload | at 50 waiting fixes, or 1 min (moving) / 5 min (still) after the last ok, or Gửi ngay; at once on background, stop, plug-in; ≤ 500 per request |
 | Live publish (MQTT) | each fix ≥ max(5 m, acc/2) from the last sent, ≤ 1/s, acc ≤ 100 m; last one again every 5 min still (ts = now); reconnect 2 s doubling to 60 s |
 | Tracker backoff after a failure | 1, 2, 4, 8, 16, 30 min |
-| GPS | Android: every 10 s if moved 10 m; iPhone: ~100 m accuracy, pauses when still unless live is on (switching live restarts GPS) |
+| GPS | Android: every 5 s if moved 10 m; iPhone: ~100 m accuracy, pauses when still unless live is on (switching live restarts GPS) |
 
 ## Tracker (chapter 15)
 

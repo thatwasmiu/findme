@@ -112,17 +112,19 @@ class DebugSheet extends ConsumerWidget {
     return ListenableBuilder(
       listenable: log,
       builder: (context, _) => DefaultTabController(
-        length: 4,
+        length: 5,
         child: Column(
           children: [
             Row(
               children: [
                 Expanded(
                   child: TabBar(
+                    isScrollable: true, // five tabs do not fit a phone
                     tabs: [
                       Tab(text: 'HTTP (${log.http.length})'),
                       Tab(text: 'Errors (${log.errors.length})'),
                       Tab(text: 'MQTT (${log.live.length})'),
+                      Tab(text: 'GPS (${log.fixes.length})'),
                       const Tab(text: 'Env'),
                     ],
                   ),
@@ -142,6 +144,10 @@ class DebugSheet extends ConsumerWidget {
                   _list(
                     log.live.map(_mqttRow).toList(),
                     'Nothing yet (live starts with the tracker)',
+                  ),
+                  _list(
+                    log.fixes.map(_fixRow).toList(),
+                    'No fixes yet (GPS starts with the tracker)',
                   ),
                   const _Env(),
                 ],
@@ -212,6 +218,15 @@ class DebugSheet extends ConsumerWidget {
     child: Text(
       '${_hms(e.at)}  ${e.what}',
       style: _mono.copyWith(color: e.failed ? Colors.red.shade700 : null),
+    ),
+  );
+
+  /// Red: too rough for the server to keep as a new place.
+  static Widget _fixRow(FixEntry e) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Text(
+      '${_hms(e.at)}  ${e.what}',
+      style: _mono.copyWith(color: e.rough ? Colors.red.shade700 : null),
     ),
   );
 

@@ -62,24 +62,39 @@ class MqttEntry extends DebugEntry {
   final bool failed;
 }
 
+/// One GPS fix as the phone handed it over ([at] = when it arrived). Never the position: only its accuracy, how
+/// long after the fix before it, how far from it, and how late it arrived.
+class FixEntry extends DebugEntry {
+  FixEntry(this.what, {this.rough = false});
+  final String what;
+
+  /// Too rough for the server to store as a new place.
+  final bool rough;
+}
+
 /// What the console shows, newest first. In memory only: nothing leaves the phone or survives a restart.
 // ponytail: one global log, not a provider; the dio interceptor and the error hooks live outside Riverpod.
 class DebugLog extends ChangeNotifier {
   static final instance = DebugLog();
   static const max = 200;
 
+  /// Fixes come every 5-10 s: 200 would be half an hour at most. This is about two hours of walking.
+  static const maxFixes = 1000;
+
   final http = <HttpEntry>[];
   final errors = <ErrorEntry>[];
   final live = <MqttEntry>[];
+  final fixes = <FixEntry>[];
 
   void add(DebugEntry e) {
     final list = switch (e) {
       HttpEntry() => http,
       ErrorEntry() => errors,
       MqttEntry() => live,
+      FixEntry() => fixes,
     };
     list.insert(0, e);
-    if (list.length > max) list.removeLast();
+    if (list.length > (e is FixEntry ? maxFixes : max)) list.removeLast();
     notifyListeners();
   }
 
@@ -87,7 +102,29 @@ class DebugLog extends ChangeNotifier {
     http.clear();
     errors.clear();
     live.clear();
+    fixes.clear();
+    _lastFix = null;
     notifyListeners();
+  }
+
+  DateTime? _lastFix;
+
+  /// A fix from the GPS: `acc 12 m  +10 s  14 m  late 1 s` = accuracy, time since the fix before it, distance from
+  /// it ([movedM]), and how long after the GPS took it the app got it (large: the phone held fixes back).
+  void fix(DateTime at, double acc, {double? movedM, bool rough = false}) {
+    final gap = _lastFix == null ? null : at.difference(_lastFix!).inSeconds;
+    _lastFix = at;
+    add(
+      FixEntry(
+        [
+          'acc ${acc.round()} m',
+          if (gap != null) '+$gap s',
+          if (movedM != null) '${movedM.round()} m',
+          'late ${DateTime.now().difference(at).inSeconds} s',
+        ].join('  '),
+        rough: rough,
+      ),
+    );
   }
 
   void mqtt(String what, {bool failed = false}) =>

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:findme/core/debug/debug_log.dart';
 import 'package:findme/core/errors/app_errors.dart';
 import 'package:findme/features/auth/data/auth_repository.dart';
 import 'package:findme/features/auth/data/session_store.dart';
@@ -655,6 +656,17 @@ class TrackerController extends Notifier<TrackerState> {
   /// Fixes are written one after another, in order; the upload they may start runs beside them, so fixes keep
   /// landing in the queue while a slow upload is in flight.
   void _onFix(Fix f) {
+    if (debugConsoleEnabled) {
+      final b = _prev;
+      DebugLog.instance.fix(
+        f.at,
+        f.acc,
+        movedM: b == null
+            ? null
+            : distanceM((lat: b.lat, lon: b.lon), (lat: f.lat, lon: f.lon)),
+        rough: f.acc > maxAccuracyM,
+      );
+    }
     if (tripOver(state.tripUntil, _now())) {
       unawaited(_expired()); // after the trip's end: dropped, GPS off
       return;

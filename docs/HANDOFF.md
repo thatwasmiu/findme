@@ -204,6 +204,7 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   a real account has not been tried yet.
 - **🐞 debug console** in dev builds (`lib/core/debug/`, guide chapter 02): HTTP calls (masked paths, status, ms,
   error code; a tap shows the URL and both bodies, secrets as •••), Flutter / uncaught / map tile errors,
+  the live broker's events, every GPS fix (accuracy, gap, distance, lateness; never the position; last 1000),
   environment. A second 🐞 tap closes it. In memory only, last 200; compiled out of prod. CI's `.ipa` has it too (`DEBUG_CONSOLE=true`, iOS has no flavors).
 - **Map tiles on the owner's office network:** TLS to every `openstreetmap.org` host is reset (curl on the PC too;
   other tile hosts and the API work), so the map stays mostly grey there. Not an app bug; works elsewhere. Open

@@ -51,7 +51,7 @@ pill = not recording). Off by default. Android has no such switch: its notificat
 The settings are Overland's recommended ones, fixed in code (`lib/features/tracker/data/geolocator_source.dart`):
 iPhone asks for ~100 m accuracy (GPS still answers, usually 5-30 m) and pauses when you stand still (not while live
 location is on: paused, iOS only resumes after the ~500 m wake, so live keeps GPS on and costs more battery); Android asks for
-high accuracy every 10 s, only when you moved 10 m. The server drops anything worse than 100 m and merges standing
+high accuracy every 5 s, only when you moved 10 m (so about every 7 s on foot, every 5 s on a bike, never when still). The server drops anything worse than 100 m and merges standing
 still into one point a minute, so the phone does not need to be clever.
 
 ### The queue: why "delete only after ok"

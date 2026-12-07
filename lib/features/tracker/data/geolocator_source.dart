@@ -60,7 +60,10 @@ class GeolocatorSource implements LocationSource {
         _ => AndroidSettings(
           accuracy: LocationAccuracy.high,
           distanceFilter: 10,
-          intervalDuration: const Duration(seconds: 10),
+          // The distance filter is what adapts: on foot it lets a fix through every ~7 s, on a bike every 5 s
+          // (about 55 m at 40 km/h), standing still none. ponytail: GPS still samples every 5 s while still;
+          // restart the stream with a longer interval when still if the battery cost shows.
+          intervalDuration: const Duration(seconds: 5),
           // POST_NOTIFICATIONS is not requested. ponytail: Android 13+ hides this notification until the user allows
           // notifications; the service still runs. Request it if users miss the notification.
           foregroundNotificationConfig: const ForegroundNotificationConfig(

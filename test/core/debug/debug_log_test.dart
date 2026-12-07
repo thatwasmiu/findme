@@ -65,6 +65,23 @@ void main() {
     expect(log.live, isEmpty);
   });
 
+  test('gps fixes: accuracy, gap, distance and lateness, never a place', () {
+    final t = DateTime.now().toUtc().subtract(const Duration(seconds: 40));
+    final log = DebugLog()
+      ..fix(t, 12.4)
+      ..fix(t.add(const Duration(seconds: 30)), 140, movedM: 41.6, rough: true);
+    expect(log.fixes.last.what, matches(r'^acc 12 m  late 4\d s$'));
+    expect(
+      log.fixes.first.what,
+      matches(r'^acc 140 m  \+30 s  42 m  late 1\d s$'),
+    );
+    expect(log.fixes.first.rough, isTrue);
+    log.clear();
+    expect(log.fixes, isEmpty);
+    log.fix(t, 5);
+    expect(log.fixes.single.what, isNot(contains('+'))); // no gap after a clear
+  });
+
   test('map tile failures: one entry per burst, not one per tile', () {
     final log = DebugLog();
     for (var i = 0; i < 50; i++) {
