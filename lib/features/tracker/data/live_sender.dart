@@ -112,7 +112,8 @@ class MqttLiveLink implements LiveLink {
 /// channel: nothing here throws into the tracker, and `/ingest` never waits on it.
 ///
 /// The password is the broker's 15-minute pass from `/mqtt-pass` ([_pass], asked with the ingest token), a fresh one
-/// on every connect: the broker closes the connection when it expires, and the reconnect brings a new one.
+/// on every connect. The broker closes the connection when the pass expires, so a new one is sent on the open
+/// connection well before that ([renewAfter]): a reconnect in the background can take Android minutes.
 class LiveSender {
   LiveSender(
     this._link,
@@ -155,6 +156,12 @@ class LiveSender {
   /// standby): a request or socket then never answers, and without a limit the sender would wait forever.
   static const _limit = Duration(seconds: 20);
 
+  /// No pass at renewal time: ask again this much later.
+  static const _renewRetry = Duration(seconds: 60);
+
+  /// A drop this soon after a renewal means the broker refused it (an older broker closes on any unknown topic).
+  static const _renewRefused = Duration(seconds: 3);
+
   bool _running = false;
   int _gen = 0;
   bool _up = false;
@@ -163,6 +170,11 @@ class LiveSender {
   Timer? _retry;
   Timer? _soon;
   Timer? _beat;
+  Timer? _renew;
+  DateTime? _renewedAt;
+
+  /// Set when the broker hung up on a renewal: back to reconnecting at the pass's end, until the next [start].
+  bool _renewOff = false;
 
   /// Waiting to go (connecting, or inside the one-second gap); the newest wins.
   Fix? _pending;
@@ -180,6 +192,7 @@ class LiveSender {
     _running = true;
     final gen = ++_gen;
     _wait = _first;
+    _renewOff = false;
     final stopping = _stopping;
     if (stopping == null) {
       unawaited(_connect(gen));
@@ -277,9 +290,39 @@ class LiveSender {
     _who = who;
     _up = true;
     _upSince = _now();
+    _renewIn(renewAfter(pass, _now()));
     _pending ??=
         _published; // the newest fix again: friends who missed it get it now
     _send();
+  }
+
+  void _renewIn(Duration d) {
+    _renew?.cancel();
+    _renew = null;
+    if (_renewOff) return;
+    final gen = _gen;
+    _renew = Timer(d, () => unawaited(_renewNow(gen)));
+  }
+
+  Future<void> _renewNow(int gen) async {
+    _renew = null;
+    final who = _who;
+    if (gen != _gen || !_up || who == null) return;
+    final pass = await _passOrNull(who.token);
+    // Stopped or dropped meanwhile: the reconnect has its own pass.
+    if (gen != _gen || !_up) return;
+    if (pass == null) {
+      _log?.call('renew: no pass');
+      return _renewIn(_renewRetry);
+    }
+    try {
+      _link.publish(passTopic, pass);
+    } on Object {
+      return; // dropped: onDrop reconnects
+    }
+    _log?.call('pass renewed');
+    _renewedAt = _now();
+    _renewIn(renewAfter(pass, _now()));
   }
 
   Future<String?> _passOrNull(String token) async {
@@ -304,6 +347,14 @@ class LiveSender {
     _up = false;
     _soon?.cancel();
     _soon = null;
+    _renew?.cancel();
+    _renew = null;
+    final renewed = _renewedAt;
+    _renewedAt = null;
+    if (renewed != null && _now().difference(renewed) < _renewRefused) {
+      _renewOff = true;
+      _log?.call('renewal refused: reconnecting at each pass end');
+    }
     final since = _upSince;
     if (since != null) {
       _log?.call('dropped after ${_now().difference(since).inSeconds} s');
@@ -330,7 +381,9 @@ class LiveSender {
     _retry?.cancel();
     _soon?.cancel();
     _beat?.cancel();
-    _retry = _soon = _beat = null;
+    _renew?.cancel();
+    _retry = _soon = _beat = _renew = null;
+    _renewedAt = null;
     _pending = _published = _sentAt = null;
     final who = _who;
     final wasUp = _up;

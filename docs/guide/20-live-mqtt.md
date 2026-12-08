@@ -32,7 +32,7 @@ config error screen. The CI secret `FINDME_DEV_CONFIG` needs the key too if CI b
 |---|---|---|
 | client id | `<account id>/phone-<8 hex>` | the broker refuses an id that does not start with your account id |
 | username | `findme` | ignored, but MQTT 3.1.1 refuses a password without a username |
-| password | a **15-minute pass** | `POST /mqtt-pass` with the ingest token (`IngestClient.mqttPass`), a fresh one on every connect; the broker checks it itself and closes the connection when it ends, and the reconnect brings a new one (travel-heatmap chapter 23 §3). Neither the ingest token nor a Cognito token goes to the VPS |
+| password | a **15-minute pass** | `POST /mqtt-pass` with the ingest token (`IngestClient.mqttPass`), a fresh one on every connect; the broker checks it itself and closes the connection when it ends, so `LiveSender` publishes a new one to the topic `pass` on the open connection every 5 minutes (`renewAfter`; a reconnect in the background can take Android minutes), and only a missed renewal ends in a reconnect (travel-heatmap chapter 23 §3). Neither the ingest token nor a Cognito token goes to the VPS |
 | topic | `live/<account id>` | the only topic you may write |
 
 The account id is the Cognito `sub`. The tracker already stores it next to the ingest token

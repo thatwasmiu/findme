@@ -42,8 +42,13 @@ void main() {
 
   List<double> lats() => [
     for (final s in link.sent)
-      if (s.payload.isNotEmpty)
+      if (s.topic != 'pass' && s.payload.isNotEmpty)
         (jsonDecode(s.payload) as Map<String, dynamic>)['lat'] as double,
+  ];
+
+  List<String> renewals() => [
+    for (final s in link.sent)
+      if (s.topic == 'pass') s.payload,
   ];
 
   setUp(() {
@@ -78,12 +83,14 @@ void main() {
     });
   });
 
-  test('kicked at exp reconnects with a new pass', () {
+  test('kicked (a renewal never got through) reconnects with a new pass', () {
     fakeAsync((a) {
       make(a);
       live.start();
       a.flushMicrotasks();
+      passOk = false; // every renewal fails
       a.elapse(const Duration(minutes: 15));
+      passOk = true;
       link.drop(); // the broker closes the connection when the pass expires
       a.elapse(const Duration(seconds: 2));
       expect(link.connects.map((c) => c.password), ['pass-1', 'pass-2']);
@@ -271,22 +278,25 @@ void main() {
         a.flushMicrotasks();
         live.onFix(north(0));
         a.elapse(const Duration(minutes: 4));
-        expect(link.sent, hasLength(1));
+        expect(lats(), hasLength(1));
         live.onFix(north(20)); // a move restarts the 5 minutes
         a.elapse(const Duration(minutes: 4, seconds: 59));
-        expect(link.sent, hasLength(2));
+        expect(lats(), hasLength(2));
         a.elapse(const Duration(seconds: 1));
-        expect(link.sent, hasLength(3));
+        expect(lats(), hasLength(3));
+        final positions = [
+          for (final s in link.sent)
+            if (s.topic != 'pass') s.payload,
+        ];
         int ts(int i) =>
-            (jsonDecode(link.sent[i].payload) as Map<String, dynamic>)['ts']
-                as int;
+            (jsonDecode(positions[i]) as Map<String, dynamic>)['ts'] as int;
         expect(lats()[2], lats()[1]);
         expect(
           ts(2) - ts(1),
           9 * 60,
         ); // north() fixes are stamped at the clock start
         a.elapse(const Duration(minutes: 5));
-        expect(link.sent, hasLength(4));
+        expect(lats(), hasLength(4));
       });
     },
   );
@@ -463,6 +473,122 @@ void main() {
         ..start();
       a.flushMicrotasks();
       expect(events, ['no ingest token yet', 'retry in 2 s']);
+    });
+  });
+
+  group('pass renewal', () {
+    test(
+      'a new pass goes out on the open connection before the old one ends',
+      () {
+        fakeAsync((a) {
+          make(a);
+          live.start();
+          a.flushMicrotasks();
+          a.elapse(const Duration(minutes: 4, seconds: 59));
+          expect(renewals(), isEmpty);
+          a.elapse(const Duration(seconds: 1));
+          expect(renewals(), ['pass-2']);
+          a.elapse(const Duration(minutes: 5));
+          expect(renewals(), ['pass-2', 'pass-3']);
+          expect(link.connects, hasLength(1)); // never reconnected
+          expect(link.disconnects, 0);
+        });
+      },
+    );
+
+    test('no pass at renewal time: again every minute', () {
+      fakeAsync((a) {
+        make(a);
+        live.start();
+        a.flushMicrotasks();
+        passOk = false;
+        a.elapse(const Duration(minutes: 6, seconds: 30));
+        expect(renewals(), isEmpty);
+        passOk = true;
+        a.elapse(const Duration(seconds: 30));
+        expect(renewals(), ['pass-2']);
+      });
+    });
+
+    test(
+      'a pass request that never answers: again a minute after the limit',
+      () {
+        fakeAsync((a) {
+          var stuck = true;
+          final start = DateTime.utc(2026, 11, 24, 8);
+          live = LiveSender(
+            link,
+            () async => token,
+            (t) => stuck && asked.isNotEmpty
+                ? Completer<String?>().future
+                : pass(t),
+            now: () => start.add(a.elapsed),
+          )..start();
+          a.flushMicrotasks();
+          a.elapse(const Duration(minutes: 5, seconds: 10));
+          stuck = false;
+          a.elapse(const Duration(seconds: 70)); // 20 s limit + 60 s
+          expect(renewals(), ['pass-2']);
+        });
+      },
+    );
+
+    test('dropped right after a renewal (a broker that does not know it): no more renewals', () {
+      fakeAsync((a) {
+        make(a);
+        live.start();
+        a.flushMicrotasks();
+        a.elapse(const Duration(minutes: 5));
+        expect(renewals(), hasLength(1));
+        a.elapse(const Duration(seconds: 1));
+        link.drop();
+        a.elapse(const Duration(seconds: 3));
+        expect(
+          link.connects,
+          hasLength(2),
+        ); // back the old way, with a fresh pass
+        a.elapse(const Duration(minutes: 20));
+        expect(renewals(), hasLength(1));
+      });
+    });
+
+    test('an ordinary drop keeps renewing on the next connection', () {
+      fakeAsync((a) {
+        make(a);
+        live.start();
+        a.flushMicrotasks();
+        a.elapse(const Duration(minutes: 2));
+        link.drop();
+        a.elapse(const Duration(seconds: 3));
+        expect(link.connects, hasLength(2));
+        a.elapse(const Duration(minutes: 4));
+        expect(renewals(), isEmpty); // the old connection's timer is gone
+        a.elapse(const Duration(minutes: 1));
+        expect(renewals(), hasLength(1));
+      });
+    });
+
+    test('stop ends it', () {
+      fakeAsync((a) {
+        make(a);
+        live.start();
+        a.flushMicrotasks();
+        unawaited(live.stop());
+        a.elapse(const Duration(minutes: 20));
+        expect(renewals(), isEmpty);
+      });
+    });
+
+    test('debug log never shows the pass', () {
+      fakeAsync((a) {
+        final events = <String>[];
+        live = LiveSender(link, () async => token, pass, log: events.add)
+          ..start();
+        a.flushMicrotasks();
+        a.elapse(const Duration(minutes: 5));
+        expect(events, contains('pass renewed'));
+        expect(events.join('|'), isNot(contains('pass-')));
+      });
     });
   });
 }

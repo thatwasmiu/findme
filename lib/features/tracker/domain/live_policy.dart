@@ -30,3 +30,24 @@ String livePayload(Fix f) => jsonEncode({
 });
 
 String liveTopic(String accountId) => 'live/$accountId';
+
+/// The topic a new pass is published to on an open connection: the broker swaps it in and moves its hang-up.
+const passTopic = 'pass';
+
+/// How long after getting [pass] to send the next one: a third of what is left of it (5 of its 15 minutes), so two
+/// more tries fit before the broker hangs up; never under a minute. Unreadable, or over by this phone's clock: 5 min.
+Duration renewAfter(String pass, DateTime now) {
+  const fallback = Duration(minutes: 5);
+  try {
+    final body = jsonDecode(
+      utf8.decode(base64Url.decode(base64Url.normalize(pass.split('.').first))),
+    );
+    final exp = body is Map ? body['exp'] : null;
+    if (exp is! int) return fallback;
+    final left = exp - now.millisecondsSinceEpoch ~/ 1000;
+    if (left <= 0) return fallback;
+    return Duration(seconds: max(60, left ~/ 3));
+  } on Object {
+    return fallback;
+  }
+}
