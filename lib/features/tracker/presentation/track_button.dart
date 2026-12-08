@@ -10,8 +10,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// The map's round trip button (above 📷) and its status chip: ■ ends the running trip, otherwise ▶ picks a preset
-/// and starts one. Live and record are switched in the 📍 sheet, which the chip (or a long press) opens.
+/// The map's location controls (above 📷): the round 📍 turns live location on and off, ⏺ above it (shown while
+/// live) records the trail and goes off with live, and the round 🧳 on top starts or ends a trip. The status chip (or a long
+/// press on 📍) opens the 📍 sheet.
 class TrackButton extends ConsumerStatefulWidget {
   const TrackButton({super.key});
 
@@ -24,6 +25,18 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
   late final Timer _clock;
   bool _busy = false;
 
+  /// "Bắt đầu chuyến đi" is spelled out beside 🧳 for a few seconds.
+  bool _hint = true;
+  Timer? _hintOff;
+
+  void _showHint() {
+    _hintOff?.cancel();
+    _hintOff = Timer(const Duration(seconds: 4), () {
+      if (mounted) setState(() => _hint = false);
+    });
+    if (!_hint) setState(() => _hint = true);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -31,22 +44,49 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
       const Duration(seconds: 30),
       (_) => setState(() {}),
     );
+    _showHint();
   }
 
   @override
   void dispose() {
     _clock.cancel();
+    _hintOff?.cancel();
     super.dispose();
   }
 
-  Future<void> _tap(TrackerState s) async {
-    final ctl = ref.read(trackerControllerProvider.notifier);
+  TrackerController get _ctl => ref.read(trackerControllerProvider.notifier);
+
+  /// 📍: live on (the sheet opens if the phone then lacks "Luôn luôn"), or live off and recording with it.
+  Future<void> _live(TrackerState s) async {
     unawaited(HapticFeedback.selectionClick());
-    if (s.onTrip) return await _run(ctl.endTrip);
+    if (s.live) {
+      return await _run(() async {
+        if (s.record) await _ctl.setRecord(on: false);
+        await _ctl.setLive(on: false);
+      });
+    }
+    if (!await trackerDisclosed(context)) return;
+    await _run(() => _ctl.setLive(on: true));
+    if (mounted &&
+        ref.read(trackerControllerProvider).problem ==
+            TrackerProblem.needAlways) {
+      await TrackerSheet.open(context);
+    }
+  }
+
+  /// ⏺: an option of live. Turning it on was disclosed when live went on.
+  Future<void> _record(TrackerState s) async {
+    unawaited(HapticFeedback.selectionClick());
+    await _run(() => _ctl.setRecord(on: !s.record));
+  }
+
+  Future<void> _trip(TrackerState s) async {
+    unawaited(HapticFeedback.selectionClick());
+    if (s.onTrip) return await _run(_ctl.endTrip);
     final p = await _pickPreset();
     if (p == null) return;
     if (!mounted || !await trackerDisclosed(context)) return;
-    await _run(() => ctl.startTrip(p));
+    await _run(() => _ctl.startTrip(p));
   }
 
   /// Spinner only while the controller works (GPS prompt, server), not while a sheet or dialog is open.
@@ -94,52 +134,130 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(trackerControllerProvider);
+    // A trip just ended: say again what the pill does.
+    ref.listen(trackerControllerProvider.select((x) => x.onTrip), (_, on) {
+      if (!on) _showHint();
+    });
     final (status, bad) = trackerStatus(s, ref.watch(nowProvider)());
-    final trip = s.onTrip;
-    final action = trip ? 'Kết thúc chuyến đi' : 'Bắt đầu chuyến đi';
-    return Row(
+    void Function()? tap(Future<void> Function(TrackerState) f) =>
+        _busy ? null : () => unawaited(f(s));
+    return Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        _Chip(
-          text: status,
-          live: s.on && !bad,
-          bad: bad,
-          onTap: () => TrackerSheet.open(context),
-        ),
-        const SizedBox(width: 8),
-        Semantics(
-          button: true,
-          label: action,
-          excludeSemantics: true,
-          child: Material(
-            color: trip ? Palette.pink : Colors.white,
-            shape: const CircleBorder(),
-            elevation: 4,
-            shadowColor: Palette.pink,
-            child: InkWell(
-              customBorder: const CircleBorder(),
-              onTap: _busy ? null : () => unawaited(_tap(s)),
-              onLongPress: () => TrackerSheet.open(context),
-              child: SizedBox.square(
-                dimension: 56,
-                child: _busy
-                    ? Padding(
-                        padding: const EdgeInsets.all(18),
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.5,
-                          color: trip ? Colors.white : Palette.pink,
-                        ),
-                      )
-                    : Icon(
-                        trip ? Icons.stop_rounded : Icons.play_arrow_rounded,
-                        size: 32,
-                        color: trip ? Colors.white : Palette.pink,
-                      ),
+        // A trip is its own thing (named, timed, runs without live): its own round button, named for a moment.
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (!s.onTrip && _hint) ...[
+              _Chip(
+                text: 'Bắt đầu chuyến đi',
+                live: false,
+                bad: false,
+                onTap: tap(_trip),
               ),
+              const SizedBox(width: 8),
+            ],
+            _Round(
+              label: s.onTrip ? 'Kết thúc chuyến đi' : 'Chuyến đi',
+              icon: Icons.luggage_rounded,
+              on: s.onTrip,
+              size: 56,
+              onTap: tap(_trip),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        // Recording is an option of live; still shown if the sheet left it on alone, so it can be stopped here.
+        if (s.live || s.record) ...[
+          Padding(
+            padding: const EdgeInsets.only(right: 6),
+            child: _Round(
+              label: s.record ? 'Dừng ghi hành trình' : 'Ghi hành trình',
+              icon: s.record ? Icons.stop_rounded : Icons.play_arrow_rounded,
+              on: s.record,
+              size: 44,
+              onTap: tap(_record),
             ),
           ),
+          const SizedBox(height: 8),
+        ],
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _Chip(
+              text: status,
+              live: s.on && !bad,
+              bad: bad,
+              onTap: () => TrackerSheet.open(context),
+            ),
+            const SizedBox(width: 8),
+            _Round(
+              label: s.live ? 'Tắt vị trí trực tiếp' : 'Bật vị trí trực tiếp',
+              icon: Icons.my_location_rounded,
+              on: s.live,
+              size: 56,
+              busy: _busy,
+              onTap: tap(_live),
+              onLongPress: () => TrackerSheet.open(context),
+            ),
+          ],
         ),
       ],
+    );
+  }
+}
+
+/// A round map button: white, pink while its thing is on.
+class _Round extends StatelessWidget {
+  const _Round({
+    required this.label,
+    required this.icon,
+    required this.on,
+    required this.size,
+    required this.onTap,
+    this.onLongPress,
+    this.busy = false,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool on;
+  final double size;
+  final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = on ? Colors.white : Palette.pink;
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: Material(
+        color: on ? Palette.pink : Colors.white,
+        shape: const CircleBorder(),
+        elevation: 4,
+        shadowColor: Palette.pink,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          onLongPress: onLongPress,
+          child: SizedBox.square(
+            dimension: size,
+            child: busy
+                ? Padding(
+                    padding: EdgeInsets.all(size * 0.32),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      color: fg,
+                    ),
+                  )
+                : Icon(icon, size: size * 0.55, color: fg),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -156,7 +274,7 @@ class _Chip extends StatelessWidget {
   final String text;
   final bool live;
   final bool bad;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => Material(

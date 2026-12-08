@@ -4,6 +4,13 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **Map location controls** (2026-12-08, branch `findme`, not merged; spec
+  `docs/superpowers/specs/2026-12-08-location-button-design.md`). The round ▶ (trips only) read as "start
+  recording". Now `track_button.dart` has 📍 = live on/off (no "Luôn luôn" after the prompt: the 📍 sheet opens; a
+  second tap turns recording off, then live), ▶ / ■ above it = start / stop recording, shown while live (or recording) is on, and a
+  round 🧳 on top for trips ("Bắt đầu chuyến đi" beside it for 4 s; pink on a trip, tap to end). Controller,
+  sheet (two independent switches), tile and widget unchanged. **Verified:** 551 tests, analyze clean. **Not yet
+  seen** on an emulator or phone.
 - **Live pass renewal** (2026-12-08, branch `findme`, not merged). The broker hung up every 15 minutes when the
   pass ended, and the reconnect in the background could take Android minutes. `LiveSender` now publishes a new pass
   to the topic `pass` on the open connection a third of the way in (`live_policy.dart` `renewAfter`: 5 of 15 min),

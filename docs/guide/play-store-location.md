@@ -6,7 +6,7 @@ change; check the current pages in Play Console before submitting.
 
 ## 1. In-app prominent disclosure (done in the app)
 
-Shown once, before any location prompt, the first time one of the three is turned on (the map's ▶ for a trip, or a
+Shown once, before any location prompt, the first time one of the three is turned on (the map's 📍 for live, its 🧳 for a trip, or a
 switch in the 📍 sheet; `trackerDisclosed` in `lib/features/tracker/presentation/tracker_sheet.dart`):
 
 > Find Me sẽ dùng vị trí của bạn ở chế độ nền, kể cả khi bạn đóng ứng dụng, chỉ cho những gì bạn bật: Vị trí trực
