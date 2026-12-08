@@ -4,6 +4,12 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **Live pass renewal** (2026-12-08, branch `findme`, not merged). The broker hung up every 15 minutes when the
+  pass ended, and the reconnect in the background could take Android minutes. `LiveSender` now publishes a new pass
+  to the topic `pass` on the open connection a third of the way in (`live_policy.dart` `renewAfter`: 5 of 15 min),
+  asks again every 60 s if no pass comes, and stops renewing until the next start if the connection drops within 3 s
+  of one (a broker without renewal). Needs the broker from travel-heatmap (same date) deployed first. **Not yet
+  seen** on a phone: expect `pass renewed` every 5 min in 🐞 → MQTT and no `dropped after ~897 s`.
 - **Live heartbeat** (2026-12-02). Standing still published nothing, so friends saw the age grow (🐞 → MQTT: 10 min
   gaps). `LiveSender` now sends the last position again, stamped now, after 5 minutes without a publish (chapter 20 §4,
   `live_sender_test.dart`). **Not yet seen** on the phone: expect a `published` line every ~5 min while still.

@@ -47,4 +47,42 @@ void main() {
   test('live topic is live/<account id>', () {
     expect(liveTopic('abc-1'), 'live/abc-1');
   });
+
+  group('renewAfter', () {
+    final now = DateTime.utc(2026, 12, 7, 8);
+    String sealed(Object payload) =>
+        '${base64Url.encode(utf8.encode(jsonEncode(payload))).replaceAll('=', '')}.sig';
+    int inS(int s) => now.millisecondsSinceEpoch ~/ 1000 + s;
+
+    test('a third of what is left of the pass', () {
+      expect(
+        renewAfter(sealed({'sub': 'a', 'exp': inS(900)}), now),
+        const Duration(minutes: 5),
+      );
+      expect(
+        renewAfter(sealed({'sub': 'a', 'exp': inS(600)}), now),
+        const Duration(seconds: 200),
+      );
+    });
+
+    test('never sooner than a minute', () {
+      expect(
+        renewAfter(sealed({'exp': inS(90)}), now),
+        const Duration(minutes: 1),
+      );
+    });
+
+    test('unreadable, or already over by this clock: 5 minutes', () {
+      for (final p in [
+        'pass-1',
+        '',
+        'a.b.c',
+        sealed({'exp': 'soon'}),
+        sealed([1]),
+        sealed({'exp': inS(-30)}),
+      ]) {
+        expect(renewAfter(p, now), const Duration(minutes: 5), reason: p);
+      }
+    });
+  });
 }
