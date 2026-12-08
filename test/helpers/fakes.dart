@@ -136,7 +136,11 @@ List<Override> baseOverrides({
   FakeTripChannel? trip,
   Stream<bool>? charging,
   bool fakeTracker = true,
+  bool Function()? powerSaving,
 }) => [
+  powerSavingProvider.overrideWithValue(
+    () async => powerSaving?.call() ?? false,
+  ),
   tripChannelProvider.overrideWithValue(trip ?? FakeTripChannel()),
   chargingProvider.overrideWithValue(charging ?? const Stream.empty()),
   appConfigProvider.overrideWithValue(testConfig),

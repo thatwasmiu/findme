@@ -83,6 +83,7 @@ void main() {
   late FakeTrailWidget trail;
   late StreamController<bool> power;
   late List<Override> base;
+  var saving = false;
 
   TrackerController ctl() => c.read(trackerControllerProvider.notifier);
   TrackerState st() => c.read(trackerControllerProvider);
@@ -120,6 +121,7 @@ void main() {
         trip: trip,
         charging: power.stream,
         fakeTracker: false,
+        powerSaving: () => saving,
       ),
       pointQueueProvider.overrideWith((_) async => queue),
       locationSourceProvider.overrideWithValue(gps),
@@ -142,6 +144,17 @@ void main() {
     expect(st().on, isFalse);
     expect(gps.listening, isFalse);
     expect(store.on, isFalse);
+  });
+
+  test('power saving on when GPS starts -> saving; off -> not', () async {
+    addTearDown(() => saving = false);
+    await ctl().turnOn();
+    expect(st().saving, isFalse);
+    await ctl().turnOff();
+    saving = true;
+    await ctl().turnOn();
+    expect(st().on, isTrue);
+    expect(st().saving, isTrue);
   });
 
   test(
