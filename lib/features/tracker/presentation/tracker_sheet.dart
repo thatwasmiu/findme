@@ -58,6 +58,11 @@ Future<bool> trackerDisclosed(BuildContext context) async {
         'Tài khoản này không ghi được hành trình',
         true,
       ),
+      // GPS runs but the phone starves it: said before "Đang ghi", which would be a lie.
+      TrackerProblem.none when s.on && s.saving => (
+        'Tiết kiệm pin: vị trí sẽ lệch',
+        true,
+      ),
       TrackerProblem.none =>
         s.onTrip
             ? ('Đang đi · ${tripLeft(s.tripUntil, now)}', false)
@@ -164,6 +169,11 @@ class _TrackerSheetState extends ConsumerState<TrackerSheet> {
           ),
           const SizedBox(height: 4),
           Notice(status, error: bad),
+          if (s.on && s.saving)
+            const Text(
+              'Chế độ tiết kiệm pin đang bật: khi tắt màn hình, máy ngừng GPS nên vị trí thưa và lệch. '
+              'Hãy tắt tiết kiệm pin khi cần ghi đúng.',
+            ),
           // Any combination: live = friends see you now (MQTT); record = your own trail (/ingest).
           _row('live', 'Vị trí trực tiếp', value: s.live, set: ctl.setLive),
           _row('record', 'Ghi hành trình', value: s.record, set: ctl.setRecord),

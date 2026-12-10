@@ -230,6 +230,7 @@ Play reviews apps that read location in the background. What it needs, and where
 | Symptom | Fix |
 |---|---|
 | **Thiếu quyền vị trí "Luôn luôn"** | Settings → Apps → Find Me → Permissions → Location → Allow all the time (iPhone: Settings → Find Me → Location → Always, Precise on). |
+| **Tiết kiệm pin: vị trí sẽ lệch** (Android) | Power saving is on. With the screen off Android switches the GPS chip off for every app, foreground service or not: fixes then come from Wi-Fi / cell towers (30-70 m, hopping hundreds of metres) or not at all for minutes. No app can override it; turn power saving off while recording. Checked when GPS starts and every minute (`powerSavingProvider`). The 🐞 GPS tab shows it as `acc 40 m` lines and `+300 s` gaps. |
 | **Chưa có token** | Signed out (sign in again) or offline / server busy (it retries; **Gửi ngay** asks now). Fixes are kept meanwhile. |
 | **Token sai hoặc đã đổi** | `/ingest` refused even a fresh token: the account is probably switched off. Check it on the admin page. |
 | **Tài khoản này không ghi được hành trình** | `/me/ingest-token` said 403: an admin login or a switched-off account. |

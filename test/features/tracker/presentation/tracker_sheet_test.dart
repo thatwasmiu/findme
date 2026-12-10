@@ -56,6 +56,19 @@ void main() {
     (const TrackerState(on: true, record: true), 'Đang ghi'),
     (const TrackerState(), 'Đã tắt'),
     (
+      const TrackerState(on: true, record: true, saving: true),
+      'Tiết kiệm pin: vị trí sẽ lệch',
+    ),
+    (const TrackerState(saving: true), 'Đã tắt'), // GPS off: nothing to warn
+    (
+      const TrackerState(
+        on: true,
+        saving: true,
+        problem: TrackerProblem.noToken,
+      ),
+      'Chưa có token', // a real problem first
+    ),
+    (
       const TrackerState(problem: TrackerProblem.needAlways),
       'Thiếu quyền vị trí "Luôn luôn"',
     ),

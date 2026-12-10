@@ -46,6 +46,7 @@ class TrackerState {
     this.record = false,
     this.tripUntil,
     this.picker = 0,
+    this.saving = false,
   });
 
   /// The running trip (`POST /trips`); null = none. `'pending'`: started offline, not on the server yet.
@@ -65,6 +66,10 @@ class TrackerState {
 
   /// A trip runs (recording may also be on without one).
   bool get onTrip => tripId != null;
+
+  /// Android's power saving is on (checked when GPS starts and every minute after): positions come out sparse
+  /// and off, see `powerSavingProvider`.
+  final bool saving;
 
   /// GPS is running: for [live], [record] or a trip.
   final bool on;
@@ -94,6 +99,7 @@ class TrackerState {
     bool? record,
     Object? tripUntil = _keep,
     int? picker,
+    bool? saving,
   }) => TrackerState(
     tripId: identical(tripId, _keep) ? this.tripId : tripId as String?,
     live: live ?? this.live,
@@ -102,6 +108,7 @@ class TrackerState {
         ? this.tripUntil
         : tripUntil as DateTime?,
     picker: picker ?? this.picker,
+    saving: saving ?? this.saving,
     on: on ?? this.on,
     problem: problem ?? this.problem,
     queued: queued ?? this.queued,
@@ -259,7 +266,20 @@ class TrackerController extends Notifier<TrackerState> {
   }
 
   Future<void> _onTick() async {
+    await _checkSaving();
     if (!await _expired()) await _upload();
+  }
+
+  Future<void> _checkSaving() async {
+    var saving = false;
+    try {
+      saving = await ref.read(powerSavingProvider)();
+    } on Object catch (e) {
+      debugPrint(
+        'power saving unknown: ${e.runtimeType}',
+      ); // no battery info: no warning
+    }
+    if (saving != state.saving) state = state.copyWith(saving: saving);
   }
 
   /// Starts and ends that could not reach the server, in order. A value the old app saved (plain text, not a
@@ -637,6 +657,7 @@ class TrackerController extends Notifier<TrackerState> {
           ? null
           : TrackerProblem.noToken,
     );
+    await _checkSaving();
   }
 
   void _stop() {

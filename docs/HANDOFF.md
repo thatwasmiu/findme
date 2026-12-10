@@ -215,6 +215,12 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   right password failed too). `cognito_api.dart` now sends and reads JSON text itself; the auth tests use Cognito's
   real content type and check the bytes on the wire. A wrong login on the emulator says "Sai email hoặc mật khẩu.";
   a real account has not been tried yet.
+- **Sparse and off prints on Android = power saving** (owner's Samsung, 2026-12-08, 🐞 GPS tab): with the screen off
+  the phone gave tower fixes (acc 20-75 m, 300-400 m hops in 5 s) and nothing at all for 5-9 minutes; GPS-grade
+  fixes (acc ~10 m) only with the screen on. Nothing in the app can override it. The tracker now warns
+  ("Tiết kiệm pin: vị trí sẽ lệch" on the map chip and the 📍 sheet; `powerSavingProvider`, checked at GPS start
+  and every minute). Android fixes every 5 s (was 10). **Not yet confirmed:** a screen-off walk with power saving
+  off. Open: drop fixes that imply an impossible speed, so a tower hop becomes a gap instead of a wrong print.
 - **🐞 debug console** in dev builds (`lib/core/debug/`, guide chapter 02): HTTP calls (masked paths, status, ms,
   error code; a tap shows the URL and both bodies, secrets as •••), Flutter / uncaught / map tile errors,
   the live broker's events, every GPS fix (accuracy, gap, distance, lateness; never the position; last 1000),

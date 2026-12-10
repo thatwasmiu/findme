@@ -98,6 +98,7 @@ another account signs in, never by an expired session.
 | Live publish (MQTT) | each fix ≥ max(5 m, acc/2) from the last sent, ≤ 1/s, acc ≤ 100 m; last one again every 5 min still (ts = now); reconnect 2 s doubling to 60 s |
 | Tracker backoff after a failure | 1, 2, 4, 8, 16, 30 min |
 | GPS | Android: every 5 s if moved 10 m; iPhone: ~100 m accuracy, pauses when still unless live is on (switching live restarts GPS) |
+| Power saving (Android) | GPS chip off with the screen off → tower fixes or none. The tracker warns "Tiết kiệm pin: vị trí sẽ lệch"; only fix is turning it off |
 
 ## Tracker (chapter 15)
 
