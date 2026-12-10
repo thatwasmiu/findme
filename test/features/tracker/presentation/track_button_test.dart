@@ -23,9 +23,13 @@ void main() {
     }),
   );
 
-  Future<void> pump(WidgetTester t, TrackerState s) async {
+  Future<void> pump(
+    WidgetTester t,
+    TrackerState s, {
+    FakeTracker Function(TrackerState) make = FakeTracker.new,
+  }) async {
     tallView(t);
-    tracker = FakeTracker(s);
+    tracker = make(s);
     await t.pumpWidget(
       ProviderScope(
         overrides: [
@@ -47,25 +51,73 @@ void main() {
     await t.pump();
   }
 
-  testWidgets('off: the chip says so; ▶ is "Bắt đầu chuyến đi"', (t) async {
+  testWidgets(
+    'off: the chip says so; 📍 and 🧳 with its name, no record button',
+    (t) async {
+      await pump(t, const TrackerState());
+      expect(find.text('Đã tắt'), findsOneWidget);
+      expect(find.bySemanticsLabel('Bật vị trí trực tiếp'), findsOneWidget);
+      expect(find.text('Bắt đầu chuyến đi'), findsOneWidget);
+      expect(find.byIcon(Icons.luggage_rounded), findsOneWidget);
+      expect(find.bySemanticsLabel('Ghi hành trình'), findsNothing);
+    },
+  );
+
+  testWidgets('off: 📍 turns live on', (t) async {
     await pump(t, const TrackerState());
-    expect(find.text('Đã tắt'), findsOneWidget);
-    expect(find.bySemanticsLabel('Bắt đầu chuyến đi'), findsOneWidget);
+    await t.tap(find.bySemanticsLabel('Bật vị trí trực tiếp'));
+    await t.pumpAndSettle();
+    expect(tracker.calls, ['setLive:true']);
+    expect(find.text('📍 Vị trí'), findsNothing);
   });
 
-  for (final (state, text) in [
-    (
-      const TrackerState(on: true, live: true, record: true),
-      'Đang chia sẻ vị trí · đang ghi',
-    ),
-    (const TrackerState(on: true, live: true), 'Đang chia sẻ vị trí'),
-    (const TrackerState(on: true, record: true), 'Đang ghi'),
+  testWidgets('off: 📍 without the permission opens the sheet', (t) async {
+    await pump(t, const TrackerState(), make: _NoPermission.new);
+    await t.tap(find.bySemanticsLabel('Bật vị trí trực tiếp'));
+    await t.pumpAndSettle();
+    expect(find.text('📍 Vị trí'), findsOneWidget);
+  });
+
+  testWidgets('live: ⏺ turns recording on', (t) async {
+    await pump(t, const TrackerState(on: true, live: true));
+    expect(find.byIcon(Icons.play_arrow_rounded), findsOneWidget);
+    await t.tap(find.bySemanticsLabel('Ghi hành trình'));
+    await t.pumpAndSettle();
+    expect(tracker.calls, ['setRecord:true']);
+  });
+
+  testWidgets('live and recording: 📍 turns both off, ⏺ only recording', (
+    t,
+  ) async {
+    await pump(t, const TrackerState(on: true, live: true, record: true));
+    expect(find.text('Đang chia sẻ vị trí · đang ghi'), findsOneWidget);
+    expect(find.byIcon(Icons.stop_rounded), findsOneWidget);
+    await t.tap(find.bySemanticsLabel('Dừng ghi hành trình'));
+    await t.pumpAndSettle();
+    expect(tracker.calls, ['setRecord:false']);
+    tracker.calls.clear();
+    await t.tap(find.bySemanticsLabel('Tắt vị trí trực tiếp'));
+    await t.pumpAndSettle();
+    expect(tracker.calls, ['setRecord:false', 'setLive:false']);
+  });
+
+  testWidgets('recording alone (from the sheet): ⏺ is there to stop it', (
+    t,
+  ) async {
+    await pump(t, const TrackerState(on: true, record: true));
+    expect(find.text('Đang ghi'), findsOneWidget);
+    expect(find.bySemanticsLabel('Dừng ghi hành trình'), findsOneWidget);
+  });
+
+  for (final state in [
+    const TrackerState(),
+    const TrackerState(on: true, live: true, record: true),
   ]) {
-    testWidgets('$text without a trip: ▶ still starts a trip', (t) async {
+    testWidgets('no trip (live ${state.live}): 🧳 asks for a preset', (
+      t,
+    ) async {
       await pump(t, state);
-      expect(find.text(text), findsOneWidget);
-      expect(find.bySemanticsLabel('Kết thúc chuyến đi'), findsNothing);
-      await t.tap(find.bySemanticsLabel('Bắt đầu chuyến đi'));
+      await t.tap(find.byIcon(Icons.luggage_rounded));
       await t.pumpAndSettle();
       await t.tap(find.text('1 giờ'));
       await t.pumpAndSettle();
@@ -73,16 +125,21 @@ void main() {
     });
   }
 
-  testWidgets('off: ▶ asks for a preset and starts a trip', (t) async {
+  testWidgets('no trip: the name goes after a few seconds, 🧳 stays', (
+    t,
+  ) async {
     await pump(t, const TrackerState());
-    await t.tap(find.bySemanticsLabel('Bắt đầu chuyến đi'));
+    await t.pump(const Duration(seconds: 5));
+    await t.pumpAndSettle();
+    expect(find.text('Bắt đầu chuyến đi'), findsNothing);
+    await t.tap(find.bySemanticsLabel('Chuyến đi'));
     await t.pumpAndSettle();
     await t.tap(find.text('1 giờ'));
     await t.pumpAndSettle();
     expect(tracker.calls, ['startTrip:1h']);
   });
 
-  testWidgets('on a trip: time left, ■ ends it', (t) async {
+  testWidgets('on a trip: time left, 🧳 ends it, live untouched', (t) async {
     await pump(
       t,
       TrackerState(
@@ -103,4 +160,13 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('📍 Vị trí'), findsOneWidget);
   });
+}
+
+/// The phone refuses "Luôn luôn": the controller reports it instead of turning live on.
+class _NoPermission extends FakeTracker {
+  _NoPermission(super.initial);
+
+  @override
+  Future<void> setLive({required bool on}) async =>
+      state = state.copyWith(problem: TrackerProblem.needAlways);
 }

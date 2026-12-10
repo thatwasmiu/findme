@@ -41,7 +41,7 @@ Phones free memory by terminating background apps. Two survival tricks:
 
 ### The blue indicator (iPhone)
 
-The tracker sheet (tap the status chip next to ▶, or long-press ▶) on an iPhone has **Hiện chỉ báo vị trí** (Overland calls it "App using location"). On, iOS shows a
+The tracker sheet (tap the status chip next to 📍, or long-press 📍) on an iPhone has **Hiện chỉ báo vị trí** (Overland calls it "App using location"). On, iOS shows a
 blue pill by the clock while Find Me records in the background; tapping it opens the app. It changes nothing about
 accuracy, battery or how often fixes come: it is a visible "still recording" sign, handy while testing (no blue
 pill = not recording). Off by default. Android has no such switch: its notification already plays that role.
@@ -110,7 +110,7 @@ tracking is ended first, so nobody's points are ever sent with someone else's to
 | `lib/features/tracker/data/geolocator_source.dart` | The real GPS through the `geolocator` package. Tests use a fake (`test/helpers/tracker_fakes.dart`). |
 | `lib/features/tracker/presentation/tracker_controller.dart` | The brain: start/stop, each fix into the queue, one upload at a time. |
 | `lib/features/tracker/presentation/tracker_sheet.dart` | The tracker sheet, plus `trackerDisclosed` (the dialog shown before the first location prompt) and `trackerStatus`. |
-| `lib/features/tracker/presentation/track_button.dart` | The map's ▶/■ button above 📷 and its status chip; rides above the trail sheet. |
+| `lib/features/tracker/presentation/track_button.dart` | The map's location controls above 📷: 📍 (live on/off), ▶ / ■ above it (recording, shown while live), the round 🧳 for trips and the status chip; rides above the trail sheet. |
 | `lib/features/tracker/data/wake_channel.dart` + `ios/Runner/AppDelegate.swift` | iPhone: significant-location monitoring and the background relaunch. |
 | `android/.../BootReceiver.kt` + `trackerBoot` in `lib/main.dart` + `lib/features/tracker/boot.dart` | Android: restart after a reboot. |
 
