@@ -4,6 +4,23 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **Dev build froze ("isn't responding"), black screen on reopen** (2026-12-10, Galaxy A12, found with the Dart stack
+  over the VM service). An error during a build went through `hookErrors` into `DebugLog.add`, whose
+  `notifyListeners` made the 🐞 badge's `ListenableBuilder` rebuild mid-build; that threw, came back through
+  `hookErrors`, and so on forever (CPU 100 %, 1.5 GB). Fix: `DebugLog` notifies in a microtask, once per burst, and
+  an entry added while listeners run starts no new round (`debug_log_test.dart`, two tests). Prod builds never had
+  the hook. **Still unknown:** the build error that started it (it was in the 🔗 Chia sẻ sheet with a trip running);
+  with the fix installed it shows in 🐞 → Errors. **Open:** while the UI is stuck there is no way to stop location
+  (the only switch is on screen; the geolocator service is `START_STICKY`): Force stop is the workaround.
+  Session notes: `plans/handoffs/HANDOFF_anr-debuglog-loop_2026-12-10.md`.
+- **Camera pins more accurate** (2026-12-11). A pin took the first fix, which with a cold GPS is a Wi-Fi/cell one
+  (50-150 m off). `bestSpot` (`pins_controller.dart`) keeps the best of repeated one-shot reads until one is within
+  20 m or 14 s pass (inside `currentFix`'s 20 s). Not a position stream: geolocator_android shares one stream with
+  the first opener's settings and would take the tracker's foreground service. `best_spot_test.dart`. **Not yet
+  seen** on a phone.
+- **Guide chapter 21, debugging a real phone** (2026-12-11): adb over Wi-Fi, crash vs freeze, logs, memory,
+  `tool/vm_stack.dart` (Dart stack or 🐞 errors of a running debug app), GPS and permissions.
+
 - **Map location controls** (2026-12-08, branch `findme`, not merged; spec
   `docs/superpowers/specs/2026-12-08-location-button-design.md`). The round ▶ (trips only) read as "start
   recording". Now `track_button.dart` has 📍 = live on/off (no "Luôn luôn" after the prompt: the 📍 sheet opens; a

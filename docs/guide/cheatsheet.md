@@ -170,6 +170,24 @@ another account signs in, never by an expired session.
 - Pictures: Look Back upload → receipt (10 min) → `PUT /me/bag`; old pictures deleted only after a save.
 - `flutter test test/features/bag` runs its tests.
 
+## Debugging a real phone (chapter 21)
+
+`adb` = `D:\Android\Sdk\platform-tools\adb.exe`; package `app.findme.mobile.dev` (dev) or `app.findme.mobile` (prod).
+
+| Command | Does |
+|---|---|
+| `adb pair <ip>:<pairing port> <code>` then `adb connect <ip>:<port>` | Wireless debugging (Developer options → Wireless debugging; two different ports) |
+| `adb shell "ps -A -o PID,STIME,TIME,S,NAME \| grep -i findme"` | Running? `TIME` climbing + `R` = frozen loop; new `STIME` = restarted |
+| `adb logcat -d -b crash` | Crashes since the phone started |
+| `adb logcat -d -b main,system \| Select-String 'ANR in'` | Freezes ("isn't responding") |
+| `adb shell dumpsys meminfo <package>` | Memory; TOTAL PSS climbing = leak or loop |
+| `flutter attach -d <serial> --app-id <package> --machine` | VM service of a running debug app (`wsUri`); waits forever if the app started long ago |
+| `dart tool/vm_stack.dart <wsUri> [errors]` | Dart stack of the main isolate, or the 🐞 Errors list, even when the screen is frozen |
+| `adb shell dumpsys package <package> \| Select-String LOCATION` | Location permissions (FINE = precise, BACKGROUND = all the time) |
+| `adb shell settings get global low_power` | 1 = Power saving on (GPS off with the screen off) |
+| `adb shell am force-stop <package>` | Stops app, tracker and GPS (comes back when opened) |
+| `adb exec-out screencap -p > shot.png` | Screenshot to the PC |
+
 ## Git and CI
 
 | Command | Does |
