@@ -235,6 +235,53 @@ void main() {
     },
   );
 
+  testWidgets(
+    'an entry added during a build does not mark the 🐞 badge dirty mid-build',
+    (t) async {
+      final log = DebugLog();
+      await t.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Column(
+            children: [
+              ListenableBuilder(
+                listenable: log,
+                builder: (_, _) => Text('${log.errors.length}'),
+              ),
+              Builder(
+                builder: (_) {
+                  log.add(ErrorEntry('FlutterError', 'from a build'));
+                  return const SizedBox();
+                },
+              ),
+            ],
+          ),
+        ),
+      );
+      expect(t.takeException(), isNull);
+      await t.pump();
+      expect(find.text('1'), findsOneWidget);
+    },
+  );
+
+  test(
+    'an error from a listener is kept, not fed back into another notify',
+    () async {
+      final log = DebugLog();
+      var calls = 0;
+      log.addListener(() {
+        calls++;
+        log.add(
+          ErrorEntry('FlutterError', 'listener failed'),
+        ); // what hookErrors does with a listener's error
+      });
+      log.add(ErrorEntry('X', 'first'));
+      await Future<void>.delayed(Duration.zero);
+      expect(calls, 1);
+      expect(log.errors, hasLength(2));
+    },
+  );
+
   test('showBody masks coordinates and maskUrl keeps /ingest', () {
     final shown = showBody({
       'locations': [
