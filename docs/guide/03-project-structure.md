@@ -44,6 +44,7 @@ The colours are calm paper-map colours picked to sit on the OpenStreetMap tiles,
 | `sand` | stone `#F1EEEA` | text fields, soft pills, dividers |
 | `ink`, `muted` | `#2E2A28`, `#6B645E` | text; secondary text |
 | `line` | `#E2DCD4` | the 1 px edge on cards, pills, sheets and dialogs |
+| `rec` | red `#D92D20` | only the record button: its dot, and its fill while recording (white ■ on it) |
 | `pink` | `#F48FB1`, Furr's camera | only Furr and the rings around faces |
 | `page` | `#FAF8F5` | screens, sheets, dialogs |
 

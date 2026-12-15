@@ -68,8 +68,9 @@ class TopBar extends ConsumerWidget {
                 onTap: onFriends,
               ),
               Pill(
-                label: '🧳',
-                semanticLabel: 'Chuyến đi',
+                // 🗂️, not 🧳: the list of trips, apart from the map's 🧳 that starts one.
+                label: '🗂️',
+                semanticLabel: 'Các chuyến đi',
                 onTap: () => TripsSheet.open(context, s.range),
               ),
               Pill(label: '👤', semanticLabel: 'Tài khoản', onTap: onAccount),

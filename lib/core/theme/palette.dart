@@ -36,6 +36,10 @@ abstract final class Palette {
   static const page = Color(0xFFFAF8F5);
   static const error = Color(0xFFB42318);
 
+  /// The record red: the dot on the record button, and its fill while
+  /// recording, with white on it (4.8:1).
+  static const rec = Color(0xFFD92D20);
+
   /// The soft shadow under cards and buttons: ink at 15%.
   static const shadow = Color(0x262E2A28);
 }

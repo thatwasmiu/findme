@@ -110,7 +110,7 @@ tracking is ended first, so nobody's points are ever sent with someone else's to
 | `lib/features/tracker/data/geolocator_source.dart` | The real GPS through the `geolocator` package. Tests use a fake (`test/helpers/tracker_fakes.dart`). |
 | `lib/features/tracker/presentation/tracker_controller.dart` | The brain: start/stop, each fix into the queue, one upload at a time. |
 | `lib/features/tracker/presentation/tracker_sheet.dart` | The tracker sheet, plus `trackerDisclosed` (the dialog shown before the first location prompt) and `trackerStatus`. |
-| `lib/features/tracker/presentation/track_button.dart` | The map's location controls above 📷: 📍 (live on/off), ▶ / ■ above it (recording, shown while live), the round 🧳 for trips and the status chip; rides above the trail sheet. |
+| `lib/features/tracker/presentation/track_button.dart` | The map's location controls above 📷: 📍 (a share-location pin, live on/off), the red ⏺ / ■ above it (recording, shown while live), the round 🧳 for trips with its name beside it, and the status chip; rides above the trail sheet. |
 | `lib/features/tracker/data/wake_channel.dart` + `ios/Runner/AppDelegate.swift` | iPhone: significant-location monitoring and the background relaunch. |
 | `android/.../BootReceiver.kt` + `trackerBoot` in `lib/main.dart` + `lib/features/tracker/boot.dart` | Android: restart after a reboot. |
 
@@ -164,7 +164,7 @@ dies with the screen when you swipe the app out of Recents, and recording stops 
 flutter run --flavor dev --dart-define-from-file=config/dev.json
 ```
 
-1. Sign in, tap the status chip above 📷 (**Đã tắt**).
+1. Sign in, tap the status chip above 📷 (**Vị trí: tắt**).
 2. Turn **Ghi hành trình** (or **Vị trí trực tiếp**) on. Read the explanation, **Đồng ý**. Allow location; on Android 11+ the app shows
    **Thiếu quyền vị trí "Luôn luôn"**: tap **Mở cài đặt** → Permissions → Location → **Allow all the time**, come
    back, switch on again.
@@ -179,8 +179,8 @@ The emulator has no GPS, but it can replay a route:
 
 ## 4. Look
 
-- The chip says what is on, with a pink dot while GPS runs: "Đang chia sẻ vị trí · đang ghi", "Đang chia sẻ vị trí",
-  "Đang ghi" or "Đã tắt". The round button is for trips only: pink ■ while one runs (chip "Đang đi · còn …").
+- The chip says what is on, with a blue dot while GPS runs: "Đang chia sẻ vị trí · đang ghi", "Đang chia sẻ vị trí",
+  "Đang ghi" or "Vị trí: tắt". On a trip it says "Đang đi · còn …", and 🧳 is blue with "Kết thúc chuyến đi" beside it.
 - The sheet: status, the two switches, trip presets, waiting count, last upload, last fix, **Gửi ngay**.
 - Live only: the waiting count stays 0 and nothing goes to `/ingest`; the friend's marker moves.
 - The 🐞 console (dev builds): `POST /api/ingest 200`; tap it: the body shows `coordinates: •••` (never the real
@@ -204,7 +204,7 @@ On devices (by hand; not done automatically):
 | Offline | Emulator: turn Wi-Fi + data off, walk the route, turn back on, **Gửi ngay** | Điểm chờ gửi back to 0, nothing missing on the map |
 | Reboot (Android) | Tracking on, then `adb reboot`, wait for the home screen, play the route | The notification **Find Me đang dùng vị trí** is back without opening the app, Điểm cuối moves |
 | iPhone relaunch | Sideloaded build (chapter 14), tracking on, leave it in the background for hours (iOS kills it eventually), walk > 1 km | Points from after the walk appear; a gap of ≤ ~500 m is normal |
-| Sign-out | 👤 → 👋, sign in again | Đã tắt, Điểm chờ gửi 0 |
+| Sign-out | 👤 → 👋, sign in again | Vị trí: tắt, Điểm chờ gửi 0 |
 
 `adb` lives in `D:\Android\Sdk\platform-tools` (chapter 01).
 

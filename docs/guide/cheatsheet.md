@@ -193,5 +193,5 @@ another account signs in, never by an expired session.
 | `FINDME_DEV_CONFIG` | GitHub Actions secret = content of `config/dev.json`; CI's APK / `.ipa` use it (else placeholders) |
 | Google Play Console | 25 USD once; new personal accounts: 12 testers × 14 days before production |
 | Plan limits | links ≤ 24 h, 3 live links, 10 friends incl. pending (server 409 `limit`); see travel-heatmap guide ch. 25 §8 |
-| Map location controls | 📍 live on/off (off also stops recording); ▶ / ■ recording, shown while live; chip or long press opens the 📍 sheet (`track_button.dart`) |
-| Trips | map 🧳 / tile / widget start a trip; 🧳 sheet: end, rename, delete, from history, links for new trips; see chapter 19 |
+| Map location controls | 📍 (share-location pin) live on/off (off also stops recording); red ⏺ / ■ recording, shown while live; 🧳 with its name beside it starts or ends a trip; chip or long press opens the 📍 sheet (`track_button.dart`) |
+| Trips | map 🧳 / tile / widget start a trip; top bar 🗂️ sheet: end, rename, delete, from history, links for new trips; see chapter 19 |

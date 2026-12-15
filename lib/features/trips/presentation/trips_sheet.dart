@@ -26,7 +26,7 @@ const _why = {
   'friends': 'Có người không còn là bạn bè, chọn lại nhé.',
 };
 
-/// 🧳 Chuyến đi (the web's TripsPanel.tsx): your trips; end, rename, delete; make one from the range on the map.
+/// 🗂️ Các chuyến đi (the web's TripsPanel.tsx): your trips; end, rename, delete; make one from the range on the map.
 /// The ticked links get every new trip, also the ones started with ▶, the tile or the widget.
 class TripsSheet extends ConsumerStatefulWidget {
   const TripsSheet({required this.range, super.key});
@@ -227,7 +227,7 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
           children: [
             const Expanded(
               child: Text(
-                '🧳 Chuyến đi',
+                '🗂️ Các chuyến đi',
                 style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
               ),
             ),
