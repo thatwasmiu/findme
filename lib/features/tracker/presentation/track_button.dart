@@ -198,7 +198,8 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
   }
 }
 
-/// A round map button: white, filled with [accent] (blue unless given) while its thing is on.
+/// A round map button: a raised navy tile, filled with [accent] (gold unless
+/// given) while its thing is on.
 class _Round extends StatelessWidget {
   const _Round({
     required this.label,
@@ -211,7 +212,7 @@ class _Round extends StatelessWidget {
     this.busy = false,
   });
 
-  /// The fill while on, and the icon's colour while off.
+  /// The fill while on (with white on it), and the icon's colour while off.
   final Color? accent;
 
   final String label;
@@ -224,19 +225,22 @@ class _Round extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = on ? Colors.white : accent ?? Palette.blueDeep;
+    final gold = accent == null;
+    var fg = gold ? Colors.white : Palette.recDot;
+    if (on) fg = gold ? Palette.onGold : Colors.white;
+    final rim = on && gold ? Palette.goldEdge : Palette.edge;
     return Semantics(
       button: true,
       label: label,
       excludeSemantics: true,
       child: DecoratedBox(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           shape: BoxShape.circle,
-          boxShadow: [softShadow],
+          boxShadow: [BoxShadow(color: rim, offset: const Offset(0, 3))],
         ),
         child: Material(
-          color: on ? accent ?? Palette.blue : Colors.white,
-          shape: const CircleBorder(side: softOutline),
+          color: on ? accent ?? Palette.gold : Palette.tile,
+          shape: CircleBorder(side: BorderSide(color: rim, width: 2)),
           child: InkWell(
             customBorder: const CircleBorder(),
             onTap: onTap,
@@ -260,7 +264,7 @@ class _Round extends StatelessWidget {
   }
 }
 
-/// White rounded status label; a blue dot while GPS runs, red text on a problem.
+/// A small navy panel label; a green dot while GPS runs, red text on a problem.
 class _Chip extends StatelessWidget {
   const _Chip({
     required this.text,
@@ -274,12 +278,17 @@ class _Chip extends StatelessWidget {
   final bool bad;
   final VoidCallback? onTap;
 
+  static const _shape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.all(Radius.circular(10)),
+    side: softOutline,
+  );
+
   @override
   Widget build(BuildContext context) => Material(
-    color: Palette.card,
-    shape: const StadiumBorder(side: softOutline),
+    color: Palette.panel,
+    shape: _shape,
     child: InkWell(
-      customBorder: const StadiumBorder(),
+      customBorder: _shape,
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -289,7 +298,7 @@ class _Chip extends StatelessWidget {
             if (live) ...[
               const DecoratedBox(
                 decoration: BoxDecoration(
-                  color: Palette.blueDeep,
+                  color: Palette.live,
                   shape: BoxShape.circle,
                 ),
                 child: SizedBox.square(dimension: 8),
@@ -307,7 +316,7 @@ class _Chip extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 13,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w700,
                   color: bad
                       ? Palette.error
                       : live

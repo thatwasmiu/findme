@@ -50,14 +50,15 @@ class TopBar extends ConsumerWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.place_rounded, size: 22, color: Palette.blue),
-              const SizedBox(width: 4),
+              const _Badge(),
+              const SizedBox(width: 8),
               const Text(
                 'Find Me',
                 style: TextStyle(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 17,
+                  fontWeight: FontWeight.w900,
+                  fontSize: 18,
                   color: Palette.ink,
+                  shadows: [Shadow(color: Palette.edge, offset: Offset(0, 2))],
                 ),
               ),
               // Your last point: how long ago, and a tap takes the map there.
@@ -147,7 +148,7 @@ class TopBar extends ConsumerWidget {
 }
 
 /// One of the bar's four buttons: an icon over its name. Chia sẻ, the one
-/// most people come for, is the filled blue one.
+/// most people come for, is the gold one.
 class _Action extends StatelessWidget {
   const _Action({
     required this.icon,
@@ -167,55 +168,95 @@ class _Action extends StatelessWidget {
   /// Incoming friend requests, as a red count on the icon.
   final int badge;
 
-  static const _radius = BorderRadius.all(Radius.circular(14));
-
   @override
   Widget build(BuildContext context) {
+    final fg = primary ? Palette.onGold : Palette.ink;
+    final rim = primary ? Palette.goldEdge : Palette.edge;
     final glyph = Icon(
       icon,
       size: 22,
-      color: primary ? Colors.white : Palette.blueDeep,
+      color: primary ? Palette.onGold : Colors.white,
+    );
+    final shape = RoundedRectangleBorder(
+      borderRadius: const BorderRadius.all(Radius.circular(12)),
+      side: BorderSide(color: rim, width: 2),
     );
     return Semantics(
       button: true,
       label: semanticLabel ?? label,
       excludeSemantics: true,
-      child: Material(
-        color: primary ? Palette.blue : Palette.sand,
-        borderRadius: _radius,
-        child: InkWell(
-          borderRadius: _radius,
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 7),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (badge > 0)
-                  Badge(
-                    label: Text('$badge'),
-                    backgroundColor: Palette.rec,
-                    textColor: Colors.white,
-                    child: glyph,
-                  )
-                else
-                  glyph,
-                const SizedBox(height: 2),
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: primary ? Colors.white : Palette.ink,
+      child: DecoratedBox(
+        // The hard drop under the tile, so it looks pressable.
+        decoration: BoxDecoration(
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
+          boxShadow: [BoxShadow(color: rim, offset: const Offset(0, 3))],
+        ),
+        child: Material(
+          color: primary ? Palette.gold : Palette.tile,
+          shape: shape,
+          child: InkWell(
+            customBorder: shape,
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(4, 7, 4, 6),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (badge > 0)
+                    Badge(
+                      label: Text('$badge'),
+                      backgroundColor: Palette.rec,
+                      textColor: Colors.white,
+                      child: glyph,
+                    )
+                  else
+                    glyph,
+                  const SizedBox(height: 2),
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      color: fg,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
       ),
     );
   }
+}
+
+/// Furr's face in a gold frame, the panel's badge beside the name (like a
+/// player portrait in a game).
+class _Badge extends StatelessWidget {
+  const _Badge();
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Container(
+      width: 34,
+      height: 34,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Palette.gold, width: 2),
+        boxShadow: const [
+          BoxShadow(color: Palette.edge, spreadRadius: 2),
+          BoxShadow(color: Palette.edge, offset: Offset(0, 3), spreadRadius: 2),
+        ],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Image.asset(
+        'assets/images/furr_tiger.webp',
+        fit: BoxFit.cover,
+        alignment: const Alignment(0, -0.4),
+      ),
+    ),
+  );
 }

@@ -32,28 +32,33 @@ findme/
 
 ## The look
 
-The colours are calm paper-map colours picked to sit on the OpenStreetMap tiles, and all live in `Palette`
-(`lib/core/theme/palette.dart`). The tiles are near-white with pink motorways and peach roads (after
-`pastelMatrix`), so nothing you press is pink or peach:
+The app looks like a game panel laid over the map: deep navy panels with a dark outline, a bright inner edge and a
+small gold rivet in each corner, raised navy tiles for buttons, and gold for the main action. All the colours live in
+`Palette` (`lib/core/theme/palette.dart`). The map keeps its own light OpenStreetMap colours (after `pastelMatrix`),
+so the navy stands well clear of it:
 
 | Name | Colour | Used for |
 |---|---|---|
-| `blue` | deep navy `#1E3A6E` | selected pills, filled buttons, the 📷 and live 📍 buttons. White text on it |
-| `blueDeep` | `#15294D` | blue text and icons on white (links, badges, spinners) |
-| `blueSoft` | `#E3E9F3` | soft fills: photo frames, stop bubbles, text selection |
-| `sand` | stone `#F1EEEA` | text fields, soft pills, dividers |
-| `ink`, `muted` | `#2E2A28`, `#6B645E` | text; secondary text |
-| `line` | `#E2DCD4` | the 1 px edge on cards, pills, sheets and dialogs |
-| `rec` | red `#D92D20` | the record button (its dot, and its fill while recording, white ■ on it) and the top bar's friend-request count |
+| `panel`, `panelDeep` | navy `#1E3A6E` to `#15294D` | the panel gradient (cards, the top bar); `panelDeep` is also the page behind sheets and dialogs |
+| `tile` | `#2C5196` | raised buttons and pills, the 📷 button, photo frames, stop bubbles |
+| `field` | `#0F2142` | the sunken well of text fields |
+| `edge`, `glow` | `#0B1730`, `#3B5C99` | the 2 px dark outline and hard drop; the bright inner edge of a panel |
+| `gold`, `goldEdge`, `onGold` | `#F5B83D`, `#A8740F`, `#3A2600` | the main action (Chia sẻ, a selected pill, live sharing on, switches), its darker rim, the text on it |
+| `accent` | light gold `#FFD27A` | accent icons and links on a panel |
+| `ink`, `muted` | `#F3F6FC`, `#AFC3E6` | text; secondary text |
+| `rec`, `recDot` | red `#D92D20`, `#FF7A6E` | the record button's fill while recording (white ■ on it) and friend-request counts; the record dot on a navy tile |
+| `live` | green `#7CE0A0` | the dot while live sharing runs |
+| `error` | `#FF8A80` | problem text, readable on navy |
 | `pink` | `#F48FB1`, Furr's camera | only Furr and the rings around faces |
-| `page` | `#FAF8F5` | screens, sheets, dialogs |
+| `land` | `#FFFFF6` | what is drawn under the map tiles (the home-screen widget) |
 
-Cards and buttons get a thin edge (`softOutline`) and a soft blurred shadow (`softShadow`), both in `card_box.dart`,
-so white panels stay apart from the near-white map. The top bar (`top_bar.dart`) shows the look in one place: the name and your last point on the first row, then four
-equal buttons with a Material icon over a word (Chia sẻ filled blue, the others stone grey); `Pill` takes an optional
-`icon` for the same reason. Use `Pill` and `CardBox` rather than new colours so a screen
-keeps this look; Material widgets (dialogs, sheets, switches, snack bars) pick it up from `buildTheme()`. The paw and
-friend colours (`trail/domain/colors.dart`) stay the web's, so a trail looks the same on both.
+`card_box.dart` holds the pieces: `CardBox` (the panel with its rivets), `softOutline` (the 2 px outline),
+`softShadow` (the hard drop under tiles) and `panelShadows`. The top bar (`top_bar.dart`) shows the look in one place:
+Furr's face in a gold frame beside the name, your last point as a chip, then four raised tiles with a Material icon
+over a word (Chia sẻ in gold); `Pill` takes an optional `icon` for the same reason. Use `Pill` and `CardBox` rather
+than new colours so a screen keeps this look; Material widgets (dialogs, sheets, switches, snack bars) pick it up from
+`buildTheme()`, which is a dark theme. The paw and friend colours (`trail/domain/colors.dart`) stay the web's, so a
+trail looks the same on both. The home-screen widget's frame (`res/drawable/trail_widget_bg.xml`) has not changed yet.
 
 ## Inside a feature: three layers
 

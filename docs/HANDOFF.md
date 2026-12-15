@@ -7,13 +7,16 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 - **Top bar** (2026-12-15, branch `claude/top-bar`, not merged). The bar was a wrap of bare emoji (👥 🗂️ 👤) beside
   the name and "👀 x phút trước", which broke into a ragged block on a narrow phone. Now row 1: a blue pin, **Find Me**
   and your last point as a stone chip (crosshair, "12 phút trước", tap to fly there); row 2: four equal buttons, a
-  Material icon over a word: **Chia sẻ** (filled blue), **Bạn bè** (red count for requests), **Chuyến đi** (folder),
+  Material icon over a word: **Chia sẻ** (filled; gold since the game panel look), **Bạn bè** (red count for requests), **Chuyến đi** (folder),
   **Tài khoản**; then the date filter, whose 📅 is now a calendar icon (`Pill` gained `icon`). **Not yet seen** on a
   phone; tests not run locally (CI runs them). The privacy page (web repo) still says "nút 👤" for account deletion.
-- **Deep blue theme** (2026-12-15, on PR 5's branch). At the owner's ask the slate blue became a deep navy:
-  `blue` `#1E3A6E` (white on it 11.1:1, 7.9:1 against OSM water), `blueDeep` `#15294D` for blue text and icons,
-  `blueSoft` `#E3E9F3`. Greys, Furr's pink, the record red, paw and friend colours unchanged. **Not yet seen** on a
-  phone.
+- **Game panel look** (2026-12-15, on PR 5's branch). At the owner's ask ("deep blue", "more like a game panel",
+  not "a generic app"): navy panels (`#1E3A6E` to `#15294D`) with a 2 px dark outline, a bright inner edge and gold
+  corner rivets (`CardBox`); raised navy tiles with a hard drop under them for buttons and pills; gold `#F5B83D` for
+  the main action (Chia sẻ, selected pills, live sharing on, switches) with dark text on it; light text; a dark
+  `buildTheme()`, so sheets and dialogs are navy too; Furr's face in a gold frame beside the name on the top bar.
+  The map, paw and friend colours, Furr's pink and the bag drawings are unchanged; so is the home-screen widget's
+  frame. See guide 03, "The look". **Not yet seen** on a phone; tests not run locally (CI runs them).
 - **Clearer map buttons** (2026-12-15, PR 4, merged). The live button showed the
   usual "go to where I am" crosshair; it is now a share-location pin (`Icons.share_location_rounded`), and its chip
   says **Vị trí: tắt** instead of a bare **Đã tắt** (`trackerStatus`, also the 📍 sheet). Recording uses a red dot

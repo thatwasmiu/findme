@@ -133,7 +133,7 @@ class _TrackerSheetState extends ConsumerState<TrackerSheet> {
       Switch(
         key: Key(key),
         value: value,
-        activeThumbColor: Palette.blue,
+        activeThumbColor: Palette.onGold,
         onChanged: (v) => unawaited(_switch(set, on: v)),
       ),
     ],
@@ -210,7 +210,7 @@ class _TrackerSheetState extends ConsumerState<TrackerSheet> {
                 Switch(
                   key: const Key('indicator'),
                   value: s.indicator,
-                  activeThumbColor: Palette.blue,
+                  activeThumbColor: Palette.onGold,
                   onChanged: (v) => unawaited(ctl.setIndicator(on: v)),
                 ),
               ],

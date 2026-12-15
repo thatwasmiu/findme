@@ -1,12 +1,13 @@
 import 'package:findme/core/theme/palette.dart';
 import 'package:flutter/material.dart';
 
-/// The web's `.pill` variants: plain (white), `on` (deep blue), `lav` (the
-/// soft one, stone grey now) and `ghost` (transparent, no edge).
+/// The web's `.pill` variants: plain (a raised navy tile), `on` (gold), `lav`
+/// (the soft one, flat panel navy) and `ghost` (transparent, no edge).
 enum PillStyle { plain, on, lav, ghost }
 
-/// The rounded button used everywhere (`.pill` in the web's CSS): a thin edge
-/// around plain and soft ones, none on `on` and `ghost`.
+/// The rounded button used everywhere (`.pill` in the web's CSS): a game tile
+/// with a dark outline and a hard drop under it, gold with a darker rim when
+/// on, and bare for `ghost`.
 class Pill extends StatelessWidget {
   const Pill({
     required this.label,
@@ -37,25 +38,27 @@ class Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final on = style == PillStyle.on || selected;
+    final ghost = style == PillStyle.ghost && !on;
     final bg = on
-        ? Palette.blue
+        ? Palette.gold
         : switch (style) {
-            PillStyle.lav => Palette.sand,
+            PillStyle.lav => Palette.panel,
             PillStyle.ghost => Colors.transparent,
-            _ => Colors.white,
+            _ => Palette.tile,
           };
-    final fg = on ? Colors.white : Palette.ink;
+    final rim = on ? Palette.goldEdge : Palette.edge;
+    final fg = on ? Palette.onGold : Palette.ink;
     final words = Text(
       label,
       textAlign: TextAlign.center,
       style: TextStyle(
         color: fg,
-        fontWeight: on ? FontWeight.w800 : FontWeight.w600,
+        fontWeight: on ? FontWeight.w800 : FontWeight.w700,
       ),
     );
     final glyph = icon == null
         ? null
-        : Icon(icon, size: 18, color: on ? fg : Palette.blueDeep);
+        : Icon(icon, size: 18, color: on ? fg : Palette.accent);
     final text = glyph == null
         ? words
         : Row(
@@ -65,9 +68,53 @@ class Pill extends StatelessWidget {
               if (label.isNotEmpty) ...[const SizedBox(width: 6), words],
             ],
           );
-    final shape = on || style == PillStyle.ghost
-        ? const StadiumBorder()
-        : const StadiumBorder(side: BorderSide(color: Palette.line));
+    const corners = BorderRadius.all(Radius.circular(10));
+    final shape = RoundedRectangleBorder(
+      borderRadius: corners,
+      side: ghost ? BorderSide.none : BorderSide(color: rim, width: 2),
+    );
+    final button = Material(
+      color: bg,
+      shape: shape,
+      child: InkWell(
+        customBorder: shape,
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: 40,
+            minWidth: 40,
+          ), // comfortable tap target
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            // No badge: the bare text, so a long label wraps instead of overflowing a Row.
+            child: badge == null || badge! <= 0
+                ? Center(widthFactor: 1, heightFactor: 1, child: text)
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      text,
+                      if (badge != null && badge! > 0) ...[
+                        const SizedBox(width: 4),
+                        CircleAvatar(
+                          radius: 9,
+                          backgroundColor: Palette.rec,
+                          child: Text(
+                            '$badge',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+          ),
+        ),
+      ),
+    );
     return Semantics(
       button: true,
       selected: selected,
@@ -75,51 +122,18 @@ class Pill extends StatelessWidget {
       excludeSemantics: semanticLabel != null,
       child: Opacity(
         opacity: onTap == null ? 0.6 : 1,
-        child: Material(
-          color: bg,
-          shape: shape,
-          child: InkWell(
-            customBorder: shape,
-            onTap: onTap,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                minHeight: 40,
-                minWidth: 40,
-              ), // comfortable tap target
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
+        child: ghost
+            ? button
+            : DecoratedBox(
+                // The hard drop under the tile, so it looks pressable.
+                decoration: BoxDecoration(
+                  borderRadius: corners,
+                  boxShadow: [
+                    BoxShadow(color: rim, offset: const Offset(0, 3)),
+                  ],
                 ),
-                // No badge: the bare text, so a long label wraps instead of overflowing a Row.
-                child: badge == null || badge! <= 0
-                    ? Center(widthFactor: 1, heightFactor: 1, child: text)
-                    : Row(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          text,
-                          if (badge != null && badge! > 0) ...[
-                            const SizedBox(width: 4),
-                            CircleAvatar(
-                              radius: 9,
-                              backgroundColor: Palette.blueDeep,
-                              child: Text(
-                                '$badge',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
+                child: button,
               ),
-            ),
-          ),
-        ),
       ),
     );
   }

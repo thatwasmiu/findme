@@ -179,7 +179,7 @@ The emulator has no GPS, but it can replay a route:
 
 ## 4. Look
 
-- The chip says what is on, with a blue dot while GPS runs: "Đang chia sẻ vị trí · đang ghi", "Đang chia sẻ vị trí",
+- The chip says what is on, with a green dot while GPS runs: "Đang chia sẻ vị trí · đang ghi", "Đang chia sẻ vị trí",
   "Đang ghi" or "Vị trí: tắt". On a trip it says "Đang đi · còn …", and 🧳 is blue with "Kết thúc chuyến đi" beside it.
 - The sheet: status, the two switches, trip presets, waiting count, last upload, last fix, **Gửi ngay**.
 - Live only: the waiting count stays 0 and nothing goes to `/ingest`; the friend's marker moves.

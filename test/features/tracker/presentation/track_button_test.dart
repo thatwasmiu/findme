@@ -83,7 +83,7 @@ void main() {
   testWidgets('live: the red ⏺ turns recording on', (t) async {
     await pump(t, const TrackerState(on: true, live: true));
     final dot = t.widget<Icon>(find.byIcon(Icons.fiber_manual_record_rounded));
-    expect(dot.color, Palette.rec);
+    expect(dot.color, Palette.recDot);
     await t.tap(find.bySemanticsLabel('Ghi hành trình'));
     await t.pumpAndSettle();
     expect(tracker.calls, ['setRecord:true']);

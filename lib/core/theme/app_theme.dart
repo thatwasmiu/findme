@@ -5,26 +5,28 @@ import 'package:flutter/material.dart';
 /// Vietnamese letter.
 const appFont = 'Nunito';
 
-const _outline = BorderSide(color: Palette.line);
+const _outline = BorderSide(color: Palette.edge, width: 2);
 
 ThemeData buildTheme() {
   final base = ThemeData(
     useMaterial3: true,
     fontFamily: appFont,
     colorScheme: ColorScheme.fromSeed(
-      seedColor: Palette.blue,
-      primary: Palette.blueDeep,
-      secondary: Palette.blue,
-      onSecondary: Colors.white,
-      primaryContainer: Palette.blueSoft,
+      seedColor: Palette.panel,
+      brightness: Brightness.dark,
+      primary: Palette.accent,
+      onPrimary: Palette.onGold,
+      secondary: Palette.gold,
+      onSecondary: Palette.onGold,
+      primaryContainer: Palette.tile,
       onPrimaryContainer: Palette.ink,
-      surface: Colors.white,
+      surface: Palette.panelDeep,
       onSurface: Palette.ink,
       onSurfaceVariant: Palette.muted,
-      outline: Palette.line,
+      outline: Palette.edge,
       error: Palette.error,
     ),
-    scaffoldBackgroundColor: Palette.page,
+    scaffoldBackgroundColor: Palette.panelDeep,
   );
   return base.copyWith(
     textTheme: base.textTheme.apply(
@@ -33,7 +35,7 @@ ThemeData buildTheme() {
     ),
     inputDecorationTheme: const InputDecorationTheme(
       filled: true,
-      fillColor: Palette.sand,
+      fillColor: Palette.field,
       hintStyle: TextStyle(color: Palette.muted),
       contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       border: OutlineInputBorder(
@@ -46,16 +48,16 @@ ThemeData buildTheme() {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.all(Radius.circular(999)),
-        borderSide: BorderSide(color: Palette.blueDeep, width: 1.5),
+        borderSide: BorderSide(color: Palette.gold, width: 1.5),
       ),
     ),
     textSelectionTheme: const TextSelectionThemeData(
       cursorColor: Palette.ink,
-      selectionColor: Palette.blueSoft,
-      selectionHandleColor: Palette.blueDeep,
+      selectionColor: Palette.tile,
+      selectionHandleColor: Palette.gold,
     ),
     bottomSheetTheme: const BottomSheetThemeData(
-      backgroundColor: Palette.page,
+      backgroundColor: Palette.panelDeep,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         side: _outline,
@@ -63,7 +65,7 @@ ThemeData buildTheme() {
       ),
     ),
     dialogTheme: const DialogThemeData(
-      backgroundColor: Palette.page,
+      backgroundColor: Palette.panelDeep,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         side: _outline,
@@ -83,7 +85,7 @@ ThemeData buildTheme() {
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        foregroundColor: Palette.blueDeep,
+        foregroundColor: Palette.accent,
         textStyle: const TextStyle(
           fontFamily: appFont,
           fontWeight: FontWeight.w700,
@@ -92,8 +94,8 @@ ThemeData buildTheme() {
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: Palette.blue,
-        foregroundColor: Colors.white,
+        backgroundColor: Palette.gold,
+        foregroundColor: Palette.onGold,
         textStyle: const TextStyle(
           fontFamily: appFont,
           fontWeight: FontWeight.w800,
@@ -102,32 +104,36 @@ ThemeData buildTheme() {
     ),
     snackBarTheme: const SnackBarThemeData(
       backgroundColor: Palette.ink,
-      contentTextStyle: TextStyle(fontFamily: appFont, color: Palette.page),
+      contentTextStyle: TextStyle(
+        fontFamily: appFont,
+        color: Palette.panelDeep,
+      ),
       behavior: SnackBarBehavior.floating,
       shape: StadiumBorder(),
     ),
     progressIndicatorTheme: const ProgressIndicatorThemeData(
-      color: Palette.blueDeep,
-      linearTrackColor: Palette.blueSoft,
+      color: Palette.accent,
+      linearTrackColor: Palette.tile,
     ),
     sliderTheme: const SliderThemeData(
-      activeTrackColor: Palette.blue,
-      inactiveTrackColor: Palette.blueSoft,
-      thumbColor: Palette.blueDeep,
+      activeTrackColor: Palette.gold,
+      inactiveTrackColor: Palette.tile,
+      thumbColor: Palette.accent,
     ),
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected) ? Colors.white : null,
+        (s) => s.contains(WidgetState.selected) ? Palette.onGold : null,
       ),
       trackColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected) ? Palette.blueDeep : null,
+        (s) => s.contains(WidgetState.selected) ? Palette.gold : null,
       ),
     ),
-    dividerTheme: const DividerThemeData(color: Palette.sand, thickness: 1.5),
+    dividerTheme: const DividerThemeData(color: Palette.edge, thickness: 2),
     checkboxTheme: CheckboxThemeData(
       fillColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected) ? Palette.blueDeep : null,
+        (s) => s.contains(WidgetState.selected) ? Palette.gold : null,
       ),
+      checkColor: const WidgetStatePropertyAll(Palette.onGold),
     ),
   );
 }

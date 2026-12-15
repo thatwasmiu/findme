@@ -65,7 +65,7 @@ class PinBubbles extends ConsumerWidget {
         children: [
           DecoratedBox(
             decoration: BoxDecoration(
-              color: Palette.blueSoft,
+              color: Palette.tile,
               border: Border.all(color: ring, width: 3),
               borderRadius: BorderRadius.circular(15),
               boxShadow: const [softShadow],
@@ -106,7 +106,7 @@ class PinBubbles extends ConsumerWidget {
                 constraints: const BoxConstraints(minWidth: 20),
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 decoration: BoxDecoration(
-                  color: Palette.blueDeep,
+                  color: Palette.panel,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(

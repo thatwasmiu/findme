@@ -1,17 +1,27 @@
 import 'package:findme/core/theme/palette.dart';
 import 'package:flutter/material.dart';
 
-/// The thin 1 px edge on cards and buttons.
-const softOutline = BorderSide(color: Palette.line);
+/// The 2 px dark outline around panels and tiles.
+const softOutline = BorderSide(color: Palette.edge, width: 2);
 
-/// The soft shadow under cards and buttons, lifting them off the map.
-const softShadow = BoxShadow(
-  color: Palette.shadow,
-  blurRadius: 12,
-  offset: Offset(0, 3),
+/// The hard drop under raised tiles, so they look pressable.
+const softShadow = BoxShadow(color: Palette.edge, offset: Offset(0, 3));
+
+/// The drop under a panel: a hard edge plus a soft shadow on the map.
+const panelShadows = [
+  BoxShadow(color: Palette.edge, offset: Offset(0, 4)),
+  BoxShadow(color: Palette.shadow, blurRadius: 16, offset: Offset(0, 8)),
+];
+
+/// Navy, top to bottom, the fill of every panel.
+const panelGradient = LinearGradient(
+  begin: Alignment.topCenter,
+  end: Alignment.bottomCenter,
+  colors: [Palette.panel, Palette.panelDeep],
 );
 
-/// The web's `.card`: white, rounded 22, a thin edge and a soft shadow.
+/// A game panel: navy, a dark outline, a bright inner edge, and a small gold
+/// rivet in each corner.
 class CardBox extends StatelessWidget {
   const CardBox({
     required this.child,
@@ -25,12 +35,46 @@ class CardBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: const BoxDecoration(
-      color: Palette.card,
-      borderRadius: BorderRadius.all(Radius.circular(22)),
+      gradient: panelGradient,
+      borderRadius: BorderRadius.all(Radius.circular(18)),
       border: Border.fromBorderSide(softOutline),
-      boxShadow: [softShadow],
+      boxShadow: panelShadows,
     ),
-    child: Padding(padding: padding, child: child),
+    child: DecoratedBox(
+      decoration: const BoxDecoration(
+        borderRadius: BorderRadius.all(Radius.circular(16)),
+        border: Border.fromBorderSide(BorderSide(color: Palette.glow)),
+      ),
+      child: Stack(
+        fit: StackFit.passthrough,
+        children: [
+          Padding(padding: padding, child: child),
+          const Positioned(left: 5, top: 5, child: _Rivet()),
+          const Positioned(right: 5, top: 5, child: _Rivet()),
+          const Positioned(left: 5, bottom: 5, child: _Rivet()),
+          const Positioned(right: 5, bottom: 5, child: _Rivet()),
+        ],
+      ),
+    ),
+  );
+}
+
+class _Rivet extends StatelessWidget {
+  const _Rivet();
+
+  @override
+  Widget build(BuildContext context) => const ExcludeSemantics(
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: RadialGradient(
+          center: Alignment(-0.3, -0.3),
+          colors: [Color(0xFFFFE3A3), Palette.goldEdge],
+        ),
+        boxShadow: [BoxShadow(color: Palette.edge, offset: Offset(0, 1))],
+      ),
+      child: SizedBox.square(dimension: 5),
+    ),
   );
 }
 
