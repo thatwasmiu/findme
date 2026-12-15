@@ -21,12 +21,12 @@ Future<Uint8List> renderWidgetPng(
   final recorder = ui.PictureRecorder();
   final canvas = Canvas(recorder);
   final area = Size.square(widgetSizePx.toDouble());
-  canvas.drawRect(Offset.zero & area, Paint()..color = Palette.page);
+  canvas.drawRect(Offset.zero & area, Paint()..color = Palette.land);
 
   final tint = Paint()..colorFilter = const ColorFilter.matrix(pastelMatrix);
   for (final MapEntry(:key, :value) in tiles.entries) {
     final image = await _decode(value);
-    if (image == null) continue; // a damaged tile stays page colour
+    if (image == null) continue; // a damaged tile stays land colour
     final at = tileRect(key, centreLat: here.lat, centreLon: here.lon);
     canvas.drawImage(image, at.topLeft, tint);
     image.dispose();

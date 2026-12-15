@@ -320,7 +320,7 @@ class _MapViewState extends ConsumerState<MapView>
         ),
         child: Container(
           decoration: const BoxDecoration(
-            color: Palette.blueSoft,
+            color: Palette.tile,
             shape: BoxShape.circle,
             border: Border.fromBorderSide(softOutline),
             boxShadow: [softShadow],

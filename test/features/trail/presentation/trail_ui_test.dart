@@ -169,15 +169,22 @@ void main() {
       t,
     ) async {
       final c = await pump(t, incoming: 2);
-      expect(find.text('📍 Find Me'), findsOneWidget);
-      expect(find.text('👀 12 phút trước'), findsOneWidget);
-      expect(find.text('🔗 Chia sẻ'), findsOneWidget);
+      expect(find.text('Find Me'), findsOneWidget);
+      expect(find.text('12 phút trước'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Điểm cuối của bạn, 12 phút trước'),
+        findsOneWidget,
+      );
+      for (final b in ['Chia sẻ', 'Bạn bè', 'Chuyến đi', 'Tài khoản']) {
+        expect(find.text(b), findsOneWidget);
+      }
+      expect(find.bySemanticsLabel('Bạn bè, 2 lời mời'), findsOneWidget);
       expect(find.text('2'), findsOneWidget);
       for (final p in ['Hôm nay', 'Hôm qua', '7 ngày']) {
         expect(find.text(p), findsOneWidget);
       }
       expect(find.text('30 ngày'), findsNothing);
-      await t.tap(find.text('👀 12 phút trước'));
+      await t.tap(find.text('12 phút trước'));
       expect(c.read(flyToProvider), (1.0, 2.0));
       await t.tap(find.text('7 ngày'));
       expect(

@@ -39,7 +39,7 @@ Future<int> pixel(ui.Image image, int x, int y) async {
 void main() {
   const here = TrackPoint(0, 0, 1800000000);
   const scene = WidgetScene(trail: [here], here: here);
-  final page = Palette.page.toARGB32();
+  final land = Palette.land.toARGB32();
   const pureRed = 0xFFFF0000;
 
   testWidgets('the picture is 400x400', (tester) async {
@@ -51,11 +51,11 @@ void main() {
     });
   });
 
-  testWidgets('a missing tile leaves Palette.page', (tester) async {
+  testWidgets('a missing tile leaves Palette.land', (tester) async {
     await tester.runAsync(() async {
       final cat = await solidPng(Colors.black, 8);
       final image = await decode(await renderWidgetPng(scene, const {}, cat));
-      expect(await pixel(image, 0, 0), page);
+      expect(await pixel(image, 0, 0), land);
     });
   });
 
@@ -67,7 +67,7 @@ void main() {
       final image = await decode(await renderWidgetPng(scene, tiles, cat));
       final corner = await pixel(image, 0, 0);
       expect(corner, isNot(pureRed));
-      expect(corner, isNot(page));
+      expect(corner, isNot(land));
     });
   });
 
@@ -77,7 +77,7 @@ void main() {
       final bad = Uint8List.fromList([1, 2, 3]);
       final tiles = {for (final k in tilesFor(0, 0)) k: bad};
       final image = await decode(await renderWidgetPng(scene, tiles, cat));
-      expect(await pixel(image, 0, 0), page);
+      expect(await pixel(image, 0, 0), land);
     });
   });
 
