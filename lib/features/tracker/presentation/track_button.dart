@@ -231,7 +231,7 @@ class _Round extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = on ? Palette.ink : Palette.pinkDeep;
+    final fg = on ? Colors.white : Palette.blueDeep;
     return Semantics(
       button: true,
       label: label,
@@ -239,11 +239,11 @@ class _Round extends StatelessWidget {
       child: DecoratedBox(
         decoration: const BoxDecoration(
           shape: BoxShape.circle,
-          boxShadow: [stickerShadow],
+          boxShadow: [softShadow],
         ),
         child: Material(
-          color: on ? Palette.pink : Colors.white,
-          shape: const CircleBorder(side: stickerOutline),
+          color: on ? Palette.blue : Colors.white,
+          shape: const CircleBorder(side: softOutline),
           child: InkWell(
             customBorder: const CircleBorder(),
             onTap: onTap,
@@ -267,7 +267,7 @@ class _Round extends StatelessWidget {
   }
 }
 
-/// White rounded status label; a pink dot while GPS runs, red text on a problem.
+/// White rounded status label; a blue dot while GPS runs, red text on a problem.
 class _Chip extends StatelessWidget {
   const _Chip({
     required this.text,
@@ -284,7 +284,7 @@ class _Chip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: Palette.card,
-    shape: const StadiumBorder(side: stickerOutline),
+    shape: const StadiumBorder(side: softOutline),
     child: InkWell(
       customBorder: const StadiumBorder(),
       onTap: onTap,
@@ -296,7 +296,7 @@ class _Chip extends StatelessWidget {
             if (live) ...[
               const DecoratedBox(
                 decoration: BoxDecoration(
-                  color: Palette.pinkDeep,
+                  color: Palette.blueDeep,
                   shape: BoxShape.circle,
                 ),
                 child: SizedBox.square(dimension: 8),

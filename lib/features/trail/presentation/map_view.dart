@@ -320,10 +320,10 @@ class _MapViewState extends ConsumerState<MapView>
         ),
         child: Container(
           decoration: const BoxDecoration(
-            color: Palette.pinkSoft,
+            color: Palette.blueSoft,
             shape: BoxShape.circle,
-            border: Border.fromBorderSide(stickerOutline),
-            boxShadow: [stickerShadow],
+            border: Border.fromBorderSide(softOutline),
+            boxShadow: [softShadow],
           ),
           alignment: Alignment.center,
           child: Text('🐾', style: TextStyle(fontSize: d * 0.5)),
@@ -387,13 +387,14 @@ class _MapViewState extends ConsumerState<MapView>
             decoration: const BoxDecoration(
               shape: BoxShape.circle,
               boxShadow: [
-                // a hard shadow, then an ink outline around a pink ring
+                // a soft shadow, then a white edge around a pink ring
                 BoxShadow(
                   color: Palette.shadow,
                   spreadRadius: 5,
-                  offset: Offset(0, 4),
+                  blurRadius: 12,
+                  offset: Offset(0, 3),
                 ),
-                BoxShadow(color: Palette.ink, spreadRadius: 5),
+                BoxShadow(color: Colors.white, spreadRadius: 5),
                 BoxShadow(color: Palette.pink, spreadRadius: 3),
               ],
             ),

@@ -12,7 +12,7 @@ findme/
       errors/               ← AppError and its kinds (AuthExpired, NetworkError, …)
       network/              ← ApiClient: every API call goes through it
       storage/              ← Prefs: small settings kept on the phone
-      theme/                ← Palette (Furr's colours), ThemeData (the Nunito font, buttons, sheets, dialogs)
+      theme/                ← Palette (calm map colours), ThemeData (the Nunito font, buttons, sheets, dialogs)
       time/                 ← "12 phút trước", "2 giờ 10 phút", "HH:mm"
       widgets/              ← Pill, CardBox, Notice (the web's .pill, .card, .notice), MapBackdrop
     features/
@@ -32,20 +32,24 @@ findme/
 
 ## The look
 
-The colours come from Furr and the app icon, and all live in `Palette` (`lib/core/theme/palette.dart`):
+The colours are calm paper-map colours picked to sit on the OpenStreetMap tiles, and all live in `Palette`
+(`lib/core/theme/palette.dart`). The tiles are near-white with pink motorways and peach roads (after
+`pastelMatrix`), so nothing you press is pink or peach:
 
 | Name | Colour | Used for |
 |---|---|---|
-| `ink` | brown `#4A3530`, Furr's outline | text, the outline on cards and buttons, the hard shadow |
-| `pink` | `#F48FB1`, Furr's camera | selected pills, the 📷 and live 📍 buttons. Text on it is `ink`: white is too faint |
-| `pinkDeep` | `#C93A6E` | pink text and icons on white (links, badges, spinners) |
-| `mint`, `sky` | the icon's map | text fields and soft pills; the welcome screen's map |
-| `sun` | the icon's sparkle | kept for small highlights (not used yet) |
-| `page`, `muted` | cream paper, a soft brown | backgrounds; secondary text |
+| `blue` | slate `#3F6390` | selected pills, filled buttons, the 📷 and live 📍 buttons. White text on it |
+| `blueDeep` | `#2F4C70` | blue text and icons on white (links, badges, spinners) |
+| `blueSoft` | `#E7EDF4` | soft fills: photo frames, stop bubbles, text selection |
+| `sand` | stone `#F1EEEA` | text fields, soft pills, dividers |
+| `ink`, `muted` | `#2E2A28`, `#6B645E` | text; secondary text |
+| `line` | `#E2DCD4` | the 1 px edge on cards, pills, sheets and dialogs |
+| `pink` | `#F48FB1`, Furr's camera | only Furr and the rings around faces |
+| `page` | `#FAF8F5` | screens, sheets, dialogs |
 
-Everything is drawn like a sticker: an ink outline (`stickerOutline`, 2 px) and a hard shadow straight down with no
-blur (`stickerShadow`), both in `card_box.dart`. Use `Pill` and `CardBox` rather than new colours so a screen keeps
-this look; Material widgets (dialogs, sheets, switches, snack bars) pick it up from `buildTheme()`. The paw and
+Cards and buttons get a thin edge (`softOutline`) and a soft blurred shadow (`softShadow`), both in `card_box.dart`,
+so white panels stay apart from the near-white map. Use `Pill` and `CardBox` rather than new colours so a screen
+keeps this look; Material widgets (dialogs, sheets, switches, snack bars) pick it up from `buildTheme()`. The paw and
 friend colours (`trail/domain/colors.dart`) stay the web's, so a trail looks the same on both.
 
 ## Inside a feature: three layers

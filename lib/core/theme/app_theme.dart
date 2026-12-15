@@ -5,23 +5,23 @@ import 'package:flutter/material.dart';
 /// Vietnamese letter.
 const appFont = 'Nunito';
 
-const _outline = BorderSide(color: Palette.ink, width: Palette.outlineWidth);
+const _outline = BorderSide(color: Palette.line);
 
 ThemeData buildTheme() {
   final base = ThemeData(
     useMaterial3: true,
     fontFamily: appFont,
     colorScheme: ColorScheme.fromSeed(
-      seedColor: Palette.pink,
-      primary: Palette.pinkDeep,
-      secondary: Palette.pink,
-      onSecondary: Palette.ink,
-      primaryContainer: Palette.pinkSoft,
+      seedColor: Palette.blue,
+      primary: Palette.blueDeep,
+      secondary: Palette.blue,
+      onSecondary: Colors.white,
+      primaryContainer: Palette.blueSoft,
       onPrimaryContainer: Palette.ink,
       surface: Colors.white,
       onSurface: Palette.ink,
       onSurfaceVariant: Palette.muted,
-      outline: Palette.ink,
+      outline: Palette.line,
       error: Palette.error,
     ),
     scaffoldBackgroundColor: Palette.page,
@@ -33,7 +33,7 @@ ThemeData buildTheme() {
     ),
     inputDecorationTheme: const InputDecorationTheme(
       filled: true,
-      fillColor: Palette.mint,
+      fillColor: Palette.sand,
       hintStyle: TextStyle(color: Palette.muted),
       contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       border: OutlineInputBorder(
@@ -46,13 +46,13 @@ ThemeData buildTheme() {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.all(Radius.circular(999)),
-        borderSide: _outline,
+        borderSide: BorderSide(color: Palette.blueDeep, width: 1.5),
       ),
     ),
     textSelectionTheme: const TextSelectionThemeData(
       cursorColor: Palette.ink,
-      selectionColor: Palette.pinkSoft,
-      selectionHandleColor: Palette.pinkDeep,
+      selectionColor: Palette.blueSoft,
+      selectionHandleColor: Palette.blueDeep,
     ),
     bottomSheetTheme: const BottomSheetThemeData(
       backgroundColor: Palette.page,
@@ -83,7 +83,7 @@ ThemeData buildTheme() {
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        foregroundColor: Palette.pinkDeep,
+        foregroundColor: Palette.blueDeep,
         textStyle: const TextStyle(
           fontFamily: appFont,
           fontWeight: FontWeight.w700,
@@ -92,9 +92,8 @@ ThemeData buildTheme() {
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: Palette.pink,
-        foregroundColor: Palette.ink,
-        side: _outline,
+        backgroundColor: Palette.blue,
+        foregroundColor: Colors.white,
         textStyle: const TextStyle(
           fontFamily: appFont,
           fontWeight: FontWeight.w800,
@@ -108,26 +107,26 @@ ThemeData buildTheme() {
       shape: StadiumBorder(),
     ),
     progressIndicatorTheme: const ProgressIndicatorThemeData(
-      color: Palette.pinkDeep,
-      linearTrackColor: Palette.pinkSoft,
+      color: Palette.blueDeep,
+      linearTrackColor: Palette.blueSoft,
     ),
     sliderTheme: const SliderThemeData(
-      activeTrackColor: Palette.pink,
-      inactiveTrackColor: Palette.pinkSoft,
-      thumbColor: Palette.pinkDeep,
+      activeTrackColor: Palette.blue,
+      inactiveTrackColor: Palette.blueSoft,
+      thumbColor: Palette.blueDeep,
     ),
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith(
         (s) => s.contains(WidgetState.selected) ? Colors.white : null,
       ),
       trackColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected) ? Palette.pinkDeep : null,
+        (s) => s.contains(WidgetState.selected) ? Palette.blueDeep : null,
       ),
     ),
-    dividerTheme: const DividerThemeData(color: Palette.mint, thickness: 1.5),
+    dividerTheme: const DividerThemeData(color: Palette.sand, thickness: 1.5),
     checkboxTheme: CheckboxThemeData(
       fillColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected) ? Palette.pinkDeep : null,
+        (s) => s.contains(WidgetState.selected) ? Palette.blueDeep : null,
       ),
     ),
   );

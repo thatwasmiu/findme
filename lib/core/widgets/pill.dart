@@ -1,12 +1,12 @@
 import 'package:findme/core/theme/palette.dart';
 import 'package:flutter/material.dart';
 
-/// The web's `.pill` variants: plain (white), `on` (pink), `lav` (the soft one,
-/// mint now) and `ghost` (transparent, no outline).
+/// The web's `.pill` variants: plain (white), `on` (slate blue), `lav` (the
+/// soft one, stone grey now) and `ghost` (transparent, no edge).
 enum PillStyle { plain, on, lav, ghost }
 
-/// The rounded button used everywhere (`.pill` in the web's CSS), drawn like a
-/// sticker: an ink outline around everything but `ghost`.
+/// The rounded button used everywhere (`.pill` in the web's CSS): a thin edge
+/// around plain and soft ones, none on `on` and `ghost`.
 class Pill extends StatelessWidget {
   const Pill({
     required this.label,
@@ -22,7 +22,7 @@ class Pill extends StatelessWidget {
   final VoidCallback? onTap;
   final PillStyle style;
 
-  /// Selected beats mint, like `.pill.lav.on`.
+  /// Selected beats the soft grey, like `.pill.lav.on`.
   final bool selected;
   final String? semanticLabel;
 
@@ -33,9 +33,9 @@ class Pill extends StatelessWidget {
   Widget build(BuildContext context) {
     final on = style == PillStyle.on || selected;
     final bg = on
-        ? Palette.pink
+        ? Palette.blue
         : switch (style) {
-            PillStyle.lav => Palette.mint,
+            PillStyle.lav => Palette.sand,
             PillStyle.ghost => Colors.transparent,
             _ => Colors.white,
           };
@@ -43,15 +43,13 @@ class Pill extends StatelessWidget {
       label,
       textAlign: TextAlign.center,
       style: TextStyle(
-        color: Palette.ink,
+        color: on ? Colors.white : Palette.ink,
         fontWeight: on ? FontWeight.w800 : FontWeight.w600,
       ),
     );
-    final shape = style == PillStyle.ghost && !on
+    final shape = on || style == PillStyle.ghost
         ? const StadiumBorder()
-        : const StadiumBorder(
-            side: BorderSide(color: Palette.ink, width: Palette.outlineWidth),
-          );
+        : const StadiumBorder(side: BorderSide(color: Palette.line));
     return Semantics(
       button: true,
       selected: selected,
@@ -87,7 +85,7 @@ class Pill extends StatelessWidget {
                             const SizedBox(width: 4),
                             CircleAvatar(
                               radius: 9,
-                              backgroundColor: Palette.pinkDeep,
+                              backgroundColor: Palette.blueDeep,
                               child: Text(
                                 '$badge',
                                 style: const TextStyle(

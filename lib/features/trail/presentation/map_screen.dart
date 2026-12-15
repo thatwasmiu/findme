@@ -288,11 +288,11 @@ class _CameraButton extends StatelessWidget {
     child: DecoratedBox(
       decoration: const BoxDecoration(
         shape: BoxShape.circle,
-        boxShadow: [stickerShadow],
+        boxShadow: [softShadow],
       ),
       child: Material(
-        color: Palette.pink,
-        shape: const CircleBorder(side: stickerOutline),
+        color: Palette.blue,
+        shape: const CircleBorder(side: softOutline),
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: onTap,
