@@ -38,7 +38,4 @@ abstract final class Palette {
 
   /// The soft shadow under cards and buttons: ink at 15%.
   static const shadow = Color(0x262E2A28);
-
-  /// The width of [line].
-  static const outlineWidth = 1.0;
 }

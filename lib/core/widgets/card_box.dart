@@ -1,11 +1,8 @@
 import 'package:findme/core/theme/palette.dart';
 import 'package:flutter/material.dart';
 
-/// The thin edge on cards and buttons.
-const softOutline = BorderSide(
-  color: Palette.line,
-  width: Palette.outlineWidth,
-);
+/// The thin 1 px edge on cards and buttons.
+const softOutline = BorderSide(color: Palette.line);
 
 /// The soft shadow under cards and buttons, lifting them off the map.
 const softShadow = BoxShadow(

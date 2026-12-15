@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 /// Vietnamese letter.
 const appFont = 'Nunito';
 
-const _outline = BorderSide(color: Palette.line, width: Palette.outlineWidth);
+const _outline = BorderSide(color: Palette.line);
 
 ThemeData buildTheme() {
   final base = ThemeData(

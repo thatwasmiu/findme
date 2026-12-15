@@ -49,9 +49,7 @@ class Pill extends StatelessWidget {
     );
     final shape = on || style == PillStyle.ghost
         ? const StadiumBorder()
-        : const StadiumBorder(
-            side: BorderSide(color: Palette.line, width: Palette.outlineWidth),
-          );
+        : const StadiumBorder(side: BorderSide(color: Palette.line));
     return Semantics(
       button: true,
       selected: selected,
