@@ -81,7 +81,7 @@ void main() {
     });
   });
 
-  testWidgets('an empty trail still draws Hachiware', (tester) async {
+  testWidgets('an empty trail still draws Furr', (tester) async {
     await tester.runAsync(() async {
       final cat = await solidPng(Colors.black, 8);
       final image = await decode(

@@ -229,7 +229,7 @@ class _AvatarCropState extends ConsumerState<AvatarCrop> {
             children: [
               if (has)
                 Pill(
-                  label: 'Bỏ ảnh, dùng lại Hachiware',
+                  label: 'Bỏ ảnh, dùng lại Furr',
                   style: PillStyle.ghost,
                   onTap: _busy.isEmpty ? _clear : null,
                 ),

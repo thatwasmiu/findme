@@ -8,14 +8,14 @@ import 'package:findme/features/widget/domain/tile_math.dart';
 import 'package:findme/features/widget/domain/trail_widget.dart';
 import 'package:flutter/material.dart';
 
-const _hachiwareHeight = 56.0;
+const _furrTigerHeight = 56.0;
 
-/// The widget's picture: pastel map, paw trail, Hachiware on the latest spot. OpenStreetMap's credit is a view in
+/// The widget's picture: pastel map, paw trail, Furr on the latest spot. OpenStreetMap's credit is a view in
 /// `trail_widget.xml`, not part of the picture: the launcher crops the picture when its cells are not square.
 Future<Uint8List> renderWidgetPng(
   WidgetScene scene,
   Map<TileKey, Uint8List> tiles,
-  Uint8List hachiware,
+  Uint8List furrTiger,
 ) async {
   final here = scene.here;
   final recorder = ui.PictureRecorder();
@@ -48,21 +48,21 @@ Future<Uint8List> renderWidgetPng(
     centreLon: here.lon,
   );
   canvas.drawCircle(
-    spot.translate(0, -_hachiwareHeight / 2),
+    spot.translate(0, -_furrTigerHeight / 2),
     34,
     Paint()
       ..color = Palette.pink.withValues(alpha: 0.45)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
   );
-  final cat = await _decode(hachiware);
+  final cat = await _decode(furrTiger);
   if (cat != null) {
-    final width = _hachiwareHeight * cat.width / cat.height;
-    // Her feet stand on the point, as on the app's map.
+    final width = _furrTigerHeight * cat.width / cat.height;
+    // His feet stand on the point, as on the app's map.
     final to = Rect.fromLTWH(
       spot.dx - width / 2,
-      spot.dy - _hachiwareHeight,
+      spot.dy - _furrTigerHeight,
       width,
-      _hachiwareHeight,
+      _furrTigerHeight,
     );
     final from =
         Offset.zero & Size(cat.width.toDouble(), cat.height.toDouble());

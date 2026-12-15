@@ -25,7 +25,7 @@ findme/
   integration_test/         ← a full-app test that runs on the emulator
   android/  ios/            ← native project shells (rarely touched)
   config/                   ← example.json (committed), dev.json / prod.json (yours, not committed)
-  assets/images/            ← Hachiware
+  assets/images/            ← Furr (the mascot) and the logo
   docs/                     ← this guide, the design, the plan, HANDOFF.md
 ```
 

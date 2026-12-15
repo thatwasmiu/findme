@@ -4,6 +4,12 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **Furr replaces Hachiware** (2026-12-15, branch `claude/furr-mascot`, not merged). Hachiware belongs to Chiikawa's
+  creator, so the mascot is now Furr, an original white tiger: `assets/images/furr_tiger.webp` (map marker, replay
+  walker, bag avatar fallback), `drawable-nodpi/widget_furr_tiger.webp` (home-screen widget), `FurrTiger` in
+  `trail/presentation/furr_tiger.dart`. New app icon, Furr taking a picture on a map: `logo.png`, mipmaps, iOS
+  AppIcon, and a real adaptive icon (`ic_launcher_background.png` map + `ic_launcher_foreground.png` Furr in the safe
+  zone). Source SVGs live outside the repo. **Not yet seen** on a phone; tests not run locally (CI runs them).
 - **Map location controls** (2026-12-08, branch `findme`, not merged; spec
   `docs/superpowers/specs/2026-12-08-location-button-design.md`). The round ▶ (trips only) read as "start
   recording". Now `track_button.dart` has 📍 = live on/off (no "Luôn luôn" after the prompt: the 📍 sheet opens; a
@@ -168,7 +174,7 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   → name, email, password, invite code → 6-digit code from the email → signed in. Unit + widget tested only; not
   tried against the real pool (it needs a real invite code and mailbox).
 - **Bag and avatar** (2026-11-11, follows `travel-heatmap` 233087b, guide chapter 18, on `main` and pushed 2026-11-12): 8-pocket bag
-  (edit yours from 👥, open a friend's from their marker or row), avatar cropped on the phone replaces Hachiware /
+  (edit yours from 👥, open a friend's from their marker or row), avatar cropped on the phone replaces Furr /
   the initial, share links get the 🎒 option behind a warning. Pictures go to Look Back with receipts. New
   dependencies: `flutter_svg` (pocket icons), `url_launcher` (tel:, mailto:, links). Unit + widget tested only:
   the server side is deployed (owner, 2026-11-25); not yet tried from the app on an emulator or a phone. Not ported: the web's public share page (links open in the browser).
@@ -197,9 +203,8 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   reopen / share / delete, video by HLS. Files live on Look Back behind `<WEB_ORIGIN>/lb`; the cookie is kept by hand, in
   memory. Seen working on the Android emulator against the live server (a real account, 2026-11-10): bubble, pin card,
   full-size photo, the add sheet, Android back. **Not yet run on a device:** a real upload (camera, gallery), video
-  playback, sharing, deleting, anything on iPhone. The friend's page stays on the web. Hachiware logo: launcher icons (Android adaptive, iOS) and the welcome card; the 1024 px iOS icon is the web's
-  512 px file scaled up.
-- All features of the design are implemented for normal users: sign-in, map with paw prints / stops / Hachiware,
+  playback, sharing, deleting, anything on iPhone. The friend's page stays on the web. Furr logo (Furr taking a picture on a map): launcher icons (Android adaptive, iOS) and the welcome card.
+- All features of the design are implemented for normal users: sign-in, map with paw prints / stops / Furr,
   date filter + live refresh with backoff, day diary / top places, replay alone and together, share links, friends.
   No admin screen (by design).
 - Follows the web up to `travel-heatmap` e66386f (2026-11-03): one `/track` request a minute carries your trail
@@ -260,11 +265,11 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   `run build_runner`, `analyze`, and `… flutter_tools.snapshot test` for tests.
 - Viewing a past range, shown friends are not refreshed (same as the web); pick Hôm nay to follow them.
 - iOS has no dev/prod schemes (needs a Mac) and has never been built; CI's macOS job is the first check.
-- iPhone UI lag (2026-11-14): Hachiware's endless hop repainted the whole map (tile colour filter + every paw
-  print) each frame; now in its own `RepaintBoundary`. Still a bit laggy with her on screen (2026-11-24): Impeller has
+- iPhone UI lag (2026-11-14): Furr's endless hop repainted the whole map (tile colour filter + every paw
+  print) each frame; now in its own `RepaintBoundary`. Still a bit laggy with him on screen (2026-11-24): Impeller has
   no raster cache, so each hop frame re-rasters the map anyway, and each paw's white glow was a `MaskFilter.blur`
   (one offscreen pass per print). Glow is now a white outline. Not yet checked on the iPhone. If still laggy: draw the
-  prints with `drawAtlas` from one pre-rendered paw, or let Hachiware rest between hops.
+  prints with `drawAtlas` from one pre-rendered paw, or let Furr rest between hops.
 - iOS privacy manifest `ios/Runner/PrivacyInfo.xcprivacy` added (chapter 13; `feda214`, `271e535`, pushed 2026-11-12, so the
   iOS CI job on main is its first build); not yet seen in an Xcode privacy
   report. Privacy policy link under the welcome card opens `<WEB_ORIGIN>/privacy.html` (page lives in travel-heatmap

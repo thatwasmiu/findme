@@ -3,19 +3,19 @@ import 'dart:math' as math;
 import 'package:findme/core/theme/palette.dart';
 import 'package:flutter/material.dart';
 
-/// The web's `.me` marker (travel-heatmap `web/src/styles.css`): Hachiware in a pink-ringed, glowing circle,
-/// hopping on the spot every 1.6 s, a shadow that shrinks as she jumps and a pink ripple when she lands.
+/// The web's `.me` marker (travel-heatmap `web/src/styles.css`): Furr the white tiger in a pink-ringed, glowing circle,
+/// hopping on the spot every 1.6 s, a shadow that shrinks as he jumps and a pink ripple when he lands.
 /// 56 × 66, feet (the shadow) at the bottom centre. Still when the phone asks for reduced motion.
-class Hachiware extends StatefulWidget {
-  const Hachiware({required this.label, super.key});
+class FurrTiger extends StatefulWidget {
+  const FurrTiger({required this.label, super.key});
 
   final String label;
 
   @override
-  State<Hachiware> createState() => _HachiwareState();
+  State<FurrTiger> createState() => _FurrTigerState();
 }
 
-class _HachiwareState extends State<Hachiware>
+class _FurrTigerState extends State<FurrTiger>
     with SingleTickerProviderStateMixin {
   late final _loop = AnimationController(
     vsync: this,
@@ -79,7 +79,7 @@ class _HachiwareState extends State<Hachiware>
                     ),
                   ),
                 ),
-                // shadow under her feet
+                // shadow under his feet
                 Positioned(
                   left: 16,
                   bottom: 3,
@@ -98,18 +98,18 @@ class _HachiwareState extends State<Hachiware>
                     ),
                   ),
                 ),
-                // Hachiware, scaled and turned around her feet (transform-origin 50% 100%)
+                // Furr, scaled and turned around his feet (transform-origin 50% 100%)
                 Positioned(
                   left: 4,
                   bottom: 10,
                   child: Transform(
-                    key: const Key('hachiware-hop'),
+                    key: const Key('furr-hop'),
                     alignment: Alignment.bottomCenter,
                     transform: Matrix4.translationValues(0, hop.dy, 0)
                       ..rotateZ(hop.turnDeg * math.pi / 180)
                       ..scaleByDouble(hop.sx, hop.sy, 1, 1),
                     child: Container(
-                      key: const Key('hachiware-face'),
+                      key: const Key('furr-face'),
                       width: 48,
                       height: 48,
                       decoration: BoxDecoration(
@@ -128,7 +128,7 @@ class _HachiwareState extends State<Hachiware>
                       ),
                       child: ClipOval(
                         child: Image.asset(
-                          'assets/images/hachiware.webp',
+                          'assets/images/furr_tiger.webp',
                           fit: BoxFit.cover,
                           alignment: const Alignment(
                             0,

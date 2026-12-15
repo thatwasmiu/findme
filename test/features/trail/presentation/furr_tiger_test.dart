@@ -1,4 +1,4 @@
-import 'package:findme/features/trail/presentation/hachiware.dart';
+import 'package:findme/features/trail/presentation/furr_tiger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -17,13 +17,13 @@ void main() {
       expect(hopAt(0.30).dy, inExclusiveRange(-12, 0));
     });
 
-    test('shadow shrinks while she is up', () {
+    test('shadow shrinks while he is up', () {
       expect(shadowAt(0).scale, 1);
       expect(shadowAt(0.5).scale, closeTo(0.6, 1e-9));
       expect(shadowAt(0.5).opacity, closeTo(0.5, 1e-9));
     });
 
-    test('ripple only shows after she lands', () {
+    test('ripple only shows after he lands', () {
       expect(rippleAt(0.5).opacity, 0);
       expect(rippleAt(0.85).opacity, closeTo(0.9, 1e-9));
       expect(rippleAt(1).scale, closeTo(2.4, 1e-9));
@@ -38,13 +38,13 @@ void main() {
   );
 
   double hopY(WidgetTester t) => t
-      .widget<Transform>(find.byKey(const Key('hachiware-hop')))
+      .widget<Transform>(find.byKey(const Key('furr-hop')))
       .transform
       .getTranslation()
       .y;
 
-  testWidgets('she hops: up at 45% of the 1.6 s loop, down at 85%', (t) async {
-    await t.pumpWidget(host(const Hachiware(label: 'x')));
+  testWidgets('he hops: up at 45% of the 1.6 s loop, down at 85%', (t) async {
+    await t.pumpWidget(host(const FurrTiger(label: 'x')));
     expect(hopY(t), 0);
     await t.pump(const Duration(milliseconds: 720)); // 45%
     expect(hopY(t), lessThan(-11));
@@ -52,24 +52,24 @@ void main() {
     expect(hopY(t), closeTo(0, 0.5));
   });
 
-  testWidgets('pink ring and glow around her', (t) async {
-    await t.pumpWidget(host(const Hachiware(label: 'x')));
+  testWidgets('pink ring and glow around him', (t) async {
+    await t.pumpWidget(host(const FurrTiger(label: 'x')));
     final d =
-        t.widget<Container>(find.byKey(const Key('hachiware-face'))).decoration!
+        t.widget<Container>(find.byKey(const Key('furr-face'))).decoration!
             as BoxDecoration;
     expect(d.shape, BoxShape.circle);
     expect(d.border!.top.width, 3);
     expect(d.boxShadow, isNotEmpty);
   });
 
-  testWidgets('reduced motion: she stands still', (t) async {
-    await t.pumpWidget(host(const Hachiware(label: 'x'), reduceMotion: true));
+  testWidgets('reduced motion: he stands still', (t) async {
+    await t.pumpWidget(host(const FurrTiger(label: 'x'), reduceMotion: true));
     await t.pump(const Duration(milliseconds: 720));
     expect(hopY(t), 0);
   });
 
-  testWidgets('keeps her screen-reader label', (t) async {
-    await t.pumpWidget(host(const Hachiware(label: 'Lần cuối thấy ở đây')));
+  testWidgets('keeps his screen-reader label', (t) async {
+    await t.pumpWidget(host(const FurrTiger(label: 'Lần cuối thấy ở đây')));
     expect(find.bySemanticsLabel('Lần cuối thấy ở đây'), findsOneWidget);
   });
 }

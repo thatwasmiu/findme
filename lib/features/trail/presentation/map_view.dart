@@ -10,7 +10,7 @@ import 'package:findme/features/pins/domain/pin.dart';
 import 'package:findme/features/pins/presentation/pin_layer.dart';
 import 'package:findme/features/trail/domain/models.dart';
 import 'package:findme/features/trail/domain/trail_math.dart';
-import 'package:findme/features/trail/presentation/hachiware.dart';
+import 'package:findme/features/trail/presentation/furr_tiger.dart';
 import 'package:findme/features/trail/presentation/paw_layer.dart';
 import 'package:findme/features/trail/presentation/trail_painting.dart';
 import 'package:flutter/material.dart';
@@ -66,7 +66,7 @@ class ReplayView {
   }
 }
 
-/// The map (port of the web's MapView.tsx): OSM tiles, paw prints, stops, friends, Hachiware.
+/// The map (port of the web's MapView.tsx): OSM tiles, paw prints, stops, friends, Furr.
 class MapView extends ConsumerStatefulWidget {
   const MapView({
     required this.points,
@@ -84,7 +84,7 @@ class MapView extends ConsumerStatefulWidget {
     this.onFriend,
   });
 
-  /// Your avatar (Look Back media id): replaces Hachiware, live and in replay, once it has loaded.
+  /// Your avatar (Look Back media id): replaces Furr, live and in replay, once it has loaded.
   final String? myAvatar;
 
   /// Tapping a friend's marker (opens their bag) instead of showing their name.
@@ -281,9 +281,9 @@ class _MapViewState extends ConsumerState<MapView>
           markers: [
             for (final f in widget.friends) ?_friendMarker(f, replay?.clock),
             if (replay == null && last != null)
-              _hachiware(LatLng(last.lat, last.lon), 'Lần cuối thấy ở đây'),
+              _furrTiger(LatLng(last.lat, last.lon), 'Lần cuối thấy ở đây'),
             if (replay != null && here != null)
-              _hachiware(LatLng(here.$2, here.$1), 'Phát lại'),
+              _furrTiger(LatLng(here.$2, here.$1), 'Phát lại'),
             if (widget.pickAt case final at?)
               Marker(
                 point: LatLng(at.lat, at.lon),
@@ -360,10 +360,10 @@ class _MapViewState extends ConsumerState<MapView>
     );
   }
 
-  /// Hachiware stands with her feet on the point (bottom centre); your avatar, when you set one and it has
+  /// Furr stands with his feet on the point (bottom centre); your avatar, when you set one and it has
   /// loaded, is a circle centred on it.
-  Marker _hachiware(LatLng at, String label) {
-    final hachiware = Hachiware(label: label);
+  Marker _furrTiger(LatLng at, String label) {
+    final furrTiger = FurrTiger(label: label);
     final avatar = widget.myAvatar;
     if (avatar == null) {
       return Marker(
@@ -371,7 +371,7 @@ class _MapViewState extends ConsumerState<MapView>
         width: 56,
         height: 66,
         alignment: Alignment.topCenter,
-        child: hachiware,
+        child: furrTiger,
       );
     }
     return Marker(
@@ -398,9 +398,9 @@ class _MapViewState extends ConsumerState<MapView>
               size: 56,
               border: Colors.white,
               borderWidth: 4,
-              // until the picture loads: Hachiware's face
+              // until the picture loads: Furr's face
               fallback: Image.asset(
-                'assets/images/hachiware.webp',
+                'assets/images/furr_tiger.webp',
                 fit: BoxFit.cover,
               ),
             ),

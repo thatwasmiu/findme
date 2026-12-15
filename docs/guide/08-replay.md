@@ -11,7 +11,7 @@ Files: `lib/features/replay/presentation/replay_controller.dart`, `replay_bar.da
 | Together | friends shown **and** the range reaches today | By the clock, from the earliest print of anyone to the latest, in about a minute at 1×; you and every shown friend stand where you were at that moment |
 
 While replaying, the top bar is replaced by the **replay bar**: ⏸/▶️, the current time, the span (`dd/MM HH:mm` when
-it spans days), the speed (0,5× → 1× → 2× → 4× → 8×), ✕, and a slider to scrub. Hachiware walks along the trail; the
+it spans days), the speed (0,5× → 1× → 2× → 4× → 8×), ✕, and a slider to scrub. Furr walks along the trail; the
 map follows her when she nears the edge.
 
 ## The clock

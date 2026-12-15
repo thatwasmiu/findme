@@ -4,7 +4,7 @@
     android:initialLayout="@layout/trail_widget"
     android:minWidth="110dp"
     android:minHeight="110dp"
-    android:previewImage="@drawable/widget_hachiware"
+    android:previewImage="@drawable/widget_furr_tiger"
     android:previewLayout="@layout/trail_widget"
     android:resizeMode="none"
     android:targetCellWidth="2"
