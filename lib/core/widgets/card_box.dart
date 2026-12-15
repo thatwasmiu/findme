@@ -1,17 +1,35 @@
 import 'package:findme/core/theme/palette.dart';
+import 'package:findme/core/widgets/shapes.dart';
 import 'package:flutter/material.dart';
 
-/// The thin 1 px edge on cards and buttons.
-const softOutline = BorderSide(color: Palette.line);
+/// The 2 px dark outline around panels and tiles.
+const softOutline = BorderSide(color: Palette.edge, width: 2);
 
-/// The soft shadow under cards and buttons, lifting them off the map.
-const softShadow = BoxShadow(
-  color: Palette.shadow,
-  blurRadius: 12,
-  offset: Offset(0, 3),
+/// The hard drop under raised tiles, so they look pressable.
+const softShadow = BoxShadow(color: Palette.edge, offset: Offset(0, 3));
+
+/// The hard drop under slanted buttons: down and to the right.
+const slantShadow = BoxShadow(color: Palette.edge, offset: Offset(3, 4));
+
+/// The drop under a panel: a hard edge down and to the right, plus a soft
+/// shadow on the map.
+const panelShadows = [
+  BoxShadow(color: Palette.edge, offset: Offset(4, 5)),
+  BoxShadow(color: Palette.shadow, blurRadius: 16, offset: Offset(0, 8)),
+];
+
+/// Navy, top to bottom, the fill of every panel.
+const panelGradient = LinearGradient(
+  begin: Alignment.topCenter,
+  end: Alignment.bottomCenter,
+  colors: [Palette.panel, Palette.panelDeep],
 );
 
-/// The web's `.card`: white, rounded 22, a thin edge and a soft shadow.
+/// The panel's outline: four straight edges, none of them quite level.
+const panelShape = QuadBorder(side: softOutline);
+
+/// A game panel in the slanted look: navy, an uneven four-sided outline, a
+/// hard drop to the lower right and a short gold tab on its left edge.
 class CardBox extends StatelessWidget {
   const CardBox({
     required this.child,
@@ -24,13 +42,30 @@ class CardBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(
-      color: Palette.card,
-      borderRadius: BorderRadius.all(Radius.circular(22)),
-      border: Border.fromBorderSide(softOutline),
-      boxShadow: [softShadow],
+    decoration: const ShapeDecoration(
+      gradient: panelGradient,
+      shape: panelShape,
+      shadows: panelShadows,
     ),
-    child: Padding(padding: padding, child: child),
+    child: ClipPath(
+      clipper: const ShapeBorderClipper(shape: panelShape),
+      child: Stack(
+        fit: StackFit.passthrough,
+        children: [
+          Padding(padding: padding, child: child),
+          const Positioned(
+            left: 2,
+            top: 14,
+            child: ExcludeSemantics(
+              child: ColoredBox(
+                color: Palette.gold,
+                child: SizedBox(width: 4, height: 24),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
   );
 }
 

@@ -4,20 +4,42 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
-- **Sentry crash reports** (2026-12-15, branch `claude/sentry`, not merged). `sentry_flutter` 10.8; on only when
+- **Sentry crash reports** (2026-12-15, merged to `main`). `sentry_flutter` 10.8; on only when
   `SENTRY_DSN` is set in the config (`config/example.json` has it empty, so tests and CI without the key run without
   it). `withCrashReports` in `lib/core/crash/crash_reports.dart` wraps `main`, `trackerBoot` and `tripCommand`. No
   user, request, print breadcrumbs, screenshots or breadcrumb data; `scrub` masks emails, tokens, queries,
   coordinates, ids and friend codes in messages, exceptions and Flutter error details (`crash_reports_test.dart`).
   Guide 21 §12. **Owed by the owner:** make the Sentry project, put the DSN in `config/dev.json`, `config/prod.json`
   and the CI config secret. **Not yet seen** sending an event from a phone. Verified: analyze clean, 569 tests.
-- **Clearer map buttons** (2026-12-15, branch `claude/clearer-map-buttons`, not merged). The live button showed the
+- **Top bar** (2026-12-15, branch `claude/top-bar`, not merged). The bar was a wrap of bare emoji (👥 🗂️ 👤) beside
+  the name and "👀 x phút trước", which broke into a ragged block on a narrow phone. Now row 1: a blue pin, **Find Me**
+  and your last point as a stone chip (crosshair, "12 phút trước", tap to fly there); row 2: four equal buttons, a
+  Material icon over a word: **Chia sẻ** (filled; gold since the game panel look), **Bạn bè** (red count for requests), **Chuyến đi** (folder),
+  **Tài khoản**; then the date filter, whose 📅 is now a calendar icon (`Pill` gained `icon`). **Not yet seen** on a
+  phone; tests not run locally (CI runs them). The privacy page (web repo) still says "nút 👤" for account deletion.
+- **Slanted shapes** (2026-12-15, on PR 5's branch, after the game panel look). The owner asked for component shapes
+  "like persona 5", then kept the round map buttons: panels are `QuadBorder` (uneven four-sided, a gold tab on the
+  left edge, no rivets), pills, top-bar tiles, map chips, name plates and snack bars are `SlantBorder`
+  parallelograms (`lib/core/widgets/shapes.dart`), words on buttons are bold italic, hard drops go down-right, sheets'
+  top edge tips up, dialogs are `QuadBorder`, fields have 3 px corners. Colours unchanged (navy and gold). The 🧳,
+  record, live and 📷 buttons stay round. **Not yet seen** on a phone; tests not run locally.
+- **Game panel look** (2026-12-15, on PR 5's branch). At the owner's ask ("deep blue", "more like a game panel",
+  not "a generic app"): navy panels (`#1E3A6E` to `#15294D`) with a 2 px dark outline, a bright inner edge and gold
+  corner rivets (`CardBox`); raised navy tiles with a hard drop under them for buttons and pills; gold `#F5B83D` for
+  the main action (Chia sẻ, selected pills, live sharing on, switches) with dark text on it; light text; a dark
+  `buildTheme()`, so sheets and dialogs are navy too; Furr's face in a gold frame beside the name on the top bar.
+  The Chia sẻ sheet is laid out as panels too: a gold link badge, gold name plates ("Link mới", "Link đang chia sẻ"
+  with the live count), the form in one panel, each link a panel with a status gem, gold Sao chép and a red-rimmed
+  Thu hồi (`PillStyle.danger`); trip and option boxes are compact, the two options side by side. Same words and steps.
+  The map, paw and friend colours, Furr's pink and the bag drawings are unchanged; so is the home-screen widget's
+  frame. See guide 03, "The look". **Not yet seen** on a phone; tests not run locally (CI runs them).
+- **Clearer map buttons** (2026-12-15, PR 4, merged). The live button showed the
   usual "go to where I am" crosshair; it is now a share-location pin (`Icons.share_location_rounded`), and its chip
   says **Vị trí: tắt** instead of a bare **Đã tắt** (`trackerStatus`, also the 📍 sheet). Recording uses a red dot
   (`Palette.rec` `#D92D20`), red with a white ■ while it records, in place of ▶ / ■ that read as playback. The trip
   button keeps its name beside it (**Bắt đầu chuyến đi** / **Kết thúc chuyến đi**) instead of for 4 s, and the top
   bar's trip list is 🗂️ (**Các chuyến đi**) so it no longer looks like the map's 🧳 that starts one. **Not yet seen**
-  on a phone; tests not run locally (CI runs them).
+  on a phone.
 - **Calmer colours** (2026-12-15, PR 3, merged). The pink, mint and sticker look
   (merged with PR 1) read too much like Discord and its pinks blended with OpenStreetMap's pink motorways and peach
   roads. Now: slate blue `#3F6390` for what you press (white text on it), `#2F4C70` for blue text, warm greys

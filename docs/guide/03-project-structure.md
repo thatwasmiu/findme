@@ -32,26 +32,44 @@ findme/
 
 ## The look
 
-The colours are calm paper-map colours picked to sit on the OpenStreetMap tiles, and all live in `Palette`
-(`lib/core/theme/palette.dart`). The tiles are near-white with pink motorways and peach roads (after
-`pastelMatrix`), so nothing you press is pink or peach:
+The app looks like a game panel laid over the map: deep navy panels with a dark outline and slanted, uneven edges,
+slanted navy tiles for buttons, and gold for the main action (shapes below the table). All the colours live in
+`Palette` (`lib/core/theme/palette.dart`). The map keeps its own light OpenStreetMap colours (after `pastelMatrix`),
+so the navy stands well clear of it:
 
 | Name | Colour | Used for |
 |---|---|---|
-| `blue` | slate `#3F6390` | selected pills, filled buttons, the 📷 and live 📍 buttons. White text on it |
-| `blueDeep` | `#2F4C70` | blue text and icons on white (links, badges, spinners) |
-| `blueSoft` | `#E7EDF4` | soft fills: photo frames, stop bubbles, text selection |
-| `sand` | stone `#F1EEEA` | text fields, soft pills, dividers |
-| `ink`, `muted` | `#2E2A28`, `#6B645E` | text; secondary text |
-| `line` | `#E2DCD4` | the 1 px edge on cards, pills, sheets and dialogs |
-| `rec` | red `#D92D20` | only the record button: its dot, and its fill while recording (white ■ on it) |
+| `panel`, `panelDeep` | navy `#1E3A6E` to `#15294D` | the panel gradient (cards, the top bar); `panelDeep` is also the page behind sheets and dialogs |
+| `tile` | `#2C5196` | raised buttons and pills, the 📷 button, photo frames, stop bubbles |
+| `field` | `#0F2142` | the sunken well of text fields |
+| `edge`, `glow` | `#0B1730`, `#3B5C99` | the 2 px dark outline and hard drop; the bright inner edge of a panel |
+| `gold`, `goldEdge`, `onGold` | `#F5B83D`, `#A8740F`, `#3A2600` | the main action (Chia sẻ, a selected pill, live sharing on, switches), its darker rim, the text on it |
+| `accent` | light gold `#FFD27A` | accent icons and links on a panel |
+| `ink`, `muted` | `#F3F6FC`, `#AFC3E6` | text; secondary text |
+| `rec`, `recDot` | red `#D92D20`, `#FF7A6E` | the record button's fill while recording (white ■ on it) and friend-request counts; the record dot on a navy tile |
+| `live` | green `#7CE0A0` | the dot while live sharing runs |
+| `error` | `#FF8A80` | problem text, readable on navy |
 | `pink` | `#F48FB1`, Furr's camera | only Furr and the rings around faces |
-| `page` | `#FAF8F5` | screens, sheets, dialogs |
+| `land` | `#FFFFF6` | what is drawn under the map tiles (the home-screen widget) |
 
-Cards and buttons get a thin edge (`softOutline`) and a soft blurred shadow (`softShadow`), both in `card_box.dart`,
-so white panels stay apart from the near-white map. Use `Pill` and `CardBox` rather than new colours so a screen
-keeps this look; Material widgets (dialogs, sheets, switches, snack bars) pick it up from `buildTheme()`. The paw and
-friend colours (`trail/domain/colors.dart`) stay the web's, so a trail looks the same on both.
+**Shapes (the slanted look, 2026-12-15).** Panels and buttons have straight, slanted edges rather than round
+corners, in the manner of a stylish game menu; `shapes.dart` holds them. `QuadBorder` is the panel: four straight
+edges, each corner pulled in a few pixels so none is quite level. `SlantBorder` is a parallelogram that leans right,
+for pills, the top bar's tiles, the chips beside the map buttons, name plates and snack bars. Button words are bold
+italic, and every hard drop goes down and to the right (`slantShadow`, 3 by 4 px). The round map buttons (🧳, record,
+live, 📷) stay round on purpose: the owner wanted them kept as circles.
+
+`card_box.dart` holds the pieces: `CardBox` (the panel, with a short gold tab on its left edge), `panelShape`,
+`softOutline` (the 2 px outline), `softShadow` (the straight-down drop the round buttons keep), `slantShadow` and
+`panelShadows`. The top bar (`top_bar.dart`) shows the look in one place: Furr's face in a gold frame, tipped a
+little, beside the name, your last point as a chip, then four slanted tiles with a Material icon over a word (Chia sẻ
+in gold); `Pill` takes an optional `icon` for the same reason. `PillStyle.danger` is the dark pill with a red rim and
+red words, for Thu hồi and Xoá. The Chia sẻ sheet (`shares_sheet.dart`) shows the look on a sheet: a tipped gold link
+badge by the title, slanted gold name plates over its parts ("Link mới", "Link đang chia sẻ" with the count of live
+links), the new-link form in one panel, and each link as a panel with a green diamond while it works. Use `Pill` and `CardBox` rather
+than new colours so a screen keeps this look; Material widgets (dialogs, sheets, switches, snack bars) pick it up from
+`buildTheme()`, which is a dark theme. The paw and friend colours (`trail/domain/colors.dart`) stay the web's, so a
+trail looks the same on both. The home-screen widget's frame (`res/drawable/trail_widget_bg.xml`) has not changed yet.
 
 ## Inside a feature: three layers
 

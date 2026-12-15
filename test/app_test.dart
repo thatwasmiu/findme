@@ -5,6 +5,7 @@ import 'package:findme/features/shares/domain/share.dart';
 import 'package:findme/features/tracker/presentation/tracker_controller.dart';
 import 'package:findme/features/trail/domain/date_range.dart';
 import 'package:findme/features/trail/domain/models.dart';
+import 'package:findme/features/trail/presentation/top_bar.dart';
 import 'package:findme/features/trail/presentation/trail_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -66,14 +67,17 @@ void main() {
     await t.pump();
     await t.pump(const Duration(milliseconds: 100));
 
-    expect(find.text('📍 Find Me'), findsOneWidget);
+    expect(find.byType(TopBar), findsOneWidget);
     expect(find.text('📅 Nhật ký ngày'), findsOneWidget);
-    expect(find.text('👀 vừa xong'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Điểm cuối của bạn, vừa xong'),
+      findsOneWidget,
+    );
 
-    await t.tap(find.text('🔗 Chia sẻ'));
+    await t.tap(find.bySemanticsLabel('Chia sẻ vị trí'));
     await t.pump();
     await t.pump(const Duration(milliseconds: 500));
-    expect(find.text('🔗 Chia sẻ vị trí'), findsOneWidget);
+    expect(find.text('Chia sẻ vị trí'), findsOneWidget);
     await t.tap(find.text('✕'));
     await t.pump(const Duration(milliseconds: 500));
 
@@ -84,7 +88,7 @@ void main() {
     await t.pump();
     await t.pump();
     expect(find.text('Đăng nhập 💖'), findsOneWidget);
-    expect(find.text('📍 Find Me'), findsNothing);
+    expect(find.byType(TopBar), findsNothing);
     await t.pumpWidget(const SizedBox()); // stop the polling timers
   });
 
@@ -119,7 +123,7 @@ void main() {
     );
     await t.pump();
     await t.pump();
-    await t.tap(find.text('🔗 Chia sẻ'));
+    await t.tap(find.bySemanticsLabel('Chia sẻ vị trí'));
     await t.pump();
     await t.pump(const Duration(milliseconds: 500));
     expect(find.text('Mẹ'), findsOneWidget);

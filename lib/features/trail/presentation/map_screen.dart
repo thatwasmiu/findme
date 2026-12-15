@@ -291,7 +291,7 @@ class _CameraButton extends StatelessWidget {
         boxShadow: [softShadow],
       ),
       child: Material(
-        color: Palette.blue,
+        color: Palette.tile,
         shape: const CircleBorder(side: softOutline),
         child: InkWell(
           customBorder: const CircleBorder(),

@@ -47,7 +47,7 @@ These show as a small bar at the bottom of the screen (a SnackBar) instead of Le
 
 ## Flying
 
-Tapping 👀 or a row in the diary sets `flyToProvider`; `MapView` animates there (zoom 17, 0.8 s).
+Tapping your last point on the top bar (the crosshair chip, "12 phút trước") or a row in the diary sets `flyToProvider`; `MapView` animates there (zoom 17, 0.8 s).
 
 ## Tests
 

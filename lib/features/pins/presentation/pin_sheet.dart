@@ -217,7 +217,7 @@ class _PinSheetState extends ConsumerState<PinSheet> {
                           child: Text(
                             '＋',
                             style: TextStyle(
-                              color: Palette.blueDeep,
+                              color: Palette.accent,
                               fontSize: 22,
                             ),
                           ),
@@ -289,7 +289,7 @@ class _ShareSwitch extends StatelessWidget {
             child: FittedBox(
               child: Switch(
                 value: on,
-                activeTrackColor: Palette.blue,
+                activeTrackColor: Palette.gold,
                 onChanged: (_) => onFlip(),
               ),
             ),
@@ -324,7 +324,7 @@ class _Tile extends StatelessWidget {
       onTap: onTap,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(12),
-        child: ColoredBox(color: Palette.blueSoft, child: child),
+        child: ColoredBox(color: Palette.tile, child: child),
       ),
     ),
   );
@@ -444,7 +444,7 @@ class _PinVideoState extends ConsumerState<_PinVideo> {
         children: [
           if (widget.media.thumb != null)
             _Media(widget.media.thumb!, fit: BoxFit.contain),
-          const CircularProgressIndicator(color: Palette.blueDeep),
+          const CircularProgressIndicator(color: Palette.accent),
         ],
       );
     }
@@ -461,7 +461,7 @@ class _PinVideoState extends ConsumerState<_PinVideo> {
             VideoProgressIndicator(
               c,
               allowScrubbing: true,
-              colors: const VideoProgressColors(playedColor: Palette.blue),
+              colors: const VideoProgressColors(playedColor: Palette.gold),
             ),
           ],
         ),

@@ -5,7 +5,9 @@
 Files: `lib/features/shares/` (`data/shares_repository.dart`, `presentation/shares_sheet.dart`). Web twin:
 `SharePanel.tsx` and the share functions in `api.ts`.
 
-The sheet opens from **🔗 Chia sẻ**:
+The sheet opens from the top bar's gold **Chia sẻ** button. It has the game panel look (guide 03): the new-link form
+in one panel under a "Link mới" plate, then each link as its own panel under "Link đang chia sẻ", with a green gem
+while the link works, gold **Sao chép** and a red-rimmed **Thu hồi**.
 
 - **Create:** a name (1–40 characters), an expiry (1 giờ / 1 ngày / 7 ngày / Chọn ngày), and optionally "Cho xem cả
   đường đi 🐾" from a chosen day until today.

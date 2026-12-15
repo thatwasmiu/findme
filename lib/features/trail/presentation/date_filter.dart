@@ -64,7 +64,8 @@ class _DateFilterState extends State<DateFilter> {
           },
         ),
       Pill(
-        label: '📅',
+        label: '',
+        icon: Icons.calendar_month_rounded,
         style: PillStyle.lav,
         selected: _active == 'custom',
         semanticLabel: 'Chọn ngày',
