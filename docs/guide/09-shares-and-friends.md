@@ -12,7 +12,8 @@ while the link works, gold **Sao chép** and a red-rimmed **Thu hồi**.
 - **Create:** a name (1–40 characters), an expiry (1 giờ / 1 ngày / 7 ngày / Chọn ngày), and optionally "Cho xem cả
   đường đi 🐾" from a chosen day until today.
 - **Each link:** remaining time ("còn 25 phút"), **Sao chép** (copies the link), **Gửi** (opens Android's / iOS's
-  share sheet), **Sửa** (extend or change the route start day), **🐾** (route on/off), **Thu hồi** (asks first).
+  share sheet), **Sửa** (opens the link's settings: Hết hạn sau, the trips it shows, and Cho xem thêm with
+  Túi đồ 🎒 and Ảnh chia sẻ 🖼️, each asking first when turned on), **Thu hồi** (asks first).
 - **Expired links** show "đã hết hạn", lose Sao chép/Gửi, and offer **Gia hạn** and **Xoá**.
 
 The link is `WEB_ORIGIN/s/<id>` and opens the **web** share page: the person you send it to does not need the app.

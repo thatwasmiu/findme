@@ -141,19 +141,23 @@ void main() {
     expect(find.text('Mẹ · 🖼️'), findsOneWidget);
   });
 
-  testWidgets('🖼️ on a link: on asks first, off does not', (t) async {
+  testWidgets('🖼️ under Sửa: on asks first, off does not', (t) async {
     tallView(t);
     await pump(t, [live]);
     when(() => repo.edit(live.id, pins: true))
         .thenAnswer((_) async => live.copyWith(pins: true));
     when(() => repo.edit(live.id, pins: false)).thenAnswer((_) async => live);
-    await t.tap(find.bySemanticsLabel('Ảnh chia sẻ'));
+    // Not on the link's row any more: only under Sửa.
+    expect(find.bySemanticsLabel('Ảnh chia sẻ'), findsNothing);
+    await t.tap(find.text('Sửa'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Ảnh chia sẻ 🖼️').last);
     await t.pumpAndSettle();
     await t.tap(find.text('Bật'));
     await t.pumpAndSettle();
     verify(() => repo.edit(live.id, pins: true)).called(1);
     expect(find.text('"Mẹ" xem được ảnh đã chia sẻ 🖼️'), findsOneWidget);
-    await t.tap(find.bySemanticsLabel('Ảnh chia sẻ'));
+    await t.tap(find.text('Ảnh chia sẻ 🖼️').last);
     await t.pumpAndSettle();
     verify(() => repo.edit(live.id, pins: false)).called(1);
     expect(find.text('Đã tắt ảnh với "Mẹ".'), findsOneWidget);

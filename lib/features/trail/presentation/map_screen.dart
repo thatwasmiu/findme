@@ -87,6 +87,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     _openPinId = null;
   });
 
+  void _fly(double lon, double lat) =>
+      ref.read(flyToProvider.notifier).go(lon, lat);
+
   void _replay() {
     final replay = ref.read(replayControllerProvider.notifier);
     if (ref.read(replayControllerProvider) != null) return replay.stop();
@@ -106,6 +109,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       (_, _) => unawaited(TrackerSheet.open(context)),
     );
     final trail = ref.watch(trailControllerProvider);
+    final last = trail.track.last;
     final replay = ref.watch(replayControllerProvider);
     final friends = ref.watch(friendsOnMapProvider);
     final incoming = ref.watch(
@@ -240,6 +244,22 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                       ),
                     ),
                   ),
+                // Your last point on the left, like the top bar's chip.
+                if (replay == null && sheet == null && last != null)
+                  Positioned(
+                    left: 12,
+                    bottom: _sheetExtent * height + 12,
+                    child: IgnorePointer(
+                      ignoring: _sheetExtent > 0.4,
+                      child: AnimatedOpacity(
+                        opacity: _sheetExtent > 0.4 ? 0 : 1,
+                        duration: const Duration(milliseconds: 150),
+                        child: _LastPointButton(
+                          onTap: () => _fly(last.lon, last.lat),
+                        ),
+                      ),
+                    ),
+                  ),
                 NotificationListener<DraggableScrollableNotification>(
                   onNotification: (n) {
                     setState(() => _sheetExtent = n.extent);
@@ -272,6 +292,43 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       ),
     );
   }
+}
+
+/// The crosshair on the left: takes the map to your last point, like the
+/// top bar's chip. Round, like the other map buttons.
+class _LastPointButton extends StatelessWidget {
+  const _LastPointButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: 'Về điểm cuối của bạn',
+    excludeSemantics: true,
+    child: DecoratedBox(
+      decoration: const BoxDecoration(
+        shape: BoxShape.circle,
+        boxShadow: [softShadow],
+      ),
+      child: Material(
+        color: Palette.tile,
+        shape: const CircleBorder(side: softOutline),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: const SizedBox.square(
+            dimension: 56,
+            child: Icon(
+              Icons.my_location_rounded,
+              color: Palette.gold,
+              size: 26,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// 📷 Chụp ảnh ở đây: opens the add-a-photo sheet.

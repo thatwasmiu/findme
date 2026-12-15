@@ -12,8 +12,10 @@
   starts one with a preset (15 phút · 1 giờ · đến tối nay · đến khi tắt) and an automatic name like
   `Chuyến đi 30/11 14:05`. While it runs GPS is on and its fixes are uploaded, whatever the switches; when it ends,
   GPS keeps going only for live or record, uploads only for record. On the map: 📍 (a share-location pin) turns live on (a second tap turns recording and live off, never a trip); the
-  red ⏺ appears while live is on and starts recording, red with a white ■ while it records (tap to stop); 🧳 always
-  has its name beside it, "Bắt đầu chuyến đi", or "Kết thúc chuyến đi" while a trip runs (blue then; tap to end).
+  red ⏺ appears while live is on and starts recording, red with a white ■ while it records (tap to stop); while it
+  is off, "Ghi lại vị trí" shows beside it for 4 seconds when it appears and after recording stops; 🧳 shows
+  its name beside it for 4 seconds when the map opens and when a trip starts or ends: "Bắt đầu chuyến đi", or
+  "Kết thúc chuyến đi" while a trip runs (gold then; tap to end). Screen readers always hear the name.
 - **Chuyến đi** (top bar, a folder icon; not 🧳, which on the map starts a trip; the sheet is "🗂️ Các chuyến đi"): your trips — Kết thúc, Đổi tên, Xoá — and "Tạo từ hành trình đang xem" to make a trip
   from the range on the map. The links ticked there ("Link được xem chuyến đi này") get every new trip, also the ones
   started with 🧳, the tile or the widget.

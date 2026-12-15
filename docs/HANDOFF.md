@@ -17,7 +17,33 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   Material icon over a word: **Chia sẻ** (filled; gold since the game panel look), **Bạn bè** (red count for requests), **Chuyến đi** (folder),
   **Tài khoản**; then the date filter, whose 📅 is now a calendar icon (`Pill` gained `icon`). **Not yet seen** on a
   phone; tests not run locally (CI runs them). The privacy page (web repo) still says "nút 👤" for account deletion.
-- **Slanted shapes** (2026-12-15, on PR 5's branch, after the game panel look). The owner asked for component shapes
+- **Crosshair on the left** (2026-12-15, branch `claude/icon-and-trip-label`, not pushed). The owner asked for "the
+  same button on the left": a round navy button with a gold crosshair at the bottom left of the map
+  (`_LastPointButton`, `map_screen.dart`), level with 📷, that flies to your last point like the top bar's chip
+  (which stays). Shown only with a last point; hidden like the right-hand buttons when the sheet is dragged high or a
+  sheet or replay is open. Guide 05. **Not yet seen** on a phone.
+- **ListTile warning on the phone fixed** (2026-12-15, branch `claude/icon-and-trip-label`, not pushed). The owner's
+  debug log showed "ListTile background color or ink splashes may be invisible" (10 times) after the slanted look:
+  `CardBox` became a `DecoratedBox`, so the checkbox rows inside it (Chia sẻ, Chuyến đi) had no Material of their
+  own. `CardBox` now puts a see-through `Material` around its child (keeping the text style around it), and the
+  Chia sẻ link's Sửa box is a `Material` with the `QuadBorder` shape instead of a `DecoratedBox`.
+- **Link options under Sửa** (2026-12-15, branch `claude/icon-and-trip-label`, not pushed). On the owner's first
+  phone look at the Chia sẻ panel, each link's row had its own 🎒 and 🖼️ buttons beside Sao chép, Gửi, Sửa and
+  Thu hồi; the owner asked for them inside Sửa. The row is now Sao chép, Gửi, Sửa, Thu hồi, and Sửa adds "Cho xem
+  thêm" with Túi đồ 🎒 and Ảnh chia sẻ 🖼️ boxes (same asks before turning on, same notes).
+- **App icon in the slanted look** (2026-12-15, branch `claude/icon-and-trip-label`, not pushed). The owner asked for the icon
+  in the new style: the same Furr with the camera, now on a navy night map (navy roads), standing on an uneven gold
+  panel with a dark rim and a hard shadow, with gold slashes in two corners. Updated `logo.png` (welcome screen), the
+  five mipmaps, every iOS AppIcon size and both adaptive layers (`ic_launcher_background.png` map,
+  `ic_launcher_foreground.png` panel and Furr in the safe zone). Furr was cut from the old 1024 icon, so the drawing
+  is unchanged; the generator script lives outside the repo. **Not yet seen** on a phone's home screen.
+- **Trip and record names for a moment** (2026-12-15, branch `claude/icon-and-trip-label`, not pushed). The owner asked for the
+  "Bắt đầu chuyến đi" label beside 🧳 to show only briefly: it shows for 4 s when the map opens and again when a trip
+  starts or ends ("Kết thúc chuyến đi" while one runs), then only 🧳 stays. The round button keeps the name for screen
+  readers. Undoes PR 4's always-on label. The red ⏺ gets the same: "Ghi lại vị trí" (the owner's words) beside it for
+  4 s when it appears (live on, or the map opens with live on) and after recording stops; none while it records.
+  **Not yet seen** on a phone.
+- **Slanted shapes** (2026-12-15, PR 5, merged, after the game panel look). The owner asked for component shapes
   "like persona 5", then kept the round map buttons: panels are `QuadBorder` (uneven four-sided, a gold tab on the
   left edge, no rivets), pills, top-bar tiles, map chips, name plates and snack bars are `SlantBorder`
   parallelograms (`lib/core/widgets/shapes.dart`), words on buttons are bold italic, hard drops go down-right, sheets'
