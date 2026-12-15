@@ -116,15 +116,16 @@ class _FurrTigerState extends State<FurrTiger>
                         color: Colors.white,
                         shape: BoxShape.circle,
                         border: Border.all(color: Palette.pink, width: 3),
-                        // an ink outline around the pink ring, with a hard
-                        // shadow under it, like a sticker
+                        // a white edge around the pink ring, with a soft
+                        // shadow under it, so he stands out on the map
                         boxShadow: const [
                           BoxShadow(
                             color: Palette.shadow,
                             spreadRadius: 2,
-                            offset: Offset(0, 4),
+                            blurRadius: 12,
+                            offset: Offset(0, 3),
                           ),
-                          BoxShadow(color: Palette.ink, spreadRadius: 2),
+                          BoxShadow(color: Colors.white, spreadRadius: 2),
                         ],
                       ),
                       child: ClipOval(

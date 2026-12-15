@@ -1,8 +1,9 @@
-import 'package:findme/core/theme/palette.dart';
 import 'package:flutter/material.dart';
 
-/// The app icon's soft map (mint land, a sky-blue river, white roads) painted
-/// behind [child], stretched to fill the screen. The welcome screen sits on it.
+/// A soft map in OpenStreetMap's own colours, as the app's map shows them
+/// after its pastel tint (pale land, a park, a river, white roads), painted
+/// behind [child] and stretched to fill the screen. The welcome screen sits on
+/// it, so it looks like the map that comes after it.
 class MapBackdrop extends StatelessWidget {
   const MapBackdrop({required this.child, super.key});
 
@@ -13,18 +14,22 @@ class MapBackdrop extends StatelessWidget {
       CustomPaint(painter: const MapBackdropPainter(), child: child);
 }
 
-/// Paints the icon's map, drawn on a 200 × 200 grid and scaled to the size.
+/// Paints the map, drawn on a 200 × 200 grid and scaled to the size.
 class MapBackdropPainter extends CustomPainter {
   const MapBackdropPainter();
 
-  static const _land = Color(0xFFCFE8D3);
+  // OpenStreetMap's land, park, water and road edge, through `pastelMatrix`.
+  static const _land = Color(0xFFFFFFF6);
+  static const _park = Color(0xFFEBFFE0);
+  static const _water = Color(0xFFCADDE2);
+  static const _roadEdge = Color(0xFFDCD6CE);
 
   @override
   void paint(Canvas canvas, Size size) {
     final sx = size.width / 200;
     final sy = size.height / 200;
     final grid = Matrix4.diagonal3Values(sx, sy, 1).storage;
-    final land = Path()
+    final park = Path()
       ..moveTo(0, 30)
       ..cubicTo(40, 40, 60, 10, 110, 0)
       ..lineTo(200, 0)
@@ -49,16 +54,24 @@ class MapBackdropPainter extends CustomPainter {
       ..cubicTo(140, 50, 170, 80, 160, 130);
     // The roads keep the same width however the grid is stretched.
     canvas
-      ..drawRect(Offset.zero & size, Paint()..color = Palette.mint)
-      ..drawPath(land.transform(grid), Paint()..color = _land)
-      ..drawPath(river.transform(grid), Paint()..color = Palette.sky)
+      ..drawRect(Offset.zero & size, Paint()..color = _land)
+      ..drawPath(park.transform(grid), Paint()..color = _park)
+      ..drawPath(river.transform(grid), Paint()..color = _water)
+      ..drawPath(
+        roads.transform(grid),
+        Paint()
+          ..color = _roadEdge
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeWidth = 16,
+      )
       ..drawPath(
         roads.transform(grid),
         Paint()
           ..color = Colors.white
           ..style = PaintingStyle.stroke
           ..strokeCap = StrokeCap.round
-          ..strokeWidth = 14,
+          ..strokeWidth = 13,
       );
   }
 

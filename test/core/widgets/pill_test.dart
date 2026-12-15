@@ -8,7 +8,7 @@ Widget host(Widget child) => MaterialApp(
 );
 
 void main() {
-  testWidgets('on pill has ink text and taps', (t) async {
+  testWidgets('on pill has white text and taps', (t) async {
     var taps = 0;
     await t.pumpWidget(
       host(
@@ -16,9 +16,15 @@ void main() {
       ),
     );
     final text = t.widget<Text>(find.text('Đăng nhập 💖'));
-    expect(text.style?.color, Palette.ink);
+    expect(text.style?.color, Colors.white);
     await t.tap(find.byType(Pill));
     expect(taps, 1);
+  });
+
+  testWidgets('plain pill has ink text', (t) async {
+    await t.pumpWidget(host(const Pill(label: 'Hôm qua')));
+    final text = t.widget<Text>(find.text('Hôm qua'));
+    expect(text.style?.color, Palette.ink);
   });
 
   testWidgets('semanticLabel is what screen readers hear', (t) async {

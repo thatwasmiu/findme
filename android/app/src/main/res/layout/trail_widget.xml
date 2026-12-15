@@ -24,7 +24,7 @@
         android:background="@drawable/trail_widget_chip"
         android:paddingHorizontal="8dp"
         android:paddingVertical="2dp"
-        android:textColor="#4A3530"
+        android:textColor="#2E2A28"
         android:textSize="12sp"
         android:textStyle="bold"
         android:visibility="gone" />
@@ -40,7 +40,7 @@
         android:background="@drawable/trail_widget_chip"
         android:paddingHorizontal="4dp"
         android:text="© OpenStreetMap"
-        android:textColor="#4A3530"
+        android:textColor="#2E2A28"
         android:textSize="8sp"
         android:visibility="gone" />
 
@@ -64,7 +64,7 @@
             android:layout_marginTop="4dp"
             android:gravity="center"
             android:text="Chưa ghi hành trình"
-            android:textColor="#806762"
+            android:textColor="#6B645E"
             android:textSize="12sp" />
     </LinearLayout>
 
@@ -78,7 +78,7 @@
         android:background="@drawable/trail_widget_chip"
         android:paddingHorizontal="8dp"
         android:paddingVertical="4dp"
-        android:textColor="#4A3530"
+        android:textColor="#2E2A28"
         android:textSize="12sp"
         android:textStyle="bold"
         android:visibility="gone" />

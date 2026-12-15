@@ -1,17 +1,20 @@
 import 'package:findme/core/theme/palette.dart';
 import 'package:flutter/material.dart';
 
-/// The ink outline on cards and buttons.
-const stickerOutline = BorderSide(
-  color: Palette.ink,
+/// The thin edge on cards and buttons.
+const softOutline = BorderSide(
+  color: Palette.line,
   width: Palette.outlineWidth,
 );
 
-/// The hard shadow under cards and buttons: straight down, no blur.
-const stickerShadow = BoxShadow(color: Palette.shadow, offset: Offset(0, 4));
+/// The soft shadow under cards and buttons, lifting them off the map.
+const softShadow = BoxShadow(
+  color: Palette.shadow,
+  blurRadius: 12,
+  offset: Offset(0, 3),
+);
 
-/// The web's `.card`, drawn like a sticker: white, rounded 22, an ink outline
-/// and a hard ink shadow under it.
+/// The web's `.card`: white, rounded 22, a thin edge and a soft shadow.
 class CardBox extends StatelessWidget {
   const CardBox({
     required this.child,
@@ -27,8 +30,8 @@ class CardBox extends StatelessWidget {
     decoration: const BoxDecoration(
       color: Palette.card,
       borderRadius: BorderRadius.all(Radius.circular(22)),
-      border: Border.fromBorderSide(stickerOutline),
-      boxShadow: [stickerShadow],
+      border: Border.fromBorderSide(softOutline),
+      boxShadow: [softShadow],
     ),
     child: Padding(padding: padding, child: child),
   );
