@@ -1,19 +1,19 @@
 import 'dart:ui';
 
 /// The app's colours: calm paper-map colours that sit well on the
-/// OpenStreetMap tiles. One slate blue for what you press, warm greys for the
+/// OpenStreetMap tiles. One deep blue for what you press, warm greys for the
 /// rest, and Furr's pink kept only on Furr himself.
 abstract final class Palette {
-  /// Slate blue, like ink on a paper map: filled buttons and selected states,
-  /// with white text on it (6.2:1). The map has no colour close to it, so it
-  /// stands out over the tiles.
-  static const blue = Color(0xFF3F6390);
+  /// Deep navy blue, like ink on a paper map: filled buttons and selected
+  /// states, with white text on it (11.1:1). The map has no colour close to
+  /// it, so it stands out over the tiles, even over water (7.9:1).
+  static const blue = Color(0xFF1E3A6E);
 
   /// A light blue tint for soft backgrounds (photo frames, stop bubbles).
-  static const blueSoft = Color(0xFFE7EDF4);
+  static const blueSoft = Color(0xFFE3E9F3);
 
-  /// Darker blue for text and icons on white (8.8:1).
-  static const blueDeep = Color(0xFF2F4C70);
+  /// Darker blue for text and icons on white (14.4:1).
+  static const blueDeep = Color(0xFF15294D);
 
   /// Furr's camera pink: only on Furr and the rings around faces, never on
   /// buttons, where it would look like the map's pink motorways.

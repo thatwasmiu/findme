@@ -38,9 +38,9 @@ The colours are calm paper-map colours picked to sit on the OpenStreetMap tiles,
 
 | Name | Colour | Used for |
 |---|---|---|
-| `blue` | slate `#3F6390` | selected pills, filled buttons, the 📷 and live 📍 buttons. White text on it |
-| `blueDeep` | `#2F4C70` | blue text and icons on white (links, badges, spinners) |
-| `blueSoft` | `#E7EDF4` | soft fills: photo frames, stop bubbles, text selection |
+| `blue` | deep navy `#1E3A6E` | selected pills, filled buttons, the 📷 and live 📍 buttons. White text on it |
+| `blueDeep` | `#15294D` | blue text and icons on white (links, badges, spinners) |
+| `blueSoft` | `#E3E9F3` | soft fills: photo frames, stop bubbles, text selection |
 | `sand` | stone `#F1EEEA` | text fields, soft pills, dividers |
 | `ink`, `muted` | `#2E2A28`, `#6B645E` | text; secondary text |
 | `line` | `#E2DCD4` | the 1 px edge on cards, pills, sheets and dialogs |

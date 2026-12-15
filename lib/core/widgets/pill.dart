@@ -1,7 +1,7 @@
 import 'package:findme/core/theme/palette.dart';
 import 'package:flutter/material.dart';
 
-/// The web's `.pill` variants: plain (white), `on` (slate blue), `lav` (the
+/// The web's `.pill` variants: plain (white), `on` (deep blue), `lav` (the
 /// soft one, stone grey now) and `ghost` (transparent, no edge).
 enum PillStyle { plain, on, lav, ghost }
 

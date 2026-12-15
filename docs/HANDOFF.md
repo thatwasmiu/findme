@@ -10,6 +10,10 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   Material icon over a word: **Chia sẻ** (filled blue), **Bạn bè** (red count for requests), **Chuyến đi** (folder),
   **Tài khoản**; then the date filter, whose 📅 is now a calendar icon (`Pill` gained `icon`). **Not yet seen** on a
   phone; tests not run locally (CI runs them). The privacy page (web repo) still says "nút 👤" for account deletion.
+- **Deep blue theme** (2026-12-15, on PR 5's branch). At the owner's ask the slate blue became a deep navy:
+  `blue` `#1E3A6E` (white on it 11.1:1, 7.9:1 against OSM water), `blueDeep` `#15294D` for blue text and icons,
+  `blueSoft` `#E3E9F3`. Greys, Furr's pink, the record red, paw and friend colours unchanged. **Not yet seen** on a
+  phone.
 - **Clearer map buttons** (2026-12-15, PR 4, merged). The live button showed the
   usual "go to where I am" crosshair; it is now a share-location pin (`Icons.share_location_rounded`), and its chip
   says **Vị trí: tắt** instead of a bare **Đã tắt** (`trackerStatus`, also the 📍 sheet). Recording uses a red dot
