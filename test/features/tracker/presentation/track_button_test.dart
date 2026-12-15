@@ -128,14 +128,16 @@ void main() {
     });
   }
 
-  testWidgets('no trip: the name stays beside 🧳 and starts a trip too', (
+  testWidgets('no trip: the name goes after a few seconds, 🧳 stays', (
     t,
   ) async {
     await pump(t, const TrackerState());
+    expect(find.text('Bắt đầu chuyến đi'), findsOneWidget);
     await t.pump(const Duration(seconds: 5));
     await t.pumpAndSettle();
+    expect(find.text('Bắt đầu chuyến đi'), findsNothing);
     expect(find.bySemanticsLabel('Bắt đầu chuyến đi'), findsOneWidget);
-    await t.tap(find.text('Bắt đầu chuyến đi'));
+    await t.tap(find.bySemanticsLabel('Bắt đầu chuyến đi'));
     await t.pumpAndSettle();
     await t.tap(find.text('1 giờ'));
     await t.pumpAndSettle();

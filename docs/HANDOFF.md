@@ -17,7 +17,11 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   Material icon over a word: **Chia sẻ** (filled; gold since the game panel look), **Bạn bè** (red count for requests), **Chuyến đi** (folder),
   **Tài khoản**; then the date filter, whose 📅 is now a calendar icon (`Pill` gained `icon`). **Not yet seen** on a
   phone; tests not run locally (CI runs them). The privacy page (web repo) still says "nút 👤" for account deletion.
-- **Slanted shapes** (2026-12-15, on PR 5's branch, after the game panel look). The owner asked for component shapes
+- **Trip name for a moment** (2026-12-15, branch `claude/trip-label`, not pushed). The owner asked for the
+  "Bắt đầu chuyến đi" label beside 🧳 to show only briefly: it shows for 4 s when the map opens and again when a trip
+  starts or ends ("Kết thúc chuyến đi" while one runs), then only 🧳 stays. The round button keeps the name for screen
+  readers. Undoes PR 4's always-on label. **Not yet seen** on a phone.
+- **Slanted shapes** (2026-12-15, PR 5, merged, after the game panel look). The owner asked for component shapes
   "like persona 5", then kept the round map buttons: panels are `QuadBorder` (uneven four-sided, a gold tab on the
   left edge, no rivets), pills, top-bar tiles, map chips, name plates and snack bars are `SlantBorder`
   parallelograms (`lib/core/widgets/shapes.dart`), words on buttons are bold italic, hard drops go down-right, sheets'

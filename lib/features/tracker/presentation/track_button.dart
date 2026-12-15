@@ -13,8 +13,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The map's location controls (above 📷): the round 📍 shares your location live and stops it, the red ⏺ above it
-/// (shown while live) records the trail and goes off with live, and the round 🧳 on top starts or ends a trip, always
-/// named beside it. The status chip (or a long press on 📍) opens the 📍 sheet.
+/// (shown while live) records the trail and goes off with live, and the round 🧳 on top starts or ends a trip, named
+/// beside it for a few seconds when the map opens and when a trip starts or ends. The status chip (or a long press on
+/// 📍) opens the 📍 sheet.
 class TrackButton extends ConsumerStatefulWidget {
   const TrackButton({super.key});
 
@@ -27,6 +28,18 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
   late final Timer _clock;
   bool _busy = false;
 
+  /// "Bắt đầu chuyến đi" (or "Kết thúc chuyến đi") is spelled out beside 🧳 for a few seconds.
+  bool _named = true;
+  Timer? _nameOff;
+
+  void _showName() {
+    _nameOff?.cancel();
+    _nameOff = Timer(const Duration(seconds: 4), () {
+      if (mounted) setState(() => _named = false);
+    });
+    if (!_named) setState(() => _named = true);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -34,11 +47,13 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
       const Duration(seconds: 30),
       (_) => setState(() {}),
     );
+    _showName();
   }
 
   @override
   void dispose() {
     _clock.cancel();
+    _nameOff?.cancel();
     super.dispose();
   }
 
@@ -122,6 +137,10 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(trackerControllerProvider);
+    // A trip started or ended: say again what the button does now.
+    ref.listen(trackerControllerProvider.select((x) => x.onTrip), (_, _) {
+      _showName();
+    });
     final (status, bad) = trackerStatus(s, ref.watch(nowProvider)());
     void Function()? tap(Future<void> Function(TrackerState) f) =>
         _busy ? null : () => unawaited(f(s));
@@ -130,20 +149,22 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        // A trip is its own thing (named, timed, runs without live): its own round button, always named, since a
-        // suitcase alone does not say "start a trip". The round button carries the name for screen readers.
+        // A trip is its own thing (named, timed, runs without live): its own round button, named for a moment, since
+        // a suitcase alone does not say "start a trip". The round button always carries the name for screen readers.
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ExcludeSemantics(
-              child: _Chip(
-                text: trip,
-                live: false,
-                bad: false,
-                onTap: tap(_trip),
+            if (_named) ...[
+              ExcludeSemantics(
+                child: _Chip(
+                  text: trip,
+                  live: false,
+                  bad: false,
+                  onTap: tap(_trip),
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
+              const SizedBox(width: 8),
+            ],
             _Round(
               label: trip,
               icon: Icons.luggage_rounded,
