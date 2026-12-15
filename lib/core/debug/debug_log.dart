@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
@@ -95,7 +96,21 @@ class DebugLog extends ChangeNotifier {
     };
     list.insert(0, e);
     if (list.length > (e is FixEntry ? maxFixes : max)) list.removeLast();
-    notifyListeners();
+    _changed();
+  }
+
+  bool _notifyQueued = false;
+
+  /// Listeners hear about entries in a microtask, once per burst, never synchronously: an entry can arrive mid-build
+  /// (a build error through [hookErrors]), where the 🐞 badge's rebuild throws, and that error comes back here. Entries
+  /// added while listeners run (their own errors) are kept but start no new round, or that loop never ends.
+  void _changed() {
+    if (_notifyQueued) return;
+    _notifyQueued = true;
+    scheduleMicrotask(() {
+      notifyListeners();
+      _notifyQueued = false;
+    });
   }
 
   void clear() {

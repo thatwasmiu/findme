@@ -59,15 +59,43 @@ class GeoApi {
   Future<bool> serviceOn() => Geolocator.isLocationServiceEnabled();
   Future<LocationPermission> permissionNow() => Geolocator.checkPermission();
   Future<LocationPermission> askPermission() => Geolocator.requestPermission();
-  Future<Spot> position() async {
+  Future<Spot> position() => bestSpot((limit) async {
     final g = await Geolocator.getCurrentPosition(
-      locationSettings: const LocationSettings(
-        accuracy: LocationAccuracy.high,
-        timeLimit: Duration(seconds: 15),
-      ),
+      locationSettings: LocationSettings(timeLimit: limit), // accuracy: best
     );
-    return (lat: g.latitude, lon: g.longitude);
+    return (lat: g.latitude, lon: g.longitude, acc: g.accuracy);
+  });
+}
+
+/// One position and how sure the phone is of it (metres).
+typedef Reading = ({double lat, double lon, double acc});
+
+/// The most accurate of one-shot reads taken until one is within [good] metres or [window] runs out. A cold GPS
+/// answers first with a rough Wi-Fi or cell fix (often 50-150 m); a few seconds later the satellites give 5-20 m.
+/// One-shot reads, not a position stream: geolocator_android shares one stream with the settings of whoever opened
+/// it first, so a pin's stream would take the tracker's foreground service away. [window] stays under
+/// [currentFix]'s 20 s deadline. Throws when no read gave a fix.
+Future<Spot> bestSpot(
+  Future<Reading> Function(Duration limit) read, {
+  double good = 20,
+  Duration window = const Duration(seconds: 14),
+  DateTime Function() now = DateTime.now,
+}) async {
+  final end = now().add(window);
+  Reading? best;
+  while (best == null || best.acc > good) {
+    final left = end.difference(now());
+    if (left <= Duration.zero) break;
+    try {
+      final r = await read(left);
+      if (best == null || r.acc < best.acc) best = r;
+    } on Object {
+      if (best == null) rethrow; // no retry: an instant error would spin here
+      break; // keep what we have
+    }
   }
+  if (best == null) throw StateError('no fix');
+  return (lat: best.lat, lon: best.lon);
 }
 
 /// One fresh, precise reading. Always settles: the permission prompt or a silent GPS cannot hold the sheet for
