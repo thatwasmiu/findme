@@ -4,6 +4,7 @@ import 'package:findme/core/debug/debug_console.dart';
 import 'package:findme/core/debug/debug_log.dart';
 import 'package:findme/core/theme/app_theme.dart';
 import 'package:findme/core/widgets/card_box.dart';
+import 'package:findme/core/widgets/map_backdrop.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
 import 'package:findme/features/auth/presentation/welcome_screen.dart';
 import 'package:findme/features/tracker/presentation/tracker_controller.dart';
@@ -48,7 +49,7 @@ class _FindMeAppState extends ConsumerState<FindMeApp> {
           : null,
       home: ref.watch(signedInProvider)
           ? MapScreen(showTiles: widget.showTiles)
-          : const WelcomeScreen(),
+          : const MapBackdrop(child: WelcomeScreen()),
     );
   }
 }

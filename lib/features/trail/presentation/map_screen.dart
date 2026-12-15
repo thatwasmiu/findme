@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:findme/core/theme/palette.dart';
+import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/features/auth/presentation/account_sheet.dart';
 import 'package:findme/features/bag/presentation/bag_sheet.dart';
 import 'package:findme/features/friends/presentation/friends_controller.dart';
@@ -284,17 +285,21 @@ class _CameraButton extends StatelessWidget {
     button: true,
     label: 'Chụp ảnh ở đây',
     excludeSemantics: true,
-    child: Material(
-      color: Palette.pink,
-      shape: const CircleBorder(),
-      elevation: 4,
-      shadowColor: Palette.pink,
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onTap,
-        child: const SizedBox.square(
-          dimension: 56,
-          child: Center(child: Text('📷', style: TextStyle(fontSize: 24))),
+    child: DecoratedBox(
+      decoration: const BoxDecoration(
+        shape: BoxShape.circle,
+        boxShadow: [stickerShadow],
+      ),
+      child: Material(
+        color: Palette.pink,
+        shape: const CircleBorder(side: stickerOutline),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: const SizedBox.square(
+            dimension: 56,
+            child: Center(child: Text('📷', style: TextStyle(fontSize: 24))),
+          ),
         ),
       ),
     ),

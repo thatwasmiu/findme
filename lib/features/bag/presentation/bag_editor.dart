@@ -276,7 +276,7 @@ class _BagEditorState extends ConsumerState<BagEditor> {
                 child: AvatarCircle(
                   media: me?.avatar,
                   fallback: Image.asset(
-                    'assets/images/hachiware.webp',
+                    'assets/images/furr_tiger.webp',
                     fit: BoxFit.cover,
                   ),
                 ),

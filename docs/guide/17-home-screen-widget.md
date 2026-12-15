@@ -1,6 +1,6 @@
 # 17. Home-screen widget (where am I now)
 
-A small square on the Android home screen shows the last spot the tracker recorded, today's paw trail and Hachiware,
+A small square on the Android home screen shows the last spot the tracker recorded, today's paw trail and Furr,
 on the same pastel map as the app, without opening it.
 
 Design: `docs/superpowers/specs/2026-11-09-home-widget-design.md`. Chapter 15 explains the tracker that feeds it.
@@ -17,7 +17,7 @@ That explains the rest of this chapter:
 
 - **Flutter can't draw a widget.** Flutter paints its own pixels on a surface inside your app, and the launcher has
   no way to host that. A widget has to be described in Android's native terms.
-- **There is no animation or hot state.** Hachiware hops in the app, but on the home screen she stands still. You
+- **There is no animation or hot state.** Furr hops in the app, but on the home screen he stands still. You
   send a finished description and it stays there until you send another.
 - **Scrolling a map is impossible.** A widget can't host a real interactive map, so Find Me sends a **picture** of one.
 
@@ -37,7 +37,7 @@ how often to refresh. The manifest registers the provider, the same way it regis
 GPS fix -> TrackerController -> widget code saves the point
                                        |  (once a minute)
                                        v
-                    Dart draws a PNG: map tiles + paws + Hachiware
+                    Dart draws a PNG: map tiles + paws + Furr
                                        |
                                        v
                     PNG file + "last seen" time saved on the phone
@@ -169,13 +169,13 @@ adb emu geo fix 105.8526 21.0289
 
 | Check | Expected |
 |---|---|
-| Add the widget before recording | Hachiware and "Chưa ghi hành trình" |
-| Send moves | Map, paws and Hachiware within about a minute |
+| Add the widget before recording | Furr and "Chưa ghi hành trình" |
+| Send moves | Map, paws and Furr within about a minute |
 | Stand still for 3 minutes | Label counts up, picture unchanged |
 | Swipe the app out of Recents, send moves | Tracker notification stays, picture still changes |
 | `adb shell svc wifi disable`, `adb shell svc data disable`, then move | Trail updates over the map tiles already on the phone; where there are none, plain pastel |
 | `adb reboot` with the tracker on, don't open the app | Keeps updating |
-| Clock just before midnight (emulator only: `adb root`, `adb shell settings put global auto_time 0`, `adb shell date MMDDhhmmYYYY.ss`, and set `auto_time` back to 1) | Paws gone, Hachiware stays |
+| Clock just before midnight (emulator only: `adb root`, `adb shell settings put global auto_time 0`, `adb shell date MMDDhhmmYYYY.ss`, and set `auto_time` back to 1) | Paws gone, Furr stays |
 | Sign out | Empty state straight away |
 
 ## Troubleshooting

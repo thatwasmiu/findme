@@ -23,7 +23,7 @@ void paintPaws(
 }) {
   final paint = Paint();
   // A white outline for the halo, not a blur: on iOS (Impeller) every blurred draw is its own offscreen pass, and
-  // with thousands of prints repainted each frame while Hachiware hops, that made the UI lag.
+  // with thousands of prints repainted each frame while Furr hops, that made the UI lag.
   final glow = Paint()
     ..color = Colors.white.withValues(alpha: 0.9)
     ..style = PaintingStyle.stroke

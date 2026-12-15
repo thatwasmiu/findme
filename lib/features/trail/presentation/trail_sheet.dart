@@ -51,7 +51,7 @@ class TrailSheet extends StatelessWidget {
         height: 4,
         margin: const EdgeInsets.only(bottom: 8),
         decoration: BoxDecoration(
-          color: Palette.lavender,
+          color: Palette.muted,
           borderRadius: BorderRadius.circular(2),
         ),
       ),

@@ -12,7 +12,7 @@ FlutterMap
  ├─ TileLayer          OpenStreetMap tiles (pastel tint via ColorFiltered, like the web's CSS filter)
  ├─ PawLayer           your paw prints
  ├─ PawLayer × N       each shown friend's prints, in their colour
- ├─ MarkerLayer        stops 🐾, friends' initials, Hachiware
+ ├─ MarkerLayer        stops 🐾, friends' initials, Furr
  └─ RichAttributionWidget  "© OpenStreetMap contributors" (required by OSM's rules)
 ```
 
@@ -52,7 +52,7 @@ Tapping 👀 or a row in the diary sets `flyToProvider`; `MapView` animates ther
 ## Tests
 
 `test/features/trail/presentation/paw_layer_test.dart` (sizes, same-trail check, nearest print) and
-`map_view_test.dart` (markers, Hachiware, replay walker; tiles switched off with `showTiles: false` so tests never
+`map_view_test.dart` (markers, Furr, replay walker; tiles switched off with `showTiles: false` so tests never
 touch the network).
 
 Next: [06. Date filter and live refresh](06-date-filter-and-live-refresh.md).

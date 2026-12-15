@@ -3,7 +3,7 @@
 The app's copy of the web's bag and avatar (`travel-heatmap`, chapter 21 of its guide). Every account has a **bag**:
 8 pockets you fill with ways to reach you (phone, Zalo, email, YouTube, Spotify, TikTok, Instagram, links, QR codes,
 photos, secret notes). Friends open it by tapping you on the map or "🎒 Túi" in the friends list. You can also choose
-an **avatar**: a round picture that replaces Hachiware on your map and your initial on your friends' maps.
+an **avatar**: a round picture that replaces Furr on your map and your initial on your friends' maps.
 
 ## Where to find it
 
@@ -28,7 +28,7 @@ an **avatar**: a round picture that replaces Hachiware on your map and your init
 - The avatar is cropped on the phone: `cropSquare` picks the square, `dart:ui` draws it at 800 × 800 and saves a PNG
   (the web saves a JPEG; Flutter has no JPEG encoder built in).
 - Friends' pictures and QR codes are plain public addresses (signed, short-lived for the bag), so `Image.network`
-  needs no cookie. A marker keeps the initial / Hachiware until the picture has loaded, and if it never does.
+  needs no cookie. A marker keeps the initial / Furr until the picture has loaded, and if it never does.
 - Phone, email and links open with `url_launcher` (`tel:`, `mailto:`, the browser or the app).
 
 ## Code
@@ -41,7 +41,7 @@ an **avatar**: a round picture that replaces Hachiware on your map and your init
 | `presentation/bag_widgets.dart` | The backpack (`BagGrid`), pockets, `AvatarCircle`, the cream sheet. |
 | `presentation/bag_sheet.dart` | A friend's bag, read-only; full-screen picture / note (white behind a QR). |
 | `presentation/bag_editor.dart` | Your bag: add, edit, move ◀ ▶, remove, save. Asks before closing unsaved. |
-| `presentation/avatar_crop.dart` | Pick, drag, zoom, upload; "Bỏ ảnh, dùng lại Hachiware" clears it. |
+| `presentation/avatar_crop.dart` | Pick, drag, zoom, upload; "Bỏ ảnh, dùng lại Furr" clears it. |
 
 ## Try it
 

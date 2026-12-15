@@ -38,8 +38,8 @@ Future<WidgetParts> _load() async {
   // This folder is excluded from Android backup (res/xml/backup_rules.xml): it holds locations.
   final dir = Directory('${root.path}/widget');
   await dir.create(recursive: true);
-  final asset = await rootBundle.load('assets/images/hachiware.webp');
-  final hachiware = asset.buffer.asUint8List(
+  final asset = await rootBundle.load('assets/images/furr_tiger.webp');
+  final furrTiger = asset.buffer.asUint8List(
     asset.offsetInBytes,
     asset.lengthInBytes,
   );
@@ -51,6 +51,6 @@ Future<WidgetParts> _load() async {
       DateTime.now,
     ),
     host: HomeWidgetHost(dir),
-    render: (scene, tiles) => renderWidgetPng(scene, tiles, hachiware),
+    render: (scene, tiles) => renderWidgetPng(scene, tiles, furrTiger),
   );
 }

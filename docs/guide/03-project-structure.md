@@ -12,9 +12,9 @@ findme/
       errors/               ← AppError and its kinds (AuthExpired, NetworkError, …)
       network/              ← ApiClient: every API call goes through it
       storage/              ← Prefs: small settings kept on the phone
-      theme/                ← Palette (the web's CSS colours), ThemeData
+      theme/                ← Palette (Furr's colours), ThemeData (the Nunito font, buttons, sheets, dialogs)
       time/                 ← "12 phút trước", "2 giờ 10 phút", "HH:mm"
-      widgets/              ← Pill, CardBox, Notice (the web's .pill, .card, .notice)
+      widgets/              ← Pill, CardBox, Notice (the web's .pill, .card, .notice), MapBackdrop
     features/
       auth/                 ← sign-in with Cognito
       trail/                ← the map, paw prints, date filter, day diary
@@ -25,9 +25,28 @@ findme/
   integration_test/         ← a full-app test that runs on the emulator
   android/  ios/            ← native project shells (rarely touched)
   config/                   ← example.json (committed), dev.json / prod.json (yours, not committed)
-  assets/images/            ← Hachiware
+  assets/images/            ← Furr (the mascot) and the logo
+  assets/fonts/             ← Nunito, the app's rounded font (open licence beside it)
   docs/                     ← this guide, the design, the plan, HANDOFF.md
 ```
+
+## The look
+
+The colours come from Furr and the app icon, and all live in `Palette` (`lib/core/theme/palette.dart`):
+
+| Name | Colour | Used for |
+|---|---|---|
+| `ink` | brown `#4A3530`, Furr's outline | text, the outline on cards and buttons, the hard shadow |
+| `pink` | `#F48FB1`, Furr's camera | selected pills, the 📷 and live 📍 buttons. Text on it is `ink`: white is too faint |
+| `pinkDeep` | `#C93A6E` | pink text and icons on white (links, badges, spinners) |
+| `mint`, `sky` | the icon's map | text fields and soft pills; the welcome screen's map |
+| `sun` | the icon's sparkle | kept for small highlights (not used yet) |
+| `page`, `muted` | cream paper, a soft brown | backgrounds; secondary text |
+
+Everything is drawn like a sticker: an ink outline (`stickerOutline`, 2 px) and a hard shadow straight down with no
+blur (`stickerShadow`), both in `card_box.dart`. Use `Pill` and `CardBox` rather than new colours so a screen keeps
+this look; Material widgets (dialogs, sheets, switches, snack bars) pick it up from `buildTheme()`. The paw and
+friend colours (`trail/domain/colors.dart`) stay the web's, so a trail looks the same on both.
 
 ## Inside a feature: three layers
 

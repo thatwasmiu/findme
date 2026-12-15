@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:findme/core/theme/palette.dart';
+import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/pill.dart';
 import 'package:findme/features/tracker/domain/trip.dart';
 import 'package:findme/features/tracker/presentation/tracker_controller.dart';
@@ -230,31 +231,35 @@ class _Round extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = on ? Colors.white : Palette.pink;
+    final fg = on ? Palette.ink : Palette.pinkDeep;
     return Semantics(
       button: true,
       label: label,
       excludeSemantics: true,
-      child: Material(
-        color: on ? Palette.pink : Colors.white,
-        shape: const CircleBorder(),
-        elevation: 4,
-        shadowColor: Palette.pink,
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onTap,
-          onLongPress: onLongPress,
-          child: SizedBox.square(
-            dimension: size,
-            child: busy
-                ? Padding(
-                    padding: EdgeInsets.all(size * 0.32),
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.5,
-                      color: fg,
-                    ),
-                  )
-                : Icon(icon, size: size * 0.55, color: fg),
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          shape: BoxShape.circle,
+          boxShadow: [stickerShadow],
+        ),
+        child: Material(
+          color: on ? Palette.pink : Colors.white,
+          shape: const CircleBorder(side: stickerOutline),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onTap,
+            onLongPress: onLongPress,
+            child: SizedBox.square(
+              dimension: size,
+              child: busy
+                  ? Padding(
+                      padding: EdgeInsets.all(size * 0.32),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        color: fg,
+                      ),
+                    )
+                  : Icon(icon, size: size * 0.55, color: fg),
+            ),
           ),
         ),
       ),
@@ -279,9 +284,7 @@ class _Chip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: Palette.card,
-    shape: const StadiumBorder(),
-    elevation: 2,
-    shadowColor: Palette.shadow,
+    shape: const StadiumBorder(side: stickerOutline),
     child: InkWell(
       customBorder: const StadiumBorder(),
       onTap: onTap,
@@ -293,7 +296,7 @@ class _Chip extends StatelessWidget {
             if (live) ...[
               const DecoratedBox(
                 decoration: BoxDecoration(
-                  color: Palette.pink,
+                  color: Palette.pinkDeep,
                   shape: BoxShape.circle,
                 ),
                 child: SizedBox.square(dimension: 8),
