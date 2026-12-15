@@ -556,15 +556,15 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
               if (_extending == s.id && !expired)
                 Padding(
                   padding: const EdgeInsets.only(top: 10),
-                  child: DecoratedBox(
-                    decoration: const ShapeDecoration(
-                      color: Palette.field,
-                      shape: QuadBorder(
-                        side: softOutline,
-                        topLeft: Offset(0, 4),
-                        bottomRight: Offset(4, 0),
-                        bottomLeft: Offset(3, 3),
-                      ),
+                  // A Material, not a DecoratedBox: the boxes inside are list
+                  // tiles, which paint on the nearest Material.
+                  child: Material(
+                    color: Palette.field,
+                    shape: const QuadBorder(
+                      side: softOutline,
+                      topLeft: Offset(0, 4),
+                      bottomRight: Offset(4, 0),
+                      bottomLeft: Offset(3, 3),
                     ),
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),

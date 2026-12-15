@@ -17,6 +17,11 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   Material icon over a word: **Chia sẻ** (filled; gold since the game panel look), **Bạn bè** (red count for requests), **Chuyến đi** (folder),
   **Tài khoản**; then the date filter, whose 📅 is now a calendar icon (`Pill` gained `icon`). **Not yet seen** on a
   phone; tests not run locally (CI runs them). The privacy page (web repo) still says "nút 👤" for account deletion.
+- **ListTile warning on the phone fixed** (2026-12-15, branch `claude/icon-and-trip-label`, not pushed). The owner's
+  debug log showed "ListTile background color or ink splashes may be invisible" (10 times) after the slanted look:
+  `CardBox` became a `DecoratedBox`, so the checkbox rows inside it (Chia sẻ, Chuyến đi) had no Material of their
+  own. `CardBox` now puts a see-through `Material` around its child (keeping the text style around it), and the
+  Chia sẻ link's Sửa box is a `Material` with the `QuadBorder` shape instead of a `DecoratedBox`.
 - **Link options under Sửa** (2026-12-15, branch `claude/icon-and-trip-label`, not pushed). On the owner's first
   phone look at the Chia sẻ panel, each link's row had its own 🎒 and 🖼️ buttons beside Sao chép, Gửi, Sửa and
   Thu hồi; the owner asked for them inside Sửa. The row is now Sao chép, Gửi, Sửa, Thu hồi, and Sửa adds "Cho xem

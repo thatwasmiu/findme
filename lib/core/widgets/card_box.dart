@@ -52,7 +52,15 @@ class CardBox extends StatelessWidget {
       child: Stack(
         fit: StackFit.passthrough,
         children: [
-          Padding(padding: padding, child: child),
+          // Its own see-through Material, so list tiles and ink inside paint
+          // above the panel's gradient instead of under it (the phone showed
+          // "ListTile background color or ink splashes may be invisible").
+          Material(
+            type: MaterialType.transparency,
+            // Keep the text style around the card (Material would reset it).
+            textStyle: DefaultTextStyle.of(context).style,
+            child: Padding(padding: padding, child: child),
+          ),
           const Positioned(
             left: 2,
             top: 14,
