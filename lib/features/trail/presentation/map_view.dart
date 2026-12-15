@@ -5,6 +5,7 @@ import 'package:findme/core/debug/debug_log.dart';
 import 'package:findme/core/storage/prefs.dart';
 import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/time/format.dart';
+import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/features/bag/presentation/bag_widgets.dart';
 import 'package:findme/features/pins/domain/pin.dart';
 import 'package:findme/features/pins/presentation/pin_layer.dart';
@@ -321,7 +322,8 @@ class _MapViewState extends ConsumerState<MapView>
           decoration: const BoxDecoration(
             color: Palette.pinkSoft,
             shape: BoxShape.circle,
-            boxShadow: [BoxShadow(color: Palette.shadow, blurRadius: 6)],
+            border: Border.fromBorderSide(stickerOutline),
+            boxShadow: [stickerShadow],
           ),
           alignment: Alignment.center,
           child: Text('🐾', style: TextStyle(fontSize: d * 0.5)),
@@ -385,12 +387,14 @@ class _MapViewState extends ConsumerState<MapView>
             decoration: const BoxDecoration(
               shape: BoxShape.circle,
               boxShadow: [
-                BoxShadow(color: Palette.pink, spreadRadius: 3),
+                // a hard shadow, then an ink outline around a pink ring
                 BoxShadow(
-                  color: Color(0x73EC4899),
-                  blurRadius: 12,
+                  color: Palette.shadow,
+                  spreadRadius: 5,
                   offset: Offset(0, 4),
                 ),
+                BoxShadow(color: Palette.ink, spreadRadius: 5),
+                BoxShadow(color: Palette.pink, spreadRadius: 3),
               ],
             ),
             child: AvatarCircle(

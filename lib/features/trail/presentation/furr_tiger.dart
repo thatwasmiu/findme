@@ -91,7 +91,7 @@ class _FurrTigerState extends State<FurrTiger>
                         width: 24,
                         height: 8,
                         decoration: const ShapeDecoration(
-                          color: Color(0x403F2A3A), // rgba(63, 42, 58, 0.25)
+                          color: Palette.shadow,
                           shape: OvalBorder(),
                         ),
                       ),
@@ -116,14 +116,15 @@ class _FurrTigerState extends State<FurrTiger>
                         color: Colors.white,
                         shape: BoxShape.circle,
                         border: Border.all(color: Palette.pink, width: 3),
+                        // an ink outline around the pink ring, with a hard
+                        // shadow under it, like a sticker
                         boxShadow: const [
                           BoxShadow(
-                            color: Color(
-                              0x73EC4899,
-                            ), // rgba(236, 72, 153, 0.45)
+                            color: Palette.shadow,
+                            spreadRadius: 2,
                             offset: Offset(0, 4),
-                            blurRadius: 12,
                           ),
+                          BoxShadow(color: Palette.ink, spreadRadius: 2),
                         ],
                       ),
                       child: ClipOval(

@@ -23,6 +23,8 @@ class WelcomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final phase = ref.watch(authControllerProvider);
     return Scaffold(
+      // The app puts the welcome screen on the icon's map (MapBackdrop).
+      backgroundColor: Colors.transparent,
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
