@@ -73,6 +73,10 @@ void main() {
       find.bySemanticsLabel('Điểm cuối của bạn, vừa xong'),
       findsOneWidget,
     );
+    // The same crosshair, round, on the left of the map.
+    expect(find.bySemanticsLabel('Về điểm cuối của bạn'), findsOneWidget);
+    await t.tap(find.bySemanticsLabel('Về điểm cuối của bạn'));
+    await t.pump();
 
     await t.tap(find.bySemanticsLabel('Chia sẻ vị trí'));
     await t.pump();

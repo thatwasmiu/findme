@@ -17,6 +17,11 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   Material icon over a word: **Chia sẻ** (filled; gold since the game panel look), **Bạn bè** (red count for requests), **Chuyến đi** (folder),
   **Tài khoản**; then the date filter, whose 📅 is now a calendar icon (`Pill` gained `icon`). **Not yet seen** on a
   phone; tests not run locally (CI runs them). The privacy page (web repo) still says "nút 👤" for account deletion.
+- **Crosshair on the left** (2026-12-15, branch `claude/icon-and-trip-label`, not pushed). The owner asked for "the
+  same button on the left": a round navy button with a gold crosshair at the bottom left of the map
+  (`_LastPointButton`, `map_screen.dart`), level with 📷, that flies to your last point like the top bar's chip
+  (which stays). Shown only with a last point; hidden like the right-hand buttons when the sheet is dragged high or a
+  sheet or replay is open. Guide 05. **Not yet seen** on a phone.
 - **ListTile warning on the phone fixed** (2026-12-15, branch `claude/icon-and-trip-label`, not pushed). The owner's
   debug log showed "ListTile background color or ink splashes may be invisible" (10 times) after the slanted look:
   `CardBox` became a `DecoratedBox`, so the checkbox rows inside it (Chia sẻ, Chuyến đi) had no Material of their
