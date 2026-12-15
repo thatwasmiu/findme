@@ -216,7 +216,10 @@ class _PinSheetState extends ConsumerState<PinSheet> {
                         child: const Center(
                           child: Text(
                             '＋',
-                            style: TextStyle(color: Palette.pink, fontSize: 22),
+                            style: TextStyle(
+                              color: Palette.pinkDeep,
+                              fontSize: 22,
+                            ),
                           ),
                         ),
                       ),
@@ -441,7 +444,7 @@ class _PinVideoState extends ConsumerState<_PinVideo> {
         children: [
           if (widget.media.thumb != null)
             _Media(widget.media.thumb!, fit: BoxFit.contain),
-          const CircularProgressIndicator(color: Palette.pink),
+          const CircularProgressIndicator(color: Palette.pinkDeep),
         ],
       );
     }

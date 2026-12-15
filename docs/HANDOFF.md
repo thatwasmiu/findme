@@ -4,6 +4,14 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **New colours and style** (2026-12-15, branch `claude/furr-style` on top of `claude/furr-mascot`, not merged). The
+  hot-pink and lavender look gave way to colours from Furr and the "Say cheese" icon: brown ink `#4A3530` for text
+  and outlines, camera pink `#F48FB1` (ink text on it), deep pink `#C93A6E` for pink text, mint and sky from the
+  icon's map, warm cream paper. Pills, cards, sheets, dialogs and the round map buttons are drawn like stickers (2 px
+  ink outline, hard shadow), the font is the bundled Nunito (`assets/fonts`, has every Vietnamese letter), and the
+  welcome card sits on the icon's map (`MapBackdrop`). The home widget's frame and text match. Paw and friend colours
+  are unchanged (shared with the web). See guide 03, "The look". **Not yet seen** on a phone; tests not run locally
+  (CI runs them).
 - **Furr replaces Hachiware** (2026-12-15, branch `claude/furr-mascot`, not merged). Hachiware belongs to Chiikawa's
   creator, so the mascot is now Furr, an original white tiger: `assets/images/furr_tiger.webp` (map marker, replay
   walker, bag avatar fallback), `drawable-nodpi/widget_furr_tiger.webp` (home-screen widget), `FurrTiger` in

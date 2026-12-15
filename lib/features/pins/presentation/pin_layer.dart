@@ -1,4 +1,5 @@
 import 'package:findme/core/theme/palette.dart';
+import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/features/pins/data/pins_repository.dart';
 import 'package:findme/features/pins/domain/pin.dart';
 import 'package:findme/features/trail/domain/colors.dart';
@@ -67,13 +68,7 @@ class PinBubbles extends ConsumerWidget {
               color: Palette.pinkSoft,
               border: Border.all(color: ring, width: 3),
               borderRadius: BorderRadius.circular(15),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x4D000000),
-                  blurRadius: 10,
-                  offset: Offset(0, 3),
-                ),
-              ],
+              boxShadow: const [stickerShadow],
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(12),
@@ -111,7 +106,7 @@ class PinBubbles extends ConsumerWidget {
                 constraints: const BoxConstraints(minWidth: 20),
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 decoration: BoxDecoration(
-                  color: Palette.pink,
+                  color: Palette.pinkDeep,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(

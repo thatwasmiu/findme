@@ -13,7 +13,7 @@ const _strap = Color(0xFFF6B8A4);
 const _pocketShadow = Color(0xFFF6D3C8);
 const _emptyPocket = Color(0xFFFFEAE1);
 const _emptyPlus = Color(0xFFE6A898);
-const bagInk = Color(0xFF7A5560);
+const bagInk = Color(0xFF4A3530);
 const _avatarBg = Color(0xFFFFD9D2);
 
 /// Opens [child] as the bag's cream bottom sheet (`.bag-backdrop` + `.bag-sheet`).
@@ -23,7 +23,7 @@ Future<T?> showBagSheet<T>(BuildContext context, Widget child) =>
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: bagCream,
-      barrierColor: const Color(0x403F2A3A),
+      barrierColor: const Color(0x404A3530),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
