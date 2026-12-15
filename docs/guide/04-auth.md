@@ -52,7 +52,7 @@ All three calls are in `AuthRepository` (`signUp`, `confirmSignUp`, `resendCode`
 
 ## Account sheet and deleting your account
 
-The App Store requires in-app account deletion for an app that has sign-up (guideline 5.1.1(v)). 👤 on the top bar
+The App Store requires in-app account deletion for an app that has sign-up (guideline 5.1.1(v)). **Tài khoản** on the top bar
 opens `AccountSheet` (the web's `AccountPanel.tsx`): 🎒 bag & avatar (moved out of 👥), 👋 Đăng xuất, and
 🗑️ Xoá tài khoản. Delete asks you to type your own name, calls `DELETE /me` (`FriendsRepository.deleteMe`), then runs
 the deliberate `signOut()`, so the tracker stops and forgets its token too. The server removes everything the admin

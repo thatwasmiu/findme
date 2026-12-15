@@ -44,12 +44,14 @@ The colours are calm paper-map colours picked to sit on the OpenStreetMap tiles,
 | `sand` | stone `#F1EEEA` | text fields, soft pills, dividers |
 | `ink`, `muted` | `#2E2A28`, `#6B645E` | text; secondary text |
 | `line` | `#E2DCD4` | the 1 px edge on cards, pills, sheets and dialogs |
-| `rec` | red `#D92D20` | only the record button: its dot, and its fill while recording (white ■ on it) |
+| `rec` | red `#D92D20` | the record button (its dot, and its fill while recording, white ■ on it) and the top bar's friend-request count |
 | `pink` | `#F48FB1`, Furr's camera | only Furr and the rings around faces |
 | `page` | `#FAF8F5` | screens, sheets, dialogs |
 
 Cards and buttons get a thin edge (`softOutline`) and a soft blurred shadow (`softShadow`), both in `card_box.dart`,
-so white panels stay apart from the near-white map. Use `Pill` and `CardBox` rather than new colours so a screen
+so white panels stay apart from the near-white map. The top bar (`top_bar.dart`) shows the look in one place: the name and your last point on the first row, then four
+equal buttons with a Material icon over a word (Chia sẻ filled blue, the others stone grey); `Pill` takes an optional
+`icon` for the same reason. Use `Pill` and `CardBox` rather than new colours so a screen
 keeps this look; Material widgets (dialogs, sheets, switches, snack bars) pick it up from `buildTheme()`. The paw and
 friend colours (`trail/domain/colors.dart`) stay the web's, so a trail looks the same on both.
 

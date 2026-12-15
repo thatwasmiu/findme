@@ -4,13 +4,19 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
-- **Clearer map buttons** (2026-12-15, branch `claude/clearer-map-buttons`, not merged). The live button showed the
+- **Top bar** (2026-12-15, branch `claude/top-bar`, not merged). The bar was a wrap of bare emoji (👥 🗂️ 👤) beside
+  the name and "👀 x phút trước", which broke into a ragged block on a narrow phone. Now row 1: a blue pin, **Find Me**
+  and your last point as a stone chip (crosshair, "12 phút trước", tap to fly there); row 2: four equal buttons, a
+  Material icon over a word: **Chia sẻ** (filled blue), **Bạn bè** (red count for requests), **Chuyến đi** (folder),
+  **Tài khoản**; then the date filter, whose 📅 is now a calendar icon (`Pill` gained `icon`). **Not yet seen** on a
+  phone; tests not run locally (CI runs them). The privacy page (web repo) still says "nút 👤" for account deletion.
+- **Clearer map buttons** (2026-12-15, PR 4, merged). The live button showed the
   usual "go to where I am" crosshair; it is now a share-location pin (`Icons.share_location_rounded`), and its chip
   says **Vị trí: tắt** instead of a bare **Đã tắt** (`trackerStatus`, also the 📍 sheet). Recording uses a red dot
   (`Palette.rec` `#D92D20`), red with a white ■ while it records, in place of ▶ / ■ that read as playback. The trip
   button keeps its name beside it (**Bắt đầu chuyến đi** / **Kết thúc chuyến đi**) instead of for 4 s, and the top
   bar's trip list is 🗂️ (**Các chuyến đi**) so it no longer looks like the map's 🧳 that starts one. **Not yet seen**
-  on a phone; tests not run locally (CI runs them).
+  on a phone.
 - **Calmer colours** (2026-12-15, PR 3, merged). The pink, mint and sticker look
   (merged with PR 1) read too much like Discord and its pinks blended with OpenStreetMap's pink motorways and peach
   roads. Now: slate blue `#3F6390` for what you press (white text on it), `#2F4C70` for blue text, warm greys

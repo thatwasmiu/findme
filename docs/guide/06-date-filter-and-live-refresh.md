@@ -23,7 +23,7 @@ serves at most ~31 days; more → "Chọn tối đa 31 ngày một lần nhé �
    are merged like your own trail (`friendMerge`, `FriendsController.apply`). Switching a friend on (or the friend
    list arriving) asks at once instead of waiting for the next minute.
 4. **Past ranges** (yesterday, an old custom range) cannot change: no fetch, but the screen still re-renders so
-   "👀 12 phút trước" keeps moving.
+   the top bar's "12 phút trước" keeps moving.
 5. **Background:** when the app is hidden (`AppLifecycleListener.onHide`) it stops asking; when it comes back
    (`onShow`) it refreshes at once.
 6. **Only the latest load wins:** if you switch range while a load is in flight, the old answer is thrown away

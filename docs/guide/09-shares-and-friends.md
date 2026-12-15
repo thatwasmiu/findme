@@ -5,7 +5,7 @@
 Files: `lib/features/shares/` (`data/shares_repository.dart`, `presentation/shares_sheet.dart`). Web twin:
 `SharePanel.tsx` and the share functions in `api.ts`.
 
-The sheet opens from **🔗 Chia sẻ**:
+The sheet opens from the top bar's blue **Chia sẻ** button:
 
 - **Create:** a name (1–40 characters), an expiry (1 giờ / 1 ngày / 7 ngày / Chọn ngày), and optionally "Cho xem cả
   đường đi 🐾" from a chosen day until today.
