@@ -13,9 +13,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The map's location controls (above 📷): the round 📍 shares your location live and stops it, the red ⏺ above it
-/// (shown while live) records the trail and goes off with live, and the round 🧳 on top starts or ends a trip, named
-/// beside it for a few seconds when the map opens and when a trip starts or ends. The status chip (or a long press on
-/// 📍) opens the 📍 sheet.
+/// (shown while live, named for a moment while off) records the trail and goes off with live, and the round 🧳 on top
+/// starts or ends a trip, named beside it for a few seconds when the map opens and when a trip starts or ends. The
+/// status chip (or a long press on 📍) opens the 📍 sheet.
 class TrackButton extends ConsumerStatefulWidget {
   const TrackButton({super.key});
 
@@ -40,6 +40,18 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
     if (!_named) setState(() => _named = true);
   }
 
+  /// "Ghi lại vị trí" is spelled out beside the red ⏺ for a few seconds while it is off.
+  bool _recNamed = true;
+  Timer? _recNameOff;
+
+  void _showRecName() {
+    _recNameOff?.cancel();
+    _recNameOff = Timer(const Duration(seconds: 4), () {
+      if (mounted) setState(() => _recNamed = false);
+    });
+    if (!_recNamed) setState(() => _recNamed = true);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -48,12 +60,14 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
       (_) => setState(() {}),
     );
     _showName();
+    _showRecName();
   }
 
   @override
   void dispose() {
     _clock.cancel();
     _nameOff?.cancel();
+    _recNameOff?.cancel();
     super.dispose();
   }
 
@@ -141,6 +155,13 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
     ref.listen(trackerControllerProvider.select((x) => x.onTrip), (_, _) {
       _showName();
     });
+    // The ⏺ just appeared (live went on) or recording stopped: say what it does.
+    ref.listen(trackerControllerProvider.select((x) => x.live), (_, on) {
+      if (on) _showRecName();
+    });
+    ref.listen(trackerControllerProvider.select((x) => x.record), (_, on) {
+      if (!on) _showRecName();
+    });
     final (status, bad) = trackerStatus(s, ref.watch(nowProvider)());
     void Function()? tap(Future<void> Function(TrackerState) f) =>
         _busy ? null : () => unawaited(f(s));
@@ -177,19 +198,36 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
         const SizedBox(height: 8),
         // Recording is an option of live; still shown if the sheet left it on alone, so it can be stopped here.
         // A recorder's red dot, and a white stop square on red while it records (not ▶, which reads as playback).
+        // Named for a moment while off, like 🧳; the round button keeps its name for screen readers.
         if (s.live || s.record) ...[
-          Padding(
-            padding: const EdgeInsets.only(right: 6),
-            child: _Round(
-              label: s.record ? 'Dừng ghi hành trình' : 'Ghi hành trình',
-              icon: s.record
-                  ? Icons.stop_rounded
-                  : Icons.fiber_manual_record_rounded,
-              on: s.record,
-              accent: Palette.rec,
-              size: 44,
-              onTap: tap(_record),
-            ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (!s.record && _recNamed) ...[
+                ExcludeSemantics(
+                  child: _Chip(
+                    text: 'Ghi lại vị trí',
+                    live: false,
+                    bad: false,
+                    onTap: tap(_record),
+                  ),
+                ),
+                const SizedBox(width: 8),
+              ],
+              Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: _Round(
+                  label: s.record ? 'Dừng ghi hành trình' : 'Ghi hành trình',
+                  icon: s.record
+                      ? Icons.stop_rounded
+                      : Icons.fiber_manual_record_rounded,
+                  on: s.record,
+                  accent: Palette.rec,
+                  size: 44,
+                  onTap: tap(_record),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 8),
         ],

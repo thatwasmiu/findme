@@ -17,16 +17,18 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   Material icon over a word: **Chia sẻ** (filled; gold since the game panel look), **Bạn bè** (red count for requests), **Chuyến đi** (folder),
   **Tài khoản**; then the date filter, whose 📅 is now a calendar icon (`Pill` gained `icon`). **Not yet seen** on a
   phone; tests not run locally (CI runs them). The privacy page (web repo) still says "nút 👤" for account deletion.
-- **App icon in the slanted look** (2026-12-15, branch `claude/trip-label`, not pushed). The owner asked for the icon
+- **App icon in the slanted look** (2026-12-15, branch `claude/icon-and-trip-label`, not pushed). The owner asked for the icon
   in the new style: the same Furr with the camera, now on a navy night map (navy roads), standing on an uneven gold
   panel with a dark rim and a hard shadow, with gold slashes in two corners. Updated `logo.png` (welcome screen), the
   five mipmaps, every iOS AppIcon size and both adaptive layers (`ic_launcher_background.png` map,
   `ic_launcher_foreground.png` panel and Furr in the safe zone). Furr was cut from the old 1024 icon, so the drawing
   is unchanged; the generator script lives outside the repo. **Not yet seen** on a phone's home screen.
-- **Trip name for a moment** (2026-12-15, branch `claude/trip-label`, not pushed). The owner asked for the
+- **Trip and record names for a moment** (2026-12-15, branch `claude/icon-and-trip-label`, not pushed). The owner asked for the
   "Bắt đầu chuyến đi" label beside 🧳 to show only briefly: it shows for 4 s when the map opens and again when a trip
   starts or ends ("Kết thúc chuyến đi" while one runs), then only 🧳 stays. The round button keeps the name for screen
-  readers. Undoes PR 4's always-on label. **Not yet seen** on a phone.
+  readers. Undoes PR 4's always-on label. The red ⏺ gets the same: "Ghi lại vị trí" (the owner's words) beside it for
+  4 s when it appears (live on, or the map opens with live on) and after recording stops; none while it records.
+  **Not yet seen** on a phone.
 - **Slanted shapes** (2026-12-15, PR 5, merged, after the game panel look). The owner asked for component shapes
   "like persona 5", then kept the round map buttons: panels are `QuadBorder` (uneven four-sided, a gold tab on the
   left edge, no rivets), pills, top-bar tiles, map chips, name plates and snack bars are `SlantBorder`

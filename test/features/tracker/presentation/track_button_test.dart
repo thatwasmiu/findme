@@ -80,6 +80,21 @@ void main() {
     expect(find.text('📍 Vị trí'), findsOneWidget);
   });
 
+  testWidgets('live: "Ghi lại vị trí" beside ⏺ for a few seconds', (t) async {
+    await pump(t, const TrackerState(on: true, live: true));
+    expect(find.text('Ghi lại vị trí'), findsOneWidget);
+    await t.pump(const Duration(seconds: 5));
+    await t.pumpAndSettle();
+    expect(find.text('Ghi lại vị trí'), findsNothing);
+    expect(find.bySemanticsLabel('Ghi hành trình'), findsOneWidget);
+  });
+
+  testWidgets('recording: no name beside ⏺', (t) async {
+    await pump(t, const TrackerState(on: true, live: true, record: true));
+    expect(find.text('Ghi lại vị trí'), findsNothing);
+    expect(find.bySemanticsLabel('Dừng ghi hành trình'), findsOneWidget);
+  });
+
   testWidgets('live: the red ⏺ turns recording on', (t) async {
     await pump(t, const TrackerState(on: true, live: true));
     final dot = t.widget<Icon>(find.byIcon(Icons.fiber_manual_record_rounded));
