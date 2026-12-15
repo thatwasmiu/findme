@@ -16,6 +16,7 @@ class Pill extends StatelessWidget {
     this.selected = false,
     this.semanticLabel,
     this.badge,
+    this.icon,
   });
 
   final String label;
@@ -29,6 +30,10 @@ class Pill extends StatelessWidget {
   /// A small count bubble (incoming friend requests).
   final int? badge;
 
+  /// A Material icon before the label, in the label's colour; with an empty
+  /// label the pill is the icon alone.
+  final IconData? icon;
+
   @override
   Widget build(BuildContext context) {
     final on = style == PillStyle.on || selected;
@@ -39,14 +44,27 @@ class Pill extends StatelessWidget {
             PillStyle.ghost => Colors.transparent,
             _ => Colors.white,
           };
-    final text = Text(
+    final fg = on ? Colors.white : Palette.ink;
+    final words = Text(
       label,
       textAlign: TextAlign.center,
       style: TextStyle(
-        color: on ? Colors.white : Palette.ink,
+        color: fg,
         fontWeight: on ? FontWeight.w800 : FontWeight.w600,
       ),
     );
+    final glyph = icon == null
+        ? null
+        : Icon(icon, size: 18, color: on ? fg : Palette.blueDeep);
+    final text = glyph == null
+        ? words
+        : Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              glyph,
+              if (label.isNotEmpty) ...[const SizedBox(width: 6), words],
+            ],
+          );
     final shape = on || style == PillStyle.ghost
         ? const StadiumBorder()
         : const StadiumBorder(side: BorderSide(color: Palette.line));
