@@ -17,6 +17,10 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   Material icon over a word: **Chia sẻ** (filled; gold since the game panel look), **Bạn bè** (red count for requests), **Chuyến đi** (folder),
   **Tài khoản**; then the date filter, whose 📅 is now a calendar icon (`Pill` gained `icon`). **Not yet seen** on a
   phone; tests not run locally (CI runs them). The privacy page (web repo) still says "nút 👤" for account deletion.
+- **Link options under Sửa** (2026-12-15, branch `claude/icon-and-trip-label`, not pushed). On the owner's first
+  phone look at the Chia sẻ panel, each link's row had its own 🎒 and 🖼️ buttons beside Sao chép, Gửi, Sửa and
+  Thu hồi; the owner asked for them inside Sửa. The row is now Sao chép, Gửi, Sửa, Thu hồi, and Sửa adds "Cho xem
+  thêm" with Túi đồ 🎒 and Ảnh chia sẻ 🖼️ boxes (same asks before turning on, same notes).
 - **App icon in the slanted look** (2026-12-15, branch `claude/icon-and-trip-label`, not pushed). The owner asked for the icon
   in the new style: the same Furr with the camera, now on a navy night map (navy roads), standing on an uneven gold
   panel with a dark rim and a hard shadow, with gold slashes in two corners. Updated `logo.png` (welcome screen), the

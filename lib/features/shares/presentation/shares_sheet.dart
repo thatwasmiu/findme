@@ -201,6 +201,30 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
     _say(note: done);
   }
 
+  /// A link's "Túi đồ" box (under Sửa): turning it on asks first, off does not.
+  Future<void> _bagFor(Share s) async {
+    if (s.bag) {
+      return await _edit(s, bag: false, done: 'Đã đóng túi với "${s.label}".');
+    }
+    if (await _bagOk()) {
+      await _edit(s, bag: true, done: '"${s.label}" mở được túi đồ 🎒');
+    }
+  }
+
+  /// A link's "Ảnh chia sẻ" box (under Sửa): turning it on asks first, off does not.
+  Future<void> _picsFor(Share s) async {
+    if (s.pins) {
+      return await _edit(s, pins: false, done: 'Đã tắt ảnh với "${s.label}".');
+    }
+    if (await _picsOk()) {
+      await _edit(
+        s,
+        pins: true,
+        done: '"${s.label}" xem được ảnh đã chia sẻ 🖼️',
+      );
+    }
+  }
+
   /// Turning the bag on for a link: anyone holding it sees everything in the bag, and links get passed on.
   Future<bool> _bagOk() => _ok(
     'Ai có link này đều thấy số điện thoại, mã QR và mọi thứ trong túi của bạn, và link có thể bị chuyển tiếp cho người khác. Bật nhé?',
@@ -523,50 +547,6 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                       ),
                     ),
                   Pill(
-                    label: '🎒',
-                    style: PillStyle.lav,
-                    selected: s.bag,
-                    semanticLabel: 'Cho mở túi đồ',
-                    onTap: () async {
-                      if (s.bag) {
-                        return await _edit(
-                          s,
-                          bag: false,
-                          done: 'Đã đóng túi với "${s.label}".',
-                        );
-                      }
-                      if (await _bagOk()) {
-                        await _edit(
-                          s,
-                          bag: true,
-                          done: '"${s.label}" mở được túi đồ 🎒',
-                        );
-                      }
-                    },
-                  ),
-                  Pill(
-                    label: '🖼️',
-                    style: PillStyle.lav,
-                    selected: s.pins,
-                    semanticLabel: 'Ảnh chia sẻ',
-                    onTap: () async {
-                      if (s.pins) {
-                        return await _edit(
-                          s,
-                          pins: false,
-                          done: 'Đã tắt ảnh với "${s.label}".',
-                        );
-                      }
-                      if (await _picsOk()) {
-                        await _edit(
-                          s,
-                          pins: true,
-                          done: '"${s.label}" xem được ảnh đã chia sẻ 🖼️',
-                        );
-                      }
-                    },
-                  ),
-                  Pill(
                     label: expired ? 'Xoá' : 'Thu hồi',
                     style: PillStyle.danger,
                     onTap: () => _revoke(s),
@@ -618,6 +598,25 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                               trips: _toggle(s.trips, id),
                               done: 'Đã đổi chuyến đi của "${s.label}".',
                             ),
+                          ),
+                          const _Caption('Cho xem thêm'),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _Check(
+                                  value: s.bag,
+                                  title: 'Túi đồ 🎒',
+                                  onChanged: (_) => _bagFor(s),
+                                ),
+                              ),
+                              Expanded(
+                                child: _Check(
+                                  value: s.pins,
+                                  title: 'Ảnh chia sẻ 🖼️',
+                                  onChanged: (_) => _picsFor(s),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
