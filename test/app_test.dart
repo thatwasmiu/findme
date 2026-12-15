@@ -77,7 +77,7 @@ void main() {
     await t.tap(find.bySemanticsLabel('Chia sẻ vị trí'));
     await t.pump();
     await t.pump(const Duration(milliseconds: 500));
-    expect(find.text('🔗 Chia sẻ vị trí'), findsOneWidget);
+    expect(find.text('Chia sẻ vị trí'), findsOneWidget);
     await t.tap(find.text('✕'));
     await t.pump(const Duration(milliseconds: 500));
 

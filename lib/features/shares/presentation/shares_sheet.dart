@@ -286,109 +286,146 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
   }
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.fromLTRB(
-      16,
-      12,
-      16,
-      16 + MediaQuery.viewInsetsOf(context).bottom,
-    ),
-    child: ListView(
-      children: [
-        Row(
-          children: [
-            const Expanded(
-              child: Text(
-                '🔗 Chia sẻ vị trí',
-                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
+  Widget build(BuildContext context) {
+    final live = _shares.where((s) => !s.expiredAt(_now())).length;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        16,
+        12,
+        16,
+        16 + MediaQuery.viewInsetsOf(context).bottom,
+      ),
+      child: ListView(
+        children: [
+          Row(
+            children: [
+              const _Emblem(),
+              const SizedBox(width: 10),
+              const Expanded(
+                child: Text(
+                  'Chia sẻ vị trí',
+                  style: TextStyle(
+                    color: Palette.ink,
+                    fontWeight: FontWeight.w900,
+                    fontSize: 18,
+                    shadows: [
+                      Shadow(color: Palette.edge, offset: Offset(0, 2)),
+                    ],
+                  ),
+                ),
               ),
-            ),
-            Pill(
-              label: '✕',
-              style: PillStyle.ghost,
-              semanticLabel: 'Đóng',
-              onTap: () => Navigator.maybePop(context),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        TextField(
-          key: const Key('label'),
-          controller: _label,
-          maxLength: 40,
-          decoration: const InputDecoration(
-            hintText: 'Gửi cho ai? (vd: Mẹ)',
-            counterText: '',
-          ),
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            for (final MapEntry(key: k, value: (text, _)) in _presets.entries)
               Pill(
-                label: text,
-                style: PillStyle.lav,
-                selected: _preset == k,
-                onTap: () => setState(() => _preset = k),
+                label: '✕',
+                semanticLabel: 'Đóng',
+                onTap: () => Navigator.maybePop(context),
               ),
-            Pill(
-              label: _preset == 'custom' && _custom != null
-                  ? '${dm(ymd(_custom!))} ${hhmm(_custom!)}'
-                  : 'Chọn ngày',
-              style: PillStyle.lav,
-              selected: _preset == 'custom',
-              onTap: () async {
-                setState(() => _preset = 'custom');
-                await _pickExpiry();
-              },
-            ),
-          ],
-        ),
-        ..._tripChecks(
-          _picked,
-          (id) => setState(() => _picked = _toggle(_picked, id)),
-        ),
-        CheckboxListTile(
-          contentPadding: EdgeInsets.zero,
-          controlAffinity: ListTileControlAffinity.leading,
-          value: _bag,
-          onChanged: (v) async {
-            final on = v == true && await _bagOk();
-            if (mounted) setState(() => _bag = on);
-          },
-          title: const Text('Túi đồ 🎒'),
-        ),
-        CheckboxListTile(
-          contentPadding: EdgeInsets.zero,
-          controlAffinity: ListTileControlAffinity.leading,
-          value: _pins,
-          onChanged: (v) async {
-            final on = v == true && await _picsOk();
-            if (mounted) setState(() => _pins = on);
-          },
-          title: const Text('Ảnh chia sẻ 🖼️'),
-        ),
-        const SizedBox(height: 8),
-        Pill(
-          label: 'Tạo link 💖',
-          style: PillStyle.on,
-          onTap: _busy ? null : _create,
-        ),
-        if (_err.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Notice(_err, error: true),
+            ],
           ),
-        if (_note.isNotEmpty)
-          Padding(padding: const EdgeInsets.only(top: 8), child: Notice(_note)),
-        const SizedBox(height: 12),
-        for (final s in _shares) _shareRow(s),
-        if (_shares.isEmpty) const Notice('Chưa có link nào.'),
-      ],
-    ),
-  );
+          const SizedBox(height: 10),
+          const _Plate('Link mới'),
+          const SizedBox(height: 6),
+          CardBox(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextField(
+                  key: const Key('label'),
+                  controller: _label,
+                  maxLength: 40,
+                  decoration: const InputDecoration(
+                    hintText: 'Gửi cho ai? (vd: Mẹ)',
+                    counterText: '',
+                    prefixIcon: Icon(
+                      Icons.person_outline_rounded,
+                      color: Palette.accent,
+                    ),
+                  ),
+                ),
+                const _Caption('Hết hạn sau'),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final e in _presets.entries)
+                      Pill(
+                        label: e.value.$1,
+                        style: PillStyle.lav,
+                        selected: _preset == e.key,
+                        onTap: () => setState(() => _preset = e.key),
+                      ),
+                    Pill(
+                      label: _preset == 'custom' && _custom != null
+                          ? '${dm(ymd(_custom!))} ${hhmm(_custom!)}'
+                          : 'Chọn ngày',
+                      icon: Icons.event_rounded,
+                      style: PillStyle.lav,
+                      selected: _preset == 'custom',
+                      onTap: () async {
+                        setState(() => _preset = 'custom');
+                        await _pickExpiry();
+                      },
+                    ),
+                  ],
+                ),
+                ..._tripChecks(
+                  _picked,
+                  (id) => setState(() => _picked = _toggle(_picked, id)),
+                ),
+                const _Caption('Cho xem thêm'),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _Check(
+                        value: _bag,
+                        title: 'Túi đồ 🎒',
+                        onChanged: (v) async {
+                          final on = v == true && await _bagOk();
+                          if (mounted) setState(() => _bag = on);
+                        },
+                      ),
+                    ),
+                    Expanded(
+                      child: _Check(
+                        value: _pins,
+                        title: 'Ảnh chia sẻ 🖼️',
+                        onChanged: (v) async {
+                          final on = v == true && await _picsOk();
+                          if (mounted) setState(() => _pins = on);
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Pill(
+                  label: 'Tạo link 💖',
+                  icon: Icons.add_link_rounded,
+                  style: PillStyle.on,
+                  onTap: _busy ? null : _create,
+                ),
+                if (_err.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Notice(_err, error: true),
+                  ),
+                if (_note.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Notice(_note),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          _Plate('Link đang chia sẻ', count: live),
+          const SizedBox(height: 6),
+          for (final s in _shares) _shareRow(s),
+          if (_shares.isEmpty) const Notice('Chưa có link nào.'),
+        ],
+      ),
+    );
+  }
 
   List<String> _toggle(List<String> xs, String x) =>
       xs.contains(x) ? xs.where((y) => y != x).toList() : [...xs, x];
@@ -403,20 +440,12 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
     List<String> picked,
     void Function(String id) onToggle,
   ) => [
-    const Padding(
-      padding: EdgeInsets.only(top: 8),
-      child: Text(
-        'Chuyến đi được xem',
-        style: TextStyle(fontWeight: FontWeight.w700),
-      ),
-    ),
+    const _Caption('Chuyến đi được xem'),
     for (final t in _trips)
-      CheckboxListTile(
-        contentPadding: EdgeInsets.zero,
-        controlAffinity: ListTileControlAffinity.leading,
+      _Check(
         value: picked.contains(t.id),
         onChanged: (_) => onToggle(t.id),
-        title: Text('${t.name}${t.running ? ' · Đang đi' : ''}'),
+        title: '${t.name}${t.running ? ' · Đang đi' : ''}',
       ),
     if (_trips.isEmpty) const Notice('Chưa có chuyến đi nào.'),
   ];
@@ -424,37 +453,64 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
   Widget _shareRow(Share s) {
     final expired = s.expiredAt(_now());
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: 10),
       child: Opacity(
         opacity: expired ? 0.7 : 1,
         child: CardBox(
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                '${s.label}${_names(s).isNotEmpty ? ' · 🧳 ${_names(s).join(', ')}' : ''}${s.bag ? ' · 🎒' : ''}${s.pins ? ' · 🖼️' : ''}',
-                style: const TextStyle(fontWeight: FontWeight.w700),
+              Row(
+                children: [
+                  _Gem(on: !expired),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      '${s.label}${_names(s).isNotEmpty ? ' · 🧳 ${_names(s).join(', ')}' : ''}${s.bag ? ' · 🎒' : ''}${s.pins ? ' · 🖼️' : ''}',
+                      style: const TextStyle(
+                        color: Palette.ink,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 15,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              Text(
-                '${remaining(s.expiresAt, now: _now())} · tạo ${dm(ymd(DateTime.parse(s.createdAt)))} ${hhmmIso(s.createdAt)}',
-                style: const TextStyle(color: Palette.muted, fontSize: 12),
+              Padding(
+                padding: const EdgeInsets.only(left: 18, top: 2),
+                child: Text(
+                  '${remaining(s.expiresAt, now: _now())} · tạo ${dm(ymd(DateTime.parse(s.createdAt)))} ${hhmmIso(s.createdAt)}',
+                  style: TextStyle(
+                    color: expired ? Palette.muted : Palette.accent,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Wrap(
                 spacing: 6,
-                runSpacing: 6,
+                runSpacing: 8,
                 children: [
-                  if (!expired) Pill(label: 'Sao chép', onTap: () => _copy(s)),
+                  if (!expired)
+                    Pill(
+                      label: 'Sao chép',
+                      icon: Icons.copy_rounded,
+                      style: PillStyle.on,
+                      onTap: () => _copy(s),
+                    ),
                   if (!expired)
                     Pill(
                       label: 'Gửi',
-                      style: PillStyle.lav,
+                      icon: Icons.send_rounded,
                       onTap: () => _send(s),
                     ),
                   if (!expired) // an expired link is gone on the server: it can only be removed
                     Pill(
                       label: 'Sửa',
-                      style: PillStyle.lav,
+                      icon: Icons.tune_rounded,
+                      selected: _extending == s.id,
                       onTap: () => setState(
                         () => _extending = _extending == s.id ? '' : s.id,
                       ),
@@ -505,44 +561,212 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                   ),
                   Pill(
                     label: expired ? 'Xoá' : 'Thu hồi',
-                    style: PillStyle.ghost,
+                    style: PillStyle.danger,
                     onTap: () => _revoke(s),
                   ),
                 ],
               ),
-              if (_extending == s.id && !expired) ...[
-                const SizedBox(height: 6),
-                ..._tripChecks(
-                  s.trips,
-                  (id) => _edit(
-                    s,
-                    trips: _toggle(s.trips, id),
-                    done: 'Đã đổi chuyến đi của "${s.label}".',
+              if (_extending == s.id && !expired)
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: DecoratedBox(
+                    decoration: const BoxDecoration(
+                      color: Palette.field,
+                      borderRadius: BorderRadius.all(Radius.circular(12)),
+                      border: Border.fromBorderSide(softOutline),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const _Caption('Hết hạn sau'),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: [
+                              for (final (text, d) in _presets.values)
+                                Pill(
+                                  label: text,
+                                  style: PillStyle.lav,
+                                  onTap: () => _edit(
+                                    s,
+                                    expiresAt: isoMs(
+                                      capExpiry(_now().add(d), _now()),
+                                    ),
+                                    done:
+                                        'Đã gia hạn "${s.label}" thêm $text ✨',
+                                  ),
+                                ),
+                            ],
+                          ),
+                          ..._tripChecks(
+                            s.trips,
+                            (id) => _edit(
+                              s,
+                              trips: _toggle(s.trips, id),
+                              done: 'Đã đổi chuyến đi của "${s.label}".',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    const Notice('Hết hạn sau'),
-                    for (final (text, d) in _presets.values)
-                      Pill(
-                        label: text,
-                        style: PillStyle.lav,
-                        onTap: () => _edit(
-                          s,
-                          expiresAt: isoMs(capExpiry(_now().add(d), _now())),
-                          done: 'Đã gia hạn "${s.label}" thêm $text ✨',
-                        ),
-                      ),
-                  ],
-                ),
-              ],
             ],
           ),
         ),
       ),
     );
   }
+}
+
+/// The sheet's badge: a gold tile with a link on it.
+class _Emblem extends StatelessWidget {
+  const _Emblem();
+
+  @override
+  Widget build(BuildContext context) => const ExcludeSemantics(
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: Palette.gold,
+        borderRadius: BorderRadius.all(Radius.circular(10)),
+        border: Border.fromBorderSide(
+          BorderSide(color: Palette.goldEdge, width: 2),
+        ),
+        boxShadow: [BoxShadow(color: Palette.edge, offset: Offset(0, 3))],
+      ),
+      child: SizedBox.square(
+        dimension: 36,
+        child: Icon(Icons.link_rounded, color: Palette.onGold, size: 22),
+      ),
+    ),
+  );
+}
+
+/// A small gold name plate over a part of the sheet, with an optional count.
+class _Plate extends StatelessWidget {
+  const _Plate(this.text, {this.count});
+
+  final String text;
+  final int? count;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      DecoratedBox(
+        decoration: const BoxDecoration(
+          color: Palette.gold,
+          borderRadius: BorderRadius.all(Radius.circular(8)),
+          border: Border.fromBorderSide(
+            BorderSide(color: Palette.goldEdge, width: 2),
+          ),
+          boxShadow: [BoxShadow(color: Palette.edge, offset: Offset(0, 2))],
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+          child: Text(
+            text.toUpperCase(),
+            style: const TextStyle(
+              color: Palette.onGold,
+              fontWeight: FontWeight.w900,
+              fontSize: 12,
+              letterSpacing: 0.8,
+            ),
+          ),
+        ),
+      ),
+      if (count != null && count! > 0) ...[
+        const SizedBox(width: 6),
+        DecoratedBox(
+          decoration: const BoxDecoration(
+            color: Palette.tile,
+            shape: BoxShape.circle,
+            border: Border.fromBorderSide(softOutline),
+          ),
+          child: SizedBox.square(
+            dimension: 24,
+            child: Center(
+              child: Text(
+                '$count',
+                style: const TextStyle(
+                  color: Palette.ink,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 12,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    ],
+  );
+}
+
+/// A muted heading inside a panel.
+class _Caption extends StatelessWidget {
+  const _Caption(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 12, bottom: 6),
+    child: Text(
+      text,
+      style: const TextStyle(
+        color: Palette.muted,
+        fontWeight: FontWeight.w800,
+        fontSize: 12,
+      ),
+    ),
+  );
+}
+
+/// A compact checkbox row, gold when ticked.
+class _Check extends StatelessWidget {
+  const _Check({
+    required this.value,
+    required this.title,
+    required this.onChanged,
+  });
+
+  final bool value;
+  final String title;
+  final ValueChanged<bool?> onChanged;
+
+  @override
+  Widget build(BuildContext context) => CheckboxListTile(
+    contentPadding: EdgeInsets.zero,
+    dense: true,
+    visualDensity: VisualDensity.compact,
+    controlAffinity: ListTileControlAffinity.leading,
+    value: value,
+    onChanged: onChanged,
+    title: Text(
+      title,
+      style: const TextStyle(color: Palette.ink, fontWeight: FontWeight.w600),
+    ),
+  );
+}
+
+/// A link's state: a green gem while it works, grey once it has run out.
+class _Gem extends StatelessWidget {
+  const _Gem({required this.on});
+
+  final bool on;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: on ? Palette.live : Palette.muted,
+        shape: BoxShape.circle,
+        border: const Border.fromBorderSide(
+          BorderSide(color: Palette.edge, width: 2),
+        ),
+      ),
+      child: const SizedBox.square(dimension: 10),
+    ),
+  );
 }

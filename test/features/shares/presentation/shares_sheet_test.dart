@@ -47,6 +47,7 @@ void main() {
   });
 
   Future<void> pump(WidgetTester t, List<Share> list) async {
+    tallView(t); // the sheet's panels run taller than the default test view
     when(repo.list).thenAnswer((_) async => list);
     await t.pumpWidget(
       ProviderScope(

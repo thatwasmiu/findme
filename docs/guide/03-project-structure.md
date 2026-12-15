@@ -55,7 +55,10 @@ so the navy stands well clear of it:
 `card_box.dart` holds the pieces: `CardBox` (the panel with its rivets), `softOutline` (the 2 px outline),
 `softShadow` (the hard drop under tiles) and `panelShadows`. The top bar (`top_bar.dart`) shows the look in one place:
 Furr's face in a gold frame beside the name, your last point as a chip, then four raised tiles with a Material icon
-over a word (Chia sẻ in gold); `Pill` takes an optional `icon` for the same reason. Use `Pill` and `CardBox` rather
+over a word (Chia sẻ in gold); `Pill` takes an optional `icon` for the same reason. `PillStyle.danger` is the dark pill
+with a red rim and red words, for Thu hồi and Xoá. The Chia sẻ sheet (`shares_sheet.dart`) shows the look on a sheet:
+a gold link badge by the title, small gold name plates over its parts ("Link mới", "Link đang chia sẻ" with the count
+of live links), the new-link form in one panel, and each link as a panel with a green gem while it works. Use `Pill` and `CardBox` rather
 than new colours so a screen keeps this look; Material widgets (dialogs, sheets, switches, snack bars) pick it up from
 `buildTheme()`, which is a dark theme. The paw and friend colours (`trail/domain/colors.dart`) stay the web's, so a
 trail looks the same on both. The home-screen widget's frame (`res/drawable/trail_widget_bg.xml`) has not changed yet.

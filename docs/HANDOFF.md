@@ -15,6 +15,9 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   corner rivets (`CardBox`); raised navy tiles with a hard drop under them for buttons and pills; gold `#F5B83D` for
   the main action (Chia sẻ, selected pills, live sharing on, switches) with dark text on it; light text; a dark
   `buildTheme()`, so sheets and dialogs are navy too; Furr's face in a gold frame beside the name on the top bar.
+  The Chia sẻ sheet is laid out as panels too: a gold link badge, gold name plates ("Link mới", "Link đang chia sẻ"
+  with the live count), the form in one panel, each link a panel with a status gem, gold Sao chép and a red-rimmed
+  Thu hồi (`PillStyle.danger`); trip and option boxes are compact, the two options side by side. Same words and steps.
   The map, paw and friend colours, Furr's pink and the bag drawings are unchanged; so is the home-screen widget's
   frame. See guide 03, "The look". **Not yet seen** on a phone; tests not run locally (CI runs them).
 - **Clearer map buttons** (2026-12-15, PR 4, merged). The live button showed the

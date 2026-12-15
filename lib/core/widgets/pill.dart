@@ -2,8 +2,9 @@ import 'package:findme/core/theme/palette.dart';
 import 'package:flutter/material.dart';
 
 /// The web's `.pill` variants: plain (a raised navy tile), `on` (gold), `lav`
-/// (the soft one, flat panel navy) and `ghost` (transparent, no edge).
-enum PillStyle { plain, on, lav, ghost }
+/// (the soft one, flat panel navy), `ghost` (transparent, no edge) and
+/// `danger` (dark, with a red rim and red words, for Thu hồi and Xoá).
+enum PillStyle { plain, on, lav, ghost, danger }
 
 /// The rounded button used everywhere (`.pill` in the web's CSS): a game tile
 /// with a dark outline and a hard drop under it, gold with a darker rim when
@@ -44,10 +45,15 @@ class Pill extends StatelessWidget {
         : switch (style) {
             PillStyle.lav => Palette.panel,
             PillStyle.ghost => Colors.transparent,
+            PillStyle.danger => Palette.panelDeep,
             _ => Palette.tile,
           };
-    final rim = on ? Palette.goldEdge : Palette.edge;
-    final fg = on ? Palette.onGold : Palette.ink;
+    final danger = style == PillStyle.danger && !on;
+    final drop = on ? Palette.goldEdge : Palette.edge;
+    final rim = danger ? Palette.rec : drop;
+    var fg = Palette.ink;
+    if (on) fg = Palette.onGold;
+    if (danger) fg = Palette.error;
     final words = Text(
       label,
       textAlign: TextAlign.center,
@@ -58,7 +64,7 @@ class Pill extends StatelessWidget {
     );
     final glyph = icon == null
         ? null
-        : Icon(icon, size: 18, color: on ? fg : Palette.accent);
+        : Icon(icon, size: 18, color: on || danger ? fg : Palette.accent);
     final text = glyph == null
         ? words
         : Row(
@@ -129,7 +135,7 @@ class Pill extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: corners,
                   boxShadow: [
-                    BoxShadow(color: rim, offset: const Offset(0, 3)),
+                    BoxShadow(color: drop, offset: const Offset(0, 3)),
                   ],
                 ),
                 child: button,

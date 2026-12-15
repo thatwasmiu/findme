@@ -27,6 +27,14 @@ void main() {
     expect(text.style?.color, Palette.ink);
   });
 
+  testWidgets('danger pill has red words', (t) async {
+    await t.pumpWidget(
+      host(const Pill(label: 'Thu hồi', style: PillStyle.danger)),
+    );
+    final text = t.widget<Text>(find.text('Thu hồi'));
+    expect(text.style?.color, Palette.error);
+  });
+
   testWidgets('semanticLabel is what screen readers hear', (t) async {
     await t.pumpWidget(
       host(const Pill(label: '👋', semanticLabel: 'Đăng xuất')),
