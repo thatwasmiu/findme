@@ -1,4 +1,5 @@
 import 'package:findme/core/theme/app_theme.dart';
+import 'package:findme/core/theme/palette.dart';
 import 'package:findme/features/tracker/domain/location_source.dart';
 import 'package:findme/features/tracker/presentation/track_button.dart';
 import 'package:findme/features/tracker/presentation/tracker_controller.dart';
@@ -55,8 +56,9 @@ void main() {
     'off: the chip says so; 📍 and 🧳 with its name, no record button',
     (t) async {
       await pump(t, const TrackerState());
-      expect(find.text('Đã tắt'), findsOneWidget);
+      expect(find.text('Vị trí: tắt'), findsOneWidget);
       expect(find.bySemanticsLabel('Bật vị trí trực tiếp'), findsOneWidget);
+      expect(find.byIcon(Icons.share_location_rounded), findsOneWidget);
       expect(find.text('Bắt đầu chuyến đi'), findsOneWidget);
       expect(find.byIcon(Icons.luggage_rounded), findsOneWidget);
       expect(find.bySemanticsLabel('Ghi hành trình'), findsNothing);
@@ -78,9 +80,10 @@ void main() {
     expect(find.text('📍 Vị trí'), findsOneWidget);
   });
 
-  testWidgets('live: ⏺ turns recording on', (t) async {
+  testWidgets('live: the red ⏺ turns recording on', (t) async {
     await pump(t, const TrackerState(on: true, live: true));
-    expect(find.byIcon(Icons.play_arrow_rounded), findsOneWidget);
+    final dot = t.widget<Icon>(find.byIcon(Icons.fiber_manual_record_rounded));
+    expect(dot.color, Palette.rec);
     await t.tap(find.bySemanticsLabel('Ghi hành trình'));
     await t.pumpAndSettle();
     expect(tracker.calls, ['setRecord:true']);
@@ -125,14 +128,14 @@ void main() {
     });
   }
 
-  testWidgets('no trip: the name goes after a few seconds, 🧳 stays', (
+  testWidgets('no trip: the name stays beside 🧳 and starts a trip too', (
     t,
   ) async {
     await pump(t, const TrackerState());
     await t.pump(const Duration(seconds: 5));
     await t.pumpAndSettle();
-    expect(find.text('Bắt đầu chuyến đi'), findsNothing);
-    await t.tap(find.bySemanticsLabel('Chuyến đi'));
+    expect(find.bySemanticsLabel('Bắt đầu chuyến đi'), findsOneWidget);
+    await t.tap(find.text('Bắt đầu chuyến đi'));
     await t.pumpAndSettle();
     await t.tap(find.text('1 giờ'));
     await t.pumpAndSettle();
@@ -149,6 +152,7 @@ void main() {
       ),
     );
     expect(find.text('Đang đi · còn 42 phút'), findsOneWidget);
+    expect(find.text('Kết thúc chuyến đi'), findsOneWidget);
     await t.tap(find.bySemanticsLabel('Kết thúc chuyến đi'));
     await t.pumpAndSettle();
     expect(tracker.calls, ['endTrip']);

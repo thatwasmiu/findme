@@ -6,15 +6,15 @@
 
 ## What it is
 
-- **Vị trí trực tiếp** and **Ghi hành trình** (the map's 📍 and the ▶ / ■ above it, or the 📍 sheet switches, chapter 15): your live position for the friends you
+- **Vị trí trực tiếp** and **Ghi hành trình** (the map's 📍 and the red ⏺ / ■ above it, or the 📍 sheet switches, chapter 15): your live position for the friends you
   chose, and your own trail (no end; nobody else sees it as a route).
 - **A trip**: a named window that others can be given. The round 🧳 above 📍 (or the Quick Settings tile, or the widget's ⏺)
   starts one with a preset (15 phút · 1 giờ · đến tối nay · đến khi tắt) and an automatic name like
   `Chuyến đi 30/11 14:05`. While it runs GPS is on and its fixes are uploaded, whatever the switches; when it ends,
-  GPS keeps going only for live or record, uploads only for record. On the map: 📍 turns live on (a second tap turns recording and live off, never a trip); ▶ / ■ appears while live
-  is on and starts / stops recording; 🧳 shows "Bắt đầu chuyến đi" beside it for 4 seconds and is pink while a trip
-  runs (tap to end).
-- **🧳 Chuyến đi** (top bar): your trips — Kết thúc, Đổi tên, Xoá — and "Tạo từ hành trình đang xem" to make a trip
+  GPS keeps going only for live or record, uploads only for record. On the map: 📍 (a share-location pin) turns live on (a second tap turns recording and live off, never a trip); the
+  red ⏺ appears while live is on and starts recording, red with a white ■ while it records (tap to stop); 🧳 always
+  has its name beside it, "Bắt đầu chuyến đi", or "Kết thúc chuyến đi" while a trip runs (blue then; tap to end).
+- **🗂️ Các chuyến đi** (top bar; not 🧳, which on the map starts a trip): your trips — Kết thúc, Đổi tên, Xoá — and "Tạo từ hành trình đang xem" to make a trip
   from the range on the map. The links ticked there ("Link được xem chuyến đi này") get every new trip, also the ones
   started with 🧳, the tile or the widget.
 - **Share links** (🔗): pick the trips a link shows, plus "Ảnh chia sẻ" and "Túi đồ".

@@ -54,12 +54,13 @@ void main() {
     ),
     (const TrackerState(on: true, live: true), 'Đang chia sẻ vị trí'),
     (const TrackerState(on: true, record: true), 'Đang ghi'),
-    (const TrackerState(), 'Đã tắt'),
+    (const TrackerState(), 'Vị trí: tắt'),
     (
       const TrackerState(on: true, record: true, saving: true),
       'Tiết kiệm pin: vị trí sẽ lệch',
     ),
-    (const TrackerState(saving: true), 'Đã tắt'), // GPS off: nothing to warn
+    // GPS off: nothing to warn.
+    (const TrackerState(saving: true), 'Vị trí: tắt'),
     (
       const TrackerState(
         on: true,
@@ -208,7 +209,7 @@ void main() {
     (t) async {
       await pump(t, const TrackerState());
       expect(find.byType(Switch), findsNWidgets(2));
-      expect(find.text('Đã tắt'), findsOneWidget);
+      expect(find.text('Vị trí: tắt'), findsOneWidget);
       expect(find.text('Bắt đầu chuyến đi'), findsOneWidget);
       expect(find.text('Kết thúc'), findsNothing);
       await t.tap(find.text('1 giờ'));

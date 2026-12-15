@@ -71,7 +71,7 @@ Future<bool> trackerDisclosed(BuildContext context) async {
                   (true, true) => 'Đang chia sẻ vị trí · đang ghi',
                   (true, false) => 'Đang chia sẻ vị trí',
                   (false, true) => 'Đang ghi',
-                  (false, false) => 'Đã tắt',
+                  (false, false) => 'Vị trí: tắt',
                 },
                 false,
               ),

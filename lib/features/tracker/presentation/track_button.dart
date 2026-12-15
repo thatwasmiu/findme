@@ -11,9 +11,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// The map's location controls (above 📷): the round 📍 turns live location on and off, ⏺ above it (shown while
-/// live) records the trail and goes off with live, and the round 🧳 on top starts or ends a trip. The status chip (or a long
-/// press on 📍) opens the 📍 sheet.
+/// The map's location controls (above 📷): the round 📍 shares your location live and stops it, the red ⏺ above it
+/// (shown while live) records the trail and goes off with live, and the round 🧳 on top starts or ends a trip, always
+/// named beside it. The status chip (or a long press on 📍) opens the 📍 sheet.
 class TrackButton extends ConsumerStatefulWidget {
   const TrackButton({super.key});
 
@@ -26,18 +26,6 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
   late final Timer _clock;
   bool _busy = false;
 
-  /// "Bắt đầu chuyến đi" is spelled out beside 🧳 for a few seconds.
-  bool _hint = true;
-  Timer? _hintOff;
-
-  void _showHint() {
-    _hintOff?.cancel();
-    _hintOff = Timer(const Duration(seconds: 4), () {
-      if (mounted) setState(() => _hint = false);
-    });
-    if (!_hint) setState(() => _hint = true);
-  }
-
   @override
   void initState() {
     super.initState();
@@ -45,13 +33,11 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
       const Duration(seconds: 30),
       (_) => setState(() {}),
     );
-    _showHint();
   }
 
   @override
   void dispose() {
     _clock.cancel();
-    _hintOff?.cancel();
     super.dispose();
   }
 
@@ -135,32 +121,30 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(trackerControllerProvider);
-    // A trip just ended: say again what the pill does.
-    ref.listen(trackerControllerProvider.select((x) => x.onTrip), (_, on) {
-      if (!on) _showHint();
-    });
     final (status, bad) = trackerStatus(s, ref.watch(nowProvider)());
     void Function()? tap(Future<void> Function(TrackerState) f) =>
         _busy ? null : () => unawaited(f(s));
+    final trip = s.onTrip ? 'Kết thúc chuyến đi' : 'Bắt đầu chuyến đi';
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        // A trip is its own thing (named, timed, runs without live): its own round button, named for a moment.
+        // A trip is its own thing (named, timed, runs without live): its own round button, always named, since a
+        // suitcase alone does not say "start a trip". The round button carries the name for screen readers.
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (!s.onTrip && _hint) ...[
-              _Chip(
-                text: 'Bắt đầu chuyến đi',
+            ExcludeSemantics(
+              child: _Chip(
+                text: trip,
                 live: false,
                 bad: false,
                 onTap: tap(_trip),
               ),
-              const SizedBox(width: 8),
-            ],
+            ),
+            const SizedBox(width: 8),
             _Round(
-              label: s.onTrip ? 'Kết thúc chuyến đi' : 'Chuyến đi',
+              label: trip,
               icon: Icons.luggage_rounded,
               on: s.onTrip,
               size: 56,
@@ -170,13 +154,17 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
         ),
         const SizedBox(height: 8),
         // Recording is an option of live; still shown if the sheet left it on alone, so it can be stopped here.
+        // A recorder's red dot, and a white stop square on red while it records (not ▶, which reads as playback).
         if (s.live || s.record) ...[
           Padding(
             padding: const EdgeInsets.only(right: 6),
             child: _Round(
               label: s.record ? 'Dừng ghi hành trình' : 'Ghi hành trình',
-              icon: s.record ? Icons.stop_rounded : Icons.play_arrow_rounded,
+              icon: s.record
+                  ? Icons.stop_rounded
+                  : Icons.fiber_manual_record_rounded,
               on: s.record,
+              accent: Palette.rec,
               size: 44,
               onTap: tap(_record),
             ),
@@ -195,7 +183,8 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
             const SizedBox(width: 8),
             _Round(
               label: s.live ? 'Tắt vị trí trực tiếp' : 'Bật vị trí trực tiếp',
-              icon: Icons.my_location_rounded,
+              // Sharing your place, not "go to where I am" (that crosshair is the usual recentre button).
+              icon: Icons.share_location_rounded,
               on: s.live,
               size: 56,
               busy: _busy,
@@ -209,7 +198,7 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
   }
 }
 
-/// A round map button: white, pink while its thing is on.
+/// A round map button: white, filled with [accent] (blue unless given) while its thing is on.
 class _Round extends StatelessWidget {
   const _Round({
     required this.label,
@@ -217,9 +206,13 @@ class _Round extends StatelessWidget {
     required this.on,
     required this.size,
     required this.onTap,
+    this.accent,
     this.onLongPress,
     this.busy = false,
   });
+
+  /// The fill while on, and the icon's colour while off.
+  final Color? accent;
 
   final String label;
   final IconData icon;
@@ -231,7 +224,7 @@ class _Round extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = on ? Colors.white : Palette.blueDeep;
+    final fg = on ? Colors.white : accent ?? Palette.blueDeep;
     return Semantics(
       button: true,
       label: label,
@@ -242,7 +235,7 @@ class _Round extends StatelessWidget {
           boxShadow: [softShadow],
         ),
         child: Material(
-          color: on ? Palette.blue : Colors.white,
+          color: on ? accent ?? Palette.blue : Colors.white,
           shape: const CircleBorder(side: softOutline),
           child: InkWell(
             customBorder: const CircleBorder(),
