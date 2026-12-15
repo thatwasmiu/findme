@@ -1,4 +1,5 @@
 import 'package:findme/core/theme/palette.dart';
+import 'package:findme/core/widgets/shapes.dart';
 import 'package:flutter/material.dart';
 
 /// The 2 px dark outline around panels and tiles.
@@ -7,9 +8,13 @@ const softOutline = BorderSide(color: Palette.edge, width: 2);
 /// The hard drop under raised tiles, so they look pressable.
 const softShadow = BoxShadow(color: Palette.edge, offset: Offset(0, 3));
 
-/// The drop under a panel: a hard edge plus a soft shadow on the map.
+/// The hard drop under slanted buttons: down and to the right.
+const slantShadow = BoxShadow(color: Palette.edge, offset: Offset(3, 4));
+
+/// The drop under a panel: a hard edge down and to the right, plus a soft
+/// shadow on the map.
 const panelShadows = [
-  BoxShadow(color: Palette.edge, offset: Offset(0, 4)),
+  BoxShadow(color: Palette.edge, offset: Offset(4, 5)),
   BoxShadow(color: Palette.shadow, blurRadius: 16, offset: Offset(0, 8)),
 ];
 
@@ -20,8 +25,11 @@ const panelGradient = LinearGradient(
   colors: [Palette.panel, Palette.panelDeep],
 );
 
-/// A game panel: navy, a dark outline, a bright inner edge, and a small gold
-/// rivet in each corner.
+/// The panel's outline: four straight edges, none of them quite level.
+const panelShape = QuadBorder(side: softOutline);
+
+/// A game panel in the slanted look: navy, an uneven four-sided outline, a
+/// hard drop to the lower right and a short gold tab on its left edge.
 class CardBox extends StatelessWidget {
   const CardBox({
     required this.child,
@@ -34,46 +42,29 @@ class CardBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(
+    decoration: const ShapeDecoration(
       gradient: panelGradient,
-      borderRadius: BorderRadius.all(Radius.circular(18)),
-      border: Border.fromBorderSide(softOutline),
-      boxShadow: panelShadows,
+      shape: panelShape,
+      shadows: panelShadows,
     ),
-    child: DecoratedBox(
-      decoration: const BoxDecoration(
-        borderRadius: BorderRadius.all(Radius.circular(16)),
-        border: Border.fromBorderSide(BorderSide(color: Palette.glow)),
-      ),
+    child: ClipPath(
+      clipper: const ShapeBorderClipper(shape: panelShape),
       child: Stack(
         fit: StackFit.passthrough,
         children: [
           Padding(padding: padding, child: child),
-          const Positioned(left: 5, top: 5, child: _Rivet()),
-          const Positioned(right: 5, top: 5, child: _Rivet()),
-          const Positioned(left: 5, bottom: 5, child: _Rivet()),
-          const Positioned(right: 5, bottom: 5, child: _Rivet()),
+          const Positioned(
+            left: 2,
+            top: 14,
+            child: ExcludeSemantics(
+              child: ColoredBox(
+                color: Palette.gold,
+                child: SizedBox(width: 4, height: 24),
+              ),
+            ),
+          ),
         ],
       ),
-    ),
-  );
-}
-
-class _Rivet extends StatelessWidget {
-  const _Rivet();
-
-  @override
-  Widget build(BuildContext context) => const ExcludeSemantics(
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: RadialGradient(
-          center: Alignment(-0.3, -0.3),
-          colors: [Color(0xFFFFE3A3), Palette.goldEdge],
-        ),
-        boxShadow: [BoxShadow(color: Palette.edge, offset: Offset(0, 1))],
-      ),
-      child: SizedBox.square(dimension: 5),
     ),
   );
 }

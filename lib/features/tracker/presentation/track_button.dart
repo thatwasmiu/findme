@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/pill.dart';
+import 'package:findme/core/widgets/shapes.dart';
 import 'package:findme/features/tracker/domain/trip.dart';
 import 'package:findme/features/tracker/presentation/tracker_controller.dart';
 import 'package:findme/features/tracker/presentation/tracker_sheet.dart';
@@ -278,10 +279,7 @@ class _Chip extends StatelessWidget {
   final bool bad;
   final VoidCallback? onTap;
 
-  static const _shape = RoundedRectangleBorder(
-    borderRadius: BorderRadius.all(Radius.circular(10)),
-    side: softOutline,
-  );
+  static const _shape = SlantBorder(side: softOutline, slant: 7);
 
   @override
   Widget build(BuildContext context) => Material(
@@ -291,7 +289,7 @@ class _Chip extends StatelessWidget {
       customBorder: _shape,
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -316,7 +314,8 @@ class _Chip extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 13,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w800,
+                  fontStyle: FontStyle.italic,
                   color: bad
                       ? Palette.error
                       : live

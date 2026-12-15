@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:findme/core/config/app_config.dart';
 import 'package:findme/core/errors/app_errors.dart';
@@ -6,6 +7,7 @@ import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/time/format.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/pill.dart';
+import 'package:findme/core/widgets/shapes.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
 import 'package:findme/features/shares/data/shares_repository.dart';
 import 'package:findme/features/shares/domain/share.dart';
@@ -291,7 +293,7 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
     return Padding(
       padding: EdgeInsets.fromLTRB(
         16,
-        12,
+        18,
         16,
         16 + MediaQuery.viewInsetsOf(context).bottom,
       ),
@@ -307,9 +309,10 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                   style: TextStyle(
                     color: Palette.ink,
                     fontWeight: FontWeight.w900,
-                    fontSize: 18,
+                    fontStyle: FontStyle.italic,
+                    fontSize: 20,
                     shadows: [
-                      Shadow(color: Palette.edge, offset: Offset(0, 2)),
+                      Shadow(color: Palette.edge, offset: Offset(3, 3)),
                     ],
                   ),
                 ),
@@ -470,8 +473,12 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                       '${s.label}${_names(s).isNotEmpty ? ' · 🧳 ${_names(s).join(', ')}' : ''}${s.bag ? ' · 🎒' : ''}${s.pins ? ' · 🖼️' : ''}',
                       style: const TextStyle(
                         color: Palette.ink,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 15,
+                        fontWeight: FontWeight.w900,
+                        fontStyle: FontStyle.italic,
+                        fontSize: 16,
+                        shadows: [
+                          Shadow(color: Palette.edge, offset: Offset(2, 2)),
+                        ],
                       ),
                     ),
                   ),
@@ -570,10 +577,14 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                 Padding(
                   padding: const EdgeInsets.only(top: 10),
                   child: DecoratedBox(
-                    decoration: const BoxDecoration(
+                    decoration: const ShapeDecoration(
                       color: Palette.field,
-                      borderRadius: BorderRadius.all(Radius.circular(12)),
-                      border: Border.fromBorderSide(softOutline),
+                      shape: QuadBorder(
+                        side: softOutline,
+                        topLeft: Offset(0, 4),
+                        bottomRight: Offset(4, 0),
+                        bottomLeft: Offset(3, 3),
+                      ),
                     ),
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
@@ -621,89 +632,103 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
   }
 }
 
-/// The sheet's badge: a gold tile with a link on it.
+/// The sheet's badge: a gold tile with a link on it, tipped a little.
 class _Emblem extends StatelessWidget {
   const _Emblem();
 
   @override
-  Widget build(BuildContext context) => const ExcludeSemantics(
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        color: Palette.gold,
-        borderRadius: BorderRadius.all(Radius.circular(10)),
-        border: Border.fromBorderSide(
-          BorderSide(color: Palette.goldEdge, width: 2),
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Transform.rotate(
+      angle: -0.14,
+      child: const DecoratedBox(
+        decoration: BoxDecoration(
+          color: Palette.gold,
+          border: Border.fromBorderSide(
+            BorderSide(color: Palette.goldEdge, width: 2),
+          ),
+          boxShadow: [BoxShadow(color: Palette.edge, offset: Offset(3, 4))],
         ),
-        boxShadow: [BoxShadow(color: Palette.edge, offset: Offset(0, 3))],
-      ),
-      child: SizedBox.square(
-        dimension: 36,
-        child: Icon(Icons.link_rounded, color: Palette.onGold, size: 22),
+        child: SizedBox.square(
+          dimension: 36,
+          child: Icon(Icons.link_rounded, color: Palette.onGold, size: 22),
+        ),
       ),
     ),
   );
 }
 
-/// A small gold name plate over a part of the sheet, with an optional count.
+/// A gold name plate over a part of the sheet, slanted and tipped up, with
+/// an optional count.
 class _Plate extends StatelessWidget {
   const _Plate(this.text, {this.count});
 
   final String text;
   final int? count;
 
+  static const _shape = SlantBorder(
+    side: BorderSide(color: Palette.goldEdge, width: 2),
+    slant: 8,
+  );
+
   @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      DecoratedBox(
-        decoration: const BoxDecoration(
-          color: Palette.gold,
-          borderRadius: BorderRadius.all(Radius.circular(8)),
-          border: Border.fromBorderSide(
-            BorderSide(color: Palette.goldEdge, width: 2),
-          ),
-          boxShadow: [BoxShadow(color: Palette.edge, offset: Offset(0, 2))],
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-          child: Text(
-            text.toUpperCase(),
-            style: const TextStyle(
-              color: Palette.onGold,
-              fontWeight: FontWeight.w900,
-              fontSize: 12,
-              letterSpacing: 0.8,
+  Widget build(BuildContext context) {
+    final n = count ?? 0;
+    return Transform.rotate(
+      angle: -0.04,
+      alignment: Alignment.centerLeft,
+      child: Row(
+        children: [
+          DecoratedBox(
+            decoration: const ShapeDecoration(
+              color: Palette.gold,
+              shape: _shape,
+              shadows: [slantShadow],
             ),
-          ),
-        ),
-      ),
-      if (count != null && count! > 0) ...[
-        const SizedBox(width: 6),
-        DecoratedBox(
-          decoration: const BoxDecoration(
-            color: Palette.tile,
-            shape: BoxShape.circle,
-            border: Border.fromBorderSide(softOutline),
-          ),
-          child: SizedBox.square(
-            dimension: 24,
-            child: Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
               child: Text(
-                '$count',
+                text.toUpperCase(),
                 style: const TextStyle(
-                  color: Palette.ink,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 12,
+                  color: Palette.onGold,
+                  fontWeight: FontWeight.w900,
+                  fontStyle: FontStyle.italic,
+                  fontSize: 13,
+                  letterSpacing: 1,
                 ),
               ),
             ),
           ),
-        ),
-      ],
-    ],
-  );
+          if (n > 0) ...[
+            const SizedBox(width: 8),
+            DecoratedBox(
+              decoration: const ShapeDecoration(
+                color: Palette.tile,
+                shape: SlantBorder(side: softOutline),
+                shadows: [slantShadow],
+              ),
+              child: SizedBox(
+                width: 28,
+                height: 22,
+                child: Center(
+                  child: Text(
+                    '$n',
+                    style: const TextStyle(
+                      color: Palette.ink,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 }
 
-/// A muted heading inside a panel.
+/// A small light-gold heading inside a panel.
 class _Caption extends StatelessWidget {
   const _Caption(this.text);
 
@@ -715,9 +740,11 @@ class _Caption extends StatelessWidget {
     child: Text(
       text,
       style: const TextStyle(
-        color: Palette.muted,
-        fontWeight: FontWeight.w800,
+        color: Palette.accent,
+        fontWeight: FontWeight.w900,
+        fontStyle: FontStyle.italic,
         fontSize: 12,
+        letterSpacing: 0.6,
       ),
     ),
   );
@@ -750,7 +777,7 @@ class _Check extends StatelessWidget {
   );
 }
 
-/// A link's state: a green gem while it works, grey once it has run out.
+/// A link's state: a green diamond while it works, grey once it has run out.
 class _Gem extends StatelessWidget {
   const _Gem({required this.on});
 
@@ -758,15 +785,17 @@ class _Gem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        color: on ? Palette.live : Palette.muted,
-        shape: BoxShape.circle,
-        border: const Border.fromBorderSide(
-          BorderSide(color: Palette.edge, width: 2),
+    child: Transform.rotate(
+      angle: math.pi / 4,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: on ? Palette.live : Palette.muted,
+          border: const Border.fromBorderSide(
+            BorderSide(color: Palette.edge, width: 2),
+          ),
         ),
+        child: const SizedBox.square(dimension: 10),
       ),
-      child: const SizedBox.square(dimension: 10),
     ),
   );
 }

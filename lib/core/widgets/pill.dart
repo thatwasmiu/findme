@@ -1,4 +1,5 @@
 import 'package:findme/core/theme/palette.dart';
+import 'package:findme/core/widgets/shapes.dart';
 import 'package:flutter/material.dart';
 
 /// The web's `.pill` variants: plain (a raised navy tile), `on` (gold), `lav`
@@ -6,9 +7,10 @@ import 'package:flutter/material.dart';
 /// `danger` (dark, with a red rim and red words, for Thu hồi and Xoá).
 enum PillStyle { plain, on, lav, ghost, danger }
 
-/// The rounded button used everywhere (`.pill` in the web's CSS): a game tile
-/// with a dark outline and a hard drop under it, gold with a darker rim when
-/// on, and bare for `ghost`.
+/// The button used everywhere (`.pill` in the web's CSS), in the slanted
+/// look: a parallelogram tile with a dark outline, bold italic words and a
+/// hard drop to the lower right, gold with a darker rim when on, and bare for
+/// `ghost`.
 class Pill extends StatelessWidget {
   const Pill({
     required this.label,
@@ -59,7 +61,8 @@ class Pill extends StatelessWidget {
       textAlign: TextAlign.center,
       style: TextStyle(
         color: fg,
-        fontWeight: on ? FontWeight.w800 : FontWeight.w700,
+        fontWeight: on ? FontWeight.w900 : FontWeight.w800,
+        fontStyle: FontStyle.italic,
       ),
     );
     final glyph = icon == null
@@ -74,9 +77,7 @@ class Pill extends StatelessWidget {
               if (label.isNotEmpty) ...[const SizedBox(width: 6), words],
             ],
           );
-    const corners = BorderRadius.all(Radius.circular(10));
-    final shape = RoundedRectangleBorder(
-      borderRadius: corners,
+    final shape = SlantBorder(
       side: ghost ? BorderSide.none : BorderSide(color: rim, width: 2),
     );
     final button = Material(
@@ -132,11 +133,9 @@ class Pill extends StatelessWidget {
             ? button
             : DecoratedBox(
                 // The hard drop under the tile, so it looks pressable.
-                decoration: BoxDecoration(
-                  borderRadius: corners,
-                  boxShadow: [
-                    BoxShadow(color: drop, offset: const Offset(0, 3)),
-                  ],
+                decoration: ShapeDecoration(
+                  shape: const SlantBorder(),
+                  shadows: [BoxShadow(color: drop, offset: const Offset(3, 4))],
                 ),
                 child: button,
               ),

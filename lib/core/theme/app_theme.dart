@@ -1,4 +1,5 @@
 import 'package:findme/core/theme/palette.dart';
+import 'package:findme/core/widgets/shapes.dart';
 import 'package:flutter/material.dart';
 
 /// The bundled rounded font (assets/fonts, SIL Open Font License); it has every
@@ -39,15 +40,15 @@ ThemeData buildTheme() {
       hintStyle: TextStyle(color: Palette.muted),
       contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.all(Radius.circular(999)),
+        borderRadius: BorderRadius.all(Radius.circular(3)),
         borderSide: BorderSide.none,
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.all(Radius.circular(999)),
+        borderRadius: BorderRadius.all(Radius.circular(3)),
         borderSide: BorderSide.none,
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.all(Radius.circular(999)),
+        borderRadius: BorderRadius.all(Radius.circular(3)),
         borderSide: BorderSide(color: Palette.gold, width: 1.5),
       ),
     ),
@@ -59,18 +60,18 @@ ThemeData buildTheme() {
     bottomSheetTheme: const BottomSheetThemeData(
       backgroundColor: Palette.panelDeep,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(
+      // The top edge tips up to the right, like the panels.
+      shape: QuadBorder(
         side: _outline,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        topLeft: Offset(0, 10),
+        bottomRight: Offset.zero,
+        bottomLeft: Offset.zero,
       ),
     ),
     dialogTheme: const DialogThemeData(
       backgroundColor: Palette.panelDeep,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(
-        side: _outline,
-        borderRadius: BorderRadius.all(Radius.circular(24)),
-      ),
+      shape: QuadBorder(side: _outline),
       titleTextStyle: TextStyle(
         fontFamily: appFont,
         color: Palette.ink,
@@ -109,7 +110,7 @@ ThemeData buildTheme() {
         color: Palette.panelDeep,
       ),
       behavior: SnackBarBehavior.floating,
-      shape: StadiumBorder(),
+      shape: SlantBorder(slant: 8),
     ),
     progressIndicatorTheme: const ProgressIndicatorThemeData(
       color: Palette.accent,

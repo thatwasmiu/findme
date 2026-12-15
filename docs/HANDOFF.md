@@ -10,6 +10,12 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   Material icon over a word: **Chia sẻ** (filled; gold since the game panel look), **Bạn bè** (red count for requests), **Chuyến đi** (folder),
   **Tài khoản**; then the date filter, whose 📅 is now a calendar icon (`Pill` gained `icon`). **Not yet seen** on a
   phone; tests not run locally (CI runs them). The privacy page (web repo) still says "nút 👤" for account deletion.
+- **Slanted shapes** (2026-12-15, on PR 5's branch, after the game panel look). The owner asked for component shapes
+  "like persona 5", then kept the round map buttons: panels are `QuadBorder` (uneven four-sided, a gold tab on the
+  left edge, no rivets), pills, top-bar tiles, map chips, name plates and snack bars are `SlantBorder`
+  parallelograms (`lib/core/widgets/shapes.dart`), words on buttons are bold italic, hard drops go down-right, sheets'
+  top edge tips up, dialogs are `QuadBorder`, fields have 3 px corners. Colours unchanged (navy and gold). The 🧳,
+  record, live and 📷 buttons stay round. **Not yet seen** on a phone; tests not run locally.
 - **Game panel look** (2026-12-15, on PR 5's branch). At the owner's ask ("deep blue", "more like a game panel",
   not "a generic app"): navy panels (`#1E3A6E` to `#15294D`) with a 2 px dark outline, a bright inner edge and gold
   corner rivets (`CardBox`); raised navy tiles with a hard drop under them for buttons and pills; gold `#F5B83D` for
