@@ -51,6 +51,7 @@ Dev builds: the 🐞 button opens the debug console (HTTP calls with status and 
 | `CLIENT_ID` | Cognito app client id | `clientId` |
 | `WEB_ORIGIN` | Web app address; share links are `WEB_ORIGIN/s/<id>` | the site you open |
 | `MQTT_URL` | optional live broker, `wss://mqtt.daste.io.vn`; empty = no live channel | `mqttUrl` |
+| `SENTRY_DSN` | optional Sentry project key (chapter 21 §12); empty = no crash reports | none |
 
 ## Flavors
 

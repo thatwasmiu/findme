@@ -24,6 +24,7 @@ dependencies:
   latlong2: ^0.10.1
   mqtt_client: ^10.14.0
   path_provider: ^2.1.6
+  sentry_flutter: ^10.8.0
   share_plus: ^13.3.1
   shared_preferences: ^2.5.6
   url_launcher: ^6.3.3

@@ -1,6 +1,7 @@
 import 'package:findme/app.dart';
 import 'package:findme/core/config/app_config.dart';
 import 'package:findme/core/config/version.dart';
+import 'package:findme/core/crash/crash_reports.dart';
 import 'package:findme/core/debug/debug_log.dart';
 import 'package:findme/features/tracker/boot.dart';
 import 'package:findme/features/tracker/data/geolocator_source.dart';
@@ -13,10 +14,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   debugPrint('Find Me $appVersion');
   if (debugConsoleEnabled) DebugLog.instance.hookErrors();
+  await withCrashReports(_runApp);
+}
+
+void _runApp() {
   try {
     final cfg = AppConfig.fromEnvironment();
     runApp(
@@ -48,7 +53,7 @@ List<Override> _headless() => [
 @pragma('vm:entry-point')
 Future<void> trackerBoot() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await startTrackerHeadless(_headless());
+  await withCrashReports(() => startTrackerHeadless(_headless()));
 }
 
 /// Run by Android's `TripBridge` when the Quick Settings tile or the widget button is tapped and no engine runs:
@@ -56,8 +61,10 @@ Future<void> trackerBoot() async {
 @pragma('vm:entry-point')
 Future<void> tripCommand(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
-  final c = await startTrackerHeadless(_headless());
-  if (args.isNotEmpty && args.first == 'toggle') {
-    await c.read(trackerControllerProvider.notifier).toggleTrip();
-  }
+  await withCrashReports(() async {
+    final c = await startTrackerHeadless(_headless());
+    if (args.isNotEmpty && args.first == 'toggle') {
+      await c.read(trackerControllerProvider.notifier).toggleTrip();
+    }
+  });
 }

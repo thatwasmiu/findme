@@ -4,6 +4,13 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **Sentry crash reports** (2026-12-15, branch `claude/sentry`, not merged). `sentry_flutter` 10.8; on only when
+  `SENTRY_DSN` is set in the config (`config/example.json` has it empty, so tests and CI without the key run without
+  it). `withCrashReports` in `lib/core/crash/crash_reports.dart` wraps `main`, `trackerBoot` and `tripCommand`. No
+  user, request, print breadcrumbs, screenshots or breadcrumb data; `scrub` masks emails, tokens, queries,
+  coordinates, ids and friend codes in messages, exceptions and Flutter error details (`crash_reports_test.dart`).
+  Guide 21 §12. **Owed by the owner:** make the Sentry project, put the DSN in `config/dev.json`, `config/prod.json`
+  and the CI config secret. **Not yet seen** sending an event from a phone. Verified: analyze clean, 569 tests.
 - **Clearer map buttons** (2026-12-15, branch `claude/clearer-map-buttons`, not merged). The live button showed the
   usual "go to where I am" crosshair; it is now a share-location pin (`Icons.share_location_rounded`), and its chip
   says **Vị trí: tắt** instead of a bare **Đã tắt** (`trackerStatus`, also the 📍 sheet). Recording uses a red dot

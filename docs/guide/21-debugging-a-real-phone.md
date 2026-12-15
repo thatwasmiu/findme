@@ -312,8 +312,28 @@ adb pull /sdcard/rec.mp4; adb shell rm /sdcard/rec.mp4
 
 A map screenshot shows where you are: crop it before sharing.
 
+## 12. Crash reports from other people's phones (Sentry)
+
+Everything above needs the phone on your desk. With `SENTRY_DSN` in `config/dev.json` / `config/prod.json` (and in
+the CI secret that writes `config/dev.json`), every build sends uncaught Dart errors, Kotlin crashes, native crashes
+and ANRs ("isn't responding") to Sentry (free plan: 5k errors a month). Empty key = Sentry never starts.
+
+- Get the key: sentry.io → new project → Flutter → copy the DSN (`https://…@….ingest.sentry.io/…`). It only lets
+  someone *send* events, so it is fine inside the app, but keep it out of git like the rest of the config.
+- `release` is `findme@<APP_VERSION>`, so pass `APP_VERSION` (cheatsheet) to tell builds apart; `environment` is
+  `release` or `debug`.
+- What leaves the phone: stack, device model, Android version, app state. Not the user, not requests, not
+  `debugPrint` lines, no screenshots. Every message, breadcrumb and Flutter error description goes through `scrub`
+  (`lib/core/crash/crash_reports.dart`): emails, `Bearer` tokens, url query strings, numbers with 4+ decimals
+  (coordinates), long ids with a digit (share/trip ids, tokens) and 8-symbol friend codes become `<email>`, `<num>`,
+  `<id>`, `<code>`. It is pattern matching: if a Sentry issue ever shows a value it should not, add a rule and a line
+  to `crash_reports_test.dart`.
+- Kotlin, native and ANR events come from Sentry's Android SDK and skip `scrub`; they carry stacks only.
+- The headless entries (`trackerBoot`, `tripCommand`) start Sentry too, so a tracker crash after a reboot shows up.
+
 ## Files
 
 `tool/vm_stack.dart` (stack and 🐞 errors over the VM service), `lib/core/debug/debug_log.dart` (the 🐞 lists,
 `hookErrors`), `android/app/src/main/kotlin/app/findme/findme/MainActivity.kt` (one engine per process),
-`lib/features/tracker/data/geolocator_source.dart` (GPS settings, the notification).
+`lib/features/tracker/data/geolocator_source.dart` (GPS settings, the notification), `lib/core/crash/crash_reports.dart`
+(Sentry and `scrub`).
