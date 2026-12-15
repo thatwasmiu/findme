@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Furr taking a picture on a map: the map fills the background, Furr and his camera sit inside the safe zone. -->
+<!-- Furr taking a picture on a navy night map: the map and gold corner slashes fill the background; the gold slanted
+     panel, Furr and the camera sit inside the safe zone. -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@drawable/ic_launcher_background" />
     <foreground android:drawable="@drawable/ic_launcher_foreground" />
