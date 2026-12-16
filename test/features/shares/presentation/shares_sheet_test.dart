@@ -6,6 +6,7 @@ import 'package:findme/features/shares/domain/share.dart';
 import 'package:findme/features/shares/presentation/shares_sheet.dart';
 import 'package:findme/features/trail/domain/date_range.dart';
 import 'package:findme/features/trail/presentation/trail_controller.dart';
+import 'package:findme/features/trips/domain/trip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,6 +21,20 @@ final live = Share(
   label: 'Mẹ',
   createdAt: isoMs(now.subtract(const Duration(hours: 1))),
   expiresAt: isoMs(now.add(const Duration(minutes: 25))),
+);
+final dalat = TripView(
+  id: 't1',
+  name: 'Đà Lạt',
+  from: DateTime.utc(2026, 10, 1),
+  until: DateTime.utc(2026, 10, 3),
+  running: false,
+);
+final hoian = TripView(
+  id: 't2',
+  name: 'Hội An',
+  from: DateTime.utc(2026, 10, 20),
+  until: null,
+  running: true,
 );
 final old = Share(
   id: 'b' * 22,
@@ -46,13 +61,19 @@ void main() {
         });
   });
 
-  Future<void> pump(WidgetTester t, List<Share> list) async {
+  Future<void> pump(
+    WidgetTester t,
+    List<Share> list, {
+    List<TripView> trips = const [],
+  }) async {
     tallView(t); // the sheet's panels run taller than the default test view
     when(repo.list).thenAnswer((_) async => list);
+    final tripsRepo = MockTrips();
+    when(tripsRepo.list).thenAnswer((_) async => trips);
     await t.pumpWidget(
       ProviderScope(
         overrides: [
-          ...baseOverrides(auth: fakeAuth(), shares: repo),
+          ...baseOverrides(auth: fakeAuth(), shares: repo, trips: tripsRepo),
           nowProvider.overrideWithValue(() => now),
           shareLauncherProvider.overrideWithValue(
             (text, url) async => shared.add((text, url)),
@@ -93,6 +114,62 @@ void main() {
     ).called(1);
     expect(find.text('Đã tạo link ✨ — bấm Sao chép để gửi.'), findsOneWidget);
     expect(find.text('Mẹ'), findsOneWidget);
+  });
+
+  testWidgets('trip button: gallery pick goes on the new link', (t) async {
+    await pump(t, [], trips: [dalat, hoian]);
+    expect(find.byType(CheckboxListTile), findsNWidgets(2)); // bag and photos
+    await t.tap(find.text('Chọn chuyến đi'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Đà Lạt'));
+    await t.pump();
+    await t.tap(find.text('Xong · 1'));
+    await t.pumpAndSettle();
+    expect(find.text('Đã chọn 1 chuyến'), findsOneWidget);
+    expect(find.text('🧳 Đà Lạt'), findsOneWidget);
+    when(
+      () => repo.create(
+        label: any(named: 'label'),
+        expiresAt: any(named: 'expiresAt'),
+        trips: any(named: 'trips'),
+        bag: any(named: 'bag'),
+        pins: any(named: 'pins'),
+      ),
+    ).thenAnswer((_) async => live.copyWith(trips: ['t1']));
+    await t.enterText(find.byKey(const Key('label')), 'Mẹ');
+    await t.tap(find.text('Tạo link 💖'));
+    await t.pumpAndSettle();
+    verify(
+      () => repo.create(
+        label: 'Mẹ',
+        expiresAt: any(named: 'expiresAt'),
+        trips: ['t1'],
+        bag: any(named: 'bag'),
+        pins: any(named: 'pins'),
+      ),
+    ).called(1);
+  });
+
+  testWidgets('trips under Sửa: a pick saves, closing does not', (t) async {
+    final mine = live.copyWith(trips: ['t1']);
+    await pump(t, [mine], trips: [dalat, hoian]);
+    when(() => repo.edit(live.id, trips: ['t2', 't1']))
+        .thenAnswer((_) async => mine.copyWith(trips: ['t2', 't1']));
+    await t.tap(find.text('Sửa'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Đã chọn 1 chuyến'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('✕').last);
+    await t.pumpAndSettle();
+    verifyNever(() => repo.edit(any(), trips: any(named: 'trips')));
+    await t.tap(find.text('Đã chọn 1 chuyến'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Hội An'));
+    await t.pump();
+    await t.tap(find.text('Xong · 2'));
+    await t.pumpAndSettle();
+    verify(() => repo.edit(live.id, trips: ['t2', 't1'])).called(1);
+    expect(find.text('Đã đổi chuyến đi của "Mẹ".'), findsOneWidget);
   });
 
   testWidgets('"Ảnh" on a new link asks first; cancel keeps it off', (t) async {

@@ -11,6 +11,7 @@ import 'package:findme/core/widgets/shapes.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
 import 'package:findme/features/shares/data/shares_repository.dart';
 import 'package:findme/features/shares/domain/share.dart';
+import 'package:findme/features/shares/presentation/trip_picker.dart';
 import 'package:findme/features/trail/domain/date_range.dart';
 import 'package:findme/features/trail/presentation/trail_controller.dart';
 import 'package:findme/features/trips/data/trips_repository.dart';
@@ -395,10 +396,7 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                     ),
                   ],
                 ),
-                ..._tripChecks(
-                  _picked,
-                  (id) => setState(() => _picked = _toggle(_picked, id)),
-                ),
+                ..._tripPick(_picked, (ids) => setState(() => _picked = ids)),
                 const _Caption('Cho xem thêm'),
                 Row(
                   children: [
@@ -454,28 +452,63 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
     );
   }
 
-  List<String> _toggle(List<String> xs, String x) =>
-      xs.contains(x) ? xs.where((y) => y != x).toList() : [...xs, x];
+  static bool _same(List<String> a, List<String> b) =>
+      a.length == b.length && a.toSet().containsAll(b);
 
   List<String> _names(Share s) => [
     for (final id in s.trips)
       for (final t in _trips.where((t) => t.id == id)) t.name,
   ];
 
-  /// "Chuyến đi được xem": one checkbox per trip (the web's TripChecks).
-  List<Widget> _tripChecks(
+  /// "Chuyến đi được xem": one button that opens the trip gallery (many
+  /// trips stay one tap away), with the picked names under it.
+  List<Widget> _tripPick(
     List<String> picked,
-    void Function(String id) onToggle,
-  ) => [
-    const _Caption('Chuyến đi được xem'),
-    for (final t in _trips)
-      _Check(
-        value: picked.contains(t.id),
-        onChanged: (_) => onToggle(t.id),
-        title: '${t.name}${t.running ? ' · Đang đi' : ''}',
+    void Function(List<String> ids) onPicked,
+  ) {
+    if (_trips.isEmpty) {
+      return const [
+        _Caption('Chuyến đi được xem'),
+        Notice('Chưa có chuyến đi nào.'),
+      ];
+    }
+    final names = [
+      for (final t in sortTrips(_trips))
+        if (picked.contains(t.id)) t.name,
+    ];
+    return [
+      const _Caption('Chuyến đi được xem'),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: Pill(
+          label: names.isEmpty
+              ? 'Chọn chuyến đi'
+              : 'Đã chọn ${names.length} chuyến',
+          icon: Icons.luggage_rounded,
+          style: PillStyle.lav,
+          selected: names.isNotEmpty,
+          onTap: () async {
+            final ids = await TripPicker.open(
+              context,
+              trips: _trips,
+              picked: picked,
+            );
+            if (ids != null && mounted) onPicked(ids);
+          },
+        ),
       ),
-    if (_trips.isEmpty) const Notice('Chưa có chuyến đi nào.'),
-  ];
+      if (names.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Text(
+            '🧳 ${names.join(', ')}',
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: Palette.muted, fontSize: 13),
+          ),
+        ),
+    ];
+  }
 
   Widget _shareRow(Share s) {
     final expired = s.expiredAt(_now());
@@ -591,14 +624,16 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                                 ),
                             ],
                           ),
-                          ..._tripChecks(
-                            s.trips,
-                            (id) => _edit(
-                              s,
-                              trips: _toggle(s.trips, id),
-                              done: 'Đã đổi chuyến đi của "${s.label}".',
-                            ),
-                          ),
+                          ..._tripPick(s.trips, (ids) {
+                            if (_same(ids, s.trips)) return;
+                            unawaited(
+                              _edit(
+                                s,
+                                trips: ids,
+                                done: 'Đã đổi chuyến đi của "${s.label}".',
+                              ),
+                            );
+                          }),
                           const _Caption('Cho xem thêm'),
                           Row(
                             children: [
