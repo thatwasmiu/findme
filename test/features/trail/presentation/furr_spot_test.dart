@@ -39,11 +39,7 @@ void main() {
         Future.sync(answers[min(reads++, answers.length - 1)]);
     c = ProviderContainer(
       overrides: [
-        ...baseOverrides(
-          auth: fakeAuth(),
-          track: track,
-          phoneRead: read,
-        ),
+        ...baseOverrides(auth: fakeAuth(), track: track, phoneRead: read),
         nowProvider.overrideWithValue(() => clock),
       ],
     );
