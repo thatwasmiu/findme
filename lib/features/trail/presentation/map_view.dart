@@ -74,6 +74,7 @@ class MapView extends ConsumerStatefulWidget {
     required this.stops,
     super.key,
     this.last,
+    this.lastIsNow = false,
     this.friends = const [],
     this.flyTo,
     this.replay,
@@ -99,7 +100,12 @@ class MapView extends ConsumerStatefulWidget {
 
   final List<TrackPoint> points;
   final List<Stop> stops;
+
+  /// Where Furr stands: the phone's position, else your last saved point.
   final LastPoint? last;
+
+  /// [last] is where the phone is now, not a saved point.
+  final bool lastIsNow;
   final List<MapFriend> friends;
 
   /// (lon, lat) to fly to; a new value starts a new flight.
@@ -118,6 +124,9 @@ class _MapViewState extends ConsumerState<MapView>
   final _map = MapController();
   bool _ready = false;
   bool _fitted = false;
+
+  /// Where the first data opened the map, until the phone's first position.
+  LatLng? _openedOn;
   AnimationController? _flight;
 
   @override
@@ -140,6 +149,7 @@ class _MapViewState extends ConsumerState<MapView>
       _fly(LatLng(widget.flyTo!.$2, widget.flyTo!.$1), 17);
     }
     _fitFirstData();
+    _toFirstPhoneSpot(old);
     if (widget.replay != null &&
         old.replay == null &&
         widget.replay!.track.length >= 2) {
@@ -159,6 +169,7 @@ class _MapViewState extends ConsumerState<MapView>
     final last = widget.last;
     if (last != null) {
       _fitted = true;
+      _openedOn = LatLng(last.lat, last.lon);
       _map.move(LatLng(last.lat, last.lon), 16);
       unawaited(ref.read(prefsProvider).rememberStart(last.lon, last.lat));
     } else if (widget.points.isNotEmpty) {
@@ -171,6 +182,23 @@ class _MapViewState extends ConsumerState<MapView>
         ),
       );
     }
+  }
+
+  /// The map opened on your last saved point and the phone's position came
+  /// after: go there once, unless you have moved the map since.
+  void _toFirstPhoneSpot(MapView old) {
+    final at = _openedOn;
+    final last = widget.last;
+    if (at == null || last == null || !widget.lastIsNow || old.lastIsNow) {
+      return;
+    }
+    _openedOn = null;
+    bool near(LatLng a, LatLng b) =>
+        (a.latitude - b.latitude).abs() < 1e-6 &&
+        (a.longitude - b.longitude).abs() < 1e-6;
+    final to = LatLng(last.lat, last.lon);
+    if (!near(_map.camera.center, at) || near(at, to)) return;
+    _fly(to, max(_map.camera.zoom, 16));
   }
 
   /// While replaying: the map follows when the walker nears the edge.
@@ -282,7 +310,10 @@ class _MapViewState extends ConsumerState<MapView>
           markers: [
             for (final f in widget.friends) ?_friendMarker(f, replay?.clock),
             if (replay == null && last != null)
-              _furrTiger(LatLng(last.lat, last.lon), 'Lần cuối thấy ở đây'),
+              _furrTiger(
+                LatLng(last.lat, last.lon),
+                widget.lastIsNow ? 'Đang ở đây' : 'Lần cuối thấy ở đây',
+              ),
             if (replay != null && here != null)
               _furrTiger(LatLng(here.$2, here.$1), 'Phát lại'),
             if (widget.pickAt case final at?)

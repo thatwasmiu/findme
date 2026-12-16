@@ -58,6 +58,24 @@ void main() {
     expect(prefs.start, (105.781, 21.031));
   });
 
+  testWidgets('Furr on where the phone is now says so', (t) async {
+    await t.pumpWidget(
+      host(
+        const MapView(
+          points: pts,
+          stops: [],
+          last: LastPoint(lon: 105.78, lat: 21.0, ts: '2026-12-16T11:00:00Z'),
+          lastIsNow: true,
+          showTiles: false,
+        ),
+        MemoryPrefs(),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.bySemanticsLabel('Đang ở đây'), findsOneWidget);
+    expect(find.bySemanticsLabel('Lần cuối thấy ở đây'), findsNothing);
+  });
+
   testWidgets('tapping a stop tells its name, or "Một nơi xinh xinh"', (
     t,
   ) async {
