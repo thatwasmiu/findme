@@ -38,6 +38,10 @@ config error screen. The CI secret `FINDME_DEV_CONFIG` needs the key too if CI b
 The account id is the Cognito `sub`. The tracker already stores it next to the ingest token
 (`TrackerStore.token()` → `{token, sub}`); the only extra request is the pass.
 
+The pass needs the ingest token, so turning live on fetches one when the phone has none (a new phone, after signing
+in again), just as recording does. Until it arrives the 🐞 MQTT tab says "no ingest token yet"; once it is saved the
+tracker calls `LiveSender.retryNow()`, so live connects at once instead of at its next retry.
+
 The connection is open only while the tracker records. If it drops or is refused, the phone tries again after 2 s,
 4, 8 … up to 60 s. A connection that lasted a minute resets the wait to 2 s; one the broker closes at once (a
 trip-mode account whose trip the server does not know about yet) keeps the long wait.

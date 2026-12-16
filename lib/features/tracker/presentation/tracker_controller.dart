@@ -563,8 +563,10 @@ class TrackerController extends Notifier<TrackerState> {
     }
     state = state.copyWith(live: live, record: record);
     await _apply();
-    if (record ?? false) {
-      await _upload(); // fetches the ingest token now, not at the first fix
+    if ((live ?? false) || (record ?? false)) {
+      // Fetches the ingest token now, not at the first fix: live needs it too,
+      // for the broker's pass (/mqtt-pass).
+      await _upload();
     }
   }
 
@@ -650,7 +652,8 @@ class TrackerController extends Notifier<TrackerState> {
     final token = await _readToken();
     state = state.copyWith(
       on: true,
-      // Live only needs no ingest token (it uses /mqtt-pass's): no "Chưa có token".
+      // Live only: its token is fetched by the first upload run, so no
+      // "Chưa có token" before that.
       problem: token != null || _locked || (!state.record && !state.onTrip)
           ? TrackerProblem.none
           : state.problem == TrackerProblem.noAccount
@@ -789,6 +792,8 @@ class TrackerController extends Notifier<TrackerState> {
       }
       final t = await ref.read(ingestClientProvider).newToken();
       await _store.saveToken(t, sub);
+      // Live was waiting for it: connect now, not at its next retry.
+      if (_liveOn) _live?.retryNow();
       if (!keep) state = state.copyWith(problem: TrackerProblem.none);
       return t;
     } on AccountMissing {
@@ -822,8 +827,8 @@ class TrackerController extends Notifier<TrackerState> {
       if (_locked) return; // Keychain locked: the token is there, just not readable yet; next tick tries again
       var fresh = false;
       if (token == null || state.problem == TrackerProblem.badToken) {
-        if (!state.record && !state.onTrip) {
-          return; // live only: no recording token is made
+        if (!state.record && !state.onTrip && !state.live) {
+          return; // nothing on needs a token
         }
         if (!force && _notBefore != null && _now().isBefore(_notBefore!)) {
           return;

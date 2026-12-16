@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:findme/core/debug/debug_console.dart';
 import 'package:findme/core/debug/debug_log.dart';
+import 'package:findme/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -207,6 +208,37 @@ void main() {
       find.text('(off)'),
       findsOneWidget,
     ); // no MQTT_URL in the test config
+  });
+
+  testWidgets('the console text is dark under the app theme', (t) async {
+    addTearDown(DebugLog.instance.clear);
+    DebugLog.instance.add(
+      HttpEntry(method: 'GET', what: '/api/friends', status: 200, ms: 90),
+    );
+    final nav = GlobalKey<NavigatorState>();
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: baseOverrides(auth: fakeAuth()),
+        child: MaterialApp(
+          navigatorKey: nav,
+          theme: buildTheme(),
+          builder: (_, child) => DebugOverlay(navigator: nav, child: child!),
+          home: const Scaffold(body: SizedBox()),
+        ),
+      ),
+    );
+    await t.tap(find.text('🐞'));
+    await t.pumpAndSettle();
+    final line = t.widget<RichText>(
+      find
+          .descendant(
+            of: find.text('GET /api/friends'),
+            matching: find.byType(RichText),
+          )
+          .first,
+    );
+    // Dark words on the white sheet (they were light on light).
+    expect(line.text.style!.color!.computeLuminance(), lessThan(0.2));
   });
 
   testWidgets(
