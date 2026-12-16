@@ -4,11 +4,13 @@ import 'dart:math';
 import 'package:fake_async/fake_async.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
 import 'package:findme/features/tracker/domain/fix.dart';
+import 'package:findme/features/trail/domain/date_range.dart';
 import 'package:findme/features/trail/domain/models.dart';
 import 'package:findme/features/trail/presentation/furr_spot.dart';
 import 'package:findme/features/trail/presentation/trail_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fakes.dart';
 
@@ -27,6 +29,8 @@ void main() {
   late ProviderContainer c;
   late DateTime clock;
   late int reads;
+
+  setUpAll(() => registerFallbackValue(const DateRange(from: '', to: '')));
 
   /// Signed in; each phone read takes the next of [answers] (the last one
   /// repeats). /track answers [saved].
