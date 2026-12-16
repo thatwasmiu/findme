@@ -21,9 +21,7 @@ const phoneFreshMs = 120000;
 /// One-shot reads, not a position stream: geolocator_android shares one stream
 /// with the settings of whoever opened it first, so a map stream could take
 /// the tracker's foreground service away (see `bestSpot`).
-Future<Fix?> readPhone({
-  Duration limit = const Duration(seconds: 15),
-}) async {
+Future<Fix?> readPhone({Duration limit = const Duration(seconds: 15)}) async {
   if (!await Geolocator.isLocationServiceEnabled()) return null;
   final p = await Geolocator.checkPermission();
   if (p != LocationPermission.whileInUse && p != LocationPermission.always) {
