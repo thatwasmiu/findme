@@ -5,12 +5,13 @@ import 'package:findme/core/widgets/pill.dart';
 import 'package:findme/core/widgets/shapes.dart';
 import 'package:findme/features/friends/presentation/friends_controller.dart';
 import 'package:findme/features/trail/presentation/date_filter.dart';
+import 'package:findme/features/trail/presentation/furr_spot.dart';
 import 'package:findme/features/trail/presentation/trail_controller.dart';
 import 'package:findme/features/trips/presentation/trips_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// The map's top bar (the web's): the name and your last point, four
+/// The map's top bar (the web's): the name and where Furr stands, four
 /// labelled buttons (Chia sẻ, Bạn bè, Chuyến đi, Tài khoản), the date filter
 /// and the status line. An icon and a word on each button rather than a bare
 /// emoji, so each says what it opens, and one row each, so the bar keeps its
@@ -36,7 +37,9 @@ class TopBar extends ConsumerWidget {
     final s = ref.watch(trailControllerProvider);
     final ctl = ref.read(trailControllerProvider.notifier);
     final now = ref.watch(nowProvider);
-    final last = s.track.last;
+    // The phone's position, else your last saved point.
+    final spot = ref.watch(furrSpotProvider);
+    final last = spot?.point;
     final seen = last == null ? '' : ago(last.ts, now: now());
     void flyToLast() {
       final p = last;
@@ -63,7 +66,7 @@ class TopBar extends ConsumerWidget {
                   shadows: [Shadow(color: Palette.edge, offset: Offset(3, 3))],
                 ),
               ),
-              // Your last point: how long ago, and a tap takes the map there.
+              // Where Furr stands: how long ago, and a tap takes the map there.
               Expanded(
                 child: Align(
                   alignment: Alignment.centerRight,
@@ -73,7 +76,9 @@ class TopBar extends ConsumerWidget {
                           label: seen,
                           icon: Icons.my_location_rounded,
                           style: PillStyle.lav,
-                          semanticLabel: 'Điểm cuối của bạn, $seen',
+                          semanticLabel: spot?.now ?? false
+                              ? 'Vị trí của bạn, $seen'
+                              : 'Điểm cuối của bạn, $seen',
                           onTap: flyToLast,
                         ),
                 ),

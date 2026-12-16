@@ -18,6 +18,12 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   Material icon over a word: **Chia sẻ** (filled; gold since the game panel look), **Bạn bè** (red count for requests), **Chuyến đi** (folder),
   **Tài khoản**; then the date filter, whose 📅 is now a calendar icon (`Pill` gained `icon`). **Not yet seen** on a
   phone; tests not run locally (CI runs them). The privacy page (web repo) still says "nút 👤" for account deletion.
+- **Furr follows the phone** (2026-12-16, branch `claude/furr-follows-gps`, not pushed). The owner saw Furr stay at
+  a spot from 23 hours earlier with live sharing on, while 📷 found where they were. Furr stood on the last *saved*
+  point, and only recording or a trip saves points; live positions go to friends and links and never come back to
+  the app. Now Furr (and the top chip and the left crosshair) uses the phone's GPS first, read by the map every 20 s
+  while the app is open (`furr_spot.dart`, one-shot reads, never asks for permission), then the last saved point,
+  the order the owner picked. Guide 05. **Not yet seen** on a phone.
 - **Live waits less for its token** (2026-12-16, branch `claude/debug-sheet-text`, not pushed). The owner saw "no
   ingest token" for a while before live connected. Live's pass (`/mqtt-pass`) needs the ingest token, but only
   recording or a trip fetched one, so live alone on a phone with no saved token never connected, and a trip start

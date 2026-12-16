@@ -19,6 +19,7 @@ import 'package:findme/features/tracker/presentation/track_button.dart';
 import 'package:findme/features/tracker/presentation/tracker_controller.dart';
 import 'package:findme/features/tracker/presentation/tracker_sheet.dart';
 import 'package:findme/features/trail/domain/date_range.dart';
+import 'package:findme/features/trail/presentation/furr_spot.dart';
 import 'package:findme/features/trail/presentation/map_view.dart';
 import 'package:findme/features/trail/presentation/top_bar.dart';
 import 'package:findme/features/trail/presentation/trail_controller.dart';
@@ -48,6 +49,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         ref.read(friendsControllerProvider.notifier).paused();
         ref.read(pinsControllerProvider.notifier).paused();
         ref.read(friendPinsControllerProvider.notifier).paused();
+        ref.read(phoneSpotProvider.notifier).paused();
         // Leaving the app: what the tracker queued goes now (iOS may suspend it soon).
         unawaited(ref.read(trackerControllerProvider.notifier).flush());
       },
@@ -56,6 +58,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         ref.read(friendsControllerProvider.notifier).resumed();
         ref.read(pinsControllerProvider.notifier).resumed();
         ref.read(friendPinsControllerProvider.notifier).resumed();
+        ref.read(phoneSpotProvider.notifier).resumed();
         // A trip ended elsewhere (the web, its timer) stops GPS here too.
         unawaited(ref.read(trackerControllerProvider.notifier).syncTrip());
       },
@@ -109,7 +112,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       (_, _) => unawaited(TrackerSheet.open(context)),
     );
     final trail = ref.watch(trailControllerProvider);
-    final last = trail.track.last;
+    // Where Furr stands: the phone's GPS, else your last saved point.
+    final spot = ref.watch(furrSpotProvider);
+    final last = spot?.point;
     final replay = ref.watch(replayControllerProvider);
     final friends = ref.watch(friendsOnMapProvider);
     final incoming = ref.watch(
@@ -190,7 +195,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                     ),
                     points: trail.track.points,
                     stops: trail.track.stops,
-                    last: trail.track.last,
+                    last: last,
+                    lastIsNow: spot?.now ?? false,
                     friends: friends,
                     flyTo: ref.watch(flyToProvider),
                     showTiles: widget.showTiles,
@@ -244,7 +250,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                       ),
                     ),
                   ),
-                // Your last point on the left, like the top bar's chip.
+                // Where Furr stands, on the left, like the top bar's chip.
                 if (replay == null && sheet == null && last != null)
                   Positioned(
                     left: 12,
@@ -255,6 +261,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                         opacity: _sheetExtent > 0.4 ? 0 : 1,
                         duration: const Duration(milliseconds: 150),
                         child: _LastPointButton(
+                          now: spot?.now ?? false,
                           onTap: () => _fly(last.lon, last.lat),
                         ),
                       ),
@@ -294,17 +301,20 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   }
 }
 
-/// The crosshair on the left: takes the map to your last point, like the
-/// top bar's chip. Round, like the other map buttons.
+/// The crosshair on the left: takes the map to where Furr stands (where the
+/// phone is now, else your last point), like the top bar's chip. Round, like
+/// the other map buttons.
 class _LastPointButton extends StatelessWidget {
-  const _LastPointButton({required this.onTap});
+  const _LastPointButton({required this.now, required this.onTap});
 
+  /// Furr stands where the phone is now, not on a saved point.
+  final bool now;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    label: 'Về điểm cuối của bạn',
+    label: now ? 'Về vị trí của bạn' : 'Về điểm cuối của bạn',
     excludeSemantics: true,
     child: DecoratedBox(
       decoration: const BoxDecoration(

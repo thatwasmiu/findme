@@ -8,10 +8,12 @@ import 'package:findme/features/shares/data/shares_repository.dart';
 import 'package:findme/features/tracker/data/charging.dart';
 import 'package:findme/features/tracker/data/tracker_store.dart';
 import 'package:findme/features/tracker/data/trip_channel.dart';
+import 'package:findme/features/tracker/domain/fix.dart';
 import 'package:findme/features/tracker/presentation/tracker_controller.dart';
 import 'package:findme/features/trail/data/track_repository.dart';
 import 'package:findme/features/trail/domain/date_range.dart';
 import 'package:findme/features/trail/domain/models.dart';
+import 'package:findme/features/trail/presentation/furr_spot.dart';
 import 'package:findme/features/trips/data/trips_repository.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -137,7 +139,10 @@ List<Override> baseOverrides({
   Stream<bool>? charging,
   bool fakeTracker = true,
   bool Function()? powerSaving,
+  Future<Fix?> Function()? phoneRead,
 }) => [
+  // The map's own GPS: off unless a test gives one (never the real plugin).
+  phoneReadProvider.overrideWithValue(phoneRead ?? () async => null),
   powerSavingProvider.overrideWithValue(
     () async => powerSaving?.call() ?? false,
   ),
