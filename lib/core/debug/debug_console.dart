@@ -16,6 +16,8 @@ String _hms(DateTime t) =>
 
 const _mono = TextStyle(fontFamily: 'monospace', fontSize: 12);
 
+final _light = ThemeData.light();
+
 /// Dev builds: a draggable 🐞 over every screen; a tap opens the console. A red dot: errors were logged.
 class DebugOverlay extends StatefulWidget {
   const DebugOverlay({required this.navigator, required this.child, super.key});
@@ -45,8 +47,18 @@ class _DebugOverlayState extends State<DebugOverlay> {
       isScrollControlled: true,
       showDragHandle: true,
       backgroundColor: Colors.white, // the app's sheets are 95% white; logs need a solid background
-      builder: (_) =>
-          const FractionallySizedBox(heightFactor: 0.85, child: DebugSheet()),
+      // The app's theme is dark, with light text: the white console keeps
+      // Flutter's light theme, so its words stay dark and readable.
+      builder: (_) => Theme(
+        data: _light,
+        child: DefaultTextStyle(
+          style: _light.textTheme.bodyMedium!,
+          child: const FractionallySizedBox(
+            heightFactor: 0.85,
+            child: DebugSheet(),
+          ),
+        ),
+      ),
     );
     _shown = false;
   }

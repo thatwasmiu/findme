@@ -17,6 +17,10 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   Material icon over a word: **Chia sẻ** (filled; gold since the game panel look), **Bạn bè** (red count for requests), **Chuyến đi** (folder),
   **Tài khoản**; then the date filter, whose 📅 is now a calendar icon (`Pill` gained `icon`). **Not yet seen** on a
   phone; tests not run locally (CI runs them). The privacy page (web repo) still says "nút 👤" for account deletion.
+- **🐞 console readable again** (2026-12-16, branch `claude/debug-sheet-text`, not pushed). Since the dark game panel
+  theme the white console sheet showed light text (near invisible; only red errors read). The sheet now keeps
+  Flutter's light theme and text style (`debug_console.dart`), with a test that its text is dark under `buildTheme()`.
+  **Not yet seen** on a phone.
 - **Crosshair on the left** (2026-12-15, branch `claude/icon-and-trip-label`, not pushed). The owner asked for "the
   same button on the left": a round navy button with a gold crosshair at the bottom left of the map
   (`_LastPointButton`, `map_screen.dart`), level with 📷, that flies to your last point like the top bar's chip
