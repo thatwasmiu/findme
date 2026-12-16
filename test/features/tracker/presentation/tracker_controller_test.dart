@@ -386,7 +386,7 @@ void main() {
     expect(store.on, isFalse);
   });
 
-  test('review: live only with no ingest token: none is asked for, the chip is not red', () async {
+  test('live only, no ingest token: one is asked for, none uploaded', () async {
     store.saved = null;
     issues(() async => 'fresh');
     await ctl().resume();
@@ -396,7 +396,9 @@ void main() {
     await emit(1);
     await ctl().idle();
     expect(st().problem, TrackerProblem.none);
-    verifyNever(() => ingest.newToken());
+    verify(() => ingest.newToken()).called(1);
+    expect(store.saved, (token: 'fresh', sub: 'sub-1'));
+    verifyNever(() => ingest.send(any(), any(), any()));
   });
 
   test('review: live on redraws the tile (trip channel synced)', () async {
@@ -692,6 +694,16 @@ void main() {
           ),
         ],
       );
+    });
+
+    test('live only, no token yet: live connects once it comes', () async {
+      store.saved = null;
+      issues(() async => 'fresh');
+      await ctl().resume();
+      await ctl().setLive(on: true);
+      await settle();
+      expect(link.connects, hasLength(1));
+      expect(link.connects.single.password, 'pass-for-fresh');
     });
 
     test('recording: each new spot goes live; off: cleared', () async {

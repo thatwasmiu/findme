@@ -201,6 +201,16 @@ class LiveSender {
     }
   }
 
+  /// The ingest token just arrived: connect now instead of waiting out the
+  /// retry gap. Nothing while connected or already connecting.
+  void retryNow() {
+    final retry = _retry;
+    if (!_running || _up || retry == null) return;
+    retry.cancel();
+    _wait = _first;
+    unawaited(_connect(_gen));
+  }
+
   void onFix(Fix f) {
     if (!_running || !worthPublishing(f, _published)) return;
     _pending = f;

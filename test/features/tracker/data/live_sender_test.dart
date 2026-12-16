@@ -256,6 +256,34 @@ void main() {
     });
   });
 
+  test('retryNow: a token that just arrived connects at once', () {
+    fakeAsync((a) {
+      token = null;
+      make(a);
+      live.start();
+      a.flushMicrotasks();
+      a.elapse(const Duration(seconds: 2)); // still none: the wait grows to 4 s
+      expect(link.connects, isEmpty);
+      token = (token: 'tok', sub: 'acct-1');
+      live.retryNow();
+      a.flushMicrotasks();
+      expect(link.connects, hasLength(1));
+      a.elapse(const Duration(minutes: 1));
+      expect(link.connects, hasLength(1)); // the old retry was cancelled
+    });
+  });
+
+  test('retryNow while connected does nothing', () {
+    fakeAsync((a) {
+      make(a);
+      live.start();
+      a.flushMicrotasks();
+      live.retryNow();
+      a.flushMicrotasks();
+      expect(link.connects, hasLength(1));
+    });
+  });
+
   test('no token yet: tries again later, without connecting', () {
     fakeAsync((a) {
       token = null;
