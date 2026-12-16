@@ -21,7 +21,7 @@ const saved = Track(
 
 /// A good reading (10 m) at Mễ Trì.
 Fix here(DateTime at, {double acc = 10}) =>
-    Fix(at: at, lat: 21.0, lon: 105.78, acc: acc);
+    Fix(at: at, lat: 21, lon: 105.78, acc: acc);
 
 void main() {
   late ProviderContainer c;
@@ -35,12 +35,14 @@ void main() {
     reads = 0;
     final track = MockTrack();
     stubFetch(track, (_) async => saved);
+    Future<Fix?> read() =>
+        Future.sync(answers[min(reads++, answers.length - 1)]);
     c = ProviderContainer(
       overrides: [
         ...baseOverrides(
           auth: fakeAuth(),
           track: track,
-          phoneRead: () async => answers[min(reads++, answers.length - 1)](),
+          phoneRead: read,
         ),
         nowProvider.overrideWithValue(() => clock),
       ],

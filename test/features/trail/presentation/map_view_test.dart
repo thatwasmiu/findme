@@ -64,7 +64,7 @@ void main() {
         const MapView(
           points: pts,
           stops: [],
-          last: LastPoint(lon: 105.78, lat: 21.0, ts: '2026-12-16T11:00:00Z'),
+          last: LastPoint(lon: 105.78, lat: 21, ts: '2026-12-16T11:00:00Z'),
           lastIsNow: true,
           showTiles: false,
         ),

@@ -125,7 +125,7 @@ class PhoneSpot extends Notifier<Fix?> {
 final phoneSpotProvider = NotifierProvider<PhoneSpot, Fix?>(PhoneSpot.new);
 
 /// Where Furr stands: the phone's GPS first, then your last saved point
-/// (`GET /track`). [now]: a phone reading, not a saved point. The app never
+/// (`GET /track`). `now`: a phone reading, not a saved point. The app never
 /// receives live positions, so they play no part.
 typedef FurrSpot = ({LastPoint point, bool now});
 
