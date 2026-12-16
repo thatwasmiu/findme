@@ -63,12 +63,9 @@ class PhoneSpot extends Notifier<Fix?> {
     _timer = null;
     _readAt = null;
     if (_signedIn) {
-      _timer = Timer.periodic(
-        const Duration(milliseconds: phoneEveryMs),
-        (_) {
-          if (!_paused) unawaited(read());
-        },
-      );
+      _timer = Timer.periodic(const Duration(milliseconds: phoneEveryMs), (_) {
+        if (!_paused) unawaited(read());
+      });
       unawaited(Future.microtask(read));
     }
     return null;
