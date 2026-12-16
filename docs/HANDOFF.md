@@ -4,7 +4,7 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
-- **Trip gallery in Chia sẻ** (2026-12-16, branch `claude/trip-picker`, not pushed). The owner asked for trip sharing
+- **Trip gallery in Chia sẻ** (2026-12-16, PR 10, branch `claude/trip-picker`). The owner asked for trip sharing
   as one button that opens a gallery to pick from, to handle many trips. "Chuyến đi được xem" (new link and Sửa) is
   now a **Chọn chuyến đi** button that opens `TripPicker` (`lib/features/shares/presentation/trip_picker.dart`): trip
   cards, running first then newest, a search box past 6 trips, Xong / ✕. Guide 09. **Not yet seen** on a phone;
