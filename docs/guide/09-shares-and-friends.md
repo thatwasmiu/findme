@@ -11,6 +11,11 @@ while the link works, gold **Sao chép** and a red-rimmed **Thu hồi**.
 
 - **Create:** a name (1–40 characters), an expiry (1 giờ / 1 ngày / 7 ngày / Chọn ngày), and optionally "Cho xem cả
   đường đi 🐾" from a chosen day until today.
+- **Trips a link shows** ("Chuyến đi được xem", for a new link and under Sửa): one button, **Chọn chuyến đi** (or
+  "Đã chọn 2 chuyến"), with the picked names under it. It opens a gallery (`trip_picker.dart`, `TripPicker`): a card
+  per trip, the running one first, then the newest; tap a card to pick or drop it, **Xong** to keep the pick, ✕ to
+  change nothing. More than 6 trips add a search box. Under Sửa the pick saves when Xong changes it. This replaced
+  one checkbox per trip, which grew into a long list.
 - **Each link:** remaining time ("còn 25 phút"), **Sao chép** (copies the link), **Gửi** (opens Android's / iOS's
   share sheet), **Sửa** (opens the link's settings: Hết hạn sau, the trips it shows, and Cho xem thêm with
   Túi đồ 🎒 and Ảnh chia sẻ 🖼️, each asking first when turned on), **Thu hồi** (asks first).

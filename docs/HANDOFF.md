@@ -4,6 +4,11 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **Trip gallery in Chia sẻ** (2026-12-16, merged to `main`, PR #10). The owner asked for trip sharing
+  as one button that opens a gallery to pick from, to handle many trips. "Chuyến đi được xem" (new link and Sửa) is
+  now a **Chọn chuyến đi** button that opens `TripPicker` (`lib/features/shares/presentation/trip_picker.dart`): trip
+  cards, running first then newest, a search box past 6 trips, Xong / ✕. Guide 09. **Not yet seen** on a phone;
+  CI passed.
 - **CI steps on Node 24** (2026-12-16, merged to `main`, PR #8; Android check and the main build passed). `actions/checkout@v7`, `actions/setup-java@v6` and `actions/upload-artifact@v7` replace the v4 steps, which were built for Node 20 (removed from GitHub Actions) and printed a warning. No input changes: Java 17, Flutter 3.47.9 (`subosito/flutter-action@v2` runs no Node), the same artifact names.
 - **Sentry crash reports** (2026-12-15, merged to `main`). `sentry_flutter` 10.8; on only when
   `SENTRY_DSN` is set in the config (`config/example.json` has it empty, so tests and CI without the key run without
