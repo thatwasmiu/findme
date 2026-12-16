@@ -25,8 +25,8 @@ final live = Share(
 final dalat = TripView(
   id: 't1',
   name: 'Đà Lạt',
-  from: DateTime.utc(2026, 10, 1),
-  until: DateTime.utc(2026, 10, 3),
+  from: DateTime.utc(2026, 10, 2),
+  until: DateTime.utc(2026, 10, 4),
   running: false,
 );
 final hoian = TripView(

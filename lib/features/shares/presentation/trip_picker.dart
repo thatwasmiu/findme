@@ -204,7 +204,6 @@ class _TripCard extends StatelessWidget {
       child: Material(
         color: picked ? Palette.gold : Palette.tile,
         shape: const QuadBorder(side: softOutline),
-        elevation: 0,
         child: InkWell(
           customBorder: const QuadBorder(),
           onTap: onTap,
