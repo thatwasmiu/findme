@@ -85,64 +85,119 @@ void main() {
     t,
   ) async {
     final auth = fakeAuth(token: null);
-    when(() => auth.signUp(any(), any(), any(), any()))
-        .thenAnswer((_) async {});
-    when(() => auth.confirmSignUp(any(), any())).thenAnswer((_) async {});
-    when(() => auth.resendCode(any())).thenAnswer((_) async {});
+    when(() => auth.signUp(any(), any())).thenAnswer((_) async {});
+    when(
+      () => auth.confirmSignUp(any(), any(), any()),
+    ).thenAnswer((_) async {});
     when(() => auth.login(any(), any())).thenAnswer((_) async {});
     await t.pumpWidget(app(auth));
     await t.pumpAndSettle();
     await t.tap(find.text('Chưa có tài khoản? Đăng ký'));
     await t.pumpAndSettle();
+    expect(find.text('Mã mời'), findsNothing); // no invite code any more
     await t.enterText(find.byKey(const Key('name')), 'Bơ');
     await t.enterText(find.byKey(const Key('email')), 'me@x.vn');
     await t.enterText(find.byKey(const Key('password')), 'pw');
-    await t.enterText(find.byKey(const Key('invite')), 'inv');
     await t.tap(find.text('Tạo tài khoản ✨'));
     await t.pumpAndSettle();
-    verify(() => auth.signUp('me@x.vn', 'pw', 'Bơ', 'inv')).called(1);
+    verify(() => auth.signUp('me@x.vn', 'Bơ')).called(1);
     expect(find.text('Đã gửi mã 6 số tới email của bạn 💌'), findsOneWidget);
-    expect(find.byKey(const Key('password')), findsNothing);
+    // The password stays on the form: it goes with the code.
+    expect(find.byKey(const Key('password')), findsOneWidget);
 
     await t.tap(find.text('Gửi lại mã'));
     await t.pumpAndSettle();
-    verify(() => auth.resendCode('me@x.vn')).called(1);
+    verify(() => auth.signUp('me@x.vn', 'Bơ')).called(1); // a new code
     expect(find.text('Đã gửi lại mã 💌'), findsOneWidget);
 
     await t.enterText(find.byKey(const Key('code')), '123456');
     await t.tap(find.text('Xác nhận 💌'));
     await t.pumpAndSettle();
-    verify(() => auth.confirmSignUp('me@x.vn', '123456')).called(1);
+    verify(() => auth.confirmSignUp('me@x.vn', '123456', 'pw')).called(1);
     verify(() => auth.login('me@x.vn', 'pw')).called(1);
     final c = ProviderScope.containerOf(t.element(find.byType(WelcomeScreen)));
     expect(c.read(authControllerProvider), AuthPhase.signedIn);
   });
 
   testWidgets(
-    'sign-up: an existing email goes to the code step with the web message',
+    'sign-up: a refused password is fixed on the code step and sent again',
     (t) async {
       final auth = fakeAuth(token: null);
-      when(() => auth.signUp(any(), any(), any(), any()))
-          .thenThrow(const AuthError('UsernameExistsException'));
+      when(() => auth.signUp(any(), any())).thenAnswer((_) async {});
+      when(
+        () => auth.confirmSignUp('me@x.vn', '123456', 'weak'),
+      ).thenThrow(const AuthError('InvalidPasswordException'));
+      when(
+        () => auth.confirmSignUp('me@x.vn', '123456', 'Str0ng!pw'),
+      ).thenAnswer((_) async {});
+      when(() => auth.login(any(), any())).thenAnswer((_) async {});
       await t.pumpWidget(app(auth));
       await t.pumpAndSettle();
       await t.tap(find.text('Chưa có tài khoản? Đăng ký'));
       await t.pumpAndSettle();
-      for (final k in ['name', 'email', 'password', 'invite']) {
+      await t.enterText(find.byKey(const Key('name')), 'Bơ');
+      await t.enterText(find.byKey(const Key('email')), 'me@x.vn');
+      await t.enterText(find.byKey(const Key('password')), 'weak');
+      await t.tap(find.text('Tạo tài khoản ✨'));
+      await t.pumpAndSettle();
+      await t.enterText(find.byKey(const Key('code')), '123456');
+      await t.tap(find.text('Xác nhận 💌'));
+      await t.pumpAndSettle();
+      expect(
+        find.text(
+          'Mật khẩu cần ít nhất 8 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt.',
+        ),
+        findsOneWidget,
+      );
+      await t.enterText(find.byKey(const Key('password')), 'Str0ng!pw');
+      await t.tap(find.text('Xác nhận 💌'));
+      await t.pumpAndSettle();
+      verify(() => auth.login('me@x.vn', 'Str0ng!pw')).called(1);
+    },
+  );
+
+  testWidgets(
+    'sign-up: an email that has an account stays on the form with the web message',
+    (t) async {
+      final auth = fakeAuth(token: null);
+      when(
+        () => auth.signUp(any(), any()),
+      ).thenThrow(const AuthError('email'));
+      await t.pumpWidget(app(auth));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Chưa có tài khoản? Đăng ký'));
+      await t.pumpAndSettle();
+      for (final k in ['name', 'email', 'password']) {
         await t.enterText(find.byKey(Key(k)), 'x');
       }
       await t.tap(find.text('Tạo tài khoản ✨'));
       await t.pumpAndSettle();
-      expect(
-        find.text(
-          'Email này đã đăng ký. Đăng nhập, hoặc nhập mã nếu chưa xác nhận.',
-        ),
-        findsOneWidget,
-      );
-      expect(find.text('Xác nhận 💌'), findsOneWidget);
+      expect(find.text('Email này đã có tài khoản.'), findsOneWidget);
+      expect(find.text('Tạo tài khoản ✨'), findsOneWidget);
       await t.tap(find.text('Quay lại đăng nhập'));
       await t.pumpAndSettle();
       expect(find.text('Đăng nhập 💖'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'sign-in with an email the old sign-up left unconfirmed goes to sign-up',
+    (t) async {
+      final auth = fakeAuth(token: null);
+      when(
+        () => auth.login(any(), any()),
+      ).thenThrow(const AuthError('UserNotConfirmedException'));
+      await t.pumpWidget(app(auth));
+      await t.pumpAndSettle();
+      await t.enterText(find.byKey(const Key('email')), 'me@x.vn');
+      await t.enterText(find.byKey(const Key('password')), 'pw');
+      await t.tap(find.text('Đăng nhập 💖'));
+      await t.pumpAndSettle();
+      expect(
+        find.text('Email này chưa xác nhận: đăng ký lại để nhận mã mới nhé.'),
+        findsOneWidget,
+      );
+      expect(find.text('Tạo tài khoản ✨'), findsOneWidget);
     },
   );
 
