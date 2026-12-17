@@ -110,8 +110,7 @@ const _why = {
       'Tài khoản cần mật khẩu mới: nhờ admin đặt lại giúp nhé.',
   'TooManyRequestsException': 'Thử nhiều quá rồi, đợi vài phút nhé.',
   'LimitExceededException': 'Thử nhiều quá rồi, đợi vài phút nhé.',
-  'InvalidPasswordException':
-      'Mật khẩu cần ít nhất 8 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt.',
+  'InvalidPasswordException': 'Mật khẩu cần ít nhất 8 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt.',
   // The API's own sign-up routes (/signup, /signup/verify):
   'name': 'Tên cần từ 1 đến 40 ký tự.',
   'bad-email': 'Email chưa đúng, xem lại nhé.',

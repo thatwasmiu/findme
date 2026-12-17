@@ -86,9 +86,8 @@ void main() {
   ) async {
     final auth = fakeAuth(token: null);
     when(() => auth.signUp(any(), any())).thenAnswer((_) async {});
-    when(
-      () => auth.confirmSignUp(any(), any(), any()),
-    ).thenAnswer((_) async {});
+    when(() => auth.confirmSignUp(any(), any(), any()))
+        .thenAnswer((_) async {});
     when(() => auth.login(any(), any())).thenAnswer((_) async {});
     await t.pumpWidget(app(auth));
     await t.pumpAndSettle();
@@ -124,12 +123,10 @@ void main() {
     (t) async {
       final auth = fakeAuth(token: null);
       when(() => auth.signUp(any(), any())).thenAnswer((_) async {});
-      when(
-        () => auth.confirmSignUp('me@x.vn', '123456', 'weak'),
-      ).thenThrow(const AuthError('InvalidPasswordException'));
-      when(
-        () => auth.confirmSignUp('me@x.vn', '123456', 'Str0ng!pw'),
-      ).thenAnswer((_) async {});
+      when(() => auth.confirmSignUp('me@x.vn', '123456', 'weak'))
+          .thenThrow(const AuthError('InvalidPasswordException'));
+      when(() => auth.confirmSignUp('me@x.vn', '123456', 'Str0ng!pw'))
+          .thenAnswer((_) async {});
       when(() => auth.login(any(), any())).thenAnswer((_) async {});
       await t.pumpWidget(app(auth));
       await t.pumpAndSettle();
@@ -160,9 +157,7 @@ void main() {
     'sign-up: an email that has an account stays on the form with the web message',
     (t) async {
       final auth = fakeAuth(token: null);
-      when(
-        () => auth.signUp(any(), any()),
-      ).thenThrow(const AuthError('email'));
+      when(() => auth.signUp(any(), any())).thenThrow(const AuthError('email'));
       await t.pumpWidget(app(auth));
       await t.pumpAndSettle();
       await t.tap(find.text('Chưa có tài khoản? Đăng ký'));
@@ -184,9 +179,8 @@ void main() {
     'sign-in with an email the old sign-up left unconfirmed goes to sign-up',
     (t) async {
       final auth = fakeAuth(token: null);
-      when(
-        () => auth.login(any(), any()),
-      ).thenThrow(const AuthError('UserNotConfirmedException'));
+      when(() => auth.login(any(), any()))
+          .thenThrow(const AuthError('UserNotConfirmedException'));
       await t.pumpWidget(app(auth));
       await t.pumpAndSettle();
       await t.enterText(find.byKey(const Key('email')), 'me@x.vn');

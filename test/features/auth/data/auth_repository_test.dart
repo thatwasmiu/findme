@@ -209,81 +209,96 @@ void main() {
   });
 
   group('sign-up', () {
+    test('POST /signup sends the trimmed name and email, no password, stores nothing', () async {
+      await repo.signUp(' me@x.vn ', ' Bơ ');
+      expect(apiAdapter.calls, ['POST https://api.test/signup']);
+      expect(sentBody(apiAdapter.requests.single), {
+        'name': 'Bơ',
+        'email': 'me@x.vn',
+      });
+      expect(apiAdapter.requests.single.headers['Authorization'], isNull);
+      expect(adapter.requests, isEmpty); // nothing to Cognito
+      expect(store.s, isNull);
+    });
+
     test(
-      'POST /signup sends the trimmed name and email, no password, stores nothing',
+      'POST /signup/verify sends the email, trimmed code and password',
       () async {
-        await repo.signUp(' me@x.vn ', ' Bơ ');
-        expect(apiAdapter.calls, ['POST https://api.test/signup']);
+        apiAdapter.handler = (_) => (status: 201, body: {'created': true});
+        await repo.confirmSignUp(' me@x.vn ', ' 123456 ', ' pw ');
+        expect(apiAdapter.calls, ['POST https://api.test/signup/verify']);
         expect(sentBody(apiAdapter.requests.single), {
-          'name': 'Bơ',
           'email': 'me@x.vn',
+          'code': '123456',
+          'password': ' pw ', // as typed: spaces may be part of it
         });
-        expect(apiAdapter.requests.single.headers['Authorization'], isNull);
-        expect(adapter.requests, isEmpty); // nothing to Cognito
-        expect(store.s, isNull);
+        expect(store.s, isNull); // signed in by login() after
       },
     );
 
-    test('POST /signup/verify sends the email, trimmed code and password', () async {
-      apiAdapter.handler = (_) => (status: 201, body: {'created': true});
-      await repo.confirmSignUp(' me@x.vn ', ' 123456 ', ' pw ');
-      expect(apiAdapter.calls, ['POST https://api.test/signup/verify']);
-      expect(sentBody(apiAdapter.requests.single), {
-        'email': 'me@x.vn',
-        'code': '123456',
-        'password': ' pw ', // as typed: spaces may be part of it
-      });
-      expect(store.s, isNull); // signed in by login() after
-    });
-
-    test("the server's {error} becomes the code, with the web's words", () async {
-      final cases = <(int, Object?), (String, String)>{
-        (400, {'error': 'name'}): ('name', 'Tên cần từ 1 đến 40 ký tự.'),
-        (400, {'error': 'bad-email'}): (
-          'bad-email',
-          'Email chưa đúng, xem lại nhé.',
-        ),
-        (409, {'error': 'email'}): ('email', 'Email này đã có tài khoản.'),
-        (429, {'error': 'too-many'}): (
-          'too-many',
-          'Đã gửi quá nhiều email tới địa chỉ này hôm nay. Thử lại ngày mai.',
-        ),
-        (503, {'error': 'mail'}): ('mail', 'Chưa gửi được email, thử lại sau.'),
-        (400, {'error': 'code'}): ('code', 'Mã không đúng hoặc đã hết hạn.'),
-        (400, {'error': 'password', 'message': 'x'}): (
-          'InvalidPasswordException',
-          'Mật khẩu cần ít nhất 8 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt.',
-        ),
-        (429, {'message': 'Too Many Requests'}): (
-          'TooManyRequestsException',
-          'Thử nhiều quá rồi, đợi vài phút nhé.',
-        ),
-        (500, null): ('HTTP 500', 'Chưa được (HTTP 500).'),
-      };
-      for (final MapEntry(key: (status, body), value: (code, words))
-          in cases.entries) {
-        apiAdapter.handler = (_) => (status: status, body: body);
-        Object? got;
-        try {
-          await repo.confirmSignUp('a@x.vn', '1', 'pw');
-        } on Object catch (e) {
-          got = e;
+    test(
+      "the server's {error} becomes the code, with the web's words",
+      () async {
+        final cases = <(int, Object?), (String, String)>{
+          (400, {'error': 'name'}): ('name', 'Tên cần từ 1 đến 40 ký tự.'),
+          (400, {'error': 'bad-email'}): (
+            'bad-email',
+            'Email chưa đúng, xem lại nhé.',
+          ),
+          (409, {'error': 'email'}): ('email', 'Email này đã có tài khoản.'),
+          (429, {'error': 'too-many'}): (
+            'too-many',
+            'Đã gửi quá nhiều email tới địa chỉ này hôm nay. Thử lại ngày mai.',
+          ),
+          (503, {'error': 'mail'}): (
+            'mail',
+            'Chưa gửi được email, thử lại sau.',
+          ),
+          (400, {'error': 'code'}): ('code', 'Mã không đúng hoặc đã hết hạn.'),
+          (400, {'error': 'password', 'message': 'x'}): (
+            'InvalidPasswordException',
+            'Mật khẩu cần ít nhất 8 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt.',
+          ),
+          (429, {'message': 'Too Many Requests'}): (
+            'TooManyRequestsException',
+            'Thử nhiều quá rồi, đợi vài phút nhé.',
+          ),
+          (500, null): ('HTTP 500', 'Chưa được (HTTP 500).'),
+        };
+        for (final MapEntry(key: (status, body), value: (code, words))
+            in cases.entries) {
+          apiAdapter.handler = (_) => (status: status, body: body);
+          Object? got;
+          try {
+            await repo.confirmSignUp('a@x.vn', '1', 'pw');
+          } on Object catch (e) {
+            got = e;
+          }
+          expect(got, isA<AuthError>().having((e) => e.code, 'code', code));
+          expect(signInMessage(got!), words);
         }
-        expect(got, isA<AuthError>().having((e) => e.code, 'code', code));
-        expect(signInMessage(got!), words);
-      }
-    });
+      },
+    );
 
-    test('offline is a NetworkError: the form says it could not connect', () async {
-      apiAdapter.handler = (r) => throw offline(r);
-      await expectLater(repo.signUp('a@x.vn', 'B'), throwsA(isA<NetworkError>()));
-    });
+    test(
+      'offline is a NetworkError: the form says it could not connect',
+      () async {
+        apiAdapter.handler = (r) => throw offline(r);
+        await expectLater(
+          repo.signUp('a@x.vn', 'B'),
+          throwsA(isA<NetworkError>()),
+        );
+      },
+    );
 
-    test('a sign-in left unconfirmed by the old sign-up says to sign up again', () {
-      expect(
-        signInMessage(const AuthError('UserNotConfirmedException')),
-        'Email này chưa xác nhận: đăng ký lại để nhận mã mới nhé.',
-      );
-    });
+    test(
+      'a sign-in left unconfirmed by the old sign-up says to sign up again',
+      () {
+        expect(
+          signInMessage(const AuthError('UserNotConfirmedException')),
+          'Email này chưa xác nhận: đăng ký lại để nhận mã mới nhé.',
+        );
+      },
+    );
   });
 }

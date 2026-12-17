@@ -166,7 +166,10 @@ class _SignInFormState extends ConsumerState<SignInForm> {
     return switch (_mode) {
       _Mode.signin => _run(_signIn),
       _Mode.register => _run(() async {
-        await auth.signUp(_email.text, _name.text); // the password stays here until the code is in
+        await auth.signUp(
+          _email.text,
+          _name.text,
+        ); // the password stays here until the code is in
         setState(() {
           _mode = _Mode.verify;
           _note = 'Đã gửi mã 6 số tới email của bạn 💌';
@@ -269,9 +272,7 @@ class _SignInFormState extends ConsumerState<SignInForm> {
           Pill(
             label: 'Gửi lại mã',
             onTap:
-                _busy ||
-                    _email.text.trim().isEmpty ||
-                    _name.text.trim().isEmpty
+                _busy || _email.text.trim().isEmpty || _name.text.trim().isEmpty
                 ? null
                 : _resend,
           ),
