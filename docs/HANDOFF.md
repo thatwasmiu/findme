@@ -278,9 +278,11 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   5 min, only for friends shown); share links get "Ảnh" (🖼️). Per-pin link removed. **Not ported (owner's call):**
   the public share page; links open the web. Unit + widget tested only: the server side is merged in both repos but
   **not deployed** (Look Back first, then Find Me), so nothing has run against a server or on a device.
-- **Sign-up** (2026-11-12, from the web's `SignIn.tsx` / `auth.ts`, guide chapter 04, on `main` (b6c1256), pushed 2026-11-12): "Chưa có tài khoản? Đăng ký"
-  → name, email, password, invite code → 6-digit code from the email → signed in. Unit + widget tested only; not
-  tried against the real pool (it needs a real invite code and mailbox).
+- **Sign-up** (2026-11-12, from the web's `SignIn.tsx` / `auth.ts`, guide chapter 04; switched 2026-12-17 to the
+  draft sign-up of travel-heatmap PR #9, branch `claude/draft-signup`): "Chưa có tài khoản? Đăng ký" → name, email,
+  password → `POST /signup` emails a 6-digit code → code + password to `POST /signup/verify` → signed in. No invite
+  code, no Cognito SignUp (`SignupApi`). Unit + widget tested only. **Needs the server deployed first:** until
+  travel-heatmap's Deploy runs with the mail settings, `/signup` doesn't exist and sign-up fails.
 - **Bag and avatar** (2026-11-11, follows `travel-heatmap` 233087b, guide chapter 18, on `main` and pushed 2026-11-12): 8-pocket bag
   (edit yours from 👥, open a friend's from their marker or row), avatar cropped on the phone replaces Furr /
   the initial, share links get the 🎒 option behind a warning. Pictures go to Look Back with receipts. New

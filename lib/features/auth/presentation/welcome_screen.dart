@@ -92,8 +92,8 @@ class WelcomeScreen extends ConsumerWidget {
 enum _Mode { signin, register, verify }
 
 /// Email + password, sent straight to Cognito. AutofillGroup lets password managers save and fill it. Also self
-/// sign-up (the web's `SignIn register`): name + invite code, then the 6-digit code from the email, then signed in
-/// at once (the password is still in the form).
+/// sign-up (the web's `SignIn register`): name, email and password, then the 6-digit code from the email, sent with
+/// the password (still in the form), then signed in at once.
 class SignInForm extends ConsumerStatefulWidget {
   const SignInForm({super.key});
 
@@ -105,7 +105,6 @@ class _SignInFormState extends ConsumerState<SignInForm> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _name = TextEditingController();
-  final _invite = TextEditingController();
   final _code = TextEditingController();
   _Mode _mode = _Mode.signin;
   bool _busy = false;
@@ -114,7 +113,7 @@ class _SignInFormState extends ConsumerState<SignInForm> {
 
   @override
   void dispose() {
-    for (final c in [_email, _password, _name, _invite, _code]) {
+    for (final c in [_email, _password, _name, _code]) {
       c.dispose();
     }
     super.dispose();
@@ -137,8 +136,9 @@ class _SignInFormState extends ConsumerState<SignInForm> {
     } on Object catch (e) {
       if (!mounted) return;
       setState(() {
+        // Left unconfirmed by the old sign-up: a new code comes from signing up again.
         if (e is AuthError && e.code == 'UserNotConfirmedException') {
-          _mode = _Mode.verify;
+          _mode = _Mode.register;
         }
         _err = signInMessage(e);
       });
@@ -158,46 +158,34 @@ class _SignInFormState extends ConsumerState<SignInForm> {
     // The web's `required` inputs: nothing goes out with an empty field.
     final need = switch (_mode) {
       _Mode.signin => [_email, _password],
-      _Mode.register => [_name, _email, _password, _invite],
-      _Mode.verify => [_email, _code],
+      _Mode.register => [_name, _email, _password],
+      _Mode.verify => [_email, _password, _code],
     };
     if (need.any((c) => c.text.trim().isEmpty)) return Future.value();
     final auth = ref.read(authRepositoryProvider);
     return switch (_mode) {
       _Mode.signin => _run(_signIn),
       _Mode.register => _run(() async {
-        try {
-          await auth.signUp(
-            _email.text,
-            _password.text,
-            _name.text,
-            _invite.text,
-          );
-        } on AuthError catch (e) {
-          if (e.code == 'UsernameExistsException') _mode = _Mode.verify;
-          rethrow;
-        }
+        await auth.signUp(
+          _email.text,
+          _name.text,
+        ); // the password stays here until the code is in
         setState(() {
           _mode = _Mode.verify;
           _note = 'Đã gửi mã 6 số tới email của bạn 💌';
         });
       }),
       _Mode.verify => _run(() async {
-        await auth.confirmSignUp(_email.text, _code.text);
-        if (_password.text.isNotEmpty) {
-          await _signIn(); // straight in
-          return;
-        }
-        setState(() {
-          _mode = _Mode.signin;
-          _note = 'Xác nhận xong! Đăng nhập nhé 💖';
-        });
+        // A refused password: fix it here and send the same code again.
+        await auth.confirmSignUp(_email.text, _code.text, _password.text);
+        await _signIn(); // straight in
       }),
     };
   }
 
+  /// A new code replaces the old: the same call as the first step.
   Future<void> _resend() => _run(() async {
-    await ref.read(authRepositoryProvider).resendCode(_email.text);
+    await ref.read(authRepositoryProvider).signUp(_email.text, _name.text);
     setState(() => _note = 'Đã gửi lại mã 💌');
   });
 
@@ -229,35 +217,23 @@ class _SignInFormState extends ConsumerState<SignInForm> {
           textInputAction: TextInputAction.next,
           decoration: const InputDecoration(hintText: 'Email'),
         ),
-        if (_mode != _Mode.verify) ...[
-          const SizedBox(height: 10),
-          TextField(
-            key: const Key('password'),
-            controller: _password,
-            obscureText: true,
-            autofillHints: [
-              if (_mode == _Mode.register)
-                AutofillHints.newPassword
-              else
-                AutofillHints.password,
-            ],
-            textInputAction: _mode == _Mode.register
-                ? TextInputAction.next
-                : TextInputAction.done,
-            onSubmitted: _mode == _Mode.signin ? (_) => _submit() : null,
-            decoration: const InputDecoration(hintText: 'Mật khẩu'),
-          ),
-        ],
-        if (_mode == _Mode.register) ...[
-          const SizedBox(height: 10),
-          TextField(
-            key: const Key('invite'),
-            controller: _invite,
-            autocorrect: false,
-            onSubmitted: (_) => _submit(),
-            decoration: const InputDecoration(hintText: 'Mã mời'),
-          ),
-        ],
+        const SizedBox(height: 10),
+        TextField(
+          key: const Key('password'),
+          controller: _password,
+          obscureText: true,
+          autofillHints: [
+            if (_mode == _Mode.signin)
+              AutofillHints.password
+            else
+              AutofillHints.newPassword,
+          ],
+          textInputAction: _mode == _Mode.verify
+              ? TextInputAction.next
+              : TextInputAction.done,
+          onSubmitted: _mode == _Mode.verify ? null : (_) => _submit(),
+          decoration: const InputDecoration(hintText: 'Mật khẩu'),
+        ),
         if (_mode == _Mode.verify) ...[
           const SizedBox(height: 10),
           TextField(
@@ -293,7 +269,13 @@ class _SignInFormState extends ConsumerState<SignInForm> {
         ),
         if (_mode == _Mode.verify) ...[
           const SizedBox(height: 8),
-          Pill(label: 'Gửi lại mã', onTap: _busy ? null : _resend),
+          Pill(
+            label: 'Gửi lại mã',
+            onTap:
+                _busy || _email.text.trim().isEmpty || _name.text.trim().isEmpty
+                ? null
+                : _resend,
+          ),
         ],
         const SizedBox(height: 8),
         if (_mode == _Mode.signin)

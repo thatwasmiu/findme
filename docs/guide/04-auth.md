@@ -42,13 +42,18 @@ the iPhone Keychain) offer to save and fill the password, like the web's `autoco
 
 "Chưa có tài khoản? Đăng ký" under the form switches it to sign-up, like the web's `<SignIn register>`:
 
-1. Name, email, password, invite code → `SignUp`. Cognito's PreSignUp trigger checks the invite code and the name;
-   the user is created unconfirmed and gets a 6-digit code by email.
-2. The code → `ConfirmSignUp` (the PostConfirmation trigger makes the account), then the app signs in at once with
-   the password still in the form. "Gửi lại mã" calls `ResendConfirmationCode` (4 emails a day per address).
+1. Name, email, password → `POST /signup` on the Find Me API (no token: there is no account yet). The server keeps
+   the name and email for 15 minutes and emails a 6-digit code through its own mail providers, not Cognito's
+   sender (that one allows only ~50 emails a day for everyone; travel-heatmap chapter 7 §6). The password stays in
+   the form, in memory only.
+2. The code and the password → `POST /signup/verify`; the server creates the account, then the app signs in at once
+   with `InitiateAuth`. A refused password shows the usual message: fix it on the same screen and press Xác nhận
+   again with the same code. "Gửi lại mã" just calls `/signup` again, and the new code replaces the old (4 emails a
+   day per address).
 
-A login with an unconfirmed email, or a sign-up with an email that already exists, jumps straight to the code step.
-All three calls are in `AuthRepository` (`signUp`, `confirmSignUp`, `resendCode`); the modes live in `SignInForm`.
+There is no invite code any more. A sign-in with an email the old sign-up left unconfirmed jumps back to the sign-up
+form, which sends a new code. The calls are `signUp` and `confirmSignUp` in `AuthRepository` (through `SignupApi`);
+the modes live in `SignInForm`.
 
 ## Account sheet and deleting your account
 
@@ -62,10 +67,12 @@ finishes it, and a 401/403 on the retry just signs out.
 
 ## Error messages
 
-`signInMessage()` turns Cognito's error codes into the web's Vietnamese wording: `NotAuthorizedException` → "Sai
-email hoặc mật khẩu.", `CodeMismatchException` → "Mã chưa đúng, xem lại email nhé.", etc. When our own trigger
-refuses (`UserLambdaValidationException`), its text is shown as is, without Cognito's "PreSignUp failed with error"
-prefix (`AuthError.detail`): "Mã mời không đúng.".
+`signInMessage()` turns error codes into the web's Vietnamese wording (the table in `SignIn.tsx`): Cognito's
+`NotAuthorizedException` → "Sai email hoặc mật khẩu.", and the sign-up routes' own `{error}` names: `code` → "Mã không
+đúng hoặc đã hết hạn.", `email` → "Email này đã có tài khoản.", `too-many`, `mail`, `name`, `bad-email`. The server's
+`password` becomes `InvalidPasswordException`, so it reads as before. When a Cognito trigger refuses
+(`UserLambdaValidationException`), its text is shown as is, without Cognito's "PreSignUp failed with error" prefix
+(`AuthError.detail`).
 
 ## Tests
 

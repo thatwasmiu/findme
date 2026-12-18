@@ -2,14 +2,17 @@ import 'package:findme/core/config/app_config.dart';
 import 'package:findme/core/errors/app_errors.dart';
 import 'package:findme/features/auth/data/cognito_api.dart';
 import 'package:findme/features/auth/data/session_store.dart';
+import 'package:findme/features/auth/data/signup_api.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Sign-in with email + password straight against Cognito, quiet renewal, sign-out (port of the web's `auth.ts`).
+/// Sign-in with email + password straight against Cognito, quiet renewal, sign-out, and sign-up through the API's own
+/// routes (port of the web's `auth.ts`).
 class AuthRepository {
-  AuthRepository(this._api, this._store);
+  AuthRepository(this._api, this._store, this._signup);
 
   final CognitoApi _api;
   final SessionStore _store;
+  final SignupApi _signup;
   Future<String?>? _renewing;
 
   String get _cid => _api.clientId;
@@ -22,37 +25,20 @@ class AuthRepository {
         (a['ExpiresIn'] as num).toInt() * 1000,
   );
 
-  /// Self sign-up: Cognito checks the invite code and name (PreSignUp trigger), creates the user unconfirmed and
-  /// emails a 6-digit code. The person is not signed in until [confirmSignUp].
-  Future<void> signUp(
-    String email,
-    String password,
-    String name,
-    String invite,
-  ) => _api.call('SignUp', {
-    'ClientId': _cid,
-    'Username': email.trim(),
-    'Password': password,
-    'UserAttributes': [
-      {'Name': 'email', 'Value': email.trim()},
-      {'Name': 'name', 'Value': name.trim()},
-    ],
-    'ClientMetadata': {'invite': invite.trim()},
-  });
+  /// Self sign-up, step 1 (`POST /signup`): the server keeps the name and email for 15 minutes and emails a 6-digit
+  /// code. The password stays in the form (memory only) until [confirmSignUp]. Again with the same email is
+  /// "Gửi lại mã": a new code replaces the old (4 emails a day per address).
+  Future<void> signUp(String email, String name) =>
+      _signup.post('/signup', {'name': name.trim(), 'email': email.trim()});
 
-  /// The emailed code; on success the PostConfirmation trigger makes the account.
-  Future<void> confirmSignUp(String email, String code) =>
-      _api.call('ConfirmSignUp', {
-        'ClientId': _cid,
-        'Username': email.trim(),
-        'ConfirmationCode': code.trim(),
+  /// Step 2 (`POST /signup/verify`): the code and the password together; the server creates the account. Sign in with
+  /// [login] after.
+  Future<void> confirmSignUp(String email, String code, String password) =>
+      _signup.post('/signup/verify', {
+        'email': email.trim(),
+        'code': code.trim(),
+        'password': password,
       });
-
-  /// A new code by email (counts toward the 4 emails a day per address).
-  Future<void> resendCode(String email) => _api.call('ResendConfirmationCode', {
-    'ClientId': _cid,
-    'Username': email.trim(),
-  });
 
   Future<void> login(String email, String password) async {
     final r = await _api.call('InitiateAuth', {
@@ -118,18 +104,21 @@ const _why = {
   'NotAuthorizedException': 'Sai email hoặc mật khẩu.',
   'UserNotFoundException': 'Sai email hoặc mật khẩu.',
   'UserNotConfirmedException':
-      'Email chưa xác nhận: nhập mã đã gửi tới email nhé.',
+      'Email này chưa xác nhận: đăng ký lại để nhận mã mới nhé.',
   'PasswordResetRequiredException': 'Cần đặt lại mật khẩu: nhờ admin giúp nhé.',
   'NEW_PASSWORD_REQUIRED':
       'Tài khoản cần mật khẩu mới: nhờ admin đặt lại giúp nhé.',
   'TooManyRequestsException': 'Thử nhiều quá rồi, đợi vài phút nhé.',
   'LimitExceededException': 'Thử nhiều quá rồi, đợi vài phút nhé.',
-  'UsernameExistsException':
-      'Email này đã đăng ký. Đăng nhập, hoặc nhập mã nếu chưa xác nhận.',
   'InvalidPasswordException': 'Mật khẩu cần ít nhất 8 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt.',
-  'CodeMismatchException': 'Mã chưa đúng, xem lại email nhé.',
-  'ExpiredCodeException': 'Mã hết hạn rồi: bấm "Gửi lại mã".',
-  'CodeDeliveryFailureException': 'Không gửi được email, thử lại sau nhé.',
+  // The API's own sign-up routes (/signup, /signup/verify):
+  'name': 'Tên cần từ 1 đến 40 ký tự.',
+  'bad-email': 'Email chưa đúng, xem lại nhé.',
+  'email': 'Email này đã có tài khoản.',
+  'too-many':
+      'Đã gửi quá nhiều email tới địa chỉ này hôm nay. Thử lại ngày mai.',
+  'mail': 'Chưa gửi được email, thử lại sau.',
+  'code': 'Mã không đúng hoặc đã hết hạn.',
 };
 
 /// What the sign-in / sign-up form says for a failure (the web's `SignIn.tsx` `why`): our triggers' own words
@@ -146,5 +135,9 @@ final sessionStoreProvider = Provider<SessionStore>(
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
   final cfg = ref.watch(appConfigProvider);
-  return AuthRepository(CognitoApi(cfg), ref.watch(sessionStoreProvider));
+  return AuthRepository(
+    CognitoApi(cfg),
+    ref.watch(sessionStoreProvider),
+    SignupApi(cfg),
+  );
 });
