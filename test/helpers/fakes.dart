@@ -4,6 +4,7 @@ import 'package:findme/features/auth/data/auth_repository.dart';
 import 'package:findme/features/friends/data/friends_repository.dart';
 import 'package:findme/features/friends/domain/friend_models.dart';
 import 'package:findme/features/pins/data/pins_repository.dart';
+import 'package:findme/features/push/data/push_service.dart';
 import 'package:findme/features/shares/data/shares_repository.dart';
 import 'package:findme/features/tracker/data/charging.dart';
 import 'package:findme/features/tracker/data/tracker_store.dart';
@@ -140,7 +141,10 @@ List<Override> baseOverrides({
   bool fakeTracker = true,
   bool Function()? powerSaving,
   Future<Fix?> Function()? phoneRead,
+  PushService? push,
 }) => [
+  // Push: never the real Firebase plugin.
+  pushServiceProvider.overrideWithValue(push ?? const NoPushService()),
   // The map's own GPS: off unless a test gives one (never the real plugin).
   phoneReadProvider.overrideWithValue(phoneRead ?? () async => null),
   powerSavingProvider.overrideWithValue(

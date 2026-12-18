@@ -4,5 +4,11 @@
   "CLIENT_ID": "xxxxxxxxxxxxxxxxxxxxxxxxxx",
   "WEB_ORIGIN": "https://findme.example.com",
   "MQTT_URL": "",
-  "SENTRY_DSN": ""
+  "SENTRY_DSN": "",
+  "FIREBASE_PROJECT_ID": "",
+  "FIREBASE_SENDER_ID": "",
+  "FIREBASE_ANDROID_APP_ID": "",
+  "FIREBASE_ANDROID_API_KEY": "",
+  "FIREBASE_IOS_APP_ID": "",
+  "FIREBASE_IOS_API_KEY": ""
 }

@@ -1,0 +1,86 @@
+import 'package:flutter/foundation.dart';
+
+/// Firebase's public app config for push (chapter 27 of the server guide), passed at build time like the rest of
+/// `config/*.json` (`terraform output app_config_dev` / `app_config_prod` in the server repo's `firebase/`).
+/// Missing keys = push off: the app builds and runs as before, with no `google-services.json` anywhere.
+@immutable
+class PushConfig {
+  const PushConfig({
+    required this.projectId,
+    required this.senderId,
+    required this.appId,
+    required this.apiKey,
+  });
+
+  /// This platform's config, or null when the build has none (or the platform has no push).
+  static PushConfig? fromMap(Map<String, String?> m, TargetPlatform platform) {
+    final (appKey, keyKey) = switch (platform) {
+      TargetPlatform.android => (
+        'FIREBASE_ANDROID_APP_ID',
+        'FIREBASE_ANDROID_API_KEY',
+      ),
+      TargetPlatform.iOS => ('FIREBASE_IOS_APP_ID', 'FIREBASE_IOS_API_KEY'),
+      _ => (null, null),
+    };
+    if (appKey == null || keyKey == null) return null;
+    final values = [
+      m['FIREBASE_PROJECT_ID'],
+      m['FIREBASE_SENDER_ID'],
+      m[appKey],
+      m[keyKey],
+    ];
+    if (values.any((v) => v == null || v.isEmpty)) return null;
+    return PushConfig(
+      projectId: values[0]!,
+      senderId: values[1]!,
+      appId: values[2]!,
+      apiKey: values[3]!,
+    );
+  }
+
+  static PushConfig? fromEnvironment(TargetPlatform platform) => fromMap(const {
+    'FIREBASE_PROJECT_ID': String.fromEnvironment('FIREBASE_PROJECT_ID'),
+    'FIREBASE_SENDER_ID': String.fromEnvironment('FIREBASE_SENDER_ID'),
+    'FIREBASE_ANDROID_APP_ID': String.fromEnvironment(
+      'FIREBASE_ANDROID_APP_ID',
+    ),
+    'FIREBASE_ANDROID_API_KEY': String.fromEnvironment(
+      'FIREBASE_ANDROID_API_KEY',
+    ),
+    'FIREBASE_IOS_APP_ID': String.fromEnvironment('FIREBASE_IOS_APP_ID'),
+    'FIREBASE_IOS_API_KEY': String.fromEnvironment('FIREBASE_IOS_API_KEY'),
+  }, platform);
+
+  final String projectId;
+  final String senderId;
+  final String appId;
+  final String apiKey;
+}
+
+/// What a push is about, from its `data.kind`: the server sends `trip` (a trip reached the end you set) and `link`
+/// (a share link expired).
+enum PushKind { trip, link }
+
+/// A push: its text (shown by the system when the app is in the background) and what it is about.
+@immutable
+class PushNote {
+  const PushNote({required this.kind, this.title, this.body});
+
+  final PushKind kind;
+  final String? title;
+  final String? body;
+
+  /// Null for a push this app version does not know.
+  static PushNote? fromData(
+    Map<String, dynamic> data, {
+    String? title,
+    String? body,
+  }) {
+    final kind = switch (data['kind']) {
+      'trip' => PushKind.trip,
+      'link' => PushKind.link,
+      _ => null,
+    };
+    return kind == null ? null : PushNote(kind: kind, title: title, body: body);
+  }
+}

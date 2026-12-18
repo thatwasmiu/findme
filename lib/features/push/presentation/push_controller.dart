@@ -1,0 +1,79 @@
+import 'dart:async';
+
+import 'package:findme/features/auth/presentation/auth_controller.dart';
+import 'package:findme/features/push/data/push_repository.dart';
+import 'package:findme/features/push/data/push_service.dart';
+import 'package:findme/features/push/domain/push_config.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// While signed in (the map watches this): starts push, registers this phone with the server and again when FCM
+/// replaces its token. The state is a tapped push waiting for the map to open its sheet ([take]).
+class PushController extends Notifier<PushNote?> {
+  @override
+  PushNote? build() {
+    if (!ref.watch(signedInProvider)) return null;
+    final push = ref.watch(pushServiceProvider);
+    final subs = [
+      push.taps.listen((n) => state = n),
+      push.tokenRefresh.listen((t) => unawaited(_register(t))),
+    ];
+    ref.onDispose(() {
+      for (final s in subs) {
+        unawaited(s.cancel());
+      }
+    });
+    unawaited(_start(push));
+    return null;
+  }
+
+  Future<void> _start(PushService push) async {
+    if (!await push.start() || !ref.mounted) return;
+    final token = await push.token();
+    if (token != null && ref.mounted) await _register(token);
+  }
+
+  Future<void> _register(String token) async {
+    try {
+      await ref
+          .read(pushRepositoryProvider)
+          .register(token, defaultTargetPlatform);
+    } on Object catch (e) {
+      // Offline or the server said no: the next start registers again. The token is never logged.
+      debugPrint('push: register failed (${e.runtimeType})');
+    }
+  }
+
+  /// The tapped push, once: the map opens its sheet.
+  PushNote? take() {
+    final n = state;
+    state = null;
+    return n;
+  }
+}
+
+final pushControllerProvider = NotifierProvider<PushController, PushNote?>(
+  PushController.new,
+);
+
+/// Sign-out: this phone leaves the account on the server (while the session still works), then FCM drops its
+/// token. Never throws, never waits more than a few seconds: sign-out must not hang offline.
+final pushSignOutProvider = Provider<Future<void> Function()>(
+  (ref) => () async {
+    final push = ref.read(pushServiceProvider);
+    try {
+      final token = await push.token().timeout(const Duration(seconds: 3));
+      if (token != null) {
+        await ref
+            .read(pushRepositoryProvider)
+            .unregister(token)
+            .timeout(const Duration(seconds: 5));
+      }
+    } on Object catch (e) {
+      // Offline, or the account is already gone (deleted): the server forgets the phone with the account, or when
+      // FCM reports the dropped token.
+      debugPrint('push: unregister failed (${e.runtimeType})');
+    }
+    await push.forget();
+  },
+);

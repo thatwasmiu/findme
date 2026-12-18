@@ -1,5 +1,6 @@
 import 'package:findme/core/errors/app_errors.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
+import 'package:findme/features/push/data/push_repository.dart';
 import 'package:findme/features/tracker/presentation/tracker_controller.dart';
 import 'package:findme/features/trail/presentation/trail_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fakes.dart';
+import '../../../helpers/push_fakes.dart';
 import '../../../helpers/tracker_fakes.dart';
 
 /// An account-scoped value: rebuilt (empty) whenever the user leaves the signed-in phase.
@@ -126,6 +128,27 @@ void main() {
     c.read(flyToProvider.notifier).go(1, 2);
     await c.read(authControllerProvider.notifier).signOut();
     expect(c.read(flyToProvider), isNull);
+  });
+
+  test('signOut leaves push while the session still works', () async {
+    final auth = fakeAuth();
+    final repo = MockPushRepo();
+    final order = <String>[];
+    when(() => repo.unregister(any()))
+        .thenAnswer((_) async => order.add('push'));
+    when(auth.logout).thenAnswer((_) async => order.add('logout'));
+    final push = FakePushService();
+    final c = ProviderContainer(
+      overrides: [
+        ...baseOverrides(auth: auth, push: push),
+        pushRepositoryProvider.overrideWithValue(repo),
+      ],
+    );
+    c.read(authControllerProvider);
+    await settle(c);
+    await c.read(authControllerProvider.notifier).signOut();
+    expect(order, ['push', 'logout']);
+    expect(push.forgets, 1);
   });
 
   group('tracking ends only on a deliberate sign-out', () {
