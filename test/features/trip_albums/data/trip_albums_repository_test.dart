@@ -207,7 +207,7 @@ void main() {
     final repo = TripAlbumsRepository(cfg, pins);
     when(pins.ticket).thenAnswer((_) async => 'a.b+c');
     final uri = await repo.viewer('a1');
-    expect(uri.toString(), 'https://album.test/fm/a1#t=a.b%2Bc');
+    expect(uri.toString(), 'https://album.test/fm/a1#t=a.b%2Bc&lang=vi');
     when(pins.ticket).thenAnswer((_) async => null);
     expect(await repo.viewer('a1'), isNull);
   });

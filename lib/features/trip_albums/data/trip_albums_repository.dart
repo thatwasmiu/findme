@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:findme/core/config/app_config.dart';
+import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
 import 'package:findme/features/pins/data/pins_repository.dart';
 import 'package:findme/features/trip_albums/domain/trip_album.dart';
@@ -117,13 +118,16 @@ class TripAlbumsRepository {
   }
 
   /// Where the WebView opens the album: Look Back's own page with a fresh ticket in the fragment, which never leaves
-  /// the phone in a request. null: no ticket (signed out, Find Me away).
+  /// the phone in a request, and the app's language (`lang`), which Look Back's page then speaks: the person may
+  /// have picked one in Find Me that is not the phone's. null: no ticket (signed out, Find Me away).
   Future<Uri?> viewer(String id) async {
     final base = _cfg.lookBack;
     if (base == null) return null;
     final t = await _quick(_pins.ticket());
     if (t == null) return null;
-    return Uri.parse('$base/fm/$id#t=${Uri.encodeQueryComponent(t)}');
+    return Uri.parse(
+      '$base/fm/$id#t=${Uri.encodeQueryComponent(t)}&lang=${currentLang.name}',
+    );
   }
 }
 
