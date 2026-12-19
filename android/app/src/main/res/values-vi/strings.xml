@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Vietnamese of values/strings.xml, copied verbatim from the app's texts. -->
+<resources>
+    <string name="ago_just_now">vừa xong</string>
+    <string name="ago_min">%d phút trước</string>
+    <string name="ago_hours">%d giờ trước</string>
+    <plurals name="ago_days">
+        <item quantity="other">%d ngày trước</item>
+    </plurals>
+
+    <string name="trip_open">đến khi tắt</string>
+    <string name="trip_min_left">còn %d phút</string>
+    <string name="trip_hours_left">còn %d giờ</string>
+    <string name="trip_hours_min_left">còn %1$d giờ %2$d phút</string>
+
+    <string name="widget_start_trip">⏺ Đi</string>
+    <string name="widget_empty">Chưa ghi hành trình</string>
+
+    <string name="tile_label">Chuyến đi</string>
+    <string name="tile_start">Bắt đầu</string>
+    <string name="tile_always_on">Luôn bật</string>
+
+    <string name="reminders_channel">Nhắc nhở</string>
+    <string name="reminders_channel_description">Chuyến đi hết giờ, link chia sẻ hết hạn</string>
+</resources>

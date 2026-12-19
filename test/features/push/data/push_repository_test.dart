@@ -31,10 +31,12 @@ void main() {
     expect(sentBody(adapter.requests.first), {
       'token': token,
       'platform': 'android',
+      'lang': 'vi',
     });
     expect(sentBody(adapter.requests.last), {
       'token': token,
       'platform': 'ios',
+      'lang': 'vi',
     });
   });
 

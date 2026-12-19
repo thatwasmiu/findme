@@ -1,3 +1,4 @@
+import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/time/format.dart';
 import 'package:findme/core/widgets/card_box.dart';
@@ -34,7 +35,7 @@ class TopBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final s = ref.watch(trailControllerProvider);
+    final st = ref.watch(trailControllerProvider);
     final ctl = ref.read(trailControllerProvider.notifier);
     final now = ref.watch(nowProvider);
     // The phone's position, else your last saved point.
@@ -77,8 +78,8 @@ class TopBar extends ConsumerWidget {
                           icon: Icons.my_location_rounded,
                           style: PillStyle.lav,
                           semanticLabel: spot?.now ?? false
-                              ? 'Vị trí của bạn, $seen'
-                              : 'Điểm cuối của bạn, $seen',
+                              ? s.yourLocationSeen(seen)
+                              : s.yourLastPointSeen(seen),
                           onTap: flyToLast,
                         ),
                 ),
@@ -91,8 +92,8 @@ class TopBar extends ConsumerWidget {
               Expanded(
                 child: _Action(
                   icon: Icons.share_rounded,
-                  label: 'Chia sẻ',
-                  semanticLabel: 'Chia sẻ vị trí',
+                  label: s.share,
+                  semanticLabel: s.shareLocation,
                   primary: true,
                   onTap: onShare,
                 ),
@@ -101,10 +102,10 @@ class TopBar extends ConsumerWidget {
               Expanded(
                 child: _Action(
                   icon: Icons.people_alt_rounded,
-                  label: 'Bạn bè',
+                  label: s.friends,
                   semanticLabel: incomingCount > 0
-                      ? 'Bạn bè, $incomingCount lời mời'
-                      : 'Bạn bè',
+                      ? s.friendsWithRequests(incomingCount)
+                      : s.friends,
                   badge: incomingCount,
                   onTap: onFriends,
                 ),
@@ -114,16 +115,16 @@ class TopBar extends ConsumerWidget {
               Expanded(
                 child: _Action(
                   icon: Icons.folder_rounded,
-                  label: 'Chuyến đi',
-                  semanticLabel: 'Các chuyến đi',
-                  onTap: () => TripsSheet.open(context, s.range),
+                  label: s.trip,
+                  semanticLabel: s.trips,
+                  onTap: () => TripsSheet.open(context, st.range),
                 ),
               ),
               const SizedBox(width: 6),
               Expanded(
                 child: _Action(
                   icon: Icons.account_circle_rounded,
-                  label: 'Tài khoản',
+                  label: s.account,
                   onTap: onAccount,
                 ),
               ),
@@ -131,22 +132,22 @@ class TopBar extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           DateFilter(
-            value: s.range,
+            value: st.range,
             onChange: ctl.setRange,
             now: now,
             historyDays: ref.watch(
               friendsControllerProvider.select((f) => f.me?.historyDays),
             ),
           ),
-          if (s.loading)
-            const Padding(
-              padding: EdgeInsets.only(top: 4),
-              child: Notice('Đang lần theo dấu chân… 🐾'),
-            ),
-          if (s.error != null)
+          if (st.loading)
             Padding(
               padding: const EdgeInsets.only(top: 4),
-              child: Notice(s.error!, error: true),
+              child: Notice(s.followingPawPrints),
+            ),
+          if (st.error != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Notice(st.error!, error: true),
             ),
         ],
       ),

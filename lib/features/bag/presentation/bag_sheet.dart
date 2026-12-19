@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:findme/core/config/app_config.dart';
+import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/theme/palette.dart';
 import 'package:findme/features/bag/data/bag_repository.dart';
 import 'package:findme/features/bag/domain/bag.dart';
@@ -91,13 +92,13 @@ class _BagSheetState extends ConsumerState<BagSheet> {
             sub: _slots == null
                 ? null
                 : count > 0
-                ? '$count món nhỏ xinh'
-                : 'Túi còn trống trơn ✨',
+                ? s.bagCount(count)
+                : s.bagEmpty,
           ),
           if (_failed)
-            const _Centered('Chưa mở được túi này, thử lại sau nhé 🎒')
+            _Centered(s.bagCantOpen)
           else if (_slots == null)
-            const _Centered('Đang mở túi…')
+            _Centered(s.openingBag)
           else
             BagGrid(slots: _slots!, onTap: _tap),
         ],
@@ -131,7 +132,7 @@ class BagFull extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final web = ref.watch(appConfigProvider).web;
-    const gone = _Centered('Ảnh này đang trốn mất rồi 🙈 Thử lại sau nhé.');
+    final gone = _Centered(s.photoHiding);
     return Semantics(
       label: item.title,
       child: GestureDetector(
@@ -190,9 +191,9 @@ class BagFull extends ConsumerWidget {
                           ),
                   ),
                   const SizedBox(height: 12),
-                  const Text(
-                    'Chạm để đóng',
-                    style: TextStyle(color: Palette.muted, fontSize: 13),
+                  Text(
+                    s.tapToClose,
+                    style: const TextStyle(color: Palette.muted, fontSize: 13),
                   ),
                 ],
               ),
@@ -215,7 +216,7 @@ Future<void> openFriendBag(
   final color = friendColor(id);
   return BagSheet.open(
     context,
-    title: 'Túi của $name',
+    title: s.bagOf(name),
     lead: AvatarCircle(
       media: avatar,
       border: color,

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/pill.dart';
 import 'package:findme/features/pins/data/pins_repository.dart';
@@ -108,7 +109,7 @@ class _AddPinSheetState extends ConsumerState<AddPinSheet> {
       if (r.pin != null && r.failed == 0) return widget.onAdded();
       setState(
         () => _err = r.pin != null
-            ? '${r.failed} file chưa tải lên được. ${r.message}'
+            ? s.filesNotUploaded(r.failed, r.message)
             : r.message,
       );
       if (r.pin != null) {
@@ -141,24 +142,24 @@ class _AddPinSheetState extends ConsumerState<AddPinSheet> {
             children: [
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Chụp ảnh ở đây',
-                      style: TextStyle(fontWeight: FontWeight.w800),
+                      s.takePhotoHere,
+                      style: const TextStyle(fontWeight: FontWeight.w800),
                     ),
                   ),
                   Pill(
                     label: '✕',
                     style: PillStyle.ghost,
-                    semanticLabel: 'Đóng',
+                    semanticLabel: s.close,
                     onTap: busy ? null : widget.onClose,
                   ),
                 ],
               ),
-              if (fix == null) const Notice('Đang tìm vị trí của bạn… 📍'),
+              if (fix == null) Notice(s.findingYou),
               if (problem != null) Notice(problem, error: true),
               if (fix is FixFailed)
-                Pill(label: 'Thử lại', style: PillStyle.on, onTap: _locate),
+                Pill(label: s.tryAgain, style: PillStyle.on, onTap: _locate),
               if (fix is FixOk) ...[
                 TextField(
                   key: const Key('pinName'),
@@ -167,9 +168,7 @@ class _AddPinSheetState extends ConsumerState<AddPinSheet> {
                   maxLength: 80,
                   onChanged: (_) => _typed = true,
                   decoration: InputDecoration(
-                    hintText: _naming
-                        ? 'Đang tìm tên nơi này…'
-                        : 'Tên nơi này (không bắt buộc)',
+                    hintText: _naming ? s.findingPlaceName : s.placeNameHint,
                     counterText: '',
                   ),
                 ),
@@ -178,18 +177,18 @@ class _AddPinSheetState extends ConsumerState<AddPinSheet> {
                   controller: _note,
                   enabled: !busy,
                   maxLength: 500,
-                  decoration: const InputDecoration(
-                    hintText: 'Ghi chú (không bắt buộc)',
+                  decoration: InputDecoration(
+                    hintText: s.noteHint,
                     counterText: '',
                   ),
                 ),
                 if (busy)
                   Semantics(
-                    label: 'Đang tải lên',
+                    label: s.uploading,
                     child: LinearProgressIndicator(value: _progress),
                   )
                 else
-                  Pill(label: '📷 Chụp ảnh', style: PillStyle.on, onTap: _pick),
+                  Pill(label: s.takePhoto, style: PillStyle.on, onTap: _pick),
               ],
               if (_err.isNotEmpty) Notice(_err, error: true),
             ],

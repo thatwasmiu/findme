@@ -41,7 +41,7 @@ class TrailWidgetProvider : HomeWidgetProvider() {
                 views.setImageViewBitmap(R.id.trail_widget_map, bitmap)
                 views.setTextViewText(
                     R.id.trail_widget_age,
-                    agoLabel(System.currentTimeMillis(), lastFix),
+                    agoLabel(context, System.currentTimeMillis(), lastFix),
                 )
             }
             appWidgetManager.updateAppWidget(id, views)
@@ -56,7 +56,10 @@ class TrailWidgetProvider : HomeWidgetProvider() {
         }
         val on = TripBridge.onTrip(context)
         views.setViewVisibility(R.id.trail_widget_trip, View.VISIBLE)
-        views.setTextViewText(R.id.trail_widget_trip, if (on) "⏹ ${TripBridge.left(context)}" else "⏺ Đi")
+        views.setTextViewText(
+            R.id.trail_widget_trip,
+            if (on) "⏹ ${TripBridge.left(context)}" else context.getString(R.string.widget_start_trip),
+        )
         val tap = if (on || TripBridge.ready(context)) {
             PendingIntent.getBroadcast(
                 context,
@@ -79,14 +82,18 @@ class TrailWidgetProvider : HomeWidgetProvider() {
         private const val KEY_PNG = "findme.widget.png"
         private const val KEY_LAST_FIX = "findme.widget.lastFix"
 
-        /** Same words and rounding as `ago()` in lib/core/time/format.dart. */
-        fun agoLabel(nowMs: Long, thenMs: Long): String {
+        /**
+         * Same words (res/values(-vi)/strings.xml, in the phone's language) and rounding as `ago()` in
+         * lib/core/time/format.dart.
+         */
+        fun agoLabel(context: Context, nowMs: Long, thenMs: Long): String {
             val min = Math.round((nowMs - thenMs) / 60000.0)
-            if (min < 1) return "vừa xong"
-            if (min < 60) return "$min phút trước"
+            if (min < 1) return context.getString(R.string.ago_just_now)
+            if (min < 60) return context.getString(R.string.ago_min, min)
             val h = Math.round(min / 60.0)
-            if (h < 24) return "$h giờ trước"
-            return "${Math.round(h / 24.0)} ngày trước"
+            if (h < 24) return context.getString(R.string.ago_hours, h)
+            val d = Math.round(h / 24.0)
+            return context.resources.getQuantityString(R.plurals.ago_days, d.toInt(), d)
         }
     }
 }

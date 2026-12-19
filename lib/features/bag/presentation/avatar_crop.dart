@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:findme/core/errors/app_errors.dart';
+import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/pill.dart';
@@ -74,7 +75,7 @@ class _AvatarCropState extends ConsumerState<AvatarCrop> {
       });
     } on Object {
       if (mounted) {
-        setState(() => _err = 'Không mở được ảnh này, thử ảnh khác nhé.');
+        setState(() => _err = s.photoCantOpen);
       }
     }
   }
@@ -126,9 +127,9 @@ class _AvatarCropState extends ConsumerState<AvatarCrop> {
     final img = _img;
     final c = _crop;
     if (img == null || c == null) {
-      throw const CardError('Chọn một tấm ảnh trước nhé.');
+      throw CardError(s.pickAPhotoFirst);
     }
-    setState(() => _busy = 'Đang tải ảnh lên…');
+    setState(() => _busy = s.uploadingPhoto);
     final rec = ui.PictureRecorder();
     Canvas(rec).drawImageRect(
       img,
@@ -141,7 +142,7 @@ class _AvatarCropState extends ConsumerState<AvatarCrop> {
     // its own display copy. Add an encoder package if upload time on slow networks matters.
     final bytes = await square.toByteData(format: ui.ImageByteFormat.png);
     square.dispose();
-    if (bytes == null) throw const CardError('Không xử lý được ảnh này.');
+    if (bytes == null) throw CardError(s.photoCantProcess);
     final file = File('${(await getTemporaryDirectory()).path}/avatar.png');
     await file.writeAsBytes(bytes.buffer.asUint8List(), flush: true);
     final r = await repo.uploadCard(
@@ -149,15 +150,15 @@ class _AvatarCropState extends ConsumerState<AvatarCrop> {
       'avatar',
       (_) {},
       onProcessing: () {
-        if (mounted) setState(() => _busy = 'Đang xử lý ảnh… ✨');
+        if (mounted) setState(() => _busy = s.processingPhoto);
       },
     );
-    if (mounted) setState(() => _busy = 'Sắp xong…');
+    if (mounted) setState(() => _busy = s.almostDone);
     return await repo.setAvatar(r.receipt);
   });
 
   Future<void> _clear() {
-    setState(() => _busy = 'Đang bỏ ảnh…');
+    setState(() => _busy = s.removingPhoto);
     return _run((repo) => repo.setAvatar(null));
   }
 
@@ -179,7 +180,7 @@ class _AvatarCropState extends ConsumerState<AvatarCrop> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const BagHead(title: 'Ảnh đại diện trên bản đồ'),
+          BagHead(title: s.avatarTitle),
           const SizedBox(height: 16),
           Container(
             width: _view,
@@ -201,7 +202,7 @@ class _AvatarCropState extends ConsumerState<AvatarCrop> {
                 const Text('🔍'),
                 Expanded(
                   child: Semantics(
-                    label: 'Phóng to',
+                    label: s.zoom,
                     child: Slider(
                       value: _zoom,
                       min: 1,
@@ -212,11 +213,11 @@ class _AvatarCropState extends ConsumerState<AvatarCrop> {
                 ),
               ],
             ),
-            const Notice('Kéo ảnh để chỉnh vị trí trong vòng tròn'),
+            Notice(s.dragToPosition),
           ],
           const SizedBox(height: 10),
           Pill(
-            label: '📷 ${img != null ? 'Chọn ảnh khác' : 'Chọn ảnh'}',
+            label: img != null ? s.pickOtherPhoto : s.pickPhoto,
             onTap: _busy.isEmpty ? _choose : null,
           ),
           if (_busy.isNotEmpty) Notice(_busy),
@@ -229,12 +230,12 @@ class _AvatarCropState extends ConsumerState<AvatarCrop> {
             children: [
               if (has)
                 Pill(
-                  label: 'Bỏ ảnh, dùng lại Furr',
+                  label: s.backToFurr,
                   style: PillStyle.ghost,
                   onTap: _busy.isEmpty ? _clear : null,
                 ),
               Pill(
-                label: 'Lưu ảnh',
+                label: s.savePhoto,
                 style: PillStyle.on,
                 onTap: img == null || _busy.isNotEmpty ? null : _save,
               ),

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:findme/core/errors/app_errors.dart';
+import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/storage/prefs.dart';
 import 'package:findme/features/auth/data/auth_repository.dart';
 import 'package:findme/features/auth/data/session_store.dart';
@@ -177,8 +178,8 @@ class TrailController extends Notifier<TrailState> {
       if (latest() && !quiet) {
         state = state.copyWith(
           error: () => e is HttpError && e.status == 400
-              ? 'Chọn tối đa 31 ngày một lần nhé 📅'
-              : 'Chưa tải được dấu chân — thử lại sau chút nhé ✨',
+              ? s.max31Days
+              : s.pawPrintsNotLoaded,
         );
       }
     } finally {

@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 import 'package:findme/core/config/app_config.dart';
 import 'package:findme/core/debug/debug_log.dart';
 import 'package:findme/core/errors/app_errors.dart';
+import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/network/api_client.dart';
 import 'package:findme/core/network/api_client_provider.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
@@ -23,19 +24,17 @@ const _friendsCookie = 'fm_shared_friends';
 const _nameTries = 4;
 const _nameRetry = Duration(seconds: 3);
 
-const _refused = <String, String>{
-  'too-big': 'File này lớn quá, tối đa 500 MB nhé.',
-  'quota': 'Bạn đã dùng hết dung lượng ảnh rồi 💾',
-  'full': 'Find Me đang đầy chỗ, thử lại sau nhé.',
-  'type': 'Không hỗ trợ loại file này.',
+String? _refused(String? error) => switch (error) {
+  'too-big' => s.fileTooBig,
+  'quota' => s.photoQuotaUsed,
+  'full' => s.serverFull,
+  'type' => s.fileTypeUnsupported,
+  _ => null,
 };
 
 /// What to tell the person. [error] is Look Back's machine word; no [status] = it never got an answer.
 String uploadMessage(int? status, String? error) =>
-    _refused[error] ??
-    (status == null
-        ? 'Mất kết nối rồi, thử lại nhé 📶'
-        : 'Chưa tải lên được, thử lại sau chút nhé ✨');
+    _refused(error) ?? (status == null ? s.lostConnection : s.uploadFailed);
 
 class PinUploadFailed implements Exception {
   const PinUploadFailed(this.message, [this.word]);

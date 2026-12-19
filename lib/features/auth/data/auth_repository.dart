@@ -1,5 +1,6 @@
 import 'package:findme/core/config/app_config.dart';
 import 'package:findme/core/errors/app_errors.dart';
+import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/features/auth/data/cognito_api.dart';
 import 'package:findme/features/auth/data/session_store.dart';
 import 'package:findme/features/auth/data/signup_api.dart';
@@ -27,9 +28,12 @@ class AuthRepository {
 
   /// Self sign-up, step 1 (`POST /signup`): the server keeps the name and email for 15 minutes and emails a 6-digit
   /// code. The password stays in the form (memory only) until [confirmSignUp]. Again with the same email is
-  /// "Gửi lại mã": a new code replaces the old (4 emails a day per address).
-  Future<void> signUp(String email, String name) =>
-      _signup.post('/signup', {'name': name.trim(), 'email': email.trim()});
+  /// "Gửi lại mã": a new code replaces the old (4 emails a day per address). `lang`: the language of the code mail.
+  Future<void> signUp(String email, String name) => _signup.post('/signup', {
+    'name': name.trim(),
+    'email': email.trim(),
+    'lang': currentLang.name,
+  });
 
   /// Step 2 (`POST /signup/verify`): the code and the password together; the server creates the account. Sign in with
   /// [login] after.
@@ -100,25 +104,21 @@ class AuthRepository {
   }
 }
 
-const _why = {
-  'NotAuthorizedException': 'Sai email hoặc mật khẩu.',
-  'UserNotFoundException': 'Sai email hoặc mật khẩu.',
-  'UserNotConfirmedException':
-      'Email này chưa xác nhận: đăng ký lại để nhận mã mới nhé.',
-  'PasswordResetRequiredException': 'Cần đặt lại mật khẩu: nhờ admin giúp nhé.',
-  'NEW_PASSWORD_REQUIRED':
-      'Tài khoản cần mật khẩu mới: nhờ admin đặt lại giúp nhé.',
-  'TooManyRequestsException': 'Thử nhiều quá rồi, đợi vài phút nhé.',
-  'LimitExceededException': 'Thử nhiều quá rồi, đợi vài phút nhé.',
-  'InvalidPasswordException': 'Mật khẩu cần ít nhất 8 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt.',
+String? _why(String code) => switch (code) {
+  'NotAuthorizedException' || 'UserNotFoundException' => s.authWrongLogin,
+  'UserNotConfirmedException' => s.authNotConfirmed,
+  'PasswordResetRequiredException' => s.authResetNeeded,
+  'NEW_PASSWORD_REQUIRED' => s.authNewPassword,
+  'TooManyRequestsException' || 'LimitExceededException' => s.authTooMany,
+  'InvalidPasswordException' => s.authBadPassword,
   // The API's own sign-up routes (/signup, /signup/verify):
-  'name': 'Tên cần từ 1 đến 40 ký tự.',
-  'bad-email': 'Email chưa đúng, xem lại nhé.',
-  'email': 'Email này đã có tài khoản.',
-  'too-many':
-      'Đã gửi quá nhiều email tới địa chỉ này hôm nay. Thử lại ngày mai.',
-  'mail': 'Chưa gửi được email, thử lại sau.',
-  'code': 'Mã không đúng hoặc đã hết hạn.',
+  'name' => s.authBadName,
+  'bad-email' => s.authBadEmail,
+  'email' => s.authEmailTaken,
+  'too-many' => s.authTooManyEmails,
+  'mail' => s.authMailFailed,
+  'code' => s.authBadCode,
+  _ => null,
 };
 
 /// What the sign-in / sign-up form says for a failure (the web's `SignIn.tsx` `why`): our triggers' own words
@@ -126,8 +126,8 @@ const _why = {
 String signInMessage(Object error) => error is AuthError
     ? (error.detail.isNotEmpty
           ? error.detail
-          : _why[error.code] ?? 'Chưa được (${error.code}).')
-    : 'Không kết nối được, thử lại sau chút nhé ✨';
+          : _why(error.code) ?? s.authFailed(error.code))
+    : s.cantConnect;
 
 final sessionStoreProvider = Provider<SessionStore>(
   (_) => SecureSessionStore(),

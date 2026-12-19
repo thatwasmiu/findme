@@ -1,3 +1,4 @@
+import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/features/pins/data/pins_repository.dart';
@@ -57,7 +58,7 @@ class PinBubbles extends ConsumerWidget {
         : Colors.white;
     return Semantics(
       button: true,
-      label: 'Xem ảnh',
+      label: s.viewPhoto,
       excludeSemantics: true,
       child: Stack(
         clipBehavior: Clip.none,

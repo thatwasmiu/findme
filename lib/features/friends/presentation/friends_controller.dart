@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:async' as async show AsyncError;
 
 import 'package:findme/core/errors/app_errors.dart';
+import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/storage/prefs.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
 import 'package:findme/features/friends/data/friends_repository.dart';
@@ -165,9 +166,7 @@ class FriendsController extends Notifier<FriendsState> {
   Future<String> send(String code) async {
     final r = await _repo.sendRequest(code);
     unawaited(refresh());
-    return r.friend != null
-        ? 'Bạn và ${r.friend!.name} đã là bạn bè 🎉'
-        : 'Đã gửi lời mời 💌';
+    return r.friend != null ? s.friendsNow(r.friend!.name) : s.requestSent;
   }
 
   Future<void> answer(String id, {required bool accept}) async {

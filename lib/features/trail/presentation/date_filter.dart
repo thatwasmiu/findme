@@ -1,3 +1,4 @@
+import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/time/format.dart';
 import 'package:findme/core/widgets/pill.dart';
 import 'package:findme/features/trail/domain/date_range.dart';
@@ -41,8 +42,8 @@ class _DateFilterState extends State<DateFilter> {
         start: atLeast(DateUtils.dateOnly(from)),
         end: atLeast(DateUtils.dateOnly(to.isAfter(_now()) ? _now() : to)),
       ),
-      helpText: 'Chọn ngày',
-      saveText: 'Xong',
+      helpText: s.pickDates,
+      saveText: s.done,
     );
     if (picked == null) return;
     setState(() => _active = 'custom');
@@ -68,7 +69,7 @@ class _DateFilterState extends State<DateFilter> {
         icon: Icons.calendar_month_rounded,
         style: PillStyle.lav,
         selected: _active == 'custom',
-        semanticLabel: 'Chọn ngày',
+        semanticLabel: s.pickDates,
         onTap: _pick,
       ),
     ],

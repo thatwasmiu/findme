@@ -45,11 +45,11 @@ class TripTileService : TileService() {
         val t = qsTile ?: return
         val c = applicationContext
         val (state, sub) = when {
-            !TripBridge.tripMode(c) -> Tile.STATE_UNAVAILABLE to "Luôn bật"
+            !TripBridge.tripMode(c) -> Tile.STATE_UNAVAILABLE to c.getString(R.string.tile_always_on)
             TripBridge.onTrip(c) -> Tile.STATE_ACTIVE to TripBridge.left(c)
-            else -> Tile.STATE_INACTIVE to "Bắt đầu"
+            else -> Tile.STATE_INACTIVE to c.getString(R.string.tile_start)
         }
-        t.label = "Chuyến đi"
+        t.label = c.getString(R.string.tile_label)
         t.state = state
         if (Build.VERSION.SDK_INT >= 29) t.subtitle = sub
         t.updateTile()

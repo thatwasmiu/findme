@@ -1,3 +1,4 @@
+import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/time/format.dart';
 import 'package:findme/core/widgets/card_box.dart';
@@ -7,7 +8,7 @@ import 'package:findme/features/trail/domain/trail_math.dart';
 import 'package:flutter/material.dart';
 
 const _medals = ['🥇', '🥈', '🥉'];
-String _name(Stop s) => s.name ?? 'Một nơi xinh xinh';
+String _name(Stop stop) => stop.name ?? s.lovelySpot;
 
 /// One day: the diary (stays and the moves between them). Several days: the places you stayed longest
 /// (the web's TrailPanel.tsx), in a sheet you can drag up.
@@ -59,9 +60,9 @@ class TrailSheet extends StatelessWidget {
     if (track.points.isEmpty && track.stops.isEmpty) {
       return [
         handle,
-        const Padding(
-          padding: EdgeInsets.only(bottom: 16),
-          child: Notice('Chưa có dấu chân nào trong khoảng này 🐾'),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: Notice(s.noPawPrints),
         ),
       ];
     }
@@ -69,15 +70,15 @@ class TrailSheet extends StatelessWidget {
       final top = topStops(track.stops);
       return [
         handle,
-        const _Title('⭐ Chỗ dừng nhiều nhất'),
-        for (final (i, s) in top.indexed)
+        _Title(s.topStops),
+        for (final (i, stop) in top.indexed)
           _Row(
             lead: i < 3 ? _medals[i] : '📍',
-            name: _name(s),
-            time: duration(s.seconds),
-            onTap: () => onSelect(s.lon, s.lat),
+            name: _name(stop),
+            time: duration(stop.seconds),
+            onTap: () => onSelect(stop.lon, stop.lat),
           ),
-        if (top.isEmpty) const Notice('Chưa dừng chỗ nào lâu hơn 5 phút'),
+        if (top.isEmpty) Notice(s.noLongStops),
         const SizedBox(height: 16),
       ];
     }
@@ -85,10 +86,10 @@ class TrailSheet extends StatelessWidget {
       handle,
       Row(
         children: [
-          const Expanded(child: _Title('📅 Nhật ký ngày')),
+          Expanded(child: _Title(s.dayDiary)),
           if (track.points.length > 1)
             Pill(
-              label: replaying ? '⏹ Dừng' : '▶️ Phát lại',
+              label: replaying ? s.stopReplay : s.replayButton,
               selected: replaying,
               onTap: onReplay,
             ),
@@ -104,8 +105,7 @@ class TrailSheet extends StatelessWidget {
           ),
           MoveEntry(:final start, :final end, :final km, :final to) => _Row(
             when: '${hhmmSec(start)} – ${hhmmSec(end)}',
-            name:
-                '🛵 di chuyển · ${km.toStringAsFixed(1).replaceAll('.', ',')} km',
+            name: s.movingKm(s.decimal(km.toStringAsFixed(1))),
             time: duration(end - start),
             muted: true,
             onTap: () => onSelect(to.$1, to.$2),

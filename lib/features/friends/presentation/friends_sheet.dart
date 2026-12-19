@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:findme/core/config/version.dart';
 import 'package:findme/core/errors/app_errors.dart';
+import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/time/format.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/pill.dart';
@@ -19,13 +20,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-const _why = {
-  'code': 'Không tìm thấy mã này.',
-  'self': 'Đây là mã của bạn mà 😄',
-  'already': 'Hai bạn đã là bạn bè rồi.',
-  'pending': 'Đã gửi lời mời rồi, chờ bạn ấy nhé.',
-  'limit': 'Bạn đã đủ số bạn tối đa (tính cả lời mời đang chờ).',
-  'friends': 'Có người không còn là bạn bè, chọn lại nhé.',
+String? _why(String code) => switch (code) {
+  'code' => s.friendCodeNotFound,
+  'self' => s.friendCodeSelf,
+  'already' => s.friendAlready,
+  'pending' => s.friendPending,
+  'limit' => s.friendLimit,
+  'friends' => s.friendGone,
+  _ => null,
 };
 
 /// 👥 Bạn bè (the web's FriendsPanel.tsx): your code, send a request, answer requests, show friends on the map.
@@ -65,7 +67,7 @@ class _FriendsSheetState extends ConsumerState<FriendsSheet> {
     await ref.read(friendsRepositoryProvider).setSetup(f.id, edit);
     await ref.read(friendsControllerProvider.notifier).refresh();
     return null;
-  }, 'Đã đổi những gì ${f.name} được xem.');
+  }, s.friendSetupChanged(f.name));
 
   /// One tappable switch row (a CheckboxListTile cannot sit inside the friend card's decoration).
   Widget _check(
@@ -92,15 +94,15 @@ class _FriendsSheetState extends ConsumerState<FriendsSheet> {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Text(
-        'Chia sẻ với ${f.name}',
+        s.shareWith(f.name),
         style: const TextStyle(fontWeight: FontWeight.w700),
       ),
       _check(
-        'Vị trí trực tiếp',
+        s.liveLocation,
         value: f.mine.live,
         onChanged: (v) => unawaited(_change(f, {'live': v})),
       ),
-      const Text('Chuyến đi được xem'),
+      Text(s.tripsTheySee),
       for (final t in _myTrips)
         _check(
           t.name,
@@ -113,14 +115,14 @@ class _FriendsSheetState extends ConsumerState<FriendsSheet> {
             }),
           ),
         ),
-      if (_myTrips.isEmpty) const Notice('Chưa có chuyến đi nào.'),
+      if (_myTrips.isEmpty) Notice(s.noTripsYet),
       _check(
-        'Ảnh chia sẻ',
+        s.sharedPhotos,
         value: f.mine.pins,
         onChanged: (v) => unawaited(_change(f, {'pins': v})),
       ),
       _check(
-        'Túi đồ',
+        s.bagItems,
         value: f.mine.bag,
         onChanged: (v) => unawaited(_change(f, {'bag': v})),
       ),
@@ -153,8 +155,8 @@ class _FriendsSheetState extends ConsumerState<FriendsSheet> {
       if (mounted) {
         setState(
           () => _err = e is FriendError
-              ? (_why[e.code] ?? 'Không làm được, thử lại nhé.')
-              : 'Không kết nối được, thử lại sau chút nhé ✨',
+              ? (_why(e.code) ?? s.cantDoTryAgain)
+              : s.cantConnect,
         );
       }
     } finally {
@@ -170,11 +172,11 @@ class _FriendsSheetState extends ConsumerState<FriendsSheet> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(c, false),
-              child: const Text('Thôi'),
+              child: Text(s.nevermind),
             ),
             TextButton(
               onPressed: () => Navigator.pop(c, true),
-              child: const Text('Xoá'),
+              child: Text(s.delete),
             ),
           ],
         ),
@@ -183,10 +185,10 @@ class _FriendsSheetState extends ConsumerState<FriendsSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final s = ref.watch(friendsControllerProvider);
+    final st = ref.watch(friendsControllerProvider);
     final ctl = ref.read(friendsControllerProvider.notifier);
     final now = ref.watch(nowProvider);
-    final rel = s.relations;
+    final rel = st.relations;
     const bold = TextStyle(fontWeight: FontWeight.w700);
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -199,26 +201,29 @@ class _FriendsSheetState extends ConsumerState<FriendsSheet> {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  '👥 Bạn bè',
-                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
+                  s.friendsTitle,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 17,
+                  ),
                 ),
               ),
               Pill(
                 label: '✕',
                 style: PillStyle.ghost,
-                semanticLabel: 'Đóng',
+                semanticLabel: s.close,
                 onTap: () => Navigator.maybePop(context),
               ),
             ],
           ),
-          if (s.me != null)
+          if (st.me != null)
             Row(
               children: [
-                const Notice('Mã của bạn  '),
+                Notice(s.yourCodeLabel),
                 SelectableText(
-                  s.me!.friendCode,
+                  st.me!.friendCode,
                   style: const TextStyle(
                     fontFamily: 'monospace',
                     fontWeight: FontWeight.w800,
@@ -226,12 +231,12 @@ class _FriendsSheetState extends ConsumerState<FriendsSheet> {
                 ),
                 const SizedBox(width: 8),
                 Pill(
-                  label: 'Sao chép',
+                  label: s.copy,
                   onTap: () async {
                     await Clipboard.setData(
-                      ClipboardData(text: s.me!.friendCode),
+                      ClipboardData(text: st.me!.friendCode),
                     );
-                    setState(() => _note = 'Đã sao chép mã của bạn.');
+                    setState(() => _note = s.codeCopied);
                   },
                 ),
               ],
@@ -245,14 +250,12 @@ class _FriendsSheetState extends ConsumerState<FriendsSheet> {
                   controller: _code,
                   textCapitalization: TextCapitalization.characters,
                   autocorrect: false,
-                  decoration: const InputDecoration(
-                    hintText: 'Nhập mã của bạn ấy (vd: K7QM-3XPA)',
-                  ),
+                  decoration: InputDecoration(hintText: s.enterTheirCode),
                 ),
               ),
               const SizedBox(width: 6),
               Pill(
-                label: 'Gửi lời mời',
+                label: s.sendRequest,
                 style: PillStyle.on,
                 onTap: _busy
                     ? null
@@ -263,7 +266,7 @@ class _FriendsSheetState extends ConsumerState<FriendsSheet> {
                             final note = await ctl.send(_code.text);
                             _code.clear();
                             return note;
-                          }, 'Đã gửi lời mời 💌'),
+                          }, s.requestSent),
                         );
                       },
               ),
@@ -281,37 +284,37 @@ class _FriendsSheetState extends ConsumerState<FriendsSheet> {
             ),
           if (rel.incoming.isNotEmpty) ...[
             const SizedBox(height: 12),
-            const Text('Lời mời đến', style: bold),
+            Text(s.incomingRequests, style: bold),
             for (final r in rel.incoming)
               _Row(
                 title: r.name,
-                subtitle: 'muốn làm bạn với bạn',
+                subtitle: s.wantsToBeFriends,
                 actions: [
                   Pill(
-                    label: 'Đồng ý',
+                    label: s.accept,
                     style: PillStyle.on,
                     onTap: _busy
                         ? null
                         : () => _act(
                             () => ctl.answer(r.id, accept: true),
-                            'Bạn và ${r.name} đã là bạn bè 🎉',
+                            s.friendsNow(r.name),
                           ),
                   ),
                   Pill(
-                    label: 'Từ chối',
+                    label: s.decline,
                     style: PillStyle.ghost,
                     onTap: _busy
                         ? null
                         : () => _act(
                             () => ctl.answer(r.id, accept: false),
-                            'Đã từ chối.',
+                            s.declined,
                           ),
                   ),
                 ],
               ),
           ],
           const SizedBox(height: 12),
-          Text('Bạn bè (${rel.friends.length})', style: bold),
+          Text(s.friendsCount(rel.friends.length), style: bold),
           for (final f in rel.friends)
             _Row(
               lead: AvatarCircle(
@@ -321,25 +324,25 @@ class _FriendsSheetState extends ConsumerState<FriendsSheet> {
                 fallback: Initial(f.name, friendColor(f.id)),
               ),
               title:
-                  '${f.name}${f.gives.trips.isNotEmpty ? ' · 🧳 ${f.gives.trips.length} chuyến đi' : ''}${f.gives.pins ? ' · 🖼️' : ''}${f.gives.bag ? ' · 🎒' : ''}',
+                  '${f.name}${f.gives.trips.isNotEmpty ? ' · ${s.tripCount(f.gives.trips.length)}' : ''}${f.gives.pins ? ' · 🖼️' : ''}${f.gives.bag ? ' · 🎒' : ''}',
               subtitle: f.lastTs != null
-                  ? 'thấy ${ago(f.lastTs!, now: now())}'
+                  ? s.seenAgo(ago(f.lastTs!, now: now()))
                   : '',
               actions: [
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Checkbox(
-                      value: s.shownIds.contains(f.id),
+                      value: st.shownIds.contains(f.id),
                       onChanged: (_) => ctl.toggle(f.id),
                     ),
-                    const Text('Hiện trên bản đồ'),
+                    Text(s.showOnMap),
                   ],
                 ),
                 if (f.gives.bag)
                   Pill(
-                    label: '🎒 Túi',
-                    semanticLabel: 'Mở túi của ${f.name}',
+                    label: s.bagButton,
+                    semanticLabel: s.openBagOf(f.name),
                     onTap: () => openFriendBag(
                       context,
                       ref,
@@ -349,24 +352,22 @@ class _FriendsSheetState extends ConsumerState<FriendsSheet> {
                     ),
                   ),
                 Pill(
-                  label: 'Chia sẻ',
+                  label: s.share,
                   style: PillStyle.lav,
                   selected: _setupOf == f.id,
                   onTap: () => unawaited(_openSetup(f.id)),
                 ),
                 if (_setupOf == f.id) _setupPanel(f),
                 Pill(
-                  label: 'Xoá bạn',
+                  label: s.removeFriend,
                   style: PillStyle.ghost,
                   onTap: _busy
                       ? null
                       : () async {
-                          if (await _confirm(
-                            'Xoá ${f.name} khỏi bạn bè? Hai bạn sẽ không thấy nhau nữa.',
-                          )) {
+                          if (await _confirm(s.removeFriendConfirm(f.name))) {
                             await _act(
                               () => ctl.remove(f.id),
-                              'Đã xoá ${f.name}.',
+                              s.friendRemoved(f.name),
                             );
                           }
                         },
@@ -374,27 +375,30 @@ class _FriendsSheetState extends ConsumerState<FriendsSheet> {
               ],
             ),
           if (rel.friends.isEmpty)
-            const Notice('Chưa có bạn nào. Gửi mã của bạn cho người thân nhé.'),
+            Notice(s.noFriendsYet),
           if (rel.outgoing.isNotEmpty) ...[
             const SizedBox(height: 12),
-            const Text('Đang chờ', style: bold),
+            Text(s.waiting, style: bold),
             for (final r in rel.outgoing)
               _Row(
                 title: r.name,
-                subtitle: 'chưa trả lời',
+                subtitle: s.notAnswered,
                 actions: [
                   Pill(
-                    label: 'Huỷ',
+                    label: s.cancel,
                     style: PillStyle.ghost,
                     onTap: _busy
                         ? null
-                        : () => _act(() => ctl.remove(r.id), 'Đã huỷ lời mời.'),
+                        : () => _act(
+                            () => ctl.remove(r.id),
+                            s.requestCancelled,
+                          ),
                   ),
                 ],
               ),
           ],
           const SizedBox(height: 12),
-          const Notice('Phiên bản $appVersion'),
+          Notice(s.version(appVersion)),
         ],
       ),
     );

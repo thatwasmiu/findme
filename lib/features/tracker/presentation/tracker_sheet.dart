@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/time/format.dart';
 import 'package:findme/core/widgets/card_box.dart';
@@ -15,11 +16,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Google Play's "prominent disclosure": shown once, before the first location prompt.
 const _disclosureKey = 'findme.trackerDisclosure';
-const _disclosure =
-    'Find Me sẽ dùng vị trí của bạn ở chế độ nền, kể cả khi bạn đóng ứng dụng, chỉ cho những gì bạn bật: '
-    'Vị trí trực tiếp (bạn bè bạn chọn thấy bạn đang ở đâu), Ghi hành trình (hành trình chỉ bạn xem) và '
-    'Chuyến đi (bạn bè và link bạn chọn xem đường đi của chuyến đó). Khi đang dùng luôn có thông báo, và '
-    'bạn tắt được bất cứ lúc nào.';
 
 /// Google Play's disclosure, once, before anything asks for location. False: declined.
 Future<bool> trackerDisclosed(BuildContext context) async {
@@ -29,16 +25,13 @@ Future<bool> trackerDisclosed(BuildContext context) async {
   final ok = await showDialog<bool>(
     context: context,
     builder: (c) => AlertDialog(
-      title: const Text('Vị trí ở chế độ nền'),
-      content: const Text(_disclosure),
+      title: Text(s.backgroundLocation),
+      content: Text(s.disclosure),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(c, false),
-          child: const Text('Không'),
-        ),
+        TextButton(onPressed: () => Navigator.pop(c, false), child: Text(s.no)),
         FilledButton(
           onPressed: () => Navigator.pop(c, true),
-          child: const Text('Đồng ý'),
+          child: Text(s.agree),
         ),
       ],
     ),
@@ -49,29 +42,26 @@ Future<bool> trackerDisclosed(BuildContext context) async {
 }
 
 /// The status line and whether it is a problem, shared by the sheet and the map's track button.
-(String, bool) trackerStatus(TrackerState s, DateTime now) =>
-    switch (s.problem) {
-      TrackerProblem.needAlways => ('Thiếu quyền vị trí "Luôn luôn"', true),
-      TrackerProblem.badToken => ('Token sai hoặc đã đổi', true),
-      TrackerProblem.noToken => ('Chưa có token', true),
-      TrackerProblem.noAccount => (
-        'Tài khoản này không ghi được hành trình',
-        true,
-      ),
+(String, bool) trackerStatus(TrackerState st, DateTime now) =>
+    switch (st.problem) {
+      TrackerProblem.needAlways => (s.needAlwaysLocation, true),
+      TrackerProblem.badToken => (s.badToken, true),
+      TrackerProblem.noToken => (s.noToken, true),
+      TrackerProblem.noAccount => (s.accountCantRecord, true),
       // GPS runs but the phone starves it: said before "Đang ghi", which would be a lie.
-      TrackerProblem.none when s.on && s.saving => (
-        'Tiết kiệm pin: vị trí sẽ lệch',
+      TrackerProblem.none when st.on && st.saving => (
+        s.batterySaverSkews,
         true,
       ),
       TrackerProblem.none =>
-        s.onTrip
-            ? ('Đang đi · ${tripLeft(s.tripUntil, now)}', false)
+        st.onTrip
+            ? (s.onTripLeft(tripLeft(st.tripUntil, now)), false)
             : (
-                switch ((s.live, s.record)) {
-                  (true, true) => 'Đang chia sẻ vị trí · đang ghi',
-                  (true, false) => 'Đang chia sẻ vị trí',
-                  (false, true) => 'Đang ghi',
-                  (false, false) => 'Vị trí: tắt',
+                switch ((st.live, st.record)) {
+                  (true, true) => s.sharingAndRecording,
+                  (true, false) => s.sharingLocation,
+                  (false, true) => s.recording,
+                  (false, false) => s.locationOff,
                 },
                 false,
               ),
@@ -147,13 +137,13 @@ class _TrackerSheetState extends ConsumerState<TrackerSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final s = ref.watch(trackerControllerProvider);
+    final st = ref.watch(trackerControllerProvider);
     final ctl = ref.read(trackerControllerProvider.notifier);
     final now = ref.watch(nowProvider)();
     String when(DateTime? t) =>
-        t == null ? 'chưa' : ago(t.toIso8601String(), now: now);
+        t == null ? s.notYet : ago(t.toIso8601String(), now: now);
     final openSettings = ref.read(locationSourceProvider).openSettings;
-    final (status, bad) = trackerStatus(s, now);
+    final (status, bad) = trackerStatus(st, now);
     return Padding(
       padding: EdgeInsets.fromLTRB(
         16,
@@ -163,34 +153,30 @@ class _TrackerSheetState extends ConsumerState<TrackerSheet> {
       ),
       child: ListView(
         children: [
-          const Text(
-            '📍 Vị trí',
-            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
+          Text(
+            s.locationTitle,
+            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
           ),
           const SizedBox(height: 4),
           Notice(status, error: bad),
-          if (s.on && s.saving)
-            const Text(
-              'Chế độ tiết kiệm pin đang bật: khi tắt màn hình, máy ngừng GPS nên vị trí thưa và lệch. '
-              'Hãy tắt tiết kiệm pin khi cần ghi đúng.',
-            ),
+          if (st.on && st.saving) Text(s.batterySaverOn),
           // Any combination: live = friends see you now (MQTT); record = your own trail (/ingest).
-          _row('live', 'Vị trí trực tiếp', value: s.live, set: ctl.setLive),
-          _row('record', 'Ghi hành trình', value: s.record, set: ctl.setRecord),
+          _row('live', s.liveLocation, value: st.live, set: ctl.setLive),
+          _row('record', s.recordJourney, value: st.record, set: ctl.setRecord),
           // A trip: a named window that ends by itself; its route is uploaded while it runs, whatever the switches.
           ...[
             const SizedBox(height: 8),
-            if (s.onTrip)
+            if (st.onTrip)
               Align(
                 alignment: Alignment.centerLeft,
                 child: Pill(
-                  label: 'Kết thúc',
+                  label: s.endTrip,
                   style: PillStyle.on,
                   onTap: () => unawaited(ctl.endTrip()),
                 ),
               ),
             Text(
-              s.onTrip ? 'Đi tiếp' : 'Bắt đầu chuyến đi',
+              st.onTrip ? s.keepGoing : s.startTrip,
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 4),
@@ -206,47 +192,45 @@ class _TrackerSheetState extends ConsumerState<TrackerSheet> {
           if (defaultTargetPlatform == TargetPlatform.iOS)
             Row(
               children: [
-                const Expanded(child: Text('Hiện chỉ báo vị trí')),
+                Expanded(child: Text(s.showIndicator)),
                 Switch(
                   key: const Key('indicator'),
-                  value: s.indicator,
+                  value: st.indicator,
                   activeThumbColor: Palette.onGold,
                   onChanged: (v) => unawaited(ctl.setIndicator(on: v)),
                 ),
               ],
             ),
-          if (s.problem == TrackerProblem.needAlways)
+          if (st.problem == TrackerProblem.needAlways)
             Align(
               alignment: Alignment.centerLeft,
               child: Pill(
-                label: 'Mở cài đặt',
+                label: s.openSettings,
                 onTap: () => unawaited(openSettings()),
               ),
             ),
           const SizedBox(height: 8),
-          Text('Điểm chờ gửi: ${s.queued}'),
-          Text('Gửi lần cuối: ${when(s.lastOk)}'),
-          Text('Điểm cuối: ${when(s.lastFix)}'),
-          if (s.rejected > 0)
-            Notice('Điểm bị từ chối: ${s.rejected}', error: true),
+          Text(s.pointsWaiting(st.queued)),
+          Text(s.lastSent(when(st.lastOk))),
+          Text(s.lastPoint(when(st.lastFix))),
+          if (st.rejected > 0)
+            Notice(s.pointsRefused(st.rejected), error: true),
           const SizedBox(height: 8),
           Align(
             alignment: Alignment.centerLeft,
             child: Pill(
-              label: 'Gửi ngay',
+              label: s.sendNow,
               style: PillStyle.on,
-              onTap: s.sending ? null : () => unawaited(ctl.sendNow()),
+              onTap: st.sending ? null : () => unawaited(ctl.sendNow()),
             ),
           ),
           if (defaultTargetPlatform == TargetPlatform.android) ...[
             const SizedBox(height: 16),
-            const Notice(
-              'Nếu máy hay tắt ứng dụng, hãy tắt tối ưu pin cho Find Me.',
-            ),
+            Notice(s.batteryOptimization),
             Align(
               alignment: Alignment.centerLeft,
               child: Pill(
-                label: 'Mở cài đặt',
+                label: s.openSettings,
                 onTap: () => unawaited(openSettings()),
               ),
             ),

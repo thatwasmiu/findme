@@ -1,0 +1,390 @@
+/// Every text the app shows, one member each. `StringsVi` and `StringsEn`
+/// implement it, so the compiler checks that both languages are complete.
+/// How to add one: docs/guide/23-languages.md.
+abstract class Strings {
+  // Common
+  String get close;
+  String get cancel;
+  String get nevermind;
+  String get delete;
+  String get save;
+  String get done;
+  String get cantConnect;
+  String get lostConnection;
+
+  // Time words (core/time/format.dart)
+  String get justNow;
+  String minAgo(int n);
+  String hoursAgo(int n);
+  String daysAgo(int n);
+  String minutes(int n);
+  String hours(int n);
+  String hoursMinutes(int h, int m);
+  String get expired;
+  String minLeft(int n);
+  String hoursLeft(int n);
+  String hoursMinutesLeft(int h, int m);
+  String daysLeft(int n);
+  String decimal(String number);
+
+  // Sign-in and sign-up (auth)
+  String get authWrongLogin;
+  String get authNotConfirmed;
+  String get authResetNeeded;
+  String get authNewPassword;
+  String get authTooMany;
+  String get authBadPassword;
+  String get authBadName;
+  String get authBadEmail;
+  String get authEmailTaken;
+  String get authTooManyEmails;
+  String get authMailFailed;
+  String get authBadCode;
+  String authFailed(String code);
+  String get noAccount;
+  String get starting;
+  String get tagline;
+  String get signOut;
+  String get privacyPolicy;
+  String get codeSent;
+  String get codeResent;
+  String get yourName;
+  String get email;
+  String get password;
+  String get codeHint;
+  String get waitABit;
+  String get signInButton;
+  String get createAccountButton;
+  String get confirmButton;
+  String get resendCode;
+  String get noAccountYet;
+  String get backToSignIn;
+
+  // Account sheet
+  String get deleteAccountWarning;
+  String typeNameToDelete(String name);
+  String get nameMismatch;
+  String get ownerCantDelete;
+  String get deleteUnfinished;
+  String get account;
+  String get myBagAndAvatar;
+  String get signOutButton;
+  String get deleting;
+  String get deleteAccountButton;
+  String get deleteAccountNote;
+  String get language;
+  String get followPhone;
+  String get langVi;
+  String get langEn;
+
+  // Date filter and trips
+  String get today;
+  String get yesterday;
+  String get last7Days;
+  String get pickDates;
+  String tripAutoName(String when);
+  String get preset15m;
+  String get preset1h;
+  String get presetTonight;
+  String get presetOpen;
+
+  // Background location notification (tracker)
+  String get locNotifTitle;
+  String get locNotifText;
+  String get locNotifChannel;
+
+  // Bag (túi đồ)
+  String get bagPhone;
+  String get bagLink;
+  String get bagQr;
+  String get bagPhoto;
+  String get bagNote;
+  String get photoNotSaved;
+  String get photoUnusable;
+  String get photoTooSlow;
+  String get photoTooBig;
+  String get bagZaloHint;
+  String get bagEmailHint;
+  String get bagNoteHint;
+  String get bagTwice;
+  String get bagReceipt;
+  String get bagLabelTooLong;
+  String get bagBadPhone;
+  String get bagBadEmail;
+  String get bagBadNote;
+  String bagBadLink(String type);
+  String get bagSomethingWrong;
+  String get bagCantOpenMine;
+  String uploadingPercent(int percent);
+  String get processingPhoto;
+  String get packingBag;
+  String get bagSaved;
+  String get notSavedTryAgain;
+  String get bagUnsavedClose;
+  String get changeAvatar;
+  String get myBag;
+  String get myBagSub;
+  String get openingBag;
+  String get saveBag;
+  String get addToBag;
+  String get pickPhoto;
+  String get pickOtherPhoto;
+  String get itemNameHint;
+  String get moveLeft;
+  String get moveRight;
+  String get removeFromBag;
+
+  // Profile picture (avatar_crop.dart)
+  String get photoCantOpen;
+  String get pickAPhotoFirst;
+  String get uploadingPhoto;
+  String get photoCantProcess;
+  String get almostDone;
+  String get removingPhoto;
+  String get avatarTitle;
+  String get zoom;
+  String get dragToPosition;
+  String get backToFurr;
+  String get savePhoto;
+
+  // Bag sheet (someone's bag)
+  String bagCount(int n);
+  String get bagEmpty;
+  String get bagCantOpen;
+  String get photoHiding;
+  String get tapToClose;
+  String bagOf(String name);
+  String get emptyPocket;
+
+  // Friends (bạn bè)
+  String friendsNow(String name);
+  String get requestSent;
+  String get friendCodeNotFound;
+  String get friendCodeSelf;
+  String get friendAlready;
+  String get friendPending;
+  String get friendLimit;
+  String get friendGone;
+  String friendSetupChanged(String name);
+  String shareWith(String name);
+  String get liveLocation;
+  String get tripsTheySee;
+  String get noTripsYet;
+  String get sharedPhotos;
+  String get bagItems;
+  String get cantDoTryAgain;
+  String get friendsTitle;
+  String get yourCodeLabel;
+  String get copy;
+  String get codeCopied;
+  String get enterTheirCode;
+  String get sendRequest;
+  String get incomingRequests;
+  String get wantsToBeFriends;
+  String get accept;
+  String get decline;
+  String get declined;
+  String friendsCount(int n);
+  String tripCount(int n);
+  String seenAgo(String when);
+  String get showOnMap;
+  String get bagButton;
+  String openBagOf(String name);
+  String get share;
+  String get removeFriend;
+  String removeFriendConfirm(String name);
+  String friendRemoved(String name);
+  String get noFriendsYet;
+  String get waiting;
+  String get notAnswered;
+  String get requestCancelled;
+  String version(String v);
+
+  // Photo pins (ghim ảnh)
+  String get fileTooBig;
+  String get photoQuotaUsed;
+  String get serverFull;
+  String get fileTypeUnsupported;
+  String get uploadFailed;
+  String get locationNeededForPin;
+  String locationFailed(String reason);
+  String get viewPhoto;
+  String get viewVideo;
+  String get notDoneTryAgain;
+  String get deletePinConfirm;
+  String photosBy(String name);
+  String mediaCount(int n);
+  String get takeMorePhotos;
+  String get uploading;
+  String get sharedPhotoNote;
+  String get deleteButton;
+  String get cantOpenTryAgain;
+  String filesNotUploaded(int n, String why);
+  String get takePhotoHere;
+  String get findingYou;
+  String get tryAgain;
+  String get findingPlaceName;
+  String get placeNameHint;
+  String get noteHint;
+  String get takePhoto;
+
+  // Replay (phát lại)
+  String get pause;
+  String get play;
+  String speedLabel(String speed);
+  String get closeReplay;
+  String get replayPosition;
+
+  // Trips sheet (các chuyến đi)
+  String get tripRunning;
+  String get tripBadName;
+  String get tripBadWindow;
+  String get tripLinksGone;
+  String get rename;
+  String get alsoDeletesAlbum;
+  String deleteTripConfirm(String name);
+  String get onTrip;
+  String onTripLeft(String left);
+  String get tripsTitle;
+  String get endTrip;
+  String get makeAlbum;
+  String get tripName;
+  String get linksSeeTrip;
+  String get friendsSeeTrip;
+  String get makeFromJourney;
+
+  // Trip albums (album Look Back)
+  String get styleWall;
+  String get wholeTrip;
+  String get albumNoPhotos;
+  String get albumBadWindow;
+  String get albumNoLookBack;
+  String get albumNeedsTitle;
+  String get makingAlbum;
+  String get uploadingMaps;
+  String get deleteAlbumConfirm;
+  String get albumTitle;
+  String get albumStyle;
+  String albumPhotos(int kept, int all);
+  String get albumPhotosHelp;
+  String get albumCaptions;
+  String get albumMaps;
+  String get albumMapsSub;
+  String get albumJourney;
+  String get createAlbum;
+  String get updateAlbum;
+  String get viewAlbum;
+  String get deleteAlbum;
+  String get photoLeftOut;
+  String get photoInAlbum;
+  String get albumCantOpen;
+  String mapNofM(int n, int total);
+  String get takingMaps;
+  String get skipMaps;
+
+  // Share links (link chia sẻ)
+  String get oneDay;
+  String get linkBadLabel;
+  String get linkBadExpiry;
+  String get linkLimit;
+  String get invalidInfo;
+  String listNotLoaded(Object e);
+  String get linkNotCreated;
+  String get linkCreated;
+  String linkCopied(String label);
+  String myLocation(String label);
+  String get notChanged;
+  String bagClosedFor(String label);
+  String bagOpenFor(String label);
+  String photosOffFor(String label);
+  String photosOnFor(String label);
+  String get bagLinkConfirm;
+  String get photosLinkConfirm;
+  String get turnOn;
+  String deleteLinkConfirm(String label);
+  String revokeLinkConfirm(String label);
+  String get revoke;
+  String notRevoked(Object e);
+  String get expiresAt;
+  String get shareLocation;
+  String get newLink;
+  String get linkLabelHint;
+  String get expiresIn;
+  String get pickDate;
+  String get alsoShow;
+  String get bagCheck;
+  String get photosCheck;
+  String get createLink;
+  String get sharedLinks;
+  String get noLinksYet;
+  String get pickTrips;
+  String tripsPicked(int n);
+  String linkTimes(String left, String made);
+  String get send;
+  String get edit;
+  String linkRenewed(String label, String more);
+  String linkTripsChanged(String label);
+  String get searchTrips;
+  String get unpickAll;
+  String get noTripsMatch;
+
+  // Location tracker (vị trí, ghi hành trình)
+  String get disclosure;
+  String get backgroundLocation;
+  String get no;
+  String get agree;
+  String get needAlwaysLocation;
+  String get badToken;
+  String get noToken;
+  String get accountCantRecord;
+  String get batterySaverSkews;
+  String get sharingAndRecording;
+  String get sharingLocation;
+  String get recording;
+  String get locationOff;
+  String get notYet;
+  String get locationTitle;
+  String get batterySaverOn;
+  String get recordJourney;
+  String get keepGoing;
+  String get startTrip;
+  String get showIndicator;
+  String get openSettings;
+  String pointsWaiting(int n);
+  String lastSent(String when);
+  String lastPoint(String when);
+  String pointsRefused(int n);
+  String get sendNow;
+  String get batteryOptimization;
+  String get endTripLong;
+  String get recordLocation;
+  String get stopRecording;
+  String get liveOff;
+  String get liveOn;
+
+  // Map, trail panel and top bar
+  String get hereNow;
+  String get lastSeenHere;
+  String get replay;
+  String get lovelySpot;
+  String get newNotification;
+  String get toYourLocation;
+  String get toYourLastPoint;
+  String get noPawPrints;
+  String get topStops;
+  String get noLongStops;
+  String get dayDiary;
+  String get stopReplay;
+  String get replayButton;
+  String movingKm(String km);
+  String yourLocationSeen(String seen);
+  String yourLastPointSeen(String seen);
+  String friendsWithRequests(int n);
+  String get friends;
+  String get trip;
+  String get trips;
+  String get followingPawPrints;
+  String get max31Days;
+  String get pawPrintsNotLoaded;
+  String get view;
+}

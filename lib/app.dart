@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:findme/core/debug/debug_console.dart';
 import 'package:findme/core/debug/debug_log.dart';
+import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/theme/app_theme.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/map_backdrop.dart';
@@ -23,7 +24,8 @@ class FindMeApp extends ConsumerStatefulWidget {
 }
 
 class _FindMeAppState extends ConsumerState<FindMeApp> {
-  final _navigator = GlobalKey<NavigatorState>();
+  var _navigator = GlobalKey<NavigatorState>();
+  AppLang? _lang;
 
   @override
   void initState() {
@@ -39,8 +41,19 @@ class _FindMeAppState extends ConsumerState<FindMeApp> {
     ref.listen(signedInProvider, (_, signedIn) {
       if (!signedIn) _navigator.currentState?.popUntil((r) => r.isFirst);
     });
+    final lang = ref.watch(languageProvider.select((c) => c.lang));
+    if (lang != _lang) {
+      // ponytail: a language change rebuilds everything from here (the texts read the global `s`, nothing listens
+      // to it). The new key and a new navigator start a fresh tree, so open sheets and dialogs close; its ceiling:
+      // switching languages loses whatever was open (only done from the account sheet, which closes anyway).
+      _lang = lang;
+      _navigator = GlobalKey<NavigatorState>();
+    }
     return MaterialApp(
+      key: ValueKey(lang),
       navigatorKey: _navigator,
+      // Material's own widgets have no Vietnamese without flutter_localizations, so they stay English either way.
+      locale: Locale(lang.name),
       title: 'Find Me',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),

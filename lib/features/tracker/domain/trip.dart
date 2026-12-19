@@ -1,15 +1,23 @@
 /// Start-now presets for a trip (travel-heatmap trips-and-sharing step 2): a named window that ends by itself.
-enum TripPreset {
-  m15('15m', '15 phút'),
-  h1('1h', '1 giờ'),
-  tonight('tonight', 'đến tối nay'),
-  open('open', 'đến khi tắt');
+import 'package:findme/core/l10n/l10n.dart';
 
-  TripPreset(this.key, this.label);
+enum TripPreset {
+  m15('15m'),
+  h1('1h'),
+  tonight('tonight'),
+  open('open');
+
+  const TripPreset(this.key);
 
   /// What `POST /trips {start}` takes.
   final String key;
-  final String label;
+
+  String get label => switch (this) {
+    TripPreset.m15 => s.preset15m,
+    TripPreset.h1 => s.preset1h,
+    TripPreset.tonight => s.presetTonight,
+    TripPreset.open => s.presetOpen,
+  };
 }
 
 TripPreset? presetOf(String? key) {
@@ -44,10 +52,10 @@ bool tripOver(DateTime? until, DateTime now) =>
 
 /// "còn 42 phút", "còn 1 giờ 5 phút", "đến khi tắt". Minutes round up: 41 min 10 s left still says 42.
 String tripLeft(DateTime? until, DateTime now) {
-  if (until == null) return 'đến khi tắt';
-  final s = until.difference(now).inSeconds;
-  final m = s <= 0 ? 0 : (s + 59) ~/ 60;
-  if (m < 60) return 'còn $m phút';
+  if (until == null) return s.presetOpen;
+  final sec = until.difference(now).inSeconds;
+  final m = sec <= 0 ? 0 : (sec + 59) ~/ 60;
+  if (m < 60) return s.minLeft(m);
   final rest = m % 60;
-  return rest == 0 ? 'còn ${m ~/ 60} giờ' : 'còn ${m ~/ 60} giờ $rest phút';
+  return rest == 0 ? s.hoursLeft(m ~/ 60) : s.hoursMinutesLeft(m ~/ 60, rest);
 }

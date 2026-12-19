@@ -46,8 +46,12 @@ class MainActivity : FlutterActivity() {
     private fun remindersChannel() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = getSystemService(NotificationManager::class.java) ?: return
-        val channel = NotificationChannel(REMINDERS, "Nhắc nhở", NotificationManager.IMPORTANCE_DEFAULT)
-        channel.description = "Chuyến đi hết giờ, link chia sẻ hết hạn"
+        val channel = NotificationChannel(
+            REMINDERS,
+            getString(R.string.reminders_channel),
+            NotificationManager.IMPORTANCE_DEFAULT,
+        )
+        channel.description = getString(R.string.reminders_channel_description)
         manager.createNotificationChannel(channel)
     }
 

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/pill.dart';
@@ -74,11 +75,11 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
   TrackerController get _ctl => ref.read(trackerControllerProvider.notifier);
 
   /// 📍: live on (the sheet opens if the phone then lacks "Luôn luôn"), or live off and recording with it.
-  Future<void> _live(TrackerState s) async {
+  Future<void> _live(TrackerState st) async {
     unawaited(HapticFeedback.selectionClick());
-    if (s.live) {
+    if (st.live) {
       return await _run(() async {
-        if (s.record) await _ctl.setRecord(on: false);
+        if (st.record) await _ctl.setRecord(on: false);
         await _ctl.setLive(on: false);
       });
     }
@@ -92,14 +93,14 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
   }
 
   /// ⏺: an option of live. Turning it on was disclosed when live went on.
-  Future<void> _record(TrackerState s) async {
+  Future<void> _record(TrackerState st) async {
     unawaited(HapticFeedback.selectionClick());
-    await _run(() => _ctl.setRecord(on: !s.record));
+    await _run(() => _ctl.setRecord(on: !st.record));
   }
 
-  Future<void> _trip(TrackerState s) async {
+  Future<void> _trip(TrackerState st) async {
     unawaited(HapticFeedback.selectionClick());
-    if (s.onTrip) return await _run(_ctl.endTrip);
+    if (st.onTrip) return await _run(_ctl.endTrip);
     final p = await _pickPreset();
     if (p == null) return;
     if (!mounted || !await trackerDisclosed(context)) return;
@@ -125,9 +126,9 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Bắt đầu chuyến đi',
-              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
+            Text(
+              s.startTrip,
+              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
             ),
             const SizedBox(height: 10),
             Wrap(
@@ -150,7 +151,7 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
 
   @override
   Widget build(BuildContext context) {
-    final s = ref.watch(trackerControllerProvider);
+    final st = ref.watch(trackerControllerProvider);
     // A trip started or ended: say again what the button does now.
     ref.listen(trackerControllerProvider.select((x) => x.onTrip), (_, _) {
       _showName();
@@ -162,10 +163,10 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
     ref.listen(trackerControllerProvider.select((x) => x.record), (_, on) {
       if (!on) _showRecName();
     });
-    final (status, bad) = trackerStatus(s, ref.watch(nowProvider)());
+    final (status, bad) = trackerStatus(st, ref.watch(nowProvider)());
     void Function()? tap(Future<void> Function(TrackerState) f) =>
-        _busy ? null : () => unawaited(f(s));
-    final trip = s.onTrip ? 'Kết thúc chuyến đi' : 'Bắt đầu chuyến đi';
+        _busy ? null : () => unawaited(f(st));
+    final trip = st.onTrip ? s.endTripLong : s.startTrip;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.end,
@@ -189,7 +190,7 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
             _Round(
               label: trip,
               icon: Icons.luggage_rounded,
-              on: s.onTrip,
+              on: st.onTrip,
               size: 56,
               onTap: tap(_trip),
             ),
@@ -199,14 +200,14 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
         // Recording is an option of live; still shown if the sheet left it on alone, so it can be stopped here.
         // A recorder's red dot, and a white stop square on red while it records (not ▶, which reads as playback).
         // Named for a moment while off, like 🧳; the round button keeps its name for screen readers.
-        if (s.live || s.record) ...[
+        if (st.live || st.record) ...[
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (!s.record && _recNamed) ...[
+              if (!st.record && _recNamed) ...[
                 ExcludeSemantics(
                   child: _Chip(
-                    text: 'Ghi lại vị trí',
+                    text: s.recordLocation,
                     live: false,
                     bad: false,
                     onTap: tap(_record),
@@ -217,11 +218,11 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
               Padding(
                 padding: const EdgeInsets.only(right: 6),
                 child: _Round(
-                  label: s.record ? 'Dừng ghi hành trình' : 'Ghi hành trình',
-                  icon: s.record
+                  label: st.record ? s.stopRecording : s.recordJourney,
+                  icon: st.record
                       ? Icons.stop_rounded
                       : Icons.fiber_manual_record_rounded,
-                  on: s.record,
+                  on: st.record,
                   accent: Palette.rec,
                   size: 44,
                   onTap: tap(_record),
@@ -236,16 +237,16 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
           children: [
             _Chip(
               text: status,
-              live: s.on && !bad,
+              live: st.on && !bad,
               bad: bad,
               onTap: () => TrackerSheet.open(context),
             ),
             const SizedBox(width: 8),
             _Round(
-              label: s.live ? 'Tắt vị trí trực tiếp' : 'Bật vị trí trực tiếp',
+              label: st.live ? s.liveOff : s.liveOn,
               // Sharing your place, not "go to where I am" (that crosshair is the usual recentre button).
               icon: Icons.share_location_rounded,
-              on: s.live,
+              on: st.live,
               size: 56,
               busy: _busy,
               onTap: tap(_live),

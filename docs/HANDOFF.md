@@ -4,6 +4,17 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **English next to Vietnamese** (2026-12-19, local branch `claude/english`, not pushed). The owner asked for English
+  in the app and the web. Every UI text moved to `lib/core/l10n` (`Strings`, `StringsVi` with the Vietnamese verbatim,
+  `StringsEn`), read through the global `s` (`ponytail:` a language change rebuilds the app from the root). The app
+  starts in Vietnamese on a Vietnamese phone and in English elsewhere; 👤 Tài khoản has *Theo điện thoại / Tiếng
+  Việt / English* and the welcome card VI / EN (saved as `lang`). `lang` is sent in `POST /signup` and `PUT /me/push`
+  (re-registered on a change), so the server can word the code mail and pushes; it is ignored until the server reads
+  it. Android's widget, tile and reminders channel texts moved to `res/values(-vi)/strings.xml` (phone language).
+  Guide 23. **Not done:** iOS `Info.plist` permission texts stay Vietnamese (needs `InfoPlist.strings` in the Xcode
+  project). **Not compiled or tested locally** (no Flutter in that session): `dart format`, `flutter analyze`,
+  `flutter test` and the APK build are left to CI. Two test expectations gained `'lang': 'vi'` (push and sign-up
+  bodies); new `test/core/l10n_test.dart`. **Not yet seen** on a phone.
 - **Trip album map pictures** (2026-12-19, branch `claude/trip-album-maps`, not pushed; Look Back side on a branch of
   the same name). The owner asked for map pictures of where photos were taken. A map of each place and of the whole
   route, captured on screen with the OSM credit (OSM's tile policy rules out drawing them on a server), uploaded as

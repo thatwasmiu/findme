@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/features/auth/presentation/account_sheet.dart';
@@ -109,9 +110,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final text = [n.title, n.body].whereType<String>().join(': ');
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(
       SnackBar(
-        content: Text(text.isEmpty ? 'Có thông báo mới' : text),
+        content: Text(text.isEmpty ? s.newNotification : text),
         action: SnackBarAction(
-          label: 'Xem',
+          label: s.view,
           onPressed: () => _openSheetFor(n.kind),
         ),
       ),
@@ -359,7 +360,7 @@ class _LastPointButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    label: now ? 'Về vị trí của bạn' : 'Về điểm cuối của bạn',
+    label: now ? s.toYourLocation : s.toYourLastPoint,
     excludeSemantics: true,
     child: DecoratedBox(
       decoration: const BoxDecoration(
@@ -395,7 +396,7 @@ class _CameraButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    label: 'Chụp ảnh ở đây',
+    label: s.takePhotoHere,
     excludeSemantics: true,
     child: DecoratedBox(
       decoration: const BoxDecoration(

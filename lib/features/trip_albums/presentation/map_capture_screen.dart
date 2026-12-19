@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/features/trail/presentation/trail_painting.dart';
 import 'package:findme/features/trip_albums/domain/trip_album.dart';
 import 'package:flutter/material.dart';
@@ -100,9 +101,7 @@ class _MapCaptureScreenState extends State<MapCaptureScreen> {
   Widget build(BuildContext context) {
     final shot = widget.shots[_i];
     return Scaffold(
-      appBar: AppBar(
-        title: Text('🗺️ Bản đồ ${_i + 1}/${widget.shots.length}'),
-      ),
+      appBar: AppBar(title: Text(s.mapNofM(_i + 1, widget.shots.length))),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
@@ -124,8 +123,8 @@ class _MapCaptureScreenState extends State<MapCaptureScreen> {
               ),
             ),
             const SizedBox(height: 8),
-            const Text('Find Me đang chụp bản đồ cho album…'),
-            TextButton(onPressed: _skip, child: const Text('Bỏ qua bản đồ')),
+            Text(s.takingMaps),
+            TextButton(onPressed: _skip, child: Text(s.skipMaps)),
           ],
         ),
       ),
