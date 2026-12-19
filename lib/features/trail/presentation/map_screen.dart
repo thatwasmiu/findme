@@ -11,6 +11,9 @@ import 'package:findme/features/pins/presentation/add_pin_sheet.dart';
 import 'package:findme/features/pins/presentation/friend_pins_controller.dart';
 import 'package:findme/features/pins/presentation/pin_sheet.dart';
 import 'package:findme/features/pins/presentation/pins_controller.dart';
+import 'package:findme/features/push/data/push_service.dart';
+import 'package:findme/features/push/domain/push_config.dart';
+import 'package:findme/features/push/presentation/push_controller.dart';
 import 'package:findme/features/replay/presentation/replay_bar.dart';
 import 'package:findme/features/replay/presentation/replay_controller.dart';
 import 'package:findme/features/shares/presentation/shares_sheet.dart';
@@ -24,6 +27,7 @@ import 'package:findme/features/trail/presentation/map_view.dart';
 import 'package:findme/features/trail/presentation/top_bar.dart';
 import 'package:findme/features/trail/presentation/trail_controller.dart';
 import 'package:findme/features/trail/presentation/trail_sheet.dart';
+import 'package:findme/features/trips/presentation/trips_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -39,6 +43,7 @@ class MapScreen extends ConsumerStatefulWidget {
 
 class _MapScreenState extends ConsumerState<MapScreen> {
   late final AppLifecycleListener _life;
+  late final StreamSubscription<PushNote> _pushShown;
 
   @override
   void initState() {
@@ -63,6 +68,12 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         unawaited(ref.read(trackerControllerProvider.notifier).syncTrip());
       },
     );
+    // A push that arrives while the app is open: the system shows nothing, so the map says it.
+    _pushShown = ref.read(pushServiceProvider).foreground.listen(_pushArrived);
+    // Opened by tapping a push before the map was up (the app was closed).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && ref.read(pushControllerProvider) != null) _openPush();
+    });
     // Opened by the Quick Settings tile's long-press: straight to the trip presets.
     unawaited(
       ref.read(tripChannelProvider).takePicker().then((open) {
@@ -74,7 +85,37 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   @override
   void dispose() {
     _life.dispose();
+    unawaited(_pushShown.cancel());
     super.dispose();
+  }
+
+  /// A tapped push: its sheet (Chuyến đi for a trip that ended, Chia sẻ for an expired link).
+  void _openPush() {
+    final n = ref.read(pushControllerProvider.notifier).take();
+    if (n == null || !mounted) return;
+    _openSheetFor(n.kind);
+  }
+
+  void _openSheetFor(PushKind kind) => unawaited(switch (kind) {
+    PushKind.trip => TripsSheet.open(
+      context,
+      ref.read(trailControllerProvider).range,
+    ),
+    PushKind.link => SharesSheet.open(context),
+  });
+
+  void _pushArrived(PushNote n) {
+    if (!mounted) return;
+    final text = [n.title, n.body].whereType<String>().join(': ');
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(
+        content: Text(text.isEmpty ? 'Có thông báo mới' : text),
+        action: SnackBarAction(
+          label: 'Xem',
+          onPressed: () => _openSheetFor(n.kind),
+        ),
+      ),
+    );
   }
 
   bool _adding = false;
@@ -106,6 +147,10 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Watching keeps push registered while signed in; a tapped push opens its sheet.
+    ref.listen(pushControllerProvider, (_, n) {
+      if (n != null) _openPush();
+    });
     // The tile was long-pressed while the app runs.
     ref.listen(
       trackerControllerProvider.select((s) => s.picker),

@@ -1,7 +1,10 @@
 package app.findme.findme
 
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.service.quicksettings.TileService
 import io.flutter.embedding.android.FlutterActivity
@@ -31,7 +34,21 @@ class MainActivity : FlutterActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         askPicker(intent)
+        remindersChannel()
         super.onCreate(savedInstanceState)
+    }
+
+    /**
+     * Push notifications (a trip reached its end, a share link expired) arrive on this channel; the server names it
+     * (`channel_id: reminders`) and the manifest makes it FCM's default. Making it again is a no-op; its name and
+     * importance stay as the user left them in Settings.
+     */
+    private fun remindersChannel() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val manager = getSystemService(NotificationManager::class.java) ?: return
+        val channel = NotificationChannel(REMINDERS, "Nhắc nhở", NotificationManager.IMPORTANCE_DEFAULT)
+        channel.description = "Chuyến đi hết giờ, link chia sẻ hết hạn"
+        manager.createNotificationChannel(channel)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -52,5 +69,6 @@ class MainActivity : FlutterActivity() {
 
     companion object {
         const val ENGINE = "findme.app"
+        const val REMINDERS = "reminders"
     }
 }

@@ -4,6 +4,7 @@ import 'package:findme/core/errors/app_errors.dart';
 import 'package:findme/core/storage/prefs.dart';
 import 'package:findme/features/auth/data/auth_repository.dart';
 import 'package:findme/features/auth/data/session_store.dart';
+import 'package:findme/features/push/presentation/push_controller.dart';
 import 'package:findme/features/tracker/data/tracker_store.dart';
 import 'package:findme/features/tracker/presentation/tracker_controller.dart';
 import 'package:flutter/foundation.dart';
@@ -51,6 +52,7 @@ class AuthController extends Notifier<AuthPhase> {
 
   /// A deliberate sign-out also ends tracking on this phone (a lapsed session, [expired], does not).
   Future<void> signOut() async {
+    final leavePush = ref.read(pushSignOutProvider);
     state = AuthPhase.signedOut;
     try {
       await ref.read(trackerControllerProvider.notifier).forget();
@@ -58,6 +60,8 @@ class AuthController extends Notifier<AuthPhase> {
       // Storage or file trouble must not keep the session alive.
       debugPrint('tracker forget failed: ${e.runtimeType}');
     }
+    // Before logout: the server call needs the session. This phone stops getting the account's pushes.
+    await leavePush();
     await Future.wait([
       ref.read(authRepositoryProvider).logout(),
       ref.read(prefsProvider).clear(),

@@ -379,6 +379,10 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
    `findme-unsigned-ipa`, install with Sideloadly using a second Apple ID (chapter 14 A2). The CI `.ipa` step
    (release build + packing) has never run yet; its first run is the test.
 
+- Push notifications (chapter 22), 2026-12-18, PR 12 (branch `claude/fcm-push`), open. Needs the server's
+  `claude/fcm-push` (travel-heatmap) deployed and the Firebase values in `config/*.json` and `FINDME_DEV_CONFIG`.
+  Not tried on a phone yet. iOS has no push until an APNs key and the capability exist.
+
 ## Known gaps / decisions left open
 
 - The `flutter` wrapper hung in this shell on 2026-11-03 (a `git log` behind it waited on a pager). Workaround that
