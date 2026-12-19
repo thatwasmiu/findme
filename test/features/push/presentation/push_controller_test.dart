@@ -116,4 +116,28 @@ void main() {
       verifyNever(() => repo.unregister(any()));
     });
   });
+
+  test(
+    'a push service that throws never stops the app (push just stays off)',
+    () async {
+      final c = ProviderContainer(
+        overrides: [
+          ...baseOverrides(auth: fakeAuth(), push: _BrokenPush()),
+          pushRepositoryProvider.overrideWithValue(repo),
+        ],
+      );
+      addTearDown(c.dispose);
+      c.listen(pushControllerProvider, (_, _) {});
+      c.read(authControllerProvider);
+      await settle();
+      expect(c.read(pushControllerProvider), isNull);
+      verifyNever(() => repo.register(any(), any()));
+    },
+  );
+}
+
+/// Throws the way the real service did before start: `[core/no-app]`.
+class _BrokenPush extends FakePushService {
+  @override
+  Stream<String> get tokenRefresh => throw StateError('no Firebase app');
 }

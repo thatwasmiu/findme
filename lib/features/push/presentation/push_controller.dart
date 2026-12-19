@@ -16,10 +16,17 @@ class PushController extends Notifier<PushNote?> {
   PushNote? build() {
     if (!ref.watch(signedInProvider)) return null;
     final push = ref.watch(pushServiceProvider);
-    final subs = [
-      push.taps.listen((n) => state = n),
-      push.tokenRefresh.listen((t) => unawaited(_register(t))),
-    ];
+    final List<StreamSubscription<Object?>> subs;
+    try {
+      subs = [
+        push.taps.listen((n) => state = n),
+        push.tokenRefresh.listen((t) => unawaited(_register(t))),
+      ];
+    } on Object catch (e) {
+      // Push must never stop the map from opening: no push this session.
+      debugPrint('push: off (${e.runtimeType})');
+      return null;
+    }
     ref.onDispose(() {
       for (final s in subs) {
         unawaited(s.cancel());
