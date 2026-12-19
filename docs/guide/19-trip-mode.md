@@ -34,3 +34,27 @@
 - Offline start: GPS starts with the end worked out on the phone; the `POST` is sent before the next upload, and
   dropped if the trip's own end has passed meanwhile. Offline end: retried the same way.
 - Android's tile and widget always offer trips (`TripBridge.tripMode` is always true).
+
+## Trip albums (📖, 2026-12-19)
+
+A trip with photos or videos of yours gets **📖 Làm album** (or **📖 Album** once it has one) in "🗂️ Các chuyến
+đi". The sheet (`lib/features/trip_albums/presentation/trip_album_sheet.dart`) sets the album's name (30 characters,
+what the cover shows), its style (Scrapbook, Manga, Bức tường), which pictures go in (tap to leave one out, hold for
+the cover ⭐), captions (each pin's name and note) and the journey page. **Tạo album** / **Cập nhật album** asks Look
+Back to build it; it then opens in the app.
+
+- **Where it lives**: Look Back (`look-back`, `findmeTripAlbums.ts`, spec
+  `docs/superpowers/specs/2026-12-19-findme-trip-albums-design.md` there). One album per trip, per account; its
+  pictures stay your pins' pictures, so deleting an album never deletes a picture. Deleting a trip deletes its album.
+- **The calls**: `TripAlbumsRepository` on the pins session (`/lb/api/findme/trip-albums`): `GET` the list, `PUT
+  /by-trip/<trip id>` with the trip's window and the settings, `DELETE`. The settings keep the pictures you **left
+  out**, so "Cập nhật album" on a running trip takes in the new ones.
+- **The viewer**: `TripAlbumScreen`, a WebView (`webview_flutter`) on Look Back's own address,
+  `<LOOKBACK_URL>/fm/<album id>#t=<ticket>`: a fresh 60-second ticket from `/media-ticket` in the fragment (never sent
+  in a request), which Look Back's page swaps for its cookie. It stays on that address; any other link opens in the
+  browser.
+- **If Look Back is down**: nothing in recording, live, the map, trips or shares calls it. The list is read on its
+  own, with a 10-second limit, and any failure only hides 📖. The sheet says "Không kết nối được Look Back" if it
+  fails there.
+- **Config**: `LOOKBACK_URL` in `config/*.json` (https). Empty = no 📖 at all.
+

@@ -1,0 +1,105 @@
+import 'dart:async';
+
+import 'package:findme/core/config/app_config.dart';
+import 'package:findme/features/auth/presentation/auth_controller.dart';
+import 'package:findme/features/pins/data/pins_repository.dart';
+import 'package:findme/features/trip_albums/domain/trip_album.dart';
+import 'package:findme/features/trips/domain/trip.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// How long an album call may take before it counts as "Look Back away".
+const tripAlbumTimeout = Duration(seconds: 10);
+
+/// Why an album could not be made: `empty` (no ready picture left), `window` (not a trip Look Back takes),
+/// `network` (Look Back away) or `other`.
+class TripAlbumError implements Exception {
+  const TripAlbumError(this.code);
+  final String code;
+}
+
+/// Trip albums on Look Back (`/lb/api/findme/trip-albums`), on the pins session. Nothing in tracking, the map, trips
+/// or shares calls this: if Look Back is away, the 📖 button stays hidden and that is all.
+class TripAlbumsRepository {
+  TripAlbumsRepository(this._cfg, this._pins);
+
+  final AppConfig _cfg;
+  final PinsRepository _pins;
+
+  /// No Look Back address in this build: no albums at all.
+  bool get enabled => _cfg.lookBack != null;
+
+  Future<T?> _quick<T>(Future<T?> f) =>
+      f.timeout(tripAlbumTimeout, onTimeout: () => null);
+
+  Future<({int status, Object? data})?> _send(
+    String method,
+    String path, [
+    Object? body,
+  ]) => _quick(_pins.lookBack(method, path, body));
+
+  /// Your albums. null = unknown (no Look Back, Look Back away or too old to have albums): hide 📖.
+  Future<List<TripAlbum>?> list() async {
+    if (!enabled) return null;
+    final r = await _send('GET', '/trip-albums');
+    final data = r?.data;
+    if (r == null || r.status != 200 || data is! List) return null;
+    return [
+      for (final a in data) TripAlbum.fromJson(a as Map<String, dynamic>),
+    ];
+  }
+
+  /// Make the trip's album, or build it again with these settings.
+  Future<TripAlbum> save(
+    TripView trip,
+    String title,
+    TripAlbumSettings s,
+    DateTime now,
+  ) async {
+    final body = {
+      'title': title,
+      'from': trip.from.millisecondsSinceEpoch,
+      'until': trip.until?.millisecondsSinceEpoch,
+      'mode': s.style.name,
+      'dates': tripDates(trip, now),
+      'exclude': s.exclude,
+      'cover': s.cover,
+      'captions': s.captions,
+      'journey': s.journey,
+    };
+    final r = await _send('PUT', '/trip-albums/by-trip/${trip.id}', body);
+    final data = r?.data;
+    if (r == null) throw const TripAlbumError('network');
+    if (r.status == 200 && data is Map<String, dynamic>) {
+      return TripAlbum.fromJson(data);
+    }
+    final word = data is Map ? '${data['error']}' : '';
+    const known = {'empty', 'window'};
+    throw TripAlbumError(known.contains(word) ? word : 'other');
+  }
+
+  Future<void> delete(String id) async {
+    final r = await _send('DELETE', '/trip-albums/$id');
+    if (r == null) throw const TripAlbumError('network');
+    if (r.status != 204 && r.status != 404) {
+      throw const TripAlbumError('other');
+    }
+  }
+
+  /// Where the WebView opens the album: Look Back's own page with a fresh ticket in the fragment, which never leaves
+  /// the phone in a request. null: no ticket (signed out, Find Me away).
+  Future<Uri?> viewer(String id) async {
+    final base = _cfg.lookBack;
+    if (base == null) return null;
+    final t = await _quick(_pins.ticket());
+    if (t == null) return null;
+    return Uri.parse('$base/fm/$id#t=${Uri.encodeQueryComponent(t)}');
+  }
+}
+
+final tripAlbumsRepositoryProvider = Provider<TripAlbumsRepository>((ref) {
+  ref.watch(signedInProvider);
+  return TripAlbumsRepository(
+    ref.watch(appConfigProvider),
+    ref.watch(pinsRepositoryProvider),
+  );
+});

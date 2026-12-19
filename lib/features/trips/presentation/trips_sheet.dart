@@ -6,6 +6,8 @@ import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/pill.dart';
 import 'package:findme/features/friends/data/friends_repository.dart';
 import 'package:findme/features/friends/domain/friend_models.dart';
+import 'package:findme/features/pins/domain/pin.dart';
+import 'package:findme/features/pins/presentation/pins_controller.dart';
 import 'package:findme/features/shares/data/shares_repository.dart';
 import 'package:findme/features/shares/domain/share.dart';
 import 'package:findme/features/tracker/data/tracker_store.dart';
@@ -13,6 +15,9 @@ import 'package:findme/features/tracker/domain/trip.dart';
 import 'package:findme/features/tracker/presentation/tracker_controller.dart';
 import 'package:findme/features/trail/domain/date_range.dart';
 import 'package:findme/features/trail/presentation/trail_controller.dart';
+import 'package:findme/features/trip_albums/data/trip_albums_repository.dart';
+import 'package:findme/features/trip_albums/domain/trip_album.dart';
+import 'package:findme/features/trip_albums/presentation/trip_album_sheet.dart';
 import 'package:findme/features/trips/data/trips_repository.dart';
 import 'package:findme/features/trips/domain/trip.dart';
 import 'package:flutter/material.dart';
@@ -59,6 +64,9 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
   String _err = '';
   bool _busy = false;
 
+  /// Your Look Back trip albums; null = unknown (Look Back away or not set up): no 📖, nothing else changes.
+  List<TripAlbum>? _albums;
+
   DateTime _now() => ref.read(nowProvider)();
   TripsRepository get _repo => ref.read(tripsRepositoryProvider);
   TrackerStore get _store => ref.read(trackerStoreProvider);
@@ -67,6 +75,7 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
   void initState() {
     super.initState();
     unawaited(_refresh());
+    unawaited(_loadAlbums());
   }
 
   @override
@@ -100,6 +109,29 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
     } on Object catch (e) {
       if (mounted) setState(() => _err = _message(e));
     }
+  }
+
+  /// Apart from the trips on purpose: Look Back being slow or away never holds them up or shows an error.
+  Future<void> _loadAlbums() async {
+    List<TripAlbum>? albums;
+    try {
+      albums = await ref.read(tripAlbumsRepositoryProvider).list();
+    } on Object {
+      albums = null;
+    }
+    if (mounted) setState(() => _albums = albums);
+  }
+
+  TripAlbum? _albumOf(TripView t) =>
+      _albums?.where((a) => a.tripId == t.id).firstOrNull;
+
+  /// 📖 shows only when Look Back answered and the trip has a ready picture of yours.
+  bool _canAlbum(TripView t, List<Pin> pins) =>
+      _albums != null && tripPictures(pins, t, _now()).isNotEmpty;
+
+  Future<void> _openAlbum(TripView t) async {
+    await TripAlbumSheet.open(context, t, _albumOf(t));
+    await _loadAlbums();
   }
 
   String _message(Object e) => e is TripError
@@ -173,11 +205,15 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
   }
 
   Future<void> _delete(TripView t) async {
+    final alsoAlbum = _albumOf(t) == null
+        ? ''
+        : ' Album Look Back của chuyến đi cũng bị xoá, ảnh thì vẫn còn.';
     final ok = await showDialog<bool>(
       context: context,
       builder: (d) => AlertDialog(
         content: Text(
-          'Xoá chuyến đi "${t.name}"? Đường đi vẫn còn trong hành trình của bạn.',
+          'Xoá chuyến đi "${t.name}"? Đường đi vẫn còn trong hành trình của bạn.'
+          '$alsoAlbum',
         ),
         actions: [
           TextButton(
@@ -191,7 +227,20 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
         ],
       ),
     );
-    if (ok ?? false) await _act(() => _repo.delete(t.id));
+    if (!(ok ?? false)) return;
+    final album = _albumOf(t);
+    await _act(() async {
+      await _repo.delete(t.id);
+      // Its album has no way in once the trip is gone. Best effort: Look Back may be away.
+      if (album != null) {
+        try {
+          await ref.read(tripAlbumsRepositoryProvider).delete(album.id);
+        } on Object {
+          // Look Back away: the album stays, out of sight.
+        }
+      }
+    });
+    await _loadAlbums();
   }
 
   /// The range being viewed, its end cut at now (the web's `historyWindow`).
@@ -214,7 +263,12 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
             '${t.until == null ? '' : '${dm(ymd(t.until!.toLocal()))} ${hhmm(t.until!.toLocal())}'}';
 
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) {
+    final pins = ref.watch(pinsControllerProvider);
+    return _body(context, pins);
+  }
+
+  Widget _body(BuildContext context, List<Pin> pins) => Padding(
     padding: EdgeInsets.fromLTRB(
       16,
       12,
@@ -262,6 +316,14 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
                           label: 'Kết thúc',
                           style: PillStyle.on,
                           onTap: _busy ? null : () => _end(t),
+                        ),
+                      if (_canAlbum(t, pins))
+                        Pill(
+                          label: _albumOf(t) == null
+                              ? '📖 Làm album'
+                              : '📖 Album',
+                          style: PillStyle.lav,
+                          onTap: _busy ? null : () => unawaited(_openAlbum(t)),
                         ),
                       Pill(
                         label: 'Đổi tên',

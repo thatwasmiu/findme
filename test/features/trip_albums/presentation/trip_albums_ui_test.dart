@@ -1,0 +1,154 @@
+import 'package:findme/core/theme/app_theme.dart';
+import 'package:findme/features/pins/domain/pin.dart';
+import 'package:findme/features/trail/domain/date_range.dart';
+import 'package:findme/features/trail/presentation/trail_controller.dart';
+import 'package:findme/features/trip_albums/data/trip_albums_repository.dart';
+import 'package:findme/features/trip_albums/domain/trip_album.dart';
+import 'package:findme/features/trip_albums/presentation/trip_album_screen.dart';
+import 'package:findme/features/trip_albums/presentation/trip_album_sheet.dart';
+import 'package:findme/features/trips/domain/trip.dart';
+import 'package:findme/features/trips/presentation/trips_sheet.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../helpers/fakes.dart';
+
+class MockTripAlbums extends Mock implements TripAlbumsRepository;
+
+final now = DateTime.utc(2026, 12, 14, 12);
+final trip = TripView(
+  id: 't1',
+  name: 'Đà Lạt',
+  from: DateTime.utc(2026, 12, 12, 1),
+  until: DateTime.utc(2026, 12, 14, 9),
+  running: false,
+);
+final empty = TripView(
+  id: 't2',
+  name: 'Đi chợ',
+  from: DateTime.utc(2026, 12, 10, 1),
+  until: DateTime.utc(2026, 12, 10, 2),
+  running: false,
+);
+const range = DateRange(
+  from: '2026-12-13T17:00:00.000Z',
+  to: '2026-12-14T16:59:59.999Z',
+);
+const photo = PinMedia(id: 'm1', kind: 'image', status: 'ready');
+const photo2 = PinMedia(id: 'm2', kind: 'image', status: 'ready');
+const tripPin = Pin(
+  id: 'p1',
+  lat: 11.9,
+  lon: 108.4,
+  createdAt: '2026-12-13T03:00:00.000Z',
+  media: [photo, photo2],
+  name: 'Chợ đêm',
+);
+const saved = TripAlbum(
+  id: 'a1',
+  tripId: 't1',
+  title: 'Đà Lạt',
+  pageCount: 4,
+  settings: TripAlbumSettings(),
+);
+
+void main() {
+  late MockTripAlbums albums;
+  late MockTrips trips;
+  late MockShares shares;
+
+  setUpAll(() {
+    registerFallbackValue(trip);
+    registerFallbackValue(const TripAlbumSettings());
+    registerFallbackValue(now);
+  });
+
+  setUp(() {
+    albums = MockTripAlbums();
+    trips = MockTrips();
+    when(trips.list).thenAnswer((_) async => [trip, empty]);
+    shares = MockShares();
+    when(shares.list).thenAnswer((_) async => []);
+  });
+
+  Future<TripAlbum> save() => albums.save(any(), any(), any(), any());
+
+  Future<void> pump(WidgetTester t, Widget home) async {
+    final pins = quietPins();
+    when(pins.openPins).thenAnswer((_) async => [tripPin]);
+    tallView(t);
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...baseOverrides(
+            auth: fakeAuth(),
+            trips: trips,
+            shares: shares,
+            pins: pins,
+          ),
+          tripAlbumsRepositoryProvider.overrideWithValue(albums),
+          tripAlbumWebProvider.overrideWithValue((uri) => Text('web $uri')),
+          nowProvider.overrideWithValue(() => now),
+        ],
+        child: MaterialApp(theme: buildTheme(), home: Scaffold(body: home)),
+      ),
+    );
+    await t.pumpAndSettle();
+  }
+
+  testWidgets('Look Back away: trips as always, no 📖, no error', (t) async {
+    when(albums.list).thenAnswer((_) async => null);
+    await pump(t, const TripsSheet(range: range));
+    expect(find.text('Đà Lạt'), findsOneWidget);
+    expect(find.text('Đổi tên'), findsNWidgets(2));
+    expect(find.textContaining('📖'), findsNothing);
+    expect(find.textContaining('Không kết nối'), findsNothing);
+  });
+
+  testWidgets('a Look Back that throws changes nothing either', (t) async {
+    when(albums.list).thenThrow(StateError('boom'));
+    await pump(t, const TripsSheet(range: range));
+    expect(find.text('Đà Lạt'), findsOneWidget);
+    expect(find.textContaining('📖'), findsNothing);
+  });
+
+  testWidgets('📖 only on a trip with pictures', (t) async {
+    when(albums.list).thenAnswer((_) async => []);
+    await pump(t, const TripsSheet(range: range));
+    expect(find.text('📖 Làm album'), findsOneWidget); // Đà Lạt, not Đi chợ
+  });
+
+  testWidgets('a trip with an album says so', (t) async {
+    when(albums.list).thenAnswer((_) async => [saved]);
+    await pump(t, const TripsSheet(range: range));
+    expect(find.text('📖 Album'), findsOneWidget);
+  });
+
+  testWidgets('sheet: leave one out, make the album, see it', (t) async {
+    when(save).thenAnswer((_) async => saved);
+    when(() => albums.viewer('a1')).thenAnswer(
+      (_) async => Uri.parse('https://album.test/fm/a1#t=x'),
+    );
+    await pump(t, TripAlbumSheet(trip: trip));
+    expect(find.text('Ảnh (2/2)'), findsOneWidget);
+    await t.tap(find.byKey(const Key('pic-m1')));
+    await t.pumpAndSettle();
+    expect(find.text('Ảnh (1/2)'), findsOneWidget);
+    await t.tap(find.text('Tạo album'));
+    await t.pumpAndSettle();
+    final call = verify(() => albums.save(any(), any(), captureAny(), any()));
+    final sent = call.captured.single as TripAlbumSettings;
+    expect(sent.exclude, ['m1']);
+    expect(find.text('web https://album.test/fm/a1#t=x'), findsOneWidget);
+  });
+
+  testWidgets('sheet: Look Back away says so', (t) async {
+    when(save).thenThrow(const TripAlbumError('network'));
+    await pump(t, TripAlbumSheet(trip: trip));
+    await t.tap(find.text('Tạo album'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('Không kết nối được Look Back'), findsOneWidget);
+  });
+}

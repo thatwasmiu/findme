@@ -204,6 +204,39 @@ class PinsRepository {
     return r.data;
   }
 
+  /// A Look Back call for another feature on this session (trip albums): its status and body, or null when Look
+  /// Back could not be reached. Never throws, so a Look Back that is away can only hide that feature.
+  Future<({int status, Object? data})?> lookBack(
+    String method,
+    String path, [
+    Object? body,
+  ]) async {
+    if (_sessionIsOld && !await ensureSession()) return null;
+    try {
+      final r = await _call(
+        method,
+        '$_lb$path',
+        data: body,
+        contentType: body == null ? null : Headers.jsonContentType,
+      );
+      return (status: r.statusCode ?? 0, data: r.data);
+    } on Object {
+      return null;
+    }
+  }
+
+  /// A fresh 60-second Find Me ticket, for opening Look Back somewhere this object's cookie can't go (the trip album
+  /// WebView, on Look Back's own address). null: signed out or Find Me away.
+  Future<String?> ticket() async {
+    try {
+      final t =
+          await _api.send('POST', '/media-ticket') as Map<String, dynamic>;
+      return t['ticket'] as String?;
+    } on Object {
+      return null;
+    }
+  }
+
   /// null = couldn't read them (not "no pins"): keep what is on the map.
   Future<List<Pin>?> openPins() async {
     if (_sessionIsOld && !await ensureSession()) return null;
