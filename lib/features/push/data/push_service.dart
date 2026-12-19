@@ -52,7 +52,9 @@ class FirebasePushService implements PushService {
   Future<bool>? _started;
   final _taps = StreamController<PushNote>.broadcast();
   final _foreground = StreamController<PushNote>.broadcast();
+  final _refresh = StreamController<String>.broadcast();
 
+  /// Only after [start] made the Firebase app: before that, FirebaseMessaging.instance throws `[core/no-app]`.
   FirebaseMessaging get _fcm => FirebaseMessaging.instance;
 
   @override
@@ -78,6 +80,9 @@ class FirebasePushService implements PushService {
         final n = _note(m);
         if (n != null) _foreground.add(n);
       });
+      // The token API, as in token() below.
+      // ignore: deprecated_member_use
+      _fcm.onTokenRefresh.listen(_refresh.add);
       final first = await _fcm.getInitialMessage();
       if (first != null) _tapped(first);
       return true;
@@ -101,6 +106,10 @@ class FirebasePushService implements PushService {
 
   @override
   Future<String?> token() async {
+    // not started (or start failed): no token, and no FCM call
+    if (Firebase.apps.isEmpty) {
+      return null;
+    }
     try {
       // register()/onRegistered need FCM registration by FID, which isn't on; the token API still works.
       // ignore: deprecated_member_use
@@ -112,10 +121,9 @@ class FirebasePushService implements PushService {
     }
   }
 
+  // Our own streams: listening is safe before start (the map listens at sign-in, before Firebase exists).
   @override
-  // The token API, as in token() above.
-  // ignore: deprecated_member_use
-  Stream<String> get tokenRefresh => _fcm.onTokenRefresh;
+  Stream<String> get tokenRefresh => _refresh.stream;
   @override
   Stream<PushNote> get taps => _taps.stream;
   @override
