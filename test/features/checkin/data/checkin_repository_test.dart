@@ -21,15 +21,20 @@ Map<String, dynamic> body(RequestOptions r) =>
 
 void main() {
   late FakeAdapter adapter;
-  CheckinRepository repo() => CheckinRepository(
-    ApiClient(cfg, () async => 't', dio: fakeDio(adapter)),
-  );
+  CheckinRepository repo() =>
+      CheckinRepository(ApiClient(cfg, () async => 't', dio: fakeDio(adapter)));
 
   test('a check-in says how, where in time and in which language', () async {
     adapter = FakeAdapter(
       (_) => (
         status: 200,
-        body: {'streak': 2, 'best': 2, 'total': 5, 'today': true, 'counted': true},
+        body: {
+          'streak': 2,
+          'best': 2,
+          'total': 5,
+          'today': true,
+          'counted': true,
+        },
       ),
     );
     final r = await repo().checkIn(CheckinSource.pin);
@@ -42,16 +47,19 @@ void main() {
     expect(b['tz'], matches(RegExp(r'^[+-]\d\d:\d\d$')));
   });
 
-  test('settings send the phone and the reminder hour only when asked', () async {
-    adapter = FakeAdapter((_) => (status: 200, body: {'remindHour': null}));
-    final st = await repo().settings(remind: true);
-    expect(st.remindHour, isNull);
-    expect(body(adapter.requests.last).containsKey('remindHour'), isTrue);
-    await repo().settings(token: 'fcm', platform: TargetPlatform.iOS);
-    final b = body(adapter.requests.last);
-    expect(b.containsKey('remindHour'), isFalse);
-    expect(b['device'], {'token': 'fcm', 'platform': 'ios'});
-  });
+  test(
+    'settings send the phone and the reminder hour only when asked',
+    () async {
+      adapter = FakeAdapter((_) => (status: 200, body: {'remindHour': null}));
+      final st = await repo().settings(remind: true);
+      expect(st.remindHour, isNull);
+      expect(body(adapter.requests.last).containsKey('remindHour'), isTrue);
+      await repo().settings(token: 'fcm', platform: TargetPlatform.iOS);
+      final b = body(adapter.requests.last);
+      expect(b.containsKey('remindHour'), isFalse);
+      expect(b['device'], {'token': 'fcm', 'platform': 'ios'});
+    },
+  );
 
   test('sign-out and delete', () async {
     adapter = FakeAdapter((_) => (status: 204, body: null));
@@ -74,7 +82,7 @@ void main() {
   });
 
   test('no CHECKIN_URL, no check-ins', () {
-    expect(Streak.fromJson({}).streak, 0);
+    expect(Streak.fromJson(const {}).streak, 0);
     expect(
       AppConfig.fromMap(const {
         'API_URL': 'https://api.test',

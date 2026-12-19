@@ -840,8 +840,7 @@ class StringsVi implements Strings {
   @override
   String get checkInHere => 'Check-in ở đây';
   @override
-  String checkedInToday(int days) =>
-      'Hôm nay đã check-in, chuỗi $days ngày';
+  String checkedInToday(int days) => 'Hôm nay đã check-in, chuỗi $days ngày';
   @override
   String checkinCounted(int days) => days > 1
       ? 'Đã check-in! Chuỗi $days ngày liền 🔥'

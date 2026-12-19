@@ -10,10 +10,10 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fakes.dart';
 
-class MockCheckinRepo extends Mock implements CheckinRepository {}
+class MockCheckinRepo extends Mock implements CheckinRepository;
 
 class FakePoint implements CheckinPoint {
-  Object? fails;
+  Exception? fails;
   int sends = 0;
 
   @override
@@ -40,7 +40,8 @@ void main() {
     point = FakePoint();
     when(() => repo.me()).thenAnswer((_) async => const Streak(streak: 4));
     when(() => repo.checkIn(any())).thenAnswer(
-      (_) async => (streak: const Streak(streak: 5, today: true), counted: true),
+      (_) async =>
+          (streak: const Streak(streak: 5, today: true), counted: true),
     );
   });
 

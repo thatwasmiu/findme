@@ -11,7 +11,12 @@ import 'package:mocktail/mocktail.dart';
 import '../../../helpers/fakes.dart';
 import '../../../helpers/tracker_fakes.dart';
 
-final fix = Fix(at: DateTime.utc(2026, 12, 19, 3), lat: 10.77, lon: 106.7, acc: 8);
+final fix = Fix(
+  at: DateTime.utc(2026, 12, 19, 3),
+  lat: 10.77,
+  lon: 106.7,
+  acc: 8,
+);
 
 void main() {
   setUpAll(() => registerFallbackValue(<Fix>[]));

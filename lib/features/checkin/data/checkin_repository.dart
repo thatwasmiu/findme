@@ -32,17 +32,11 @@ class CheckinRepository {
   /// A check-in now; `counted` is false when today had one already.
   Future<({Streak streak, bool counted})> checkIn(CheckinSource source) =>
       _call(() async {
-        final j =
-            await _api.send(
-                  'POST',
-                  '/checkins',
-                  body: {
-                    'source': source.name,
-                    'tz': _tz,
-                    'lang': currentLang.name,
-                  },
-                )
-                as Map<String, dynamic>;
+        final j = await _api.send(
+          'POST',
+          '/checkins',
+          body: {'source': source.name, 'tz': _tz, 'lang': currentLang.name},
+        ) as Map<String, dynamic>;
         return (streak: Streak.fromJson(j), counted: j['counted'] == true);
       });
 
@@ -62,22 +56,19 @@ class CheckinRepository {
   }) => _call(
     () async => Streak.fromJson(
       await _api.send(
-            'PUT',
-            '/me',
-            body: {
-              'tz': _tz,
-              'lang': currentLang.name,
-              if (remind) 'remindHour': hour,
-              if (token != null)
-                'device': {
-                  'token': token,
-                  'platform': platform == TargetPlatform.iOS
-                      ? 'ios'
-                      : 'android',
-                },
+        'PUT',
+        '/me',
+        body: {
+          'tz': _tz,
+          'lang': currentLang.name,
+          if (remind) 'remindHour': hour,
+          if (token != null)
+            'device': {
+              'token': token,
+              'platform': platform == TargetPlatform.iOS ? 'ios' : 'android',
             },
-          )
-          as Map<String, dynamic>,
+        },
+      ) as Map<String, dynamic>,
     ),
   );
 

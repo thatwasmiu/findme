@@ -845,8 +845,7 @@ class StringsEn implements Strings {
   @override
   String get checkInHere => 'Check in here';
   @override
-  String checkedInToday(int days) =>
-      'Checked in today, $days-day streak';
+  String checkedInToday(int days) => 'Checked in today, $days-day streak';
   @override
   String checkinCounted(int days) => days > 1
       ? 'Checked in! $days days in a row 🔥'

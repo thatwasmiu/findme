@@ -9,7 +9,7 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   and streak with the data and work on Google Cloud's free tier, at $0. ✅ above 📷 sends one point to `/ingest`, then
   counts the day on the check-in service; a pin picture counts too (the app reports, the owner's pick); 🔥 streak tab;
   evening reminder hour in 👤; `checkin` push kind; account delete removes the check-ins first. New config
-  `CHECKIN_URL` (empty = hidden). Guide 25. **Not compiled or tested here** unless the session notes say so.
+  `CHECKIN_URL` (empty = hidden). Guide 25. `dart format`, `flutter analyze` (no issues) and `flutter test` (676, TZ Vietnam) pass locally; no APK built (CI does).
   **Owed:** the owner's review, then push; set up and deploy the service (travel-heatmap `checkin/README.md`) before
   the app build. **Not yet seen** on a phone.
 - **Plan pins** (2026-12-19, local branch `claude/plan-pins`, not pushed; server side on travel-heatmap branch

@@ -38,7 +38,10 @@ class _ReminderSettingState extends ConsumerState<ReminderSetting> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(s.checkinTitle, style: const TextStyle(fontWeight: FontWeight.w700)),
+        Text(
+          s.checkinTitle,
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
         if (st != null)
           Padding(
             padding: const EdgeInsets.only(top: 4),
