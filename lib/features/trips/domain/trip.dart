@@ -1,6 +1,7 @@
+import 'package:findme/core/l10n/l10n.dart';
+
 /// A trip as the server shows it (`GET /trips`, `POST /trips`; travel-heatmap trips-and-sharing spec): a named
 /// window over your own points. `until` null with `running` = no end ("đến khi tắt").
-import 'package:findme/core/l10n/l10n.dart';
 
 class TripView {
   const TripView({

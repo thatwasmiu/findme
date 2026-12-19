@@ -374,8 +374,7 @@ class _FriendsSheetState extends ConsumerState<FriendsSheet> {
                 ),
               ],
             ),
-          if (rel.friends.isEmpty)
-            Notice(s.noFriendsYet),
+          if (rel.friends.isEmpty) Notice(s.noFriendsYet),
           if (rel.outgoing.isNotEmpty) ...[
             const SizedBox(height: 12),
             Text(s.waiting, style: bold),
@@ -389,10 +388,8 @@ class _FriendsSheetState extends ConsumerState<FriendsSheet> {
                     style: PillStyle.ghost,
                     onTap: _busy
                         ? null
-                        : () => _act(
-                            () => ctl.remove(r.id),
-                            s.requestCancelled,
-                          ),
+                        : () =>
+                              _act(() => ctl.remove(r.id), s.requestCancelled),
                   ),
                 ],
               ),

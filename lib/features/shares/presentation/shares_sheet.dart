@@ -570,9 +570,8 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                       label: s.edit,
                       icon: Icons.tune_rounded,
                       selected: editing,
-                      onTap: () => setState(
-                        () => _extending = editing ? '' : link.id,
-                      ),
+                      onTap: () =>
+                          setState(() => _extending = editing ? '' : link.id),
                     ),
                   Pill(
                     label: expired ? s.delete : s.revoke,

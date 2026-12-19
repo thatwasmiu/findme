@@ -136,9 +136,8 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
     await _loadAlbums();
   }
 
-  String _message(Object e) => e is TripError
-      ? (_why(e.code) ?? s.cantDoTryAgain)
-      : s.cantConnect;
+  String _message(Object e) =>
+      e is TripError ? (_why(e.code) ?? s.cantDoTryAgain) : s.cantConnect;
 
   Future<void> _act(Future<void> Function() work) async {
     setState(() {

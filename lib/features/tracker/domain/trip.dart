@@ -1,5 +1,6 @@
-/// Start-now presets for a trip (travel-heatmap trips-and-sharing step 2): a named window that ends by itself.
 import 'package:findme/core/l10n/l10n.dart';
+
+/// Start-now presets for a trip (travel-heatmap trips-and-sharing step 2): a named window that ends by itself.
 
 enum TripPreset {
   m15('15m'),
@@ -7,7 +8,7 @@ enum TripPreset {
   tonight('tonight'),
   open('open');
 
-  const TripPreset(this.key);
+  TripPreset(this.key);
 
   /// What `POST /trips {start}` takes.
   final String key;
