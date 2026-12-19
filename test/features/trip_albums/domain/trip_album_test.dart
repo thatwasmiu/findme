@@ -3,14 +3,8 @@ import 'package:findme/features/trip_albums/domain/trip_album.dart';
 import 'package:findme/features/trips/domain/trip.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Pin pin(String id, String at, List<PinMedia> media, {String? sub}) => Pin(
-  id: id,
-  lat: 11.9,
-  lon: 108.4,
-  createdAt: at,
-  media: media,
-  sub: sub,
-);
+Pin pin(String id, String at, List<PinMedia> media, {String? sub}) =>
+    Pin(id: id, lat: 11.9, lon: 108.4, createdAt: at, media: media, sub: sub);
 
 PinMedia ready(String id, {String kind = 'image'}) =>
     PinMedia(id: id, kind: kind, status: 'ready', thumb: '$id/thumb.webp');

@@ -92,7 +92,10 @@ void main() {
           tripAlbumWebProvider.overrideWithValue((uri) => Text('web $uri')),
           nowProvider.overrideWithValue(() => now),
         ],
-        child: MaterialApp(theme: buildTheme(), home: Scaffold(body: home)),
+        child: MaterialApp(
+          theme: buildTheme(),
+          home: Scaffold(body: home),
+        ),
       ),
     );
     await t.pumpAndSettle();
@@ -128,9 +131,8 @@ void main() {
 
   testWidgets('sheet: leave one out, make the album, see it', (t) async {
     when(save).thenAnswer((_) async => saved);
-    when(() => albums.viewer('a1')).thenAnswer(
-      (_) async => Uri.parse('https://album.test/fm/a1#t=x'),
-    );
+    when(() => albums.viewer('a1'))
+        .thenAnswer((_) async => Uri.parse('https://album.test/fm/a1#t=x'));
     await pump(t, TripAlbumSheet(trip: trip));
     expect(find.text('Ảnh (2/2)'), findsOneWidget);
     await t.tap(find.byKey(const Key('pic-m1')));

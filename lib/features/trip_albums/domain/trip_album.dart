@@ -7,13 +7,11 @@ enum AlbumStyle {
   manga('Manga'),
   space('Bức tường');
 
-  const AlbumStyle(this.label);
+  AlbumStyle(this.label);
   final String label;
 
-  static AlbumStyle parse(String? s) => values.firstWhere(
-    (v) => v.name == s,
-    orElse: () => AlbumStyle.scrapbook,
-  );
+  static AlbumStyle parse(String? s) =>
+      values.firstWhere((v) => v.name == s, orElse: () => AlbumStyle.scrapbook);
 }
 
 /// What the person picked for a trip album (Look Back keeps it, so "Cập nhật album" builds the same again).

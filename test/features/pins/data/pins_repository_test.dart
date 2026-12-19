@@ -824,16 +824,21 @@ void main() {
         'GET $_lb/trip-albums': [() => reply(200, <Object>[])],
       });
       final r = await m.repo.lookBack('GET', '/trip-albums');
-      expect(r?.status, 200);
+      expect(r?.statusCode, 200);
       expect(r?.data, <Object>[]);
       final sent = m.s.first('GET $_lb/trip-albums');
       expect(sent.headers['Cookie'], 'fm_user=abc.def');
     });
 
     test('Look Back away or no session: null, never a throw', () async {
-      final away = make({...ticketOk(), 'GET $_lb/trip-albums': [down]});
+      final away = make({
+        ...ticketOk(),
+        'GET $_lb/trip-albums': [down],
+      });
       expect(await away.repo.lookBack('GET', '/trip-albums'), isNull);
-      final out = make({'POST $_ticket': [() => reply(401)]});
+      final out = make({
+        'POST $_ticket': [() => reply(401)],
+      });
       expect(await out.repo.lookBack('GET', '/trip-albums'), isNull);
     });
 
@@ -842,7 +847,9 @@ void main() {
       expect(await m.repo.ticket(), 'tk');
       expect(await m.repo.ticket(), 'tk');
       expect(m.s.count('POST $_ticket'), 2);
-      final out = make({'POST $_ticket': [() => reply(401)]});
+      final out = make({
+        'POST $_ticket': [() => reply(401)],
+      });
       expect(await out.repo.ticket(), isNull);
     });
   });

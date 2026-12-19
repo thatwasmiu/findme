@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:findme/core/config/app_config.dart';
 import 'package:findme/features/trip_albums/data/trip_albums_repository.dart';
@@ -20,6 +21,14 @@ const cfg = AppConfig(
 
 typedef Answer = ({int status, Object? data})?;
 
+Response<dynamic>? res(Answer a) => a == null
+    ? null
+    : Response(
+        requestOptions: RequestOptions(),
+        statusCode: a.status,
+        data: a.data,
+      );
+
 final now = DateTime.utc(2026, 12, 14, 12);
 final trip = TripView(
   id: 't1',
@@ -28,7 +37,7 @@ final trip = TripView(
   until: DateTime.utc(2026, 12, 14, 9),
   running: false,
 );
-const album = {
+const Map<String, Object> album = {
   'id': 'a1',
   'tripId': 't1',
   'title': 'Đà Lạt',
@@ -39,8 +48,11 @@ const album = {
 void main() {
   late MockPins pins;
 
+  Future<Response<dynamic>?> look() =>
+      pins.lookBack(any<String>(), any<String>(), any<Object?>());
+
   void answer(Answer a) {
-    when(() => pins.lookBack(any(), any(), any())).thenAnswer((_) async => a);
+    when(look).thenAnswer((_) async => res(a));
   }
 
   setUp(() => pins = MockPins());
@@ -50,7 +62,7 @@ void main() {
     expect(repo.enabled, isFalse);
     expect(await repo.list(), isNull);
     expect(await repo.viewer('a1'), isNull);
-    verifyNever(() => pins.lookBack(any(), any(), any()));
+    verifyNever(look);
   });
 
   test('list: your albums; null when Look Back is away or too old', () async {
@@ -66,8 +78,8 @@ void main() {
   test('list: a Look Back that never answers counts as away', () {
     fakeAsync((async) {
       final repo = TripAlbumsRepository(cfg, pins);
-      final never = Completer<Answer>().future;
-      when(() => pins.lookBack(any(), any(), any())).thenAnswer((_) => never);
+      final never = Completer<Response<dynamic>?>().future;
+      when(look).thenAnswer((_) => never);
       List<TripAlbum>? got = [];
       var done = false;
       unawaited(
@@ -94,7 +106,11 @@ void main() {
     final a = await repo.save(trip, 'Đà Lạt', s, now);
     expect(a.id, 'a1');
     final call = verify(
-      () => pins.lookBack('PUT', '/trip-albums/by-trip/t1', captureAny()),
+      () => pins.lookBack(
+        'PUT',
+        '/trip-albums/by-trip/t1',
+        captureAny<Object?>(),
+      ),
     );
     call.called(1);
     expect(call.captured.single, {

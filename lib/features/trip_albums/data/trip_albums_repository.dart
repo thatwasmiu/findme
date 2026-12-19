@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:findme/core/config/app_config.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
 import 'package:findme/features/pins/data/pins_repository.dart';
@@ -28,10 +29,16 @@ class TripAlbumsRepository {
   /// No Look Back address in this build: no albums at all.
   bool get enabled => _cfg.lookBack != null;
 
-  Future<T?> _quick<T>(Future<T?> f) =>
-      f.timeout(tripAlbumTimeout, onTimeout: () => null);
+  /// A slow answer counts as none. (Not `onTimeout`: a future made as `Future<T>` would refuse its null.)
+  Future<T?> _quick<T>(Future<T?> f) async {
+    try {
+      return await f.timeout(tripAlbumTimeout);
+    } on TimeoutException {
+      return null;
+    }
+  }
 
-  Future<({int status, Object? data})?> _send(
+  Future<Response<dynamic>?> _send(
     String method,
     String path, [
     Object? body,
@@ -42,7 +49,7 @@ class TripAlbumsRepository {
     if (!enabled) return null;
     final r = await _send('GET', '/trip-albums');
     final data = r?.data;
-    if (r == null || r.status != 200 || data is! List) return null;
+    if (r == null || r.statusCode != 200 || data is! List) return null;
     return [
       for (final a in data) TripAlbum.fromJson(a as Map<String, dynamic>),
     ];
@@ -69,7 +76,7 @@ class TripAlbumsRepository {
     final r = await _send('PUT', '/trip-albums/by-trip/${trip.id}', body);
     final data = r?.data;
     if (r == null) throw const TripAlbumError('network');
-    if (r.status == 200 && data is Map<String, dynamic>) {
+    if (r.statusCode == 200 && data is Map<String, dynamic>) {
       return TripAlbum.fromJson(data);
     }
     final word = data is Map ? '${data['error']}' : '';
@@ -80,7 +87,7 @@ class TripAlbumsRepository {
   Future<void> delete(String id) async {
     final r = await _send('DELETE', '/trip-albums/$id');
     if (r == null) throw const TripAlbumError('network');
-    if (r.status != 204 && r.status != 404) {
+    if (r.statusCode != 204 && r.statusCode != 404) {
       throw const TripAlbumError('other');
     }
   }

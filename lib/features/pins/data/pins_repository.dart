@@ -204,27 +204,6 @@ class PinsRepository {
     return r.data;
   }
 
-  /// A Look Back call for another feature on this session (trip albums): its status and body, or null when Look
-  /// Back could not be reached. Never throws, so a Look Back that is away can only hide that feature.
-  Future<({int status, Object? data})?> lookBack(
-    String method,
-    String path, [
-    Object? body,
-  ]) async {
-    if (_sessionIsOld && !await ensureSession()) return null;
-    try {
-      final r = await _call(
-        method,
-        '$_lb$path',
-        data: body,
-        contentType: body == null ? null : Headers.jsonContentType,
-      );
-      return (status: r.statusCode ?? 0, data: r.data);
-    } on Object {
-      return null;
-    }
-  }
-
   /// A fresh 60-second Find Me ticket, for opening Look Back somewhere this object's cookie can't go (the trip album
   /// WebView, on Look Back's own address). null: signed out or Find Me away.
   Future<String?> ticket() async {
@@ -364,11 +343,21 @@ class PinsRepository {
   static int? _offsetOf(Response<dynamic>? r) =>
       int.tryParse(r?.headers.value('upload-offset') ?? '');
 
-  /// Any other Look Back call (the bag's pictures), with the cookie and one re-exchange. null = no answer at all.
-  Future<Response<dynamic>?> lookBack(String method, String path) async {
+  /// Any other Look Back call (the bag's pictures, trip albums), with the cookie and one re-exchange. null = no
+  /// answer at all.
+  Future<Response<dynamic>?> lookBack(
+    String method,
+    String path, [
+    Object? body,
+  ]) async {
     if (_sessionIsOld && !await ensureSession()) return null;
     try {
-      return await _call(method, '$_lb$path');
+      return await _call(
+        method,
+        '$_lb$path',
+        data: body,
+        contentType: body == null ? null : Headers.jsonContentType,
+      );
     } on DioException {
       return null;
     }
