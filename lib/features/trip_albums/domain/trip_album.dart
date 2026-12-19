@@ -119,3 +119,34 @@ String tripDates(TripView trip, DateTime now) {
   final start = a.year == b.year ? '${a.day}/${a.month}' : _dmy(a);
   return '$start – ${_dmy(b)}';
 }
+
+/// One map picture to take for the album: a place (its pin's id as [key]) or the whole trip (`route`).
+class MapShot {
+  const MapShot(this.key, this.points, this.label);
+
+  final String key;
+
+  /// Where the pins are, in trip order (lat, lon).
+  final List<({double lat, double lon})> points;
+  final String label;
+}
+
+/// The most places that get a map picture each (the first ones of the trip).
+const maxPlaceMaps = 12;
+
+/// The maps an album gets for these pictures: the whole route when the trip has two places or more, then one map
+/// per place in trip order.
+List<MapShot> mapShots(Iterable<TripPicture> pictures) {
+  final seen = <String>{};
+  final places = <MapShot>[];
+  for (final p in pictures) {
+    if (!seen.add(p.pin.id) || places.length >= maxPlaceMaps) continue;
+    final at = (lat: p.pin.lat, lon: p.pin.lon);
+    places.add(MapShot(p.pin.id, [at], p.pin.name ?? pinDate(p.pin.createdAt)));
+  }
+  return [
+    if (places.length > 1)
+      MapShot('route', [for (final s in places) ...s.points], 'Cả chuyến đi'),
+    ...places,
+  ];
+}

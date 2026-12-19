@@ -1,9 +1,13 @@
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:findme/core/theme/app_theme.dart';
 import 'package:findme/features/pins/domain/pin.dart';
 import 'package:findme/features/trail/domain/date_range.dart';
 import 'package:findme/features/trail/presentation/trail_controller.dart';
 import 'package:findme/features/trip_albums/data/trip_albums_repository.dart';
 import 'package:findme/features/trip_albums/domain/trip_album.dart';
+import 'package:findme/features/trip_albums/presentation/map_capture_screen.dart';
 import 'package:findme/features/trip_albums/presentation/trip_album_screen.dart';
 import 'package:findme/features/trip_albums/presentation/trip_album_sheet.dart';
 import 'package:findme/features/trips/domain/trip.dart';
@@ -56,6 +60,9 @@ const saved = TripAlbum(
 
 void main() {
   late MockTripAlbums albums;
+  // What the map screen gives back (null: none taken), and the maps it was asked for.
+  Map<String, Uint8List>? taken;
+  var shotsAsked = <MapShot>[];
   late MockTrips trips;
   late MockShares shares;
 
@@ -66,6 +73,7 @@ void main() {
   });
 
   setUp(() {
+    taken = null;
     albums = MockTripAlbums();
     trips = MockTrips();
     when(trips.list).thenAnswer((_) async => [trip, empty]);
@@ -73,7 +81,14 @@ void main() {
     when(shares.list).thenAnswer((_) async => []);
   });
 
-  Future<TripAlbum> save() => albums.save(any(), any(), any(), any());
+  Future<TripAlbum> save() => albums.save(
+    any(),
+    any(),
+    any(),
+    any(),
+    maps: any(named: 'maps'),
+    routeMap: any(named: 'routeMap'),
+  );
 
   Future<void> pump(WidgetTester t, Widget home) async {
     final pins = quietPins();
@@ -90,6 +105,13 @@ void main() {
           ),
           tripAlbumsRepositoryProvider.overrideWithValue(albums),
           tripAlbumWebProvider.overrideWithValue((uri) => Text('web $uri')),
+          mapCaptureProvider.overrideWithValue((_, shots) async {
+            shotsAsked = shots;
+            return taken;
+          }),
+          mapFolderProvider.overrideWithValue(
+            () => Directory.systemTemp.createTemp('maps'),
+          ),
           nowProvider.overrideWithValue(() => now),
         ],
         child: MaterialApp(
@@ -140,7 +162,16 @@ void main() {
     expect(find.text('Ảnh (1/2)'), findsOneWidget);
     await t.tap(find.text('Tạo album'));
     await t.pumpAndSettle();
-    final call = verify(() => albums.save(any(), any(), captureAny(), any()));
+    final call = verify(
+      () => albums.save(
+        any(),
+        any(),
+        captureAny(),
+        any(),
+        maps: any(named: 'maps'),
+        routeMap: any(named: 'routeMap'),
+      ),
+    );
     final sent = call.captured.single as TripAlbumSettings;
     expect(sent.exclude, ['m1']);
     expect(find.text('web https://album.test/fm/a1#t=x'), findsOneWidget);
@@ -152,5 +183,49 @@ void main() {
     await t.tap(find.text('Tạo album'));
     await t.pumpAndSettle();
     expect(find.textContaining('Không kết nối được Look Back'), findsOneWidget);
+  });
+
+  testWidgets('sheet: the place map goes up and into the album', (t) async {
+    taken = {
+      'p1': Uint8List.fromList([1, 2, 3]),
+    };
+    when(save).thenAnswer((_) async => saved);
+    when(() => albums.uploadMap(any())).thenAnswer((_) async => 'mapA');
+    when(() => albums.viewer('a1'))
+        .thenAnswer((_) async => Uri.parse('https://album.test/fm/a1#t=x'));
+    await pump(t, TripAlbumSheet(trip: trip));
+    await t.runAsync(() async {
+      await t.tap(find.text('Tạo album'));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await t.pumpAndSettle();
+    expect(shotsAsked.map((s) => s.key), ['p1']); // one place: no route map
+    final call = verify(
+      () => albums.save(
+        any(),
+        any(),
+        any(),
+        any(),
+        maps: captureAny(named: 'maps'),
+        routeMap: captureAny(named: 'routeMap'),
+      ),
+    );
+    expect(call.captured, [
+      {'p1': 'mapA'},
+      null,
+    ]);
+  });
+
+  testWidgets('sheet: maps off, no map screen at all', (t) async {
+    when(save).thenAnswer((_) async => saved);
+    when(() => albums.viewer('a1')).thenAnswer((_) async => null);
+    await pump(t, TripAlbumSheet(trip: trip));
+    await t.tap(find.text('Bản đồ từng nơi và cả chuyến đi'));
+    await t.pumpAndSettle();
+    shotsAsked = const [];
+    await t.tap(find.text('Tạo album'));
+    await t.pumpAndSettle();
+    expect(shotsAsked, isEmpty);
+    verifyNever(() => albums.uploadMap(any()));
   });
 }

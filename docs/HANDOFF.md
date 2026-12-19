@@ -4,6 +4,10 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **Trip album map pictures** (2026-12-19, branch `claude/trip-album-maps`, not pushed; Look Back side on a branch of
+  the same name). The owner asked for map pictures of where photos were taken. A map of each place and of the whole
+  route, captured on screen with the OSM credit (OSM's tile policy rules out drawing them on a server), uploaded as
+  role `map`. Guide 19 "Trip albums". **Not yet seen** on a phone; format, analyze and tests pass locally.
 - **Trip albums** (2026-12-19, branch `claude/trip-album`, not pushed; Look Back side on its own branch of the
   same name). The owner asked to make a Look Back album from a trip, viewed in the app in a WebView, per Find Me
   account, with location features untouched when Look Back is down. 📖 in "🗂️ Các chuyến đi" on a trip with

@@ -107,4 +107,43 @@ void main() {
     expect(s.copyWith(cover: () => null).cover, isNull);
     expect(s.copyWith(captions: false).cover, 'c');
   });
+
+  test('mapShots: the route for two places or more, then each place once', () {
+    final got = mapShots(
+      tripPictures(
+        [
+          pin('a', '2026-12-12T02:00:00.000Z', [ready('1'), ready('2')]),
+          pin('b', '2026-12-13T02:00:00.000Z', [ready('3')]),
+        ],
+        trip,
+        now,
+      ),
+    );
+    expect([for (final s in got) s.key], ['route', 'a', 'b']);
+    expect(got.first.points, hasLength(2));
+    expect(got[1].label, '12/12/2026'); // no name: the date
+    final one = mapShots(
+      tripPictures(
+        [
+          pin('a', '2026-12-12T02:00:00.000Z', [ready('1')]),
+        ],
+        trip,
+        now,
+      ),
+    );
+    expect([for (final s in one) s.key], ['a']);
+  });
+
+  test('mapShots: at most maxPlaceMaps places', () {
+    final pins = [
+      for (var i = 0; i < maxPlaceMaps + 3; i++)
+        pin(
+          'p$i',
+          '2026-12-12T02:${(i * 2).toString().padLeft(2, '0')}:00.000Z',
+          [ready('m$i')],
+        ),
+    ];
+    final got = mapShots(tripPictures(pins, trip, now));
+    expect(got.where((s) => s.key != 'route'), hasLength(maxPlaceMaps));
+  });
 }

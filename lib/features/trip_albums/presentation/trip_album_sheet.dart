@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/pill.dart';
@@ -7,12 +8,19 @@ import 'package:findme/features/pins/presentation/pins_controller.dart';
 import 'package:findme/features/trail/presentation/trail_controller.dart';
 import 'package:findme/features/trip_albums/data/trip_albums_repository.dart';
 import 'package:findme/features/trip_albums/domain/trip_album.dart';
+import 'package:findme/features/trip_albums/presentation/map_capture_screen.dart';
 import 'package:findme/features/trip_albums/presentation/trip_album_screen.dart';
 import 'package:findme/features/trips/domain/trip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
 
 const _titleMax = 30; // what the album's cover shows
+
+/// Where map pictures wait before their upload. A provider so tests need no plugin.
+final mapFolderProvider = Provider<Future<Directory> Function()>(
+  (_) => getTemporaryDirectory,
+);
 const _why = {
   'empty': 'Chưa còn ảnh nào để làm album, chọn lại ảnh nhé.',
   'window': 'Chuyến đi này dài quá hoặc chưa bắt đầu, chưa làm album được.',
@@ -53,7 +61,9 @@ class _TripAlbumSheetState extends ConsumerState<TripAlbumSheet> {
       widget.album?.settings ?? const TripAlbumSettings();
   late TripAlbum? _album = widget.album;
   String _err = '';
+  String _doing = '';
   bool _busy = false;
+  bool _maps = true; // a map of each place and of the whole trip, taken from the map on screen
 
   TripAlbumsRepository get _repo => ref.read(tripAlbumsRepositoryProvider);
   DateTime _now() => ref.read(nowProvider)();
@@ -98,7 +108,12 @@ class _TripAlbumSheetState extends ConsumerState<TripAlbumSheet> {
     } on Object {
       if (mounted) setState(() => _err = _fail);
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _doing = '';
+        });
+      }
     }
   }
 
@@ -110,11 +125,52 @@ class _TripAlbumSheetState extends ConsumerState<TripAlbumSheet> {
       setState(() => _err = 'Đặt tên cho album nhé.');
       return;
     }
-    final album = await _repo.save(widget.trip, title, _s, _now());
+    final maps = _maps ? await _takeMaps() : const <String, String>{};
     if (!mounted) return;
-    setState(() => _album = album);
+    setState(() => _doing = 'Đang làm album…');
+    final album = await _repo.save(
+      widget.trip,
+      title,
+      _s,
+      _now(),
+      maps: {
+        for (final e in maps.entries)
+          if (e.key != 'route') e.key: e.value,
+      },
+      routeMap: maps['route'],
+    );
+    if (!mounted) return;
+    setState(() {
+      _album = album;
+      _doing = '';
+    });
     await TripAlbumScreen.open(context, album);
   });
+
+  /// Shows the maps one by one, keeps their pictures and uploads them. By [MapShot.key]; a map that did not come
+  /// out or go up is simply left out.
+  Future<Map<String, String>> _takeMaps() async {
+    final kept = tripPictures(
+      ref.read(pinsControllerProvider),
+      widget.trip,
+      _now(),
+    ).where((p) => !_s.exclude.contains(p.media.id));
+    final shots = mapShots(kept);
+    if (shots.isEmpty) return const {};
+    final png = await ref.read(mapCaptureProvider)(context, shots);
+    if (png == null || png.isEmpty || !mounted) return const {};
+    setState(() => _doing = 'Đang tải bản đồ lên…');
+    final dir = await ref.read(mapFolderProvider)();
+    final ids = <String, String>{};
+    var n = 0;
+    for (final e in png.entries) {
+      final file = File('${dir.path}/map-${n++}.png');
+      await file.writeAsBytes(e.value, flush: true);
+      final id = await _repo.uploadMap(file.path);
+      if (id != null) ids[e.key] = id;
+    }
+    return ids;
+  }
 
   Future<void> _delete() async {
     final album = _album;
@@ -234,6 +290,13 @@ class _TripAlbumSheetState extends ConsumerState<TripAlbumSheet> {
             value: _s.captions,
             onChanged: (v) => setState(() => _s = _s.copyWith(captions: v)),
           ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Bản đồ từng nơi và cả chuyến đi'),
+            subtitle: const Text('Chụp từ bản đồ, ghi nguồn © OpenStreetMap'),
+            value: _maps,
+            onChanged: (v) => setState(() => _maps = v),
+          ),
           if (_s.style == AlbumStyle.scrapbook)
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
@@ -267,6 +330,11 @@ class _TripAlbumSheetState extends ConsumerState<TripAlbumSheet> {
               ],
             ],
           ),
+          if (_doing.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(_doing),
+            ),
           if (_err.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 8),

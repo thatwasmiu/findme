@@ -56,12 +56,15 @@ class TripAlbumsRepository {
   }
 
   /// Make the trip's album, or build it again with these settings.
+  /// [maps]: map pictures already uploaded ([uploadMap]), by pin id, and [routeMap] for the whole trip.
   Future<TripAlbum> save(
     TripView trip,
     String title,
     TripAlbumSettings s,
-    DateTime now,
-  ) async {
+    DateTime now, {
+    Map<String, String> maps = const {},
+    String? routeMap,
+  }) async {
     final body = {
       'title': title,
       'from': trip.from.millisecondsSinceEpoch,
@@ -72,6 +75,8 @@ class TripAlbumsRepository {
       'cover': s.cover,
       'captions': s.captions,
       'journey': s.journey,
+      'maps': maps,
+      'routeMap': routeMap,
     };
     final r = await _send('PUT', '/trip-albums/by-trip/${trip.id}', body);
     final data = r?.data;
@@ -82,6 +87,25 @@ class TripAlbumsRepository {
     final word = data is Map ? '${data['error']}' : '';
     const known = {'empty', 'window'};
     throw TripAlbumError(known.contains(word) ? word : 'other');
+  }
+
+  /// Uploads one map picture (a PNG on the phone) into your Look Back album; its media id, or null when it did not
+  /// go (the album is then made without it).
+  Future<String?> uploadMap(String path) async {
+    final res = await _send('POST', '/card-album');
+    final data = res?.data;
+    if (res?.statusCode != 200 || data is! Map) return null;
+    final album = data['album'];
+    if (album is! String) return null;
+    try {
+      return await _pins.uploadTus(
+        {'albumId': album, 'role': 'map'},
+        PinFile(path, 'map.png'),
+        (_) {},
+      );
+    } on Object {
+      return null;
+    }
   }
 
   Future<void> delete(String id) async {
