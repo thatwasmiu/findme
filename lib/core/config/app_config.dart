@@ -11,6 +11,7 @@ class AppConfig {
     required this.clientId,
     required this.webOrigin,
     this.mqttUrl,
+    this.lookBackUrl,
   });
 
   factory AppConfig.fromEnvironment() => AppConfig.fromMap(const {
@@ -19,6 +20,7 @@ class AppConfig {
     'CLIENT_ID': String.fromEnvironment('CLIENT_ID'),
     'WEB_ORIGIN': String.fromEnvironment('WEB_ORIGIN'),
     'MQTT_URL': String.fromEnvironment('MQTT_URL'),
+    'LOOKBACK_URL': String.fromEnvironment('LOOKBACK_URL'),
   });
 
   factory AppConfig.fromMap(Map<String, String?> m) {
@@ -40,12 +42,16 @@ class AppConfig {
         !live.startsWith('ws://')) {
       throw StateError(bad);
     }
+    final lb = m['LOOKBACK_URL'];
+    final album = lb == null || lb.isEmpty ? null : lb;
+    if (album != null && !album.startsWith('https://')) throw StateError(bad);
     return AppConfig(
       apiUrl: api,
       authority: need('AUTHORITY'),
       clientId: need('CLIENT_ID'),
       webOrigin: need('WEB_ORIGIN'),
       mqttUrl: live,
+      lookBackUrl: album,
     );
   }
 
@@ -72,6 +78,12 @@ class AppConfig {
   final String? mqttUrl;
 
   String get web => webOrigin.replaceFirst(RegExp(r'/+$'), '');
+
+  /// Look Back's own address (`https://album.example.com`), where trip albums open in a WebView; null = no albums.
+  final String? lookBackUrl;
+
+  /// [lookBackUrl] without trailing slashes.
+  String? get lookBack => lookBackUrl?.replaceFirst(RegExp(r'/+$'), '');
 }
 
 /// Overridden in `main.dart` (and in tests).

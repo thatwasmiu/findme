@@ -56,4 +56,12 @@ void main() {
       throwsA(isA<StateError>()),
     );
   });
+
+  test('LOOKBACK_URL is optional; when set it must be https://', () {
+    AppConfig cfg(String v) => AppConfig.fromMap({...full, 'LOOKBACK_URL': v});
+    expect(AppConfig.fromMap(full).lookBack, isNull);
+    expect(cfg('').lookBack, isNull);
+    expect(cfg('https://album.x.io/').lookBack, 'https://album.x.io');
+    expect(() => cfg('http://album.x.io'), throwsA(isA<StateError>()));
+  });
 }
