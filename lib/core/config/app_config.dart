@@ -12,6 +12,7 @@ class AppConfig {
     required this.webOrigin,
     this.mqttUrl,
     this.lookBackUrl,
+    this.checkinUrl,
   });
 
   factory AppConfig.fromEnvironment() => AppConfig.fromMap(const {
@@ -21,6 +22,7 @@ class AppConfig {
     'WEB_ORIGIN': String.fromEnvironment('WEB_ORIGIN'),
     'MQTT_URL': String.fromEnvironment('MQTT_URL'),
     'LOOKBACK_URL': String.fromEnvironment('LOOKBACK_URL'),
+    'CHECKIN_URL': String.fromEnvironment('CHECKIN_URL'),
   });
 
   factory AppConfig.fromMap(Map<String, String?> m) {
@@ -45,6 +47,11 @@ class AppConfig {
     final lb = m['LOOKBACK_URL'];
     final album = lb == null || lb.isEmpty ? null : lb;
     if (album != null && !album.startsWith('https://')) throw StateError(bad);
+    final ci = m['CHECKIN_URL'];
+    final checkin = ci == null || ci.isEmpty ? null : ci;
+    if (checkin != null && !checkin.startsWith('https://')) {
+      throw StateError(bad);
+    }
     return AppConfig(
       apiUrl: api,
       authority: need('AUTHORITY'),
@@ -52,6 +59,7 @@ class AppConfig {
       webOrigin: need('WEB_ORIGIN'),
       mqttUrl: live,
       lookBackUrl: album,
+      checkinUrl: checkin,
     );
   }
 
@@ -84,6 +92,13 @@ class AppConfig {
 
   /// [lookBackUrl] without trailing slashes.
   String? get lookBack => lookBackUrl?.replaceFirst(RegExp(r'/+$'), '');
+
+  /// The check-in service on Google Cloud (`https://checkin-<n>.asia-east1.run.app`, travel-heatmap chapter 30); null =
+  /// no check-ins: the button, the streak and the reminder setting are hidden.
+  final String? checkinUrl;
+
+  /// [checkinUrl] without trailing slashes.
+  String? get checkin => checkinUrl?.replaceFirst(RegExp(r'/+$'), '');
 }
 
 /// Overridden in `main.dart` (and in tests).

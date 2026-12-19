@@ -834,4 +834,38 @@ class StringsVi implements Strings {
       'Bạn đã có số kế hoạch tối đa. Xoá bớt một cái để tạo mới.';
   @override
   String get planStopsFull => 'Kế hoạch này đã đủ 40 điểm.';
+
+  @override
+  String get checkIn => 'Check-in';
+  @override
+  String get checkInHere => 'Check-in ở đây';
+  @override
+  String checkedInToday(int days) =>
+      'Hôm nay đã check-in, chuỗi $days ngày';
+  @override
+  String checkinCounted(int days) => days > 1
+      ? 'Đã check-in! Chuỗi $days ngày liền 🔥'
+      : 'Đã check-in! Ngày đầu tiên của chuỗi 🔥';
+  @override
+  String get checkinAlready =>
+      'Đã lưu vị trí. Hôm nay bạn đã check-in rồi, mai quay lại nhé.';
+  @override
+  String get locationNeededForCheckin =>
+      'Cần quyền vị trí để check-in. Bật quyền Vị trí cho Find Me trong Cài đặt của máy nhé.';
+  @override
+  String get checkinOtherAccount =>
+      'Máy này đang ghi hành trình cho tài khoản khác, nên chưa check-in được.';
+  @override
+  String get checkinNotSent => 'Chưa check-in được, thử lại sau chút nhé ✨';
+  @override
+  String get checkinTitle => '🔥 Chuỗi check-in';
+  @override
+  String streakSummary(int streak, int best, int total) =>
+      'Đang có $streak ngày liền · dài nhất $best · tổng $total ngày';
+  @override
+  String get reminderLabel => 'Nhắc buổi tối khi chưa check-in';
+  @override
+  String get reminderOff => 'Tắt';
+  @override
+  String get reminderNotSaved => 'Chưa lưu được, thử lại nhé.';
 }

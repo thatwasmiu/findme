@@ -4,6 +4,7 @@ import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/pill.dart';
+import 'package:findme/features/checkin/presentation/checkin_controller.dart';
 import 'package:findme/features/pins/data/pins_repository.dart';
 import 'package:findme/features/pins/domain/pin.dart';
 import 'package:findme/features/pins/presentation/pins_controller.dart';
@@ -88,9 +89,13 @@ class _PinSheetState extends ConsumerState<PinSheet> {
       _err = '';
       _progress = 0;
     });
+    // Taken before the wait: the sheet may be closed by the time the upload ends.
+    final checkin = ref.read(checkinControllerProvider.notifier);
     final r = await _repo.uploadAll(_pin.id, files, (f) {
       if (mounted) setState(() => _progress = f);
     });
+    // A picture that made it counts as today's check-in (travel-heatmap chapter 30).
+    if (r.failed < files.length) unawaited(checkin.pinPicture());
     if (!mounted) return;
     setState(() {
       _progress = null;

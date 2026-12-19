@@ -839,4 +839,38 @@ class StringsEn implements Strings {
       'You have the most plans you can keep. Delete one to make a new one.';
   @override
   String get planStopsFull => 'This plan already has 40 stops.';
+
+  @override
+  String get checkIn => 'Check in';
+  @override
+  String get checkInHere => 'Check in here';
+  @override
+  String checkedInToday(int days) =>
+      'Checked in today, $days-day streak';
+  @override
+  String checkinCounted(int days) => days > 1
+      ? 'Checked in! $days days in a row 🔥'
+      : 'Checked in! Day one of your streak 🔥';
+  @override
+  String get checkinAlready =>
+      'Location saved. You already checked in today, come back tomorrow.';
+  @override
+  String get locationNeededForCheckin =>
+      "Find Me needs location access to check in. Turn on Location for Find Me in your phone's Settings.";
+  @override
+  String get checkinOtherAccount =>
+      "This phone is recording a trail for another account, so it can't check in.";
+  @override
+  String get checkinNotSent => "Couldn't check in, try again in a bit ✨";
+  @override
+  String get checkinTitle => '🔥 Check-in streak';
+  @override
+  String streakSummary(int streak, int best, int total) =>
+      '$streak days in a row · best $best · $total days in all';
+  @override
+  String get reminderLabel => "Evening reminder if you haven't checked in";
+  @override
+  String get reminderOff => 'Off';
+  @override
+  String get reminderNotSaved => "Couldn't save that, try again.";
 }
