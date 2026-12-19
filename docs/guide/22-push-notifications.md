@@ -20,19 +20,34 @@ the phone's settings without turning off the trip notification.
 ## Config: no google-services.json
 
 The Firebase values come in through `config/*.json` like the API URL, so nothing secret or generated is committed.
-After `terraform apply` in the server repo's `firebase/` folder:
+They are made on the server side (travel-heatmap `firebase/README.md`): after the one-time Cloud Shell script, the
+hand-started **Firebase** workflow in travel-heatmap, run with **apply** ticked, shows them on its run's **Summary**
+page under **Firebase values**. The block for `config/prod.json` has the prod values; the block for `config/dev.json`
+has the dev ones.
 
-```powershell
-terraform output -json app_config_dev    # copy into config/dev.json
-terraform output -json app_config_prod   # copy into config/prod.json
+Add the six keys of each block to the matching file, next to the keys already there (mind the comma after the key
+before them):
+
+```json
+  "LOOKBACK_URL": "…",
+  "FIREBASE_PROJECT_ID": "findme-push-7k2q",
+  "FIREBASE_SENDER_ID": "…",
+  "FIREBASE_ANDROID_APP_ID": "…",
+  "FIREBASE_ANDROID_API_KEY": "…",
+  "FIREBASE_IOS_APP_ID": "…",
+  "FIREBASE_IOS_API_KEY": "…"
 ```
 
-The keys are `FIREBASE_PROJECT_ID`, `FIREBASE_SENDER_ID`, `FIREBASE_ANDROID_APP_ID`, `FIREBASE_ANDROID_API_KEY`,
-`FIREBASE_IOS_APP_ID` and `FIREBASE_IOS_API_KEY`. These are public app identifiers, not secrets (the Firebase docs say
-the same). If any key for the platform is empty, push is off and the app works exactly as before. `config/example.json`
-(used by CI) has them empty.
+These are public app identifiers, not secrets (the Firebase docs say the same). If any key for the platform is empty,
+push is off and the app works exactly as before. `config/example.json` (used by CI when no secret is set) has them
+empty.
 
-Remember to update the `FINDME_DEV_CONFIG` repository secret too, or CI's dev APK builds without push.
+For CI's dev APK, paste the whole new `config/dev.json` into the **repository** secret `FINDME_DEV_CONFIG` (findme →
+Settings → Secrets and variables → Actions; it is not an environment secret here). Without it, CI builds without push.
+
+Then build and install the app, sign in, and allow notifications when the phone asks. To try it, start a 1-hour trip
+or make a share link that expires soon: the push arrives within about a minute of the end time (once the server side
+is deployed with its `fcm` config).
 
 ## iOS
 
