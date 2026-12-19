@@ -4,6 +4,13 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **Trip albums** (2026-12-19, branch `claude/trip-album`, not pushed; Look Back side on its own branch of the
+  same name). The owner asked to make a Look Back album from a trip, viewed in the app in a WebView, per Find Me
+  account, with location features untouched when Look Back is down. 📖 in "🗂️ Các chuyến đi" on a trip with
+  pictures opens the album sheet; the viewer is a WebView on `LOOKBACK_URL`. New dependency `webview_flutter`;
+  `pubspec.lock` not updated here (no Flutter in that session). Guide 19 "Trip albums". **Owed by the owner:**
+  `LOOKBACK_URL` in `config/dev.json`, `config/prod.json` and the CI config; deploy Look Back first. **Not yet seen**
+  on a phone; tests, format and analyze not run locally.
 - **Trip gallery in Chia sẻ** (2026-12-16, merged to `main`, PR #10). The owner asked for trip sharing
   as one button that opens a gallery to pick from, to handle many trips. "Chuyến đi được xem" (new link and Sửa) is
   now a **Chọn chuyến đi** button that opens `TripPicker` (`lib/features/shares/presentation/trip_picker.dart`): trip

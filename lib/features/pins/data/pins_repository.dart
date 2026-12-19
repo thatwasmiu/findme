@@ -204,6 +204,18 @@ class PinsRepository {
     return r.data;
   }
 
+  /// A fresh 60-second Find Me ticket, for opening Look Back somewhere this object's cookie can't go (the trip album
+  /// WebView, on Look Back's own address). null: signed out or Find Me away.
+  Future<String?> ticket() async {
+    try {
+      final t =
+          await _api.send('POST', '/media-ticket') as Map<String, dynamic>;
+      return t['ticket'] as String?;
+    } on Object {
+      return null;
+    }
+  }
+
   /// null = couldn't read them (not "no pins"): keep what is on the map.
   Future<List<Pin>?> openPins() async {
     if (_sessionIsOld && !await ensureSession()) return null;
@@ -331,11 +343,21 @@ class PinsRepository {
   static int? _offsetOf(Response<dynamic>? r) =>
       int.tryParse(r?.headers.value('upload-offset') ?? '');
 
-  /// Any other Look Back call (the bag's pictures), with the cookie and one re-exchange. null = no answer at all.
-  Future<Response<dynamic>?> lookBack(String method, String path) async {
+  /// Any other Look Back call (the bag's pictures, trip albums), with the cookie and one re-exchange. null = no
+  /// answer at all.
+  Future<Response<dynamic>?> lookBack(
+    String method,
+    String path, [
+    Object? body,
+  ]) async {
     if (_sessionIsOld && !await ensureSession()) return null;
     try {
-      return await _call(method, '$_lb$path');
+      return await _call(
+        method,
+        '$_lb$path',
+        data: body,
+        contentType: body == null ? null : Headers.jsonContentType,
+      );
     } on DioException {
       return null;
     }

@@ -214,3 +214,12 @@ another account signs in, never by an expired session.
 | Plan limits | links ≤ 24 h, 3 live links, 10 friends incl. pending (server 409 `limit`); see travel-heatmap guide ch. 25 §8 |
 | Map location controls | 📍 (share-location pin) live on/off (off also stops recording); red ⏺ / ■ recording, shown while live; 🧳 with its name beside it starts or ends a trip; chip or long press opens the 📍 sheet (`track_button.dart`) |
 | Trips | map 🧳 / tile / widget start a trip; top bar **Chuyến đi** (folder) sheet: end, rename, delete, from history, links for new trips; see chapter 19 |
+
+## Trip albums (chapter 19)
+
+| Call | What |
+|---|---|
+| `GET <web>/lb/api/findme/trip-albums` | your trip albums (fm_user cookie) |
+| `PUT <web>/lb/api/findme/trip-albums/by-trip/<trip id>` | make or rebuild one: `{title, from, until, mode, dates, exclude, cover, captions, journey}` |
+| `<LOOKBACK_URL>/fm/<album id>#t=<ticket>` | the album page the WebView opens |
+
