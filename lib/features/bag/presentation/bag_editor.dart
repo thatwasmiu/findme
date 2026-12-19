@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:findme/core/config/app_config.dart';
 import 'package:findme/core/errors/app_errors.dart';
+import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/pill.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
@@ -16,35 +17,35 @@ import 'package:findme/features/pins/presentation/pins_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-const _placeholder = <ItemType, String>{
-  ItemType.phone: '0901 234 567',
-  ItemType.zalo: 'Số điện thoại hoặc link zalo.me',
-  ItemType.email: 'ban@email.com',
-  ItemType.youtube: 'https://youtube.com/…',
-  ItemType.spotify: 'https://open.spotify.com/…',
-  ItemType.tiktok: 'https://www.tiktok.com/@…',
-  ItemType.instagram: 'https://www.instagram.com/…',
-  ItemType.link: 'https://…',
-  ItemType.note: 'Viết gì đó cho bạn bè nhé 💌',
+String? _placeholder(ItemType t) => switch (t) {
+  ItemType.phone => '0901 234 567',
+  ItemType.zalo => s.bagZaloHint,
+  ItemType.email => s.bagEmailHint,
+  ItemType.youtube => 'https://youtube.com/…',
+  ItemType.spotify => 'https://open.spotify.com/…',
+  ItemType.tiktok => 'https://www.tiktok.com/@…',
+  ItemType.instagram => 'https://www.instagram.com/…',
+  ItemType.link => 'https://…',
+  ItemType.note => s.bagNoteHint,
+  ItemType.qr || ItemType.photo => null,
 };
 
-const _whyCodes = {
-  'twice': 'Mỗi loại này chỉ bỏ vào túi một lần thôi.',
-  'receipt': 'Có ảnh chưa sẵn sàng, chọn lại ảnh đó nhé.',
-  'label': 'Tên món dài quá (tối đa 20 chữ).',
-  'phone': 'Số điện thoại chưa đúng.',
-  'email': 'Email chưa đúng.',
-  'note': 'Thư trống hoặc dài quá (tối đa 500 chữ).',
+String? _whyCode(String code) => switch (code) {
+  'twice' => s.bagTwice,
+  'receipt' => s.bagReceipt,
+  'label' => s.bagLabelTooLong,
+  'phone' => s.bagBadPhone,
+  'email' => s.bagBadEmail,
+  'note' => s.bagBadNote,
+  _ => null,
 };
 
 /// What to say when the server refuses the bag: by its code, or the item type whose link is wrong.
 String whyBag(String code) {
-  final known = _whyCodes[code];
+  final known = _whyCode(code);
   if (known != null) return known;
   final t = ItemType.values.where((x) => x.name == code).firstOrNull;
-  return t != null
-      ? '${typeInfo(t).name}: link chưa đúng (phải bắt đầu bằng https:// và đúng trang).'
-      : 'Có món chưa đúng, kiểm tra lại nhé.';
+  return t != null ? s.bagBadLink(typeInfo(t).name) : s.bagSomethingWrong;
 }
 
 /// Your own bag (the web's BagEditor.tsx): tap an empty pocket to add from the list, a full one to change, move or
@@ -93,15 +94,15 @@ class _BagEditorState extends ConsumerState<BagEditor> {
 
   Future<void> _load() async {
     try {
-      final s = await _repo.myBag();
+      final bag = await _repo.myBag();
       if (!mounted) return;
       setState(() {
-        _slots = s;
-        _saved = _mediaOf(s);
+        _slots = bag;
+        _saved = _mediaOf(bag);
       });
     } on Object catch (e) {
       if (!_signedOut(e) && mounted) {
-        setState(() => _err = 'Chưa mở được túi, thử lại sau nhé 🎒');
+        setState(() => _err = s.bagCantOpenMine);
       }
     }
   }
@@ -163,7 +164,7 @@ class _BagEditorState extends ConsumerState<BagEditor> {
     if (file == null || !mounted) return;
     setState(() {
       _err = '';
-      _busy = 'Đang tải ảnh lên… 0%';
+      _busy = s.uploadingPercent(0);
     });
     try {
       final r = await _repo.uploadCard(
@@ -171,11 +172,11 @@ class _BagEditorState extends ConsumerState<BagEditor> {
         'bag',
         (f) {
           if (mounted) {
-            setState(() => _busy = 'Đang tải ảnh lên… ${(f * 100).round()}%');
+            setState(() => _busy = s.uploadingPercent((f * 100).round()));
           }
         },
         onProcessing: () {
-          if (mounted) setState(() => _busy = 'Đang xử lý ảnh… ✨');
+          if (mounted) setState(() => _busy = s.processingPhoto);
         },
       );
       _local[r.media] = file.path;
@@ -197,7 +198,7 @@ class _BagEditorState extends ConsumerState<BagEditor> {
     setState(() {
       _err = '';
       _note = '';
-      _busy = 'Đang cất vào túi…';
+      _busy = s.packingBag;
     });
     try {
       // Receipts last 10 minutes: new pictures get a fresh one now, however long the bag took to fill.
@@ -213,14 +214,12 @@ class _BagEditorState extends ConsumerState<BagEditor> {
         _saved = now;
         _slots = b;
         _dirty = false;
-        _note = 'Đã cất vào túi 🎒✨';
+        _note = s.bagSaved;
       });
     } on Object catch (e) {
       if (!_signedOut(e) && mounted) {
         setState(
-          () => _err = e is FriendError
-              ? whyBag(e.code)
-              : 'Chưa lưu được, thử lại nhé ✨',
+          () => _err = e is FriendError ? whyBag(e.code) : s.notSavedTryAgain,
         );
       }
     } finally {
@@ -233,15 +232,15 @@ class _BagEditorState extends ConsumerState<BagEditor> {
       (await showDialog<bool>(
             context: context,
             builder: (c) => AlertDialog(
-              content: const Text('Túi chưa được lưu. Đóng luôn nhé?'),
+              content: Text(s.bagUnsavedClose),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(c, false),
-                  child: const Text('Thôi'),
+                  child: Text(s.nevermind),
                 ),
                 TextButton(
                   onPressed: () => Navigator.pop(c, true),
-                  child: const Text('Đóng'),
+                  child: Text(s.close),
                 ),
               ],
             ),
@@ -269,7 +268,7 @@ class _BagEditorState extends ConsumerState<BagEditor> {
           BagHead(
             lead: Semantics(
               button: true,
-              label: 'Đổi ảnh đại diện',
+              label: s.changeAvatar,
               excludeSemantics: true,
               child: GestureDetector(
                 onTap: () => AvatarCrop.open(context),
@@ -282,8 +281,8 @@ class _BagEditorState extends ConsumerState<BagEditor> {
                 ),
               ),
             ),
-            title: 'Túi của tôi',
-            sub: 'Bạn bè chạm vào bạn trên bản đồ sẽ thấy',
+            title: s.myBag,
+            sub: s.myBagSub,
           ),
           if (_slots != null)
             BagGrid(
@@ -294,9 +293,9 @@ class _BagEditorState extends ConsumerState<BagEditor> {
                   : setState(() => _index = i),
             )
           else if (_err.isEmpty)
-            const Padding(
-              padding: EdgeInsets.only(top: 10),
-              child: Text('Đang mở túi…', textAlign: TextAlign.center),
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Text(s.openingBag, textAlign: TextAlign.center),
             ),
           const SizedBox(height: 8),
           ...notices,
@@ -305,7 +304,7 @@ class _BagEditorState extends ConsumerState<BagEditor> {
               padding: const EdgeInsets.only(top: 12),
               child: Center(
                 child: Pill(
-                  label: 'Lưu túi',
+                  label: s.saveBag,
                   style: PillStyle.on,
                   onTap: !_dirty || _busy.isNotEmpty ? null : _save,
                 ),
@@ -337,7 +336,7 @@ class _BagEditorState extends ConsumerState<BagEditor> {
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      const BagHead(title: 'Thêm vào túi'),
+      BagHead(title: s.addToBag),
       const SizedBox(height: 12),
       PocketGrid(
         children: [
@@ -374,7 +373,7 @@ class _BagEditorState extends ConsumerState<BagEditor> {
           Align(
             alignment: Alignment.centerLeft,
             child: Pill(
-              label: '📷 ${draft.media != null ? 'Chọn ảnh khác' : 'Chọn ảnh'}',
+              label: draft.media != null ? s.pickOtherPhoto : s.pickPhoto,
               onTap: _busy.isEmpty ? _pickPicture : null,
             ),
           ),
@@ -396,7 +395,7 @@ class _BagEditorState extends ConsumerState<BagEditor> {
         },
         autocorrect: info.input == ItemInput.text,
         decoration: InputDecoration(
-          hintText: _placeholder[draft.type],
+          hintText: _placeholder(draft.type),
           counterText: '',
         ),
         onChanged: (_) => setState(() {}),
@@ -417,8 +416,8 @@ class _BagEditorState extends ConsumerState<BagEditor> {
           key: const Key('bag-label'),
           controller: _label,
           maxLength: 20,
-          decoration: const InputDecoration(
-            hintText: 'Tên món (không bắt buộc)',
+          decoration: InputDecoration(
+            hintText: s.itemNameHint,
             counterText: '',
           ),
         ),
@@ -433,23 +432,23 @@ class _BagEditorState extends ConsumerState<BagEditor> {
               Pill(
                 label: '◀',
                 style: PillStyle.ghost,
-                semanticLabel: 'Dời sang trái',
+                semanticLabel: s.moveLeft,
                 onTap: () => _swap(index, index - 1),
               ),
               Pill(
                 label: '▶',
                 style: PillStyle.ghost,
-                semanticLabel: 'Dời sang phải',
+                semanticLabel: s.moveRight,
                 onTap: () => _swap(index, index + 1),
               ),
               Pill(
-                label: 'Bỏ khỏi túi',
+                label: s.removeFromBag,
                 style: PillStyle.ghost,
                 onTap: () => _put(index, null),
               ),
             ],
             Pill(
-              label: 'Xong',
+              label: s.done,
               style: PillStyle.on,
               onTap: _busy.isNotEmpty || !ready
                   ? null

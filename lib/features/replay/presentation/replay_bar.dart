@@ -1,3 +1,4 @@
+import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/time/format.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/pill.dart';
@@ -50,14 +51,17 @@ class _ReplayBarState extends ConsumerState<ReplayBar>
 
   @override
   Widget build(BuildContext context) {
-    final s = ref.watch(replayControllerProvider);
-    if (s == null) return const SizedBox.shrink();
+    final st = ref.watch(replayControllerProvider);
+    if (st == null) return const SizedBox.shrink();
     final ctl = ref.read(replayControllerProvider.notifier);
-    final pts = s.track;
+    final pts = st.track;
     final n = pts.length - 1;
     // Several days in one replay: put the date in front of the time.
     final multi = dayMonth(pts.first.t) != dayMonth(pts[n].t);
     String when(num t) => multi ? '${dayMonth(t)} ${hhmmSec(t)}' : hhmmSec(t);
+    final speed = s.decimal(
+      st.speed.toString().replaceAll(RegExp(r'\.0$'), ''),
+    );
     return CardBox(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -65,14 +69,14 @@ class _ReplayBarState extends ConsumerState<ReplayBar>
           Row(
             children: [
               Pill(
-                label: s.playing ? '⏸' : '▶️',
+                label: st.playing ? '⏸' : '▶️',
                 style: PillStyle.on,
-                semanticLabel: s.playing ? 'Tạm dừng' : 'Phát',
+                semanticLabel: st.playing ? s.pause : s.play,
                 onTap: ctl.toggle,
               ),
               const SizedBox(width: 8),
               Text(
-                when(at(pts, s.pos).$3),
+                when(at(pts, st.pos).$3),
                 style: const TextStyle(
                   fontWeight: FontWeight.w800,
                   fontSize: 16,
@@ -83,24 +87,23 @@ class _ReplayBarState extends ConsumerState<ReplayBar>
                 child: Notice('${when(pts.first.t)} – ${when(pts[n].t)}'),
               ),
               Pill(
-                label:
-                    '${s.speed.toString().replaceAll(RegExp(r'\.0$'), '').replaceAll('.', ',')}×',
+                label: '$speed×',
                 style: PillStyle.lav,
-                semanticLabel: 'Tốc độ ${s.speed}×, bấm để đổi',
+                semanticLabel: s.speedLabel(speed),
                 onTap: ctl.cycleSpeed,
               ),
               Pill(
                 label: '✕',
                 style: PillStyle.ghost,
-                semanticLabel: 'Đóng phát lại',
+                semanticLabel: s.closeReplay,
                 onTap: ctl.stop,
               ),
             ],
           ),
           Semantics(
-            label: 'Thời điểm phát lại',
+            label: s.replayPosition,
             child: Slider(
-              value: s.pos.clamp(0, n.toDouble()),
+              value: st.pos.clamp(0, n.toDouble()),
               max: n.toDouble(),
               onChanged: ctl.seek,
             ),

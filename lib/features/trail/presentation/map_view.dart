@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:findme/core/debug/debug_log.dart';
+import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/storage/prefs.dart';
 import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/time/format.dart';
@@ -300,7 +301,9 @@ class _MapViewState extends ConsumerState<MapView>
         PawLayer(points: widget.points),
         for (final f in widget.friends)
           PawLayer(points: f.points, color: f.color),
-        MarkerLayer(markers: [for (final s in widget.stops) _stopMarker(s)]),
+        MarkerLayer(
+          markers: [for (final stop in widget.stops) _stopMarker(stop)],
+        ),
         PinBubbles(
           pins: widget.pins,
           onOpen: (p) => widget.onPin?.call(p),
@@ -312,10 +315,10 @@ class _MapViewState extends ConsumerState<MapView>
             if (replay == null && last != null)
               _furrTiger(
                 LatLng(last.lat, last.lon),
-                widget.lastIsNow ? 'Đang ở đây' : 'Lần cuối thấy ở đây',
+                widget.lastIsNow ? s.hereNow : s.lastSeenHere,
               ),
             if (replay != null && here != null)
-              _furrTiger(LatLng(here.$2, here.$1), 'Phát lại'),
+              _furrTiger(LatLng(here.$2, here.$1), s.replay),
             if (widget.pickAt case final at?)
               Marker(
                 point: LatLng(at.lat, at.lon),
@@ -336,18 +339,18 @@ class _MapViewState extends ConsumerState<MapView>
     );
   }
 
-  Marker _stopMarker(Stop s) {
+  Marker _stopMarker(Stop stop) {
     final d = min(
       46,
-      20 + sqrt(s.seconds / 60) * 2.2,
+      20 + sqrt(stop.seconds / 60) * 2.2,
     ).roundToDouble(); // bigger for longer stays
     return Marker(
-      point: LatLng(s.lat, s.lon),
+      point: LatLng(stop.lat, stop.lon),
       width: d,
       height: d,
       child: GestureDetector(
         onTap: () => _say(
-          '${s.name ?? 'Một nơi xinh xinh'}\n${hhmmIso(s.start)} – ${hhmmIso(s.end)} · ${duration(s.seconds)}',
+          '${stop.name ?? s.lovelySpot}\n${hhmmIso(stop.start)} – ${hhmmIso(stop.end)} · ${duration(stop.seconds)}',
         ),
         child: Container(
           decoration: const BoxDecoration(

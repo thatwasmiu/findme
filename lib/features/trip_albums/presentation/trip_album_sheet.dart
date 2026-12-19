@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/pill.dart';
 import 'package:findme/features/pins/data/pins_repository.dart';
@@ -21,10 +22,11 @@ const _titleMax = 30; // what the album's cover shows
 final mapFolderProvider = Provider<Future<Directory> Function()>(
   (_) => getTemporaryDirectory,
 );
-const _why = {
-  'empty': 'Chưa còn ảnh nào để làm album, chọn lại ảnh nhé.',
-  'window': 'Chuyến đi này dài quá hoặc chưa bắt đầu, chưa làm album được.',
-  'network': 'Không kết nối được Look Back, thử lại sau chút nhé ✨',
+String? _why(String code) => switch (code) {
+  'empty' => s.albumNoPhotos,
+  'window' => s.albumBadWindow,
+  'network' => s.albumNoLookBack,
+  _ => null,
 };
 
 /// 📖 Album Look Back for one trip: title, style, which pictures, captions, the journey page. Look Back builds the
@@ -104,7 +106,7 @@ class _TripAlbumSheetState extends ConsumerState<TripAlbumSheet> {
     try {
       await work();
     } on TripAlbumError catch (e) {
-      if (mounted) setState(() => _err = _why[e.code] ?? _fail);
+      if (mounted) setState(() => _err = _why(e.code) ?? _fail);
     } on Object {
       if (mounted) setState(() => _err = _fail);
     } finally {
@@ -117,17 +119,17 @@ class _TripAlbumSheetState extends ConsumerState<TripAlbumSheet> {
     }
   }
 
-  static const _fail = 'Không làm được, thử lại nhé.';
+  static String get _fail => s.cantDoTryAgain;
 
   Future<void> _save() => _act(() async {
     final title = _title.text.trim();
     if (title.isEmpty) {
-      setState(() => _err = 'Đặt tên cho album nhé.');
+      setState(() => _err = s.albumNeedsTitle);
       return;
     }
     final maps = _maps ? await _takeMaps() : const <String, String>{};
     if (!mounted) return;
-    setState(() => _doing = 'Đang làm album…');
+    setState(() => _doing = s.makingAlbum);
     final album = await _repo.save(
       widget.trip,
       title,
@@ -159,7 +161,7 @@ class _TripAlbumSheetState extends ConsumerState<TripAlbumSheet> {
     if (shots.isEmpty) return const {};
     final png = await ref.read(mapCaptureProvider)(context, shots);
     if (png == null || png.isEmpty || !mounted) return const {};
-    setState(() => _doing = 'Đang tải bản đồ lên…');
+    setState(() => _doing = s.uploadingMaps);
     final dir = await ref.read(mapFolderProvider)();
     final ids = <String, String>{};
     var n = 0;
@@ -178,17 +180,15 @@ class _TripAlbumSheetState extends ConsumerState<TripAlbumSheet> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (d) => AlertDialog(
-        content: const Text(
-          'Xoá album này? Ảnh và ghim của bạn vẫn còn nguyên.',
-        ),
+        content: Text(s.deleteAlbumConfirm),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(d, false),
-            child: const Text('Thôi'),
+            child: Text(s.nevermind),
           ),
           TextButton(
             onPressed: () => Navigator.pop(d, true),
-            child: const Text('Xoá'),
+            child: Text(s.delete),
           ),
         ],
       ),
@@ -229,7 +229,7 @@ class _TripAlbumSheetState extends ConsumerState<TripAlbumSheet> {
               Pill(
                 label: '✕',
                 style: PillStyle.ghost,
-                semanticLabel: 'Đóng',
+                semanticLabel: s.close,
                 onTap: () => Navigator.pop(context),
               ),
             ],
@@ -240,9 +240,12 @@ class _TripAlbumSheetState extends ConsumerState<TripAlbumSheet> {
             key: const Key('albumTitle'),
             controller: _title,
             maxLength: _titleMax,
-            decoration: const InputDecoration(labelText: 'Tên album'),
+            decoration: InputDecoration(labelText: s.albumTitle),
           ),
-          const Text('Kiểu', style: TextStyle(fontWeight: FontWeight.w700)),
+          Text(
+            s.albumStyle,
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
           const SizedBox(height: 6),
           Wrap(
             spacing: 6,
@@ -259,10 +262,10 @@ class _TripAlbumSheetState extends ConsumerState<TripAlbumSheet> {
           ),
           const SizedBox(height: 12),
           Text(
-            'Ảnh (${kept.length}/${pictures.length})',
+            s.albumPhotos(kept.length, pictures.length),
             style: const TextStyle(fontWeight: FontWeight.w700),
           ),
-          const Text('Chạm để bỏ ảnh, giữ để chọn ảnh bìa ⭐'),
+          Text(s.albumPhotosHelp),
           const SizedBox(height: 6),
           GridView.count(
             crossAxisCount: 4,
@@ -286,21 +289,21 @@ class _TripAlbumSheetState extends ConsumerState<TripAlbumSheet> {
           ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Chú thích (tên và ghi chú của ghim)'),
+            title: Text(s.albumCaptions),
             value: _s.captions,
             onChanged: (v) => setState(() => _s = _s.copyWith(captions: v)),
           ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Bản đồ từng nơi và cả chuyến đi'),
-            subtitle: const Text('Chụp từ bản đồ, ghi nguồn © OpenStreetMap'),
+            title: Text(s.albumMaps),
+            subtitle: Text(s.albumMapsSub),
             value: _maps,
             onChanged: (v) => setState(() => _maps = v),
           ),
           if (_s.style == AlbumStyle.scrapbook)
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Trang hành trình (các nơi đã đến)'),
+              title: Text(s.albumJourney),
               value: _s.journey,
               onChanged: (v) => setState(() => _s = _s.copyWith(journey: v)),
             ),
@@ -310,20 +313,20 @@ class _TripAlbumSheetState extends ConsumerState<TripAlbumSheet> {
             runSpacing: 6,
             children: [
               Pill(
-                label: album == null ? 'Tạo album' : 'Cập nhật album',
+                label: album == null ? s.createAlbum : s.updateAlbum,
                 style: PillStyle.on,
                 onTap: _busy || kept.isEmpty ? null : () => unawaited(_save()),
               ),
               if (album != null) ...[
                 Pill(
-                  label: 'Xem album',
+                  label: s.viewAlbum,
                   style: PillStyle.lav,
                   onTap: _busy
                       ? null
                       : () => unawaited(TripAlbumScreen.open(context, album)),
                 ),
                 Pill(
-                  label: 'Xoá album',
+                  label: s.deleteAlbum,
                   style: PillStyle.ghost,
                   onTap: _busy ? null : () => unawaited(_delete()),
                 ),
@@ -371,7 +374,7 @@ class _Tile extends ConsumerWidget {
       onTap: onTap,
       onLongPress: onLongPress,
       child: Semantics(
-        label: out ? 'Ảnh đã bỏ' : 'Ảnh trong album',
+        label: out ? s.photoLeftOut : s.photoInAlbum,
         child: Stack(
           fit: StackFit.expand,
           children: [

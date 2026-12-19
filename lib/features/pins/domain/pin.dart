@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/features/trail/domain/colors.dart';
 import 'package:findme/features/trail/domain/models.dart';
 
@@ -109,8 +110,8 @@ class FixFailed extends Fix {
 }
 
 String? geoMessage(Fix f) => switch (f) {
-  FixDenied() => 'Cần quyền vị trí để ghim ảnh ở đây. Bật quyền Vị trí cho Find Me trong Cài đặt của máy nhé.',
-  FixFailed(:final reason) => 'Chưa lấy được vị trí, thử lại nhé ($reason)',
+  FixDenied() => s.locationNeededForPin,
+  FixFailed(:final reason) => s.locationFailed(reason),
   FixOk() => null,
 };
 

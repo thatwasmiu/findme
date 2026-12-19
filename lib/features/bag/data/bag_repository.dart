@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:findme/core/errors/app_errors.dart';
+import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/network/api_client.dart';
 import 'package:findme/core/network/api_client_provider.dart';
 import 'package:findme/features/bag/domain/bag.dart';
@@ -26,10 +27,10 @@ class CardError implements Exception {
 
 /// What to tell the person when a picture did not make it.
 String cardErrorText(Object e) {
-  if (e is! CardError) return 'Chưa lưu được ảnh, thử lại nhé ✨';
+  if (e is! CardError) return s.photoNotSaved;
   return switch (e.message) {
-    'failed' => 'Ảnh này không dùng được, thử ảnh khác nhé.',
-    'timeout' => 'Ảnh xử lý lâu quá, thử lại sau chút nhé.',
+    'failed' => s.photoUnusable,
+    'timeout' => s.photoTooSlow,
     final m => m,
   };
 }
@@ -125,9 +126,9 @@ class BagRepository {
     void Function()? onProcessing,
   }) async {
     final res = await _lb.lookBack('POST', '/card-album');
-    if (res == null) throw const CardError('Mất kết nối rồi, thử lại nhé 📶');
-    final s = res.statusCode ?? 0;
-    if (s < 200 || s >= 300) {
+    if (res == null) throw CardError(s.lostConnection);
+    final status = res.statusCode ?? 0;
+    if (status < 200 || status >= 300) {
       throw CardError(uploadMessage(res.statusCode, null));
     }
     final album = (res.data as Map<String, dynamic>)['album'] as String;
@@ -139,9 +140,7 @@ class BagRepository {
         onProgress,
       );
     } on PinUploadFailed catch (e) {
-      throw CardError(
-        e.word == 'too-big' ? 'Ảnh này lớn quá, tối đa 20 MB nhé.' : e.message,
-      );
+      throw CardError(e.word == 'too-big' ? s.photoTooBig : e.message);
     }
     return (media: media, receipt: await receipt(media, onWait: onProcessing));
   }

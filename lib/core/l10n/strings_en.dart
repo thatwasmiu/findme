@@ -1,0 +1,784 @@
+import 'package:findme/core/l10n/strings.dart';
+
+/// The English UI (the same words as the web's English).
+class StringsEn implements Strings {
+  const StringsEn();
+
+  // Common
+  @override
+  String get close => 'Close';
+  @override
+  String get cancel => 'Cancel';
+  @override
+  String get nevermind => 'Never mind';
+  @override
+  String get delete => 'Delete';
+  @override
+  String get save => 'Save';
+  @override
+  String get done => 'Done';
+  @override
+  String get cantConnect => "Couldn't connect, try again in a bit ✨";
+  @override
+  String get lostConnection => 'Lost the connection, try again 📶';
+
+  // Time words (core/time/format.dart)
+  @override
+  String get justNow => 'just now';
+  @override
+  String minAgo(int n) => '$n min ago';
+  @override
+  String hoursAgo(int n) => '$n h ago';
+  @override
+  String daysAgo(int n) => n == 1 ? '1 day ago' : '$n days ago';
+  @override
+  String minutes(int n) => '$n min';
+  @override
+  String hours(int n) => '$n h';
+  @override
+  String hoursMinutes(int h, int m) => '$h h $m min';
+  @override
+  String get expired => 'expired';
+  @override
+  String minLeft(int n) => '$n min left';
+  @override
+  String hoursLeft(int n) => '$n h left';
+  @override
+  String hoursMinutesLeft(int h, int m) => '$h h $m min left';
+  @override
+  String daysLeft(int n) => n == 1 ? '1 day left' : '$n days left';
+  @override
+  String decimal(String number) => number;
+
+  // Sign-in and sign-up (auth)
+  @override
+  String get authWrongLogin => 'Wrong email or password.';
+  @override
+  String get authNotConfirmed =>
+      "This email isn't confirmed yet: sign up again to get a new code.";
+  @override
+  String get authResetNeeded =>
+      'Your password needs a reset: ask the admin for help.';
+  @override
+  String get authNewPassword =>
+      'This account needs a new password: ask the admin to reset it.';
+  @override
+  String get authTooMany => 'Too many tries, wait a few minutes.';
+  @override
+  String get authBadPassword =>
+      'Your password needs at least 8 characters, with an uppercase letter, a lowercase letter, a number and a special character.';
+  @override
+  String get authBadName => 'Your name needs 1 to 40 characters.';
+  @override
+  String get authBadEmail => "That email doesn't look right, check it again.";
+  @override
+  String get authEmailTaken => 'This email already has an account.';
+  @override
+  String get authTooManyEmails =>
+      'Too many emails sent to this address today. Try again tomorrow.';
+  @override
+  String get authMailFailed => "Couldn't send the email, try again later.";
+  @override
+  String get authBadCode => 'Wrong or expired code.';
+  @override
+  String authFailed(String code) => "That didn't work ($code).";
+  @override
+  String get noAccount =>
+      "This account can't use the map yet. It may be an admin account: manage it on the website's /admin page.";
+  @override
+  String get starting => 'Starting…';
+  @override
+  String get tagline => "Everywhere you've been, wrapped up in one lovely map.";
+  @override
+  String get signOut => 'Sign out';
+  @override
+  String get privacyPolicy => 'Privacy policy';
+  @override
+  String get codeSent => 'We sent a 6-digit code to your email 💌';
+  @override
+  String get codeResent => 'Sent a new code 💌';
+  @override
+  String get yourName => 'Your name';
+  @override
+  String get email => 'Email';
+  @override
+  String get password => 'Password';
+  @override
+  String get codeHint => '6-digit code from the email';
+  @override
+  String get waitABit => 'One moment…';
+  @override
+  String get signInButton => 'Sign in 💖';
+  @override
+  String get createAccountButton => 'Create account ✨';
+  @override
+  String get confirmButton => 'Confirm 💌';
+  @override
+  String get resendCode => 'Send a new code';
+  @override
+  String get noAccountYet => 'No account yet? Sign up';
+  @override
+  String get backToSignIn => 'Back to sign in';
+
+  // Account sheet
+  @override
+  String get deleteAccountWarning =>
+      "Deleting your account deletes all your paw prints, photos, bag, friends and share links. They can't be brought back.";
+  @override
+  String typeNameToDelete(String name) => 'Type the name "$name" to delete:';
+  @override
+  String get nameMismatch =>
+      "The name doesn't match, your account is still here.";
+  @override
+  String get ownerCantDelete => "The owner account can't be deleted.";
+  @override
+  String get deleteUnfinished =>
+      'Not fully deleted yet (lots of data), tap delete once more.';
+  @override
+  String get account => 'Account';
+  @override
+  String get myBagAndAvatar => '🎒 My bag & profile picture';
+  @override
+  String get signOutButton => '👋 Sign out';
+  @override
+  String get deleting => 'Deleting…';
+  @override
+  String get deleteAccountButton => '🗑️ Delete account';
+  @override
+  String get deleteAccountNote =>
+      "Deletes all paw prints, photos, friends and links. Can't be undone.";
+  @override
+  String get language => 'Language';
+  @override
+  String get followPhone => 'Follow phone';
+  @override
+  String get langVi => 'Tiếng Việt';
+  @override
+  String get langEn => 'English';
+
+  // Date filter and trips
+  @override
+  String get today => 'Today';
+  @override
+  String get yesterday => 'Yesterday';
+  @override
+  String get last7Days => '7 days';
+  @override
+  String get pickDates => 'Pick dates';
+  @override
+  String tripAutoName(String when) => 'Trip $when';
+  @override
+  String get preset15m => '15 min';
+  @override
+  String get preset1h => '1 hour';
+  @override
+  String get presetTonight => 'tonight';
+  @override
+  String get presetOpen => 'until I stop';
+
+  // Background location notification (tracker)
+  @override
+  String get locNotifTitle => 'Find Me is using your location';
+  @override
+  String get locNotifText => 'Tap to open';
+  @override
+  String get locNotifChannel => 'Location';
+
+  // Bag (túi đồ)
+  @override
+  String get bagPhone => 'Phone number';
+  @override
+  String get bagLink => 'Link';
+  @override
+  String get bagQr => 'QR code';
+  @override
+  String get bagPhoto => 'Photo';
+  @override
+  String get bagNote => 'Secret note';
+  @override
+  String get photoNotSaved => "Couldn't save the photo, try again ✨";
+  @override
+  String get photoUnusable => "This photo can't be used, try another one.";
+  @override
+  String get photoTooSlow =>
+      'This photo is taking too long, try again in a bit.';
+  @override
+  String get photoTooBig => 'This photo is too big, 20 MB at most.';
+  @override
+  String get bagZaloHint => 'Phone number or zalo.me link';
+  @override
+  String get bagEmailHint => 'you@email.com';
+  @override
+  String get bagNoteHint => 'Write something for your friends 💌';
+  @override
+  String get bagTwice => 'Each of these goes in the bag only once.';
+  @override
+  String get bagReceipt => "A photo isn't ready yet, pick that photo again.";
+  @override
+  String get bagLabelTooLong =>
+      'Item name is too long (20 characters at most).';
+  @override
+  String get bagBadPhone => "That phone number isn't right.";
+  @override
+  String get bagBadEmail => "That email isn't right.";
+  @override
+  String get bagBadNote =>
+      'The note is empty or too long (500 characters at most).';
+  @override
+  String bagBadLink(String type) =>
+      "$type: the link isn't right (it must start with https:// and be the right site).";
+  @override
+  String get bagSomethingWrong =>
+      "Something in the bag isn't right, check it again.";
+  @override
+  String get bagCantOpenMine => "Couldn't open the bag, try again later 🎒";
+  @override
+  String uploadingPercent(int percent) => 'Uploading the photo… $percent%';
+  @override
+  String get processingPhoto => 'Processing the photo… ✨';
+  @override
+  String get packingBag => 'Packing the bag…';
+  @override
+  String get bagSaved => 'Packed in the bag 🎒✨';
+  @override
+  String get notSavedTryAgain => "Couldn't save, try again ✨";
+  @override
+  String get bagUnsavedClose => "Your bag isn't saved. Close anyway?";
+  @override
+  String get changeAvatar => 'Change profile picture';
+  @override
+  String get myBag => 'My bag';
+  @override
+  String get myBagSub => 'Friends see it when they tap you on the map';
+  @override
+  String get openingBag => 'Opening the bag…';
+  @override
+  String get saveBag => 'Save bag';
+  @override
+  String get addToBag => 'Add to bag';
+  @override
+  String get pickPhoto => '📷 Pick a photo';
+  @override
+  String get pickOtherPhoto => '📷 Pick another photo';
+  @override
+  String get itemNameHint => 'Item name (optional)';
+  @override
+  String get moveLeft => 'Move left';
+  @override
+  String get moveRight => 'Move right';
+  @override
+  String get removeFromBag => 'Take out of the bag';
+
+  // Profile picture (avatar_crop.dart)
+  @override
+  String get photoCantOpen => "Couldn't open this photo, try another one.";
+  @override
+  String get pickAPhotoFirst => 'Pick a photo first.';
+  @override
+  String get uploadingPhoto => 'Uploading the photo…';
+  @override
+  String get photoCantProcess => "Couldn't process this photo.";
+  @override
+  String get almostDone => 'Almost done…';
+  @override
+  String get removingPhoto => 'Removing the photo…';
+  @override
+  String get avatarTitle => 'Profile picture on the map';
+  @override
+  String get zoom => 'Zoom';
+  @override
+  String get dragToPosition => 'Drag the photo to place it in the circle';
+  @override
+  String get backToFurr => 'Remove photo, use Furr again';
+  @override
+  String get savePhoto => 'Save photo';
+
+  // Bag sheet (someone's bag)
+  @override
+  String bagCount(int n) => n == 1 ? '1 lovely item' : '$n lovely items';
+  @override
+  String get bagEmpty => 'The bag is still empty ✨';
+  @override
+  String get bagCantOpen => "Couldn't open this bag, try again later 🎒";
+  @override
+  String get photoHiding => 'This photo is hiding 🙈 Try again later.';
+  @override
+  String get tapToClose => 'Tap to close';
+  @override
+  String bagOf(String name) => "$name's bag";
+  @override
+  String get emptyPocket => 'Empty pocket';
+
+  // Friends (bạn bè)
+  @override
+  String friendsNow(String name) => 'You and $name are friends now 🎉';
+  @override
+  String get requestSent => 'Request sent 💌';
+  @override
+  String get friendCodeNotFound => "Couldn't find this code.";
+  @override
+  String get friendCodeSelf => "That's your own code 😄";
+  @override
+  String get friendAlready => "You're already friends.";
+  @override
+  String get friendPending => 'Request already sent, wait for them to answer.';
+  @override
+  String get friendLimit =>
+      'You have the most friends allowed (waiting requests count too).';
+  @override
+  String get friendGone => "Someone isn't a friend any more, pick again.";
+  @override
+  String friendSetupChanged(String name) => 'Changed what $name can see.';
+  @override
+  String shareWith(String name) => 'Share with $name';
+  @override
+  String get liveLocation => 'Live location';
+  @override
+  String get tripsTheySee => 'Trips they can see';
+  @override
+  String get noTripsYet => 'No trips yet.';
+  @override
+  String get sharedPhotos => 'Shared photos';
+  @override
+  String get bagItems => 'Bag';
+  @override
+  String get cantDoTryAgain => "Couldn't do that, try again.";
+  @override
+  String get friendsTitle => '👥 Friends';
+  @override
+  String get yourCodeLabel => 'Your code  ';
+  @override
+  String get copy => 'Copy';
+  @override
+  String get codeCopied => 'Copied your code.';
+  @override
+  String get enterTheirCode => 'Enter their friend code (e.g. K7QM-3XPA)';
+  @override
+  String get sendRequest => 'Send request';
+  @override
+  String get incomingRequests => 'Requests';
+  @override
+  String get wantsToBeFriends => 'wants to be your friend';
+  @override
+  String get accept => 'Accept';
+  @override
+  String get decline => 'Decline';
+  @override
+  String get declined => 'Declined.';
+  @override
+  String friendsCount(int n) => 'Friends ($n)';
+  @override
+  String tripCount(int n) => n == 1 ? '🧳 1 trip' : '🧳 $n trips';
+  @override
+  String seenAgo(String when) => 'seen $when';
+  @override
+  String get showOnMap => 'Show on map';
+  @override
+  String get bagButton => '🎒 Bag';
+  @override
+  String openBagOf(String name) => "Open $name's bag";
+  @override
+  String get share => 'Share';
+  @override
+  String get removeFriend => 'Remove friend';
+  @override
+  String removeFriendConfirm(String name) =>
+      "Remove $name from your friends? You won't see each other any more.";
+  @override
+  String friendRemoved(String name) => 'Removed $name.';
+  @override
+  String get noFriendsYet => 'No friends yet. Send your code to someone close.';
+  @override
+  String get waiting => 'Waiting';
+  @override
+  String get notAnswered => "hasn't answered";
+  @override
+  String get requestCancelled => 'Request cancelled.';
+  @override
+  String version(String v) => 'Version $v';
+
+  // Photo pins (ghim ảnh)
+  @override
+  String get fileTooBig => 'This file is too big, 500 MB at most.';
+  @override
+  String get photoQuotaUsed => "You've used up all your photo space 💾";
+  @override
+  String get serverFull => 'Find Me is out of space, try again later.';
+  @override
+  String get fileTypeUnsupported => "This file type isn't supported.";
+  @override
+  String get uploadFailed => "Couldn't upload, try again in a bit ✨";
+  @override
+  String get locationNeededForPin =>
+      "Find Me needs location access to pin photos here. Turn on Location for Find Me in your phone's Settings.";
+  @override
+  String locationFailed(String reason) =>
+      "Couldn't get your location, try again ($reason)";
+  @override
+  String get viewPhoto => 'View photo';
+  @override
+  String get viewVideo => 'View video';
+  @override
+  String get notDoneTryAgain => "Couldn't do that, try again in a bit ✨";
+  @override
+  String get deletePinConfirm =>
+      "Delete all photos and videos of this place? They can't be brought back.";
+  @override
+  String photosBy(String name) => "$name's photos";
+  @override
+  String mediaCount(int n) => n == 1 ? '1 photo/video' : '$n photos/videos';
+  @override
+  String get takeMorePhotos => 'Take more photos';
+  @override
+  String get uploading => 'Uploading';
+  @override
+  String get sharedPhotoNote =>
+      'Photos with Share on: friends and links with “Photos” can see them.';
+  @override
+  String get deleteButton => '🗑️ Delete';
+  @override
+  String get cantOpenTryAgain => "Couldn't open it, try again in a bit ✨";
+  @override
+  String filesNotUploaded(int n, String why) =>
+      "$n file(s) didn't upload. $why";
+  @override
+  String get takePhotoHere => 'Take a photo here';
+  @override
+  String get findingYou => 'Finding where you are… 📍';
+  @override
+  String get tryAgain => 'Try again';
+  @override
+  String get findingPlaceName => 'Finding the name of this place…';
+  @override
+  String get placeNameHint => 'Name of this place (optional)';
+  @override
+  String get noteHint => 'Note (optional)';
+  @override
+  String get takePhoto => '📷 Take a photo';
+
+  // Replay (phát lại)
+  @override
+  String get pause => 'Pause';
+  @override
+  String get play => 'Play';
+  @override
+  String speedLabel(String speed) => 'Speed $speed×, tap to change';
+  @override
+  String get closeReplay => 'Close replay';
+  @override
+  String get replayPosition => 'Replay position';
+
+  // Trips sheet (các chuyến đi)
+  @override
+  String get tripRunning => "There's already a trip going.";
+  @override
+  String get tripBadName => 'A trip name needs 1 to 60 characters.';
+  @override
+  String get tripBadWindow =>
+      "That time range doesn't work (not in the future, 31 days at most).";
+  @override
+  String get tripLinksGone => 'A trip is gone, pick again.';
+  @override
+  String get rename => 'Rename';
+  @override
+  String get alsoDeletesAlbum =>
+      " The trip's Look Back album is deleted too, the photos stay.";
+  @override
+  String deleteTripConfirm(String name) =>
+      'Delete the trip "$name"? The route stays in your journey.';
+  @override
+  String get onTrip => 'On a trip';
+  @override
+  String onTripLeft(String left) => 'On a trip · $left';
+  @override
+  String get tripsTitle => '🗂️ Trips';
+  @override
+  String get endTrip => 'End';
+  @override
+  String get makeAlbum => '📖 Make album';
+  @override
+  String get tripName => 'Trip name';
+  @override
+  String get linksSeeTrip => 'Links that can see this trip';
+  @override
+  String get friendsSeeTrip => 'Friends who can see this trip';
+  @override
+  String get makeFromJourney => 'Make from the journey shown';
+
+  // Trip albums (album Look Back)
+  @override
+  String get styleWall => 'Wall';
+  @override
+  String get wholeTrip => 'The whole trip';
+  @override
+  String get albumNoPhotos => 'No photos left for an album, pick photos again.';
+  @override
+  String get albumBadWindow =>
+      "This trip is too long or hasn't started, so no album yet.";
+  @override
+  String get albumNoLookBack =>
+      "Couldn't connect to Look Back, try again in a bit ✨";
+  @override
+  String get albumNeedsTitle => 'Give the album a name.';
+  @override
+  String get makingAlbum => 'Making the album…';
+  @override
+  String get uploadingMaps => 'Uploading the maps…';
+  @override
+  String get deleteAlbumConfirm =>
+      'Delete this album? Your photos and pins stay as they are.';
+  @override
+  String get albumTitle => 'Album name';
+  @override
+  String get albumStyle => 'Style';
+  @override
+  String albumPhotos(int kept, int all) => 'Photos ($kept/$all)';
+  @override
+  String get albumPhotosHelp =>
+      'Tap to leave a photo out, hold to pick the cover ⭐';
+  @override
+  String get albumCaptions => "Captions (the pins' names and notes)";
+  @override
+  String get albumMaps => 'Maps of each place and the whole trip';
+  @override
+  String get albumMapsSub => 'Taken from the map, credited © OpenStreetMap';
+  @override
+  String get albumJourney => 'Journey page (the places you went)';
+  @override
+  String get createAlbum => 'Create album';
+  @override
+  String get updateAlbum => 'Update album';
+  @override
+  String get viewAlbum => 'View album';
+  @override
+  String get deleteAlbum => 'Delete album';
+  @override
+  String get photoLeftOut => 'Photo left out';
+  @override
+  String get photoInAlbum => 'Photo in the album';
+  @override
+  String get albumCantOpen => "Couldn't open the album, try again in a bit ✨";
+  @override
+  String mapNofM(int n, int total) => '🗺️ Map $n/$total';
+  @override
+  String get takingMaps => 'Find Me is taking the maps for the album…';
+  @override
+  String get skipMaps => 'Skip the maps';
+
+  // Share links (link chia sẻ)
+  @override
+  String get oneDay => '1 day';
+  @override
+  String get linkBadLabel => 'The name needs 1 to 40 characters.';
+  @override
+  String get linkBadExpiry =>
+      'The expiry must be in the future and 24 hours at most.';
+  @override
+  String get linkLimit =>
+      'You have the most links allowed. Revoke an old link to make a new one.';
+  @override
+  String get invalidInfo => "That info isn't valid.";
+  @override
+  String listNotLoaded(Object e) => "Couldn't load the list: $e";
+  @override
+  String get linkNotCreated => "Couldn't create the link";
+  @override
+  String get linkCreated => 'Link made ✨ Tap Copy to send it.';
+  @override
+  String linkCopied(String label) => 'Copied the link for "$label" 💖';
+  @override
+  String myLocation(String label) => 'My location ($label)';
+  @override
+  String get notChanged => "Couldn't change it";
+  @override
+  String bagClosedFor(String label) => 'Closed the bag for "$label".';
+  @override
+  String bagOpenFor(String label) => '"$label" can open your bag 🎒';
+  @override
+  String photosOffFor(String label) => 'Turned photos off for "$label".';
+  @override
+  String photosOnFor(String label) => '"$label" can see your shared photos 🖼️';
+  @override
+  String get bagLinkConfirm =>
+      'Anyone with this link sees your phone number, QR codes and everything in your bag, and links can be passed on to others. Turn it on?';
+  @override
+  String get photosLinkConfirm =>
+      'Anyone with this link sees every photo you turned Share on for. Turn it on?';
+  @override
+  String get turnOn => 'Turn on';
+  @override
+  String deleteLinkConfirm(String label) =>
+      'Delete the link for "$label" for good? It can\'t be renewed again.';
+  @override
+  String revokeLinkConfirm(String label) =>
+      'Revoke the link for "$label"? They won\'t be able to see it any more.';
+  @override
+  String get revoke => 'Revoke';
+  @override
+  String notRevoked(Object e) => "Couldn't revoke: $e";
+  @override
+  String get expiresAt => 'Expires at';
+  @override
+  String get shareLocation => 'Share location';
+  @override
+  String get newLink => 'New link';
+  @override
+  String get linkLabelHint => 'Who is it for? (e.g. Mom)';
+  @override
+  String get expiresIn => 'Expires in';
+  @override
+  String get pickDate => 'Pick a date';
+  @override
+  String get alsoShow => 'Also show';
+  @override
+  String get bagCheck => 'Bag 🎒';
+  @override
+  String get photosCheck => 'Shared photos 🖼️';
+  @override
+  String get createLink => 'Create link 💖';
+  @override
+  String get sharedLinks => 'Shared links';
+  @override
+  String get noLinksYet => 'No links yet.';
+  @override
+  String get pickTrips => 'Pick trips';
+  @override
+  String tripsPicked(int n) => n == 1 ? '1 trip picked' : '$n trips picked';
+  @override
+  String linkTimes(String left, String made) => '$left · made $made';
+  @override
+  String get send => 'Send';
+  @override
+  String get edit => 'Edit';
+  @override
+  String linkRenewed(String label, String more) =>
+      'Renewed "$label" for $more more ✨';
+  @override
+  String linkTripsChanged(String label) => 'Changed the trips of "$label".';
+  @override
+  String get searchTrips => 'Search trips';
+  @override
+  String get unpickAll => 'Unpick all';
+  @override
+  String get noTripsMatch => 'No trips match.';
+
+  // Location tracker (vị trí, ghi hành trình)
+  @override
+  String get disclosure =>
+      "Find Me uses your location in the background, even when you close the app, only for what you turn on: Live location (friends you pick see where you are), Record journey (a journey only you see) and Trips (friends and links you pick see that trip's route). While it's in use there's always a notification, and you can turn it off any time.";
+  @override
+  String get backgroundLocation => 'Background location';
+  @override
+  String get no => 'No';
+  @override
+  String get agree => 'Agree';
+  @override
+  String get needAlwaysLocation => 'Missing "Always" location access';
+  @override
+  String get badToken => 'Wrong or changed token';
+  @override
+  String get noToken => 'No token yet';
+  @override
+  String get accountCantRecord => "This account can't record a journey";
+  @override
+  String get batterySaverSkews => 'Battery saver: locations will be off';
+  @override
+  String get sharingAndRecording => 'Sharing location · recording';
+  @override
+  String get sharingLocation => 'Sharing location';
+  @override
+  String get recording => 'Recording';
+  @override
+  String get locationOff => 'Location: off';
+  @override
+  String get notYet => 'not yet';
+  @override
+  String get locationTitle => '📍 Location';
+  @override
+  String get batterySaverOn =>
+      'Battery saver is on: with the screen off, the phone stops GPS, so locations are sparse and off. Turn battery saver off when you need an accurate record.';
+  @override
+  String get recordJourney => 'Record journey';
+  @override
+  String get keepGoing => 'Keep going';
+  @override
+  String get startTrip => 'Start a trip';
+  @override
+  String get showIndicator => 'Show location indicator';
+  @override
+  String get openSettings => 'Open settings';
+  @override
+  String pointsWaiting(int n) => 'Points waiting to send: $n';
+  @override
+  String lastSent(String when) => 'Last sent: $when';
+  @override
+  String lastPoint(String when) => 'Last point: $when';
+  @override
+  String pointsRefused(int n) => 'Points refused: $n';
+  @override
+  String get sendNow => 'Send now';
+  @override
+  String get batteryOptimization =>
+      'If your phone often closes the app, turn off battery optimization for Find Me.';
+  @override
+  String get endTripLong => 'End the trip';
+  @override
+  String get recordLocation => 'Record location';
+  @override
+  String get stopRecording => 'Stop recording the journey';
+  @override
+  String get liveOff => 'Turn off live location';
+  @override
+  String get liveOn => 'Turn on live location';
+
+  // Map, trail panel and top bar
+  @override
+  String get hereNow => 'Here now';
+  @override
+  String get lastSeenHere => 'Last seen here';
+  @override
+  String get replay => 'Replay';
+  @override
+  String get lovelySpot => 'A lovely spot';
+  @override
+  String get newNotification => 'New notification';
+  @override
+  String get toYourLocation => 'Go to your location';
+  @override
+  String get toYourLastPoint => 'Go to your last point';
+  @override
+  String get noPawPrints => 'No paw prints in this range yet 🐾';
+  @override
+  String get topStops => '⭐ Top stops';
+  @override
+  String get noLongStops => 'No stop longer than 5 minutes yet';
+  @override
+  String get dayDiary => '📅 Day diary';
+  @override
+  String get stopReplay => '⏹ Stop';
+  @override
+  String get replayButton => '▶️ Replay';
+  @override
+  String movingKm(String km) => '🛵 moving · $km km';
+  @override
+  String yourLocationSeen(String seen) => 'Your location, $seen';
+  @override
+  String yourLastPointSeen(String seen) => 'Your last point, $seen';
+  @override
+  String friendsWithRequests(int n) => 'Friends, $n requests';
+  @override
+  String get friends => 'Friends';
+  @override
+  String get trip => 'Trip';
+  @override
+  String get trips => 'Trips';
+  @override
+  String get followingPawPrints => 'Following the paw prints… 🐾';
+  @override
+  String get max31Days => 'Pick 31 days at most at a time 📅';
+  @override
+  String get pawPrintsNotLoaded =>
+      "Couldn't load your paw prints, try again in a bit ✨";
+  @override
+  String get view => 'View';
+}

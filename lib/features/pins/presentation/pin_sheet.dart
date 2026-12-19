@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/pill.dart';
@@ -10,7 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:video_player/video_player.dart';
 
-const _oops = 'Chưa làm được, thử lại sau chút nhé ✨';
+String get _oops => s.notDoneTryAgain;
 
 /// One pin (PinSheet.tsx): its photos and videos, a "Chia sẻ" switch on each photo, more from the camera, delete.
 /// A friend's shared pin ([Pin.sub] set) is look-only; [by] says whose.
@@ -102,17 +103,15 @@ class _PinSheetState extends ConsumerState<PinSheet> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        content: const Text(
-          'Xoá hết ảnh và video của nơi này? Không lấy lại được đâu.',
-        ),
+        content: Text(s.deletePinConfirm),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(c, false),
-            child: const Text('Thôi'),
+            child: Text(s.nevermind),
           ),
           TextButton(
             onPressed: () => Navigator.pop(c, true),
-            child: const Text('Xoá'),
+            child: Text(s.delete),
           ),
         ],
       ),
@@ -156,14 +155,14 @@ class _PinSheetState extends ConsumerState<PinSheet> {
                   Pill(
                     label: '✕',
                     style: PillStyle.ghost,
-                    semanticLabel: 'Đóng',
+                    semanticLabel: s.close,
                     onTap: widget.onClose,
                   ),
                 ],
               ),
               Notice(
-                '${widget.by == null ? '' : 'Ảnh của ${widget.by} · '}'
-                '${pinDate(_pin.createdAt)} · ${_pin.media.length} ảnh/video',
+                '${widget.by == null ? '' : '${s.photosBy(widget.by!)} · '}'
+                '${pinDate(_pin.createdAt)} · ${s.mediaCount(_pin.media.length)}',
               ),
               GridView.count(
                 crossAxisCount: 3,
@@ -184,7 +183,7 @@ class _PinSheetState extends ConsumerState<PinSheet> {
                           : null,
                       grow: _mine,
                       tile: _Tile(
-                        label: m.isVideo ? 'Xem video' : 'Xem ảnh',
+                        label: m.isVideo ? s.viewVideo : s.viewPhoto,
                         onTap: m.isReady ? () => _view(m) : null,
                         child: Stack(
                           fit: StackFit.expand,
@@ -211,7 +210,7 @@ class _PinSheetState extends ConsumerState<PinSheet> {
                     _Cell(
                       grow: true,
                       tile: _Tile(
-                        label: 'Chụp thêm ảnh',
+                        label: s.takeMorePhotos,
                         onTap: _progress == null ? _more : null,
                         child: const Center(
                           child: Text(
@@ -228,15 +227,13 @@ class _PinSheetState extends ConsumerState<PinSheet> {
               ),
               if (_progress != null)
                 Semantics(
-                  label: 'Đang tải lên',
+                  label: s.uploading,
                   child: LinearProgressIndicator(value: _progress),
                 ),
               if (_pin.note != null) Text(_pin.note!),
               if (_mine) ...[
-                const Notice(
-                  'Ảnh bật Chia sẻ: bạn bè và link có “Ảnh” đều thấy.',
-                ),
-                Pill(label: '🗑️ Xoá', onTap: _remove),
+                Notice(s.sharedPhotoNote),
+                Pill(label: s.deleteButton, onTap: _remove),
               ],
               if (_err.isNotEmpty) Notice(_err, error: true),
             ],
@@ -276,7 +273,7 @@ class _ShareSwitch extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     container: true,
     toggled: on,
-    label: 'Chia sẻ',
+    label: s.share,
     excludeSemantics: true,
     child: GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -294,11 +291,11 @@ class _ShareSwitch extends StatelessWidget {
               ),
             ),
           ),
-          const Flexible(
+          Flexible(
             child: Text(
-              'Chia sẻ',
+              s.share,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 12),
+              style: const TextStyle(fontSize: 12),
             ),
           ),
         ],
@@ -374,7 +371,7 @@ class _Viewer extends StatelessWidget {
             padding: const EdgeInsets.all(12),
             child: Pill(
               label: '✕',
-              semanticLabel: 'Đóng',
+              semanticLabel: s.close,
               onTap: () => Navigator.maybePop(context),
             ),
           ),
@@ -435,7 +432,7 @@ class _PinVideoState extends ConsumerState<_PinVideo> {
   @override
   Widget build(BuildContext context) {
     if (_failed) {
-      return const Notice('Chưa mở được — thử lại sau chút nhé ✨', error: true);
+      return Notice(s.cantOpenTryAgain, error: true);
     }
     final c = _c!;
     if (!c.value.isInitialized) {

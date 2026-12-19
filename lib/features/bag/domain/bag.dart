@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'package:findme/core/l10n/l10n.dart';
+
 /// The bag: 8 pockets a person fills with ways to reach them (port of the web's `bag.ts`). The server validates
 /// every item.
 enum ItemType {
@@ -20,10 +22,11 @@ enum ItemInput { phone, email, url, image, text, phoneOrUrl }
 
 typedef TypeInfo = ({ItemType type, String name, bool repeat, ItemInput input});
 
-const List<TypeInfo> itemTypes = [
+/// In the app's language, so a getter (a const list could not read [s]).
+List<TypeInfo> get itemTypes => [
   (
     type: ItemType.phone,
-    name: 'Số điện thoại',
+    name: s.bagPhone,
     repeat: false,
     input: ItemInput.phone,
   ),
@@ -53,15 +56,15 @@ const List<TypeInfo> itemTypes = [
     repeat: false,
     input: ItemInput.url,
   ),
-  (type: ItemType.link, name: 'Đường link', repeat: true, input: ItemInput.url),
-  (type: ItemType.qr, name: 'Mã QR', repeat: true, input: ItemInput.image),
-  (type: ItemType.photo, name: 'Ảnh', repeat: true, input: ItemInput.image),
+  (type: ItemType.link, name: s.bagLink, repeat: true, input: ItemInput.url),
+  (type: ItemType.qr, name: s.bagQr, repeat: true, input: ItemInput.image),
   (
-    type: ItemType.note,
-    name: 'Thư bí mật',
+    type: ItemType.photo,
+    name: s.bagPhoto,
     repeat: true,
-    input: ItemInput.text,
+    input: ItemInput.image,
   ),
+  (type: ItemType.note, name: s.bagNote, repeat: true, input: ItemInput.text),
 ];
 
 TypeInfo typeInfo(ItemType t) => itemTypes.firstWhere((x) => x.type == t);

@@ -36,7 +36,9 @@ own 400/404/409 like the matching web function.
 
 ## Conventions
 
-- UI copy is Vietnamese, copied verbatim from the matching web file. No admin screen (normal users only).
+- UI copy lives in `lib/core/l10n` (`Strings`, read through the global `s`): the Vietnamese copied verbatim from the
+  matching web file (`StringsVi`), the English next to it (`StringsEn`, the web's English). A new text goes in both
+  (guide 23). Android's widget and tile texts are `res/values(-vi)/strings.xml`. No admin screen (normal users only).
 - Tokens only in `flutter_secure_storage`. Never log tokens, coordinates, share ids, friend codes, emails, passwords.
 - Tests never touch the network. Generated code (`*.g.dart`, `*.freezed.dart`) is committed.
 - `config/dev.json` and `config/prod.json` are gitignored; `config/example.json` is the template.

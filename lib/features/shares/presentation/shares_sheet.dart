@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:findme/core/config/app_config.dart';
 import 'package:findme/core/errors/app_errors.dart';
+import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/time/format.dart';
 import 'package:findme/core/widgets/card_box.dart';
@@ -35,15 +36,16 @@ final shareLauncherProvider =
     );
 
 const _hour = Duration(hours: 1);
-const _presets = <String, (String, Duration)>{
-  '1h': ('1 giờ', _hour),
-  '1d': ('1 ngày', Duration(days: 1)),
+Map<String, (String, Duration)> get _presets => {
+  '1h': (s.preset1h, _hour),
+  '1d': (s.oneDay, const Duration(days: 1)),
 };
-const _invalid = {
-  'label': 'Tên cần từ 1 đến 40 ký tự nhé.',
-  'expiresAt': 'Hạn dùng phải ở tương lai và tối đa 24 giờ.',
-  'limit': 'Bạn đã có đủ số link tối đa. Thu hồi một link cũ để tạo link mới.',
-  'trips': 'Có chuyến đi không còn nữa, chọn lại nhé.',
+String? _invalid(String field) => switch (field) {
+  'label' => s.linkBadLabel,
+  'expiresAt' => s.linkBadExpiry,
+  'limit' => s.linkLimit,
+  'trips' => s.tripLinksGone,
+  _ => null,
 };
 
 /// 🔗 Chia sẻ vị trí (the web's SharePanel.tsx): create, copy, send, renew, pick trips, revoke.
@@ -118,11 +120,11 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
   }
 
   String _why(Object e, String fallback) => e is ShareInvalid
-      ? (_invalid[e.field] ?? 'Thông tin chưa hợp lệ.')
+      ? (_invalid(e.field) ?? s.invalidInfo)
       : '$fallback: $e';
 
   Future<void> _refresh() async {
-    final list = await _run(_repo.list, (e) => 'Chưa tải được danh sách: $e');
+    final list = await _run(_repo.list, s.listNotLoaded);
     if (list != null && mounted) setState(() => _shares = list);
     try {
       final trips = await ref.read(tripsRepositoryProvider).list();
@@ -134,14 +136,14 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
 
   Future<void> _create() async {
     _say();
-    if (_label.text.trim().isEmpty) return _say(err: _invalid['label']!);
+    if (_label.text.trim().isEmpty) return _say(err: _invalid('label')!);
     final picked = _preset == 'custom'
         ? _custom
         : _now().add(_presets[_preset]!.$2);
     final expires = picked == null ? null : capExpiry(picked, _now());
-    if (expires == null) return _say(err: _invalid['expiresAt']!);
+    if (expires == null) return _say(err: _invalid('expiresAt')!);
     setState(() => _busy = true);
-    final s = await _run(
+    final link = await _run(
       () => _repo.create(
         label: _label.text.trim(),
         expiresAt: isoMs(expires),
@@ -149,35 +151,35 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
         pins: _pins,
         bag: _bag,
       ),
-      (e) => _why(e, 'Chưa tạo được link'),
+      (e) => _why(e, s.linkNotCreated),
     );
     if (!mounted) return;
     setState(() => _busy = false);
-    if (s == null) return;
+    if (link == null) return;
     _label.clear();
     setState(() {
       _picked = [];
       _bag = false;
       _pins = false;
-      _shares = [s, ..._shares];
+      _shares = [link, ..._shares];
     });
-    _say(note: 'Đã tạo link ✨ — bấm Sao chép để gửi.');
+    _say(note: s.linkCreated);
   }
 
-  Future<void> _copy(Share s) async {
+  Future<void> _copy(Share link) async {
     await Clipboard.setData(
-      ClipboardData(text: shareLink(ref.read(appConfigProvider), s.id)),
+      ClipboardData(text: shareLink(ref.read(appConfigProvider), link.id)),
     );
-    _say(note: 'Đã sao chép link cho "${s.label}" 💖');
+    _say(note: s.linkCopied(link.label));
   }
 
-  Future<void> _send(Share s) => ref.read(shareLauncherProvider)(
-    'Vị trí của mình (${s.label})',
-    shareLink(ref.read(appConfigProvider), s.id),
+  Future<void> _send(Share link) => ref.read(shareLauncherProvider)(
+    s.myLocation(link.label),
+    shareLink(ref.read(appConfigProvider), link.id),
   );
 
   Future<void> _edit(
-    Share s, {
+    Share link, {
     required String done,
     String? expiresAt,
     List<String>? trips,
@@ -187,53 +189,46 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
     _say();
     final n = await _run(
       () => _repo.edit(
-        s.id,
+        link.id,
         expiresAt: expiresAt,
         trips: trips,
         pins: pins,
         bag: bag,
       ),
-      (e) => _why(e, 'Chưa sửa được'),
+      (e) => _why(e, s.notChanged),
     );
     if (n == null || !mounted) return;
     setState(() {
-      _shares = _shares.map((x) => x.id == s.id ? n : x).toList();
+      _shares = _shares.map((x) => x.id == link.id ? n : x).toList();
     });
     _say(note: done);
   }
 
   /// A link's "Túi đồ" box (under Sửa): turning it on asks first, off does not.
-  Future<void> _bagFor(Share s) async {
-    if (s.bag) {
-      return await _edit(s, bag: false, done: 'Đã đóng túi với "${s.label}".');
+  Future<void> _bagFor(Share link) async {
+    if (link.bag) {
+      return await _edit(link, bag: false, done: s.bagClosedFor(link.label));
     }
     if (await _bagOk()) {
-      await _edit(s, bag: true, done: '"${s.label}" mở được túi đồ 🎒');
+      await _edit(link, bag: true, done: s.bagOpenFor(link.label));
     }
   }
 
   /// A link's "Ảnh chia sẻ" box (under Sửa): turning it on asks first, off does not.
-  Future<void> _picsFor(Share s) async {
-    if (s.pins) {
-      return await _edit(s, pins: false, done: 'Đã tắt ảnh với "${s.label}".');
+  Future<void> _picsFor(Share link) async {
+    if (link.pins) {
+      return await _edit(link, pins: false, done: s.photosOffFor(link.label));
     }
     if (await _picsOk()) {
-      await _edit(
-        s,
-        pins: true,
-        done: '"${s.label}" xem được ảnh đã chia sẻ 🖼️',
-      );
+      await _edit(link, pins: true, done: s.photosOnFor(link.label));
     }
   }
 
   /// Turning the bag on for a link: anyone holding it sees everything in the bag, and links get passed on.
-  Future<bool> _bagOk() => _ok(
-    'Ai có link này đều thấy số điện thoại, mã QR và mọi thứ trong túi của bạn, và link có thể bị chuyển tiếp cho người khác. Bật nhé?',
-  );
+  Future<bool> _bagOk() => _ok(s.bagLinkConfirm);
 
   /// Turning "Ảnh" on: anyone holding the link sees every shared photo.
-  Future<bool> _picsOk() =>
-      _ok('Ai có link này đều thấy mọi ảnh bạn đã bật Chia sẻ. Bật nhé?');
+  Future<bool> _picsOk() => _ok(s.photosLinkConfirm);
 
   Future<bool> _ok(String question) async =>
       await showDialog<bool>(
@@ -243,35 +238,35 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(c, false),
-              child: const Text('Thôi'),
+              child: Text(s.nevermind),
             ),
             TextButton(
               onPressed: () => Navigator.pop(c, true),
-              child: const Text('Bật'),
+              child: Text(s.turnOn),
             ),
           ],
         ),
       ) ??
       false;
 
-  Future<void> _revoke(Share s) async {
-    final expired = s.expiredAt(_now());
+  Future<void> _revoke(Share link) async {
+    final expired = link.expiredAt(_now());
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
         content: Text(
           expired
-              ? 'Xoá hẳn link của "${s.label}"? Sẽ không gia hạn lại được nữa.'
-              : 'Thu hồi link của "${s.label}"? Người đó sẽ không xem được nữa.',
+              ? s.deleteLinkConfirm(link.label)
+              : s.revokeLinkConfirm(link.label),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(c, false),
-            child: const Text('Thôi'),
+            child: Text(s.nevermind),
           ),
           TextButton(
             onPressed: () => Navigator.pop(c, true),
-            child: Text(expired ? 'Xoá' : 'Thu hồi'),
+            child: Text(expired ? s.delete : s.revoke),
           ),
         ],
       ),
@@ -279,14 +274,14 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
     if (ok != true) return;
     _say();
     final done = await _run(
-      () => _repo.revoke(s.id).then((_) => true),
-      (e) => 'Chưa thu hồi được: $e',
+      () => _repo.revoke(link.id).then((_) => true),
+      s.notRevoked,
     );
     if (done == true && mounted) {
       setState(
         () => _shares = [
           for (final x in _shares)
-            if (x.id != s.id) x,
+            if (x.id != link.id) x,
         ],
       );
     }
@@ -299,7 +294,7 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
       lastDate: _now().add(
         const Duration(days: 1),
       ), // links live at most 24 h; the server checks the hour
-      helpText: 'Hết hạn lúc',
+      helpText: s.expiresAt,
     );
     if (d == null || !mounted) return;
     final t = await showTimePicker(
@@ -314,7 +309,7 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final live = _shares.where((s) => !s.expiredAt(_now())).length;
+    final live = _shares.where((link) => !link.expiredAt(_now())).length;
     return Padding(
       padding: EdgeInsets.fromLTRB(
         16,
@@ -328,10 +323,10 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
             children: [
               const _Emblem(),
               const SizedBox(width: 10),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Chia sẻ vị trí',
-                  style: TextStyle(
+                  s.shareLocation,
+                  style: const TextStyle(
                     color: Palette.ink,
                     fontWeight: FontWeight.w900,
                     fontStyle: FontStyle.italic,
@@ -344,13 +339,13 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
               ),
               Pill(
                 label: '✕',
-                semanticLabel: 'Đóng',
+                semanticLabel: s.close,
                 onTap: () => Navigator.maybePop(context),
               ),
             ],
           ),
           const SizedBox(height: 10),
-          const _Plate('Link mới'),
+          _Plate(s.newLink),
           const SizedBox(height: 6),
           CardBox(
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
@@ -361,16 +356,16 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                   key: const Key('label'),
                   controller: _label,
                   maxLength: 40,
-                  decoration: const InputDecoration(
-                    hintText: 'Gửi cho ai? (vd: Mẹ)',
+                  decoration: InputDecoration(
+                    hintText: s.linkLabelHint,
                     counterText: '',
-                    prefixIcon: Icon(
+                    prefixIcon: const Icon(
                       Icons.person_outline_rounded,
                       color: Palette.accent,
                     ),
                   ),
                 ),
-                const _Caption('Hết hạn sau'),
+                _Caption(s.expiresIn),
                 Wrap(
                   spacing: 6,
                   runSpacing: 6,
@@ -385,7 +380,7 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                     Pill(
                       label: _preset == 'custom' && _custom != null
                           ? '${dm(ymd(_custom!))} ${hhmm(_custom!)}'
-                          : 'Chọn ngày',
+                          : s.pickDate,
                       icon: Icons.event_rounded,
                       style: PillStyle.lav,
                       selected: _preset == 'custom',
@@ -397,13 +392,13 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                   ],
                 ),
                 ..._tripPick(_picked, (ids) => setState(() => _picked = ids)),
-                const _Caption('Cho xem thêm'),
+                _Caption(s.alsoShow),
                 Row(
                   children: [
                     Expanded(
                       child: _Check(
                         value: _bag,
-                        title: 'Túi đồ 🎒',
+                        title: s.bagCheck,
                         onChanged: (v) async {
                           final on = v == true && await _bagOk();
                           if (mounted) setState(() => _bag = on);
@@ -413,7 +408,7 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                     Expanded(
                       child: _Check(
                         value: _pins,
-                        title: 'Ảnh chia sẻ 🖼️',
+                        title: s.photosCheck,
                         onChanged: (v) async {
                           final on = v == true && await _picsOk();
                           if (mounted) setState(() => _pins = on);
@@ -424,7 +419,7 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                 ),
                 const SizedBox(height: 10),
                 Pill(
-                  label: 'Tạo link 💖',
+                  label: s.createLink,
                   icon: Icons.add_link_rounded,
                   style: PillStyle.on,
                   onTap: _busy ? null : _create,
@@ -443,10 +438,10 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
             ),
           ),
           const SizedBox(height: 14),
-          _Plate('Link đang chia sẻ', count: live),
+          _Plate(s.sharedLinks, count: live),
           const SizedBox(height: 6),
-          for (final s in _shares) _shareRow(s),
-          if (_shares.isEmpty) const Notice('Chưa có link nào.'),
+          for (final link in _shares) _shareRow(link),
+          if (_shares.isEmpty) Notice(s.noLinksYet),
         ],
       ),
     );
@@ -455,8 +450,8 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
   static bool _same(List<String> a, List<String> b) =>
       a.length == b.length && a.toSet().containsAll(b);
 
-  List<String> _names(Share s) => [
-    for (final id in s.trips)
+  List<String> _names(Share link) => [
+    for (final id in link.trips)
       for (final t in _trips.where((t) => t.id == id)) t.name,
   ];
 
@@ -467,23 +462,18 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
     void Function(List<String> ids) onPicked,
   ) {
     if (_trips.isEmpty) {
-      return const [
-        _Caption('Chuyến đi được xem'),
-        Notice('Chưa có chuyến đi nào.'),
-      ];
+      return [_Caption(s.tripsTheySee), Notice(s.noTripsYet)];
     }
     final names = [
       for (final t in sortTrips(_trips))
         if (picked.contains(t.id)) t.name,
     ];
     return [
-      const _Caption('Chuyến đi được xem'),
+      _Caption(s.tripsTheySee),
       Align(
         alignment: Alignment.centerLeft,
         child: Pill(
-          label: names.isEmpty
-              ? 'Chọn chuyến đi'
-              : 'Đã chọn ${names.length} chuyến',
+          label: names.isEmpty ? s.pickTrips : s.tripsPicked(names.length),
           icon: Icons.luggage_rounded,
           style: PillStyle.lav,
           selected: names.isNotEmpty,
@@ -510,8 +500,9 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
     ];
   }
 
-  Widget _shareRow(Share s) {
-    final expired = s.expiredAt(_now());
+  Widget _shareRow(Share link) {
+    final expired = link.expiredAt(_now());
+    final editing = _extending == link.id;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Opacity(
@@ -527,7 +518,7 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      '${s.label}${_names(s).isNotEmpty ? ' · 🧳 ${_names(s).join(', ')}' : ''}${s.bag ? ' · 🎒' : ''}${s.pins ? ' · 🖼️' : ''}',
+                      '${link.label}${_names(link).isNotEmpty ? ' · 🧳 ${_names(link).join(', ')}' : ''}${link.bag ? ' · 🎒' : ''}${link.pins ? ' · 🖼️' : ''}',
                       style: const TextStyle(
                         color: Palette.ink,
                         fontWeight: FontWeight.w900,
@@ -544,7 +535,11 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
               Padding(
                 padding: const EdgeInsets.only(left: 18, top: 2),
                 child: Text(
-                  '${remaining(s.expiresAt, now: _now())} · tạo ${dm(ymd(DateTime.parse(s.createdAt)))} ${hhmmIso(s.createdAt)}',
+                  s.linkTimes(
+                    remaining(link.expiresAt, now: _now()),
+                    '${dm(ymd(DateTime.parse(link.createdAt)))} '
+                    '${hhmmIso(link.createdAt)}',
+                  ),
                   style: TextStyle(
                     color: expired ? Palette.muted : Palette.accent,
                     fontSize: 12,
@@ -559,34 +554,33 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                 children: [
                   if (!expired)
                     Pill(
-                      label: 'Sao chép',
+                      label: s.copy,
                       icon: Icons.copy_rounded,
                       style: PillStyle.on,
-                      onTap: () => _copy(s),
+                      onTap: () => _copy(link),
                     ),
                   if (!expired)
                     Pill(
-                      label: 'Gửi',
+                      label: s.send,
                       icon: Icons.send_rounded,
-                      onTap: () => _send(s),
+                      onTap: () => _send(link),
                     ),
                   if (!expired) // an expired link is gone on the server: it can only be removed
                     Pill(
-                      label: 'Sửa',
+                      label: s.edit,
                       icon: Icons.tune_rounded,
-                      selected: _extending == s.id,
-                      onTap: () => setState(
-                        () => _extending = _extending == s.id ? '' : s.id,
-                      ),
+                      selected: editing,
+                      onTap: () =>
+                          setState(() => _extending = editing ? '' : link.id),
                     ),
                   Pill(
-                    label: expired ? 'Xoá' : 'Thu hồi',
+                    label: expired ? s.delete : s.revoke,
                     style: PillStyle.danger,
-                    onTap: () => _revoke(s),
+                    onTap: () => _revoke(link),
                   ),
                 ],
               ),
-              if (_extending == s.id && !expired)
+              if (editing && !expired)
                 Padding(
                   padding: const EdgeInsets.only(top: 10),
                   // A Material, not a DecoratedBox: the boxes inside are list
@@ -604,7 +598,7 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const _Caption('Hết hạn sau'),
+                          _Caption(s.expiresIn),
                           Wrap(
                             spacing: 6,
                             runSpacing: 6,
@@ -614,41 +608,40 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                                   label: text,
                                   style: PillStyle.lav,
                                   onTap: () => _edit(
-                                    s,
+                                    link,
                                     expiresAt: isoMs(
                                       capExpiry(_now().add(d), _now()),
                                     ),
-                                    done:
-                                        'Đã gia hạn "${s.label}" thêm $text ✨',
+                                    done: s.linkRenewed(link.label, text),
                                   ),
                                 ),
                             ],
                           ),
-                          ..._tripPick(s.trips, (ids) {
-                            if (_same(ids, s.trips)) return;
+                          ..._tripPick(link.trips, (ids) {
+                            if (_same(ids, link.trips)) return;
                             unawaited(
                               _edit(
-                                s,
+                                link,
                                 trips: ids,
-                                done: 'Đã đổi chuyến đi của "${s.label}".',
+                                done: s.linkTripsChanged(link.label),
                               ),
                             );
                           }),
-                          const _Caption('Cho xem thêm'),
+                          _Caption(s.alsoShow),
                           Row(
                             children: [
                               Expanded(
                                 child: _Check(
-                                  value: s.bag,
-                                  title: 'Túi đồ 🎒',
-                                  onChanged: (_) => _bagFor(s),
+                                  value: link.bag,
+                                  title: s.bagCheck,
+                                  onChanged: (_) => _bagFor(link),
                                 ),
                               ),
                               Expanded(
                                 child: _Check(
-                                  value: s.pins,
-                                  title: 'Ảnh chia sẻ 🖼️',
-                                  onChanged: (_) => _picsFor(s),
+                                  value: link.pins,
+                                  title: s.photosCheck,
+                                  onChanged: (_) => _picsFor(link),
                                 ),
                               ),
                             ],

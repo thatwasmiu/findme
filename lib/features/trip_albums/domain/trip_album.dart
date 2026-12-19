@@ -1,14 +1,18 @@
+import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/features/pins/domain/pin.dart';
 import 'package:findme/features/trips/domain/trip.dart';
 
 /// How a trip album looks (Look Back's album modes that suit a trip).
 enum AlbumStyle {
-  scrapbook('Scrapbook'),
-  manga('Manga'),
-  space('Bức tường');
+  scrapbook,
+  manga,
+  space;
 
-  AlbumStyle(this.label);
-  final String label;
+  String get label => switch (this) {
+    AlbumStyle.scrapbook => 'Scrapbook',
+    AlbumStyle.manga => 'Manga',
+    AlbumStyle.space => s.styleWall,
+  };
 
   static AlbumStyle parse(String? s) =>
       values.firstWhere((v) => v.name == s, orElse: () => AlbumStyle.scrapbook);
@@ -146,7 +150,7 @@ List<MapShot> mapShots(Iterable<TripPicture> pictures) {
   }
   return [
     if (places.length > 1)
-      MapShot('route', [for (final s in places) ...s.points], 'Cả chuyến đi'),
+      MapShot('route', [for (final m in places) ...m.points], s.wholeTrip),
     ...places,
   ];
 }

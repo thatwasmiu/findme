@@ -62,15 +62,22 @@ object TripBridge {
             prefs(c).getBoolean("flutter.findme.trackerDisclosure", false)
     }
 
-    /** "còn 42 phút" / "đến khi tắt": same words as `tripLeft` in lib/features/tracker/domain/trip.dart. */
+    /**
+     * "còn 42 phút" / "đến khi tắt" ("42 min left" / "until I stop"): same words as `tripLeft` in
+     * lib/features/tracker/domain/trip.dart, from res/values(-vi)/strings.xml in the phone's language.
+     */
     fun left(c: Context, nowMs: Long = System.currentTimeMillis()): String {
         val until = prefs(c).getLong("flutter.findme.tripUntil", 0L)
-        if (until == 0L) return "đến khi tắt"
+        if (until == 0L) return c.getString(R.string.trip_open)
         val s = (until - nowMs) / 1000
         val m = if (s <= 0) 0 else (s + 59) / 60
-        if (m < 60) return "còn $m phút"
+        if (m < 60) return c.getString(R.string.trip_min_left, m)
         val rest = m % 60
-        return if (rest == 0L) "còn ${m / 60} giờ" else "còn ${m / 60} giờ $rest phút"
+        return if (rest == 0L) {
+            c.getString(R.string.trip_hours_left, m / 60)
+        } else {
+            c.getString(R.string.trip_hours_min_left, m / 60, rest)
+        }
     }
 
     fun pickerIntent(c: Context): Intent =

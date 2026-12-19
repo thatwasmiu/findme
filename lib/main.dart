@@ -3,6 +3,7 @@ import 'package:findme/core/config/app_config.dart';
 import 'package:findme/core/config/version.dart';
 import 'package:findme/core/crash/crash_reports.dart';
 import 'package:findme/core/debug/debug_log.dart';
+import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/features/tracker/boot.dart';
 import 'package:findme/features/tracker/data/geolocator_source.dart';
 import 'package:findme/features/tracker/domain/location_source.dart';
@@ -18,6 +19,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   debugPrint('Find Me $appVersion');
   if (debugConsoleEnabled) DebugLog.instance.hookErrors();
+  await loadLang(); // the saved choice, else the phone's language
   await withCrashReports(_runApp);
 }
 
@@ -53,6 +55,7 @@ List<Override> _headless() => [
 @pragma('vm:entry-point')
 Future<void> trackerBoot() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await loadLang(); // the tracker's notification speaks it too
   await withCrashReports(() => startTrackerHeadless(_headless()));
 }
 
@@ -61,6 +64,7 @@ Future<void> trackerBoot() async {
 @pragma('vm:entry-point')
 Future<void> tripCommand(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
+  await loadLang();
   await withCrashReports(() async {
     final c = await startTrackerHeadless(_headless());
     if (args.isNotEmpty && args.first == 'toggle') {

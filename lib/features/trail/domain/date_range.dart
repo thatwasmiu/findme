@@ -1,3 +1,4 @@
+import 'package:findme/core/l10n/l10n.dart';
 import 'package:flutter/foundation.dart';
 
 /// A time window as the /track API takes it: ISO strings in JS `toISOString()` form.
@@ -22,12 +23,15 @@ class DateRange {
 // "Tất cả" is gone on the web too: the trail API serves at most ~31 days at a time. "30 ngày" is the web's, left
 // out here by the owner's choice (📅 still picks up to 31 days).
 enum Preset {
-  today('Hôm nay'),
-  yesterday('Hôm qua'),
-  d7('7 ngày');
+  today,
+  yesterday,
+  d7;
 
-  Preset(this.label);
-  final String label;
+  String get label => switch (this) {
+    Preset.today => s.today,
+    Preset.yesterday => s.yesterday,
+    Preset.d7 => s.last7Days,
+  };
 }
 
 /// JS `toISOString()`: UTC, always milliseconds, `Z` (Dart would print microseconds or drop them).

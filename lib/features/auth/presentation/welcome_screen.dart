@@ -1,5 +1,6 @@
 import 'package:findme/core/config/app_config.dart';
 import 'package:findme/core/errors/app_errors.dart';
+import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/pill.dart';
@@ -12,8 +13,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // The web says "go to /admin"; the app has no admin page, so it points to the web.
-const noAccountText =
-    'Tài khoản này chưa dùng được bản đồ. Đây có thể là tài khoản admin: hãy quản trị trên trang web /admin.';
+String get noAccountText => s.noAccount;
 
 /// The welcome card: starting up, sign-in form, or "this login has no map" (the web's App.tsx welcome).
 class WelcomeScreen extends ConsumerWidget {
@@ -50,17 +50,17 @@ class WelcomeScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    phase == AuthPhase.loading ? 'Đang khởi động…' : 'Mọi nơi bạn đã đi qua, gói gọn trong một tấm bản đồ xinh xắn.',
+                    phase == AuthPhase.loading ? s.starting : s.tagline,
                     textAlign: TextAlign.center,
                     style: const TextStyle(color: Palette.muted),
                   ),
                   const SizedBox(height: 16),
                   if (phase == AuthPhase.signedOut) const SignInForm(),
                   if (phase == AuthPhase.noAccount) ...[
-                    const Notice(noAccountText, error: true),
+                    Notice(noAccountText, error: true),
                     const SizedBox(height: 12),
                     Pill(
-                      label: 'Đăng xuất',
+                      label: s.signOut,
                       style: PillStyle.on,
                       onTap: () =>
                           ref.read(authControllerProvider.notifier).signOut(),
@@ -74,17 +74,45 @@ class WelcomeScreen extends ConsumerWidget {
                         '${ref.read(appConfigProvider).web}/privacy.html',
                       ),
                     ),
-                    child: const Text(
-                      'Chính sách quyền riêng tư',
-                      style: TextStyle(color: Palette.muted, fontSize: 13),
+                    child: Text(
+                      s.privacyPolicy,
+                      style: const TextStyle(
+                        color: Palette.muted,
+                        fontSize: 13,
+                      ),
                     ),
                   ),
+                  if (phase != AuthPhase.loading) const _LangSwitch(),
                 ],
               ),
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// VI / EN before signing in (the account sheet has the full switch, with "follow the phone").
+class _LangSwitch extends ConsumerWidget {
+  const _LangSwitch();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final lang = ref.watch(languageProvider).lang;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final l in AppLang.values) ...[
+          if (l != AppLang.values.first) const SizedBox(width: 6),
+          Pill(
+            label: l.name.toUpperCase(),
+            selected: l == lang,
+            semanticLabel: l == AppLang.vi ? s.langVi : s.langEn,
+            onTap: () => ref.read(languageProvider.notifier).set(l),
+          ),
+        ],
+      ],
     );
   }
 }
@@ -172,7 +200,7 @@ class _SignInFormState extends ConsumerState<SignInForm> {
         ); // the password stays here until the code is in
         setState(() {
           _mode = _Mode.verify;
-          _note = 'Đã gửi mã 6 số tới email của bạn 💌';
+          _note = s.codeSent;
         });
       }),
       _Mode.verify => _run(() async {
@@ -186,7 +214,7 @@ class _SignInFormState extends ConsumerState<SignInForm> {
   /// A new code replaces the old: the same call as the first step.
   Future<void> _resend() => _run(() async {
     await ref.read(authRepositoryProvider).signUp(_email.text, _name.text);
-    setState(() => _note = 'Đã gửi lại mã 💌');
+    setState(() => _note = s.codeResent);
   });
 
   @override
@@ -201,10 +229,7 @@ class _SignInFormState extends ConsumerState<SignInForm> {
             maxLength: 40,
             autofillHints: const [AutofillHints.nickname],
             textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(
-              hintText: 'Tên của bạn',
-              counterText: '',
-            ),
+            decoration: InputDecoration(hintText: s.yourName, counterText: ''),
           ),
           const SizedBox(height: 10),
         ],
@@ -215,7 +240,7 @@ class _SignInFormState extends ConsumerState<SignInForm> {
           autocorrect: false,
           autofillHints: const [AutofillHints.username, AutofillHints.email],
           textInputAction: TextInputAction.next,
-          decoration: const InputDecoration(hintText: 'Email'),
+          decoration: InputDecoration(hintText: s.email),
         ),
         const SizedBox(height: 10),
         TextField(
@@ -232,7 +257,7 @@ class _SignInFormState extends ConsumerState<SignInForm> {
               ? TextInputAction.next
               : TextInputAction.done,
           onSubmitted: _mode == _Mode.verify ? null : (_) => _submit(),
-          decoration: const InputDecoration(hintText: 'Mật khẩu'),
+          decoration: InputDecoration(hintText: s.password),
         ),
         if (_mode == _Mode.verify) ...[
           const SizedBox(height: 10),
@@ -244,10 +269,7 @@ class _SignInFormState extends ConsumerState<SignInForm> {
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             autofillHints: const [AutofillHints.oneTimeCode],
             onSubmitted: (_) => _submit(),
-            decoration: const InputDecoration(
-              hintText: 'Mã 6 số trong email',
-              counterText: '',
-            ),
+            decoration: InputDecoration(hintText: s.codeHint, counterText: ''),
           ),
         ],
         if (_note.isNotEmpty) ...[const SizedBox(height: 10), Notice(_note)],
@@ -258,11 +280,11 @@ class _SignInFormState extends ConsumerState<SignInForm> {
         const SizedBox(height: 10),
         Pill(
           label: _busy
-              ? 'Đợi chút…'
+              ? s.waitABit
               : switch (_mode) {
-                  _Mode.signin => 'Đăng nhập 💖',
-                  _Mode.register => 'Tạo tài khoản ✨',
-                  _Mode.verify => 'Xác nhận 💌',
+                  _Mode.signin => s.signInButton,
+                  _Mode.register => s.createAccountButton,
+                  _Mode.verify => s.confirmButton,
                 },
           style: PillStyle.on,
           onTap: _busy ? null : _submit,
@@ -270,7 +292,7 @@ class _SignInFormState extends ConsumerState<SignInForm> {
         if (_mode == _Mode.verify) ...[
           const SizedBox(height: 8),
           Pill(
-            label: 'Gửi lại mã',
+            label: s.resendCode,
             onTap:
                 _busy || _email.text.trim().isEmpty || _name.text.trim().isEmpty
                 ? null
@@ -279,12 +301,9 @@ class _SignInFormState extends ConsumerState<SignInForm> {
         ],
         const SizedBox(height: 8),
         if (_mode == _Mode.signin)
-          Pill(
-            label: 'Chưa có tài khoản? Đăng ký',
-            onTap: () => _go(_Mode.register),
-          )
+          Pill(label: s.noAccountYet, onTap: () => _go(_Mode.register))
         else
-          Pill(label: 'Quay lại đăng nhập', onTap: () => _go(_Mode.signin)),
+          Pill(label: s.backToSignIn, onTap: () => _go(_Mode.signin)),
       ],
     ),
   );

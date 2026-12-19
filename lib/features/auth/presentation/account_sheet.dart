@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:findme/core/errors/app_errors.dart';
+import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/pill.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
@@ -41,11 +42,9 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Xoá tài khoản sẽ xoá hết dấu chân, ảnh, túi đồ, bạn bè và link chia sẻ của bạn. Không lấy lại được.',
-            ),
+            Text(s.deleteAccountWarning),
             const SizedBox(height: 12),
-            Text('Gõ đúng tên "$name" để xoá:'),
+            Text(s.typeNameToDelete(name)),
             TextField(
               key: const Key('confirmName'),
               onChanged: (v) => typed = v,
@@ -56,11 +55,11 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(c),
-            child: const Text('Thôi'),
+            child: Text(s.nevermind),
           ),
           TextButton(
             onPressed: () => Navigator.pop(c, typed),
-            child: const Text('Xoá'),
+            child: Text(s.delete),
           ),
         ],
       ),
@@ -71,7 +70,7 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
     final typed = await _askName(name);
     if (typed == null || !mounted) return;
     if (typed.trim() != name) {
-      setState(() => _err = 'Tên chưa khớp, tài khoản vẫn còn nguyên.');
+      setState(() => _err = s.nameMismatch);
       return;
     }
     setState(() {
@@ -91,8 +90,8 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
       if (mounted) {
         setState(
           () => _err = e is FriendError && e.code == 'owner'
-              ? 'Tài khoản chủ không xoá được.'
-              : 'Chưa xoá xong (nhiều dữ liệu quá), bấm xoá lại lần nữa nhé.',
+              ? s.ownerCantDelete
+              : s.deleteUnfinished,
         );
       }
     } finally {
@@ -114,7 +113,7 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
             children: [
               Expanded(
                 child: Text(
-                  '👤 ${me?.name ?? 'Tài khoản'}',
+                  '👤 ${me?.name ?? s.account}',
                   style: const TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 17,
@@ -124,7 +123,7 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
               Pill(
                 label: '✕',
                 style: PillStyle.ghost,
-                semanticLabel: 'Đóng',
+                semanticLabel: s.close,
                 onTap: () => Navigator.pop(context),
               ),
             ],
@@ -132,27 +131,27 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
           const SizedBox(height: 8),
           if (me != null)
             Pill(
-              label: '🎒 Túi của tôi & ảnh đại diện',
+              label: s.myBagAndAvatar,
               style: PillStyle.lav,
               onTap: () => BagEditor.open(context),
             ),
           const SizedBox(height: 8),
           Pill(
-            label: '👋 Đăng xuất',
+            label: s.signOutButton,
             onTap: () => ref.read(authControllerProvider.notifier).signOut(),
           ),
+          const SizedBox(height: 12),
+          const _LanguageSwitch(),
           const Divider(height: 24),
           if (me != null && me.owner)
-            const Notice('Tài khoản chủ không xoá được.')
+            Notice(s.ownerCantDelete)
           else if (me != null) ...[
             Pill(
-              label: _busy ? 'Đang xoá…' : '🗑️ Xoá tài khoản',
+              label: _busy ? s.deleting : s.deleteAccountButton,
               onTap: _busy ? null : () => _delete(me.name),
             ),
             const SizedBox(height: 4),
-            const Notice(
-              'Xoá hết dấu chân, ảnh, bạn bè, link. Không hoàn tác được.',
-            ),
+            Notice(s.deleteAccountNote),
           ],
           if (_err.isNotEmpty)
             Padding(
@@ -161,6 +160,47 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// Theo điện thoại / Tiếng Việt / English, saved on this phone. A change rebuilds the whole app, which also closes
+/// this sheet.
+class _LanguageSwitch extends ConsumerWidget {
+  const _LanguageSwitch();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final choice = ref.watch(languageProvider);
+    final lang = ref.read(languageProvider.notifier);
+    bool picked(AppLang l) => !choice.followPhone && choice.lang == l;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(s.language, style: const TextStyle(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            Pill(
+              label: s.followPhone,
+              selected: choice.followPhone,
+              onTap: () => lang.set(null),
+            ),
+            Pill(
+              label: s.langVi,
+              selected: picked(AppLang.vi),
+              onTap: () => lang.set(AppLang.vi),
+            ),
+            Pill(
+              label: s.langEn,
+              selected: picked(AppLang.en),
+              onTap: () => lang.set(AppLang.en),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

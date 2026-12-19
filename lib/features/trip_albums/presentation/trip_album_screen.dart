@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/features/bag/presentation/bag_sheet.dart';
 import 'package:findme/features/trip_albums/data/trip_albums_repository.dart';
@@ -65,13 +66,10 @@ class _TripAlbumScreenState extends ConsumerState<TripAlbumScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Notice(
-              'Chưa mở được album, thử lại sau chút nhé ✨',
-              error: true,
-            ),
+            Notice(s.albumCantOpen, error: true),
             TextButton(
               onPressed: () => unawaited(_load()),
-              child: const Text('Thử lại'),
+              child: Text(s.tryAgain),
             ),
           ],
         ),

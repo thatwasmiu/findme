@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The native texts: the home-screen widget, the Quick Settings tile and the reminders channel. English is the
+     default; values-vi/strings.xml is the Vietnamese, used on a Vietnamese phone. They follow the phone's language,
+     not the in-app choice (the Flutter UI's own texts are in lib/core/l10n). app_name comes from the flavors
+     (build.gradle.kts), so it is not here. -->
+<resources>
+    <!-- Same words and rounding as ago() in lib/core/time/format.dart. -->
+    <string name="ago_just_now">just now</string>
+    <string name="ago_min">%d min ago</string>
+    <string name="ago_hours">%d h ago</string>
+    <plurals name="ago_days">
+        <item quantity="one">%d day ago</item>
+        <item quantity="other">%d days ago</item>
+    </plurals>
+
+    <!-- Same words as tripLeft() in lib/features/tracker/domain/trip.dart. -->
+    <string name="trip_open">until I stop</string>
+    <string name="trip_min_left">%d min left</string>
+    <string name="trip_hours_left">%d h left</string>
+    <string name="trip_hours_min_left">%1$d h %2$d min left</string>
+
+    <string name="widget_start_trip">⏺ Go</string>
+    <string name="widget_empty">No journey recorded yet</string>
+
+    <string name="tile_label">Trip</string>
+    <string name="tile_start">Start</string>
+    <string name="tile_always_on">Always on</string>
+
+    <string name="reminders_channel">Reminders</string>
+    <string name="reminders_channel_description">Trips running out of time, share links expiring</string>
+</resources>

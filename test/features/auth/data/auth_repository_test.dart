@@ -215,6 +215,7 @@ void main() {
       expect(sentBody(apiAdapter.requests.single), {
         'name': 'Bơ',
         'email': 'me@x.vn',
+        'lang': 'vi',
       });
       expect(apiAdapter.requests.single.headers['Authorization'], isNull);
       expect(adapter.requests, isEmpty); // nothing to Cognito

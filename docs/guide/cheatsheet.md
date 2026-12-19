@@ -82,6 +82,7 @@ Privacy policy URL: `<WEB_ORIGIN>/privacy.html` (welcome card link).
 | `findme.tripPreset` | shared_preferences | trip mode: the last preset, used by the tile and widget (`1h` the first time; kept on sign-out) |
 | `findme.tripPending` | shared_preferences | trip mode: a start (preset key) or `end` not sent to the server yet |
 | `tracker/queue.jsonl`, `tracker/rejected.jsonl` | app documents folder | fixes waiting for `/ingest`; batches the server refused |
+| `lang` | shared_preferences | the language picked in 👤 Tài khoản: `vi` / `en`; absent = follow the phone (chapter 23; kept on sign-out) |
 
 All three are cleared when you sign out or the session expires (the next login may be someone else); `findme.today`
 also on a login without a map. The tracker's keys and files are cleared only by a deliberate sign-out (👤 → 👋) or account delete or when
@@ -223,3 +224,14 @@ another account signs in, never by an expired session.
 | `PUT <web>/lb/api/findme/trip-albums/by-trip/<trip id>` | make or rebuild one: `{title, from, until, mode, dates, exclude, cover, captions, journey}` |
 | `<LOOKBACK_URL>/fm/<album id>#t=<ticket>` | the album page the WebView opens |
 
+## Languages (chapter 23)
+
+| Item | What |
+|---|---|
+| `lib/core/l10n/strings.dart` | one getter or method per text; add it to `StringsVi` (web's Vietnamese, verbatim) and `StringsEn` too |
+| `s.close`, `s.friendsNow(name)` | read a text anywhere (the global `s`, `import 'package:findme/core/l10n/l10n.dart'`) |
+| `s.decimal('1.5')` | `1,5` in Vietnamese, `1.5` in English |
+| 👤 → Ngôn ngữ / Language | Theo điện thoại / Follow phone, Tiếng Việt, English; the welcome card has VI / EN |
+| `s = const StringsEn();` in a test | English for that test; put `s = const StringsVi()` back in `tearDown` |
+| `android/app/src/main/res/values(-vi)/strings.xml` | widget, Quick Settings tile and reminders channel texts; follow the phone's language |
+| `lang` in `POST /signup` and `PUT /me/push` | tells the server which language to write the code mail and pushes in |

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
 import 'package:findme/features/push/data/push_repository.dart';
 import 'package:findme/features/push/data/push_service.dart';
@@ -8,7 +9,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// While signed in (the map watches this): starts push, registers this phone with the server and again when FCM
-/// replaces its token. The state is a tapped push waiting for the map to open its sheet ([take]).
+/// replaces its token or the app's language changes (the server words pushes in the last language it got). The
+/// state is a tapped push waiting for the map to open its sheet ([take]).
 class PushController extends Notifier<PushNote?> {
   @override
   PushNote? build() {
@@ -23,6 +25,10 @@ class PushController extends Notifier<PushNote?> {
         unawaited(s.cancel());
       }
     });
+    ref.listen(
+      languageProvider.select((c) => c.lang),
+      (_, _) => unawaited(_start(push)),
+    );
     unawaited(_start(push));
     return null;
   }

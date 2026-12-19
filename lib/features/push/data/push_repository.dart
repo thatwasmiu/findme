@@ -1,4 +1,5 @@
 import 'package:findme/core/errors/app_errors.dart';
+import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/network/api_client.dart';
 import 'package:findme/core/network/api_client_provider.dart';
 import 'package:flutter/foundation.dart';
@@ -10,7 +11,7 @@ class PushRepository {
 
   final ApiClient _api;
 
-  /// This phone gets the signed-in account's pushes (and no one else's).
+  /// This phone gets the signed-in account's pushes (and no one else's), in the app's language (`lang`).
   Future<void> register(String token, TargetPlatform platform) async {
     try {
       await _api.send(
@@ -19,6 +20,7 @@ class PushRepository {
         body: {
           'token': token,
           'platform': platform == TargetPlatform.iOS ? 'ios' : 'android',
+          'lang': currentLang.name,
         },
       );
     } on ApiStatus catch (e) {

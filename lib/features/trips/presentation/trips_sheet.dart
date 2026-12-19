@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:findme/core/errors/app_errors.dart';
+import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/time/format.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/pill.dart';
@@ -23,12 +24,13 @@ import 'package:findme/features/trips/domain/trip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-const _why = {
-  'running': 'Đang có một chuyến đi rồi.',
-  'name': 'Tên chuyến đi cần từ 1 đến 60 ký tự.',
-  'window': 'Khoảng thời gian chưa hợp lệ (không ở tương lai, tối đa 31 ngày).',
-  'links': 'Có chuyến đi không còn nữa, chọn lại nhé.',
-  'friends': 'Có người không còn là bạn bè, chọn lại nhé.',
+String? _why(String code) => switch (code) {
+  'running' => s.tripRunning,
+  'name' => s.tripBadName,
+  'window' => s.tripBadWindow,
+  'links' => s.tripLinksGone,
+  'friends' => s.friendGone,
+  _ => null,
 };
 
 /// 🗂️ Các chuyến đi (the web's TripsPanel.tsx): your trips; end, rename, delete; make one from the range on the map.
@@ -134,9 +136,8 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
     await _loadAlbums();
   }
 
-  String _message(Object e) => e is TripError
-      ? (_why[e.code] ?? 'Không làm được, thử lại nhé.')
-      : 'Không kết nối được, thử lại sau chút nhé ✨';
+  String _message(Object e) =>
+      e is TripError ? (_why(e.code) ?? s.cantDoTryAgain) : s.cantConnect;
 
   Future<void> _act(Future<void> Function() work) async {
     setState(() {
@@ -184,16 +185,16 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
     final name = await showDialog<String>(
       context: context,
       builder: (d) => AlertDialog(
-        title: const Text('Đổi tên'),
+        title: Text(s.rename),
         content: TextField(controller: c, maxLength: 60, autofocus: true),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(d),
-            child: const Text('Thôi'),
+            child: Text(s.nevermind),
           ),
           TextButton(
             onPressed: () => Navigator.pop(d, c.text.trim()),
-            child: const Text('Lưu'),
+            child: Text(s.save),
           ),
         ],
       ),
@@ -205,24 +206,19 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
   }
 
   Future<void> _delete(TripView t) async {
-    final alsoAlbum = _albumOf(t) == null
-        ? ''
-        : ' Album Look Back của chuyến đi cũng bị xoá, ảnh thì vẫn còn.';
+    final alsoAlbum = _albumOf(t) == null ? '' : s.alsoDeletesAlbum;
     final ok = await showDialog<bool>(
       context: context,
       builder: (d) => AlertDialog(
-        content: Text(
-          'Xoá chuyến đi "${t.name}"? Đường đi vẫn còn trong hành trình của bạn.'
-          '$alsoAlbum',
-        ),
+        content: Text('${s.deleteTripConfirm(t.name)}$alsoAlbum'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(d, false),
-            child: const Text('Thôi'),
+            child: Text(s.nevermind),
           ),
           TextButton(
             onPressed: () => Navigator.pop(d, true),
-            child: const Text('Xoá'),
+            child: Text(s.delete),
           ),
         ],
       ),
@@ -258,7 +254,7 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
   });
 
   String _when(TripView t) => t.running
-      ? (t.until == null ? 'Đang đi' : 'Đang đi · ${tripLeft(t.until, _now())}')
+      ? (t.until == null ? s.onTrip : s.onTripLeft(tripLeft(t.until, _now())))
       : '${dm(ymd(t.from.toLocal()))} ${hhmm(t.from.toLocal())} → '
             '${t.until == null ? '' : '${dm(ymd(t.until!.toLocal()))} ${hhmm(t.until!.toLocal())}'}';
 
@@ -279,16 +275,19 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
       children: [
         Row(
           children: [
-            const Expanded(
+            Expanded(
               child: Text(
-                '🗂️ Các chuyến đi',
-                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
+                s.tripsTitle,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 17,
+                ),
               ),
             ),
             Pill(
               label: '✕',
               style: PillStyle.ghost,
-              semanticLabel: 'Đóng',
+              semanticLabel: s.close,
               onTap: () => Navigator.pop(context),
             ),
           ],
@@ -313,25 +312,23 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
                     children: [
                       if (t.running)
                         Pill(
-                          label: 'Kết thúc',
+                          label: s.endTrip,
                           style: PillStyle.on,
                           onTap: _busy ? null : () => _end(t),
                         ),
                       if (_canAlbum(t, pins))
                         Pill(
-                          label: _albumOf(t) == null
-                              ? '📖 Làm album'
-                              : '📖 Album',
+                          label: _albumOf(t) == null ? s.makeAlbum : '📖 Album',
                           style: PillStyle.lav,
                           onTap: _busy ? null : () => unawaited(_openAlbum(t)),
                         ),
                       Pill(
-                        label: 'Đổi tên',
+                        label: s.rename,
                         style: PillStyle.lav,
                         onTap: _busy ? null : () => _rename(t),
                       ),
                       Pill(
-                        label: 'Xoá',
+                        label: s.delete,
                         style: PillStyle.ghost,
                         onTap: _busy ? null : () => _delete(t),
                       ),
@@ -341,32 +338,32 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
               ),
             ),
           ),
-        if (_trips.isEmpty) const Notice('Chưa có chuyến đi nào.'),
+        if (_trips.isEmpty) Notice(s.noTripsYet),
         const SizedBox(height: 12),
         TextField(
           key: const Key('tripName'),
           controller: _name,
           maxLength: 60,
-          decoration: const InputDecoration(labelText: 'Tên chuyến đi'),
+          decoration: InputDecoration(labelText: s.tripName),
         ),
         if (_links.isNotEmpty) ...[
-          const Text(
-            'Link được xem chuyến đi này',
-            style: TextStyle(fontWeight: FontWeight.w700),
+          Text(
+            s.linksSeeTrip,
+            style: const TextStyle(fontWeight: FontWeight.w700),
           ),
-          for (final s in _links)
+          for (final link in _links)
             CheckboxListTile(
               contentPadding: EdgeInsets.zero,
               controlAffinity: ListTileControlAffinity.leading,
-              value: _picked.contains(s.id),
-              onChanged: (_) => unawaited(_toggleLink(s.id)),
-              title: Text('🔗 ${s.label}'),
+              value: _picked.contains(link.id),
+              onChanged: (_) => unawaited(_toggleLink(link.id)),
+              title: Text('🔗 ${link.label}'),
             ),
         ],
         if (_friends.isNotEmpty) ...[
-          const Text(
-            'Bạn được xem chuyến đi này',
-            style: TextStyle(fontWeight: FontWeight.w700),
+          Text(
+            s.friendsSeeTrip,
+            style: const TextStyle(fontWeight: FontWeight.w700),
           ),
           for (final f in _friends)
             CheckboxListTile(
@@ -379,7 +376,7 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
         ],
         const SizedBox(height: 8),
         Pill(
-          label: 'Tạo từ hành trình đang xem',
+          label: s.makeFromJourney,
           style: PillStyle.on,
           onTap: _busy ? null : _fromHistory,
         ),

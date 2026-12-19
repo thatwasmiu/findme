@@ -1,3 +1,4 @@
+import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/time/format.dart';
 import 'package:findme/core/widgets/card_box.dart';
@@ -64,10 +65,10 @@ class _TripPickerState extends State<TripPicker> {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Chọn chuyến đi',
-                  style: TextStyle(
+                  s.pickTrips,
+                  style: const TextStyle(
                     color: Palette.ink,
                     fontWeight: FontWeight.w900,
                     fontStyle: FontStyle.italic,
@@ -80,7 +81,7 @@ class _TripPickerState extends State<TripPicker> {
               ),
               Pill(
                 label: '✕',
-                semanticLabel: 'Đóng',
+                semanticLabel: s.close,
                 onTap: () => Navigator.maybePop(context),
               ),
             ],
@@ -91,9 +92,9 @@ class _TripPickerState extends State<TripPicker> {
               child: TextField(
                 key: const Key('trip-search'),
                 onChanged: (v) => setState(() => _query = v),
-                decoration: const InputDecoration(
-                  hintText: 'Tìm chuyến đi',
-                  prefixIcon: Icon(Icons.search_rounded),
+                decoration: InputDecoration(
+                  hintText: s.searchTrips,
+                  prefixIcon: const Icon(Icons.search_rounded),
                 ),
               ),
             ),
@@ -104,13 +105,15 @@ class _TripPickerState extends State<TripPicker> {
             children: [
               if (_picked.isNotEmpty)
                 Pill(
-                  label: 'Bỏ chọn hết',
+                  label: s.unpickAll,
                   style: PillStyle.ghost,
                   onTap: () => setState(_picked.clear),
                 ),
               const Spacer(),
               Pill(
-                label: _picked.isEmpty ? 'Xong' : 'Xong · ${_picked.length}',
+                label: _picked.isEmpty
+                    ? s.done
+                    : '${s.done} · ${_picked.length}',
                 icon: Icons.check_rounded,
                 style: PillStyle.on,
                 onTap: () => Navigator.of(context).pop([
@@ -127,9 +130,9 @@ class _TripPickerState extends State<TripPicker> {
 
   Widget _grid(List<TripView> shown) {
     if (shown.isEmpty) {
-      return const Align(
+      return Align(
         alignment: Alignment.topCenter,
-        child: Notice('Không có chuyến đi nào khớp.'),
+        child: Notice(s.noTripsMatch),
       );
     }
     return GridView.builder(
@@ -169,7 +172,7 @@ List<TripView> sortTrips(List<TripView> trips) {
 
 /// "Đang đi", "02/12 → 05/12", or "02/12 →" for an open trip.
 String tripDays(TripView t) {
-  if (t.running) return 'Đang đi';
+  if (t.running) return s.onTrip;
   final from = dm(ymd(t.from.toLocal()));
   final until = t.until;
   return until == null ? '$from →' : '$from → ${dm(ymd(until.toLocal()))}';

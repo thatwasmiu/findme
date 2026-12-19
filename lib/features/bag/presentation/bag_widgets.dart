@@ -1,4 +1,5 @@
 import 'package:findme/core/config/app_config.dart';
+import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/theme/palette.dart';
 import 'package:findme/features/bag/domain/bag.dart';
 import 'package:findme/features/bag/presentation/bag_icons.dart';
@@ -60,7 +61,7 @@ class BagHead extends StatelessWidget {
       ),
       Semantics(
         button: true,
-        label: 'Đóng',
+        label: s.close,
         excludeSemantics: true,
         child: InkWell(
           customBorder: const CircleBorder(),
@@ -169,7 +170,7 @@ class Pocket extends StatelessWidget {
     final label = item?.title ?? (t == null ? null : typeInfo(t).name);
     return Semantics(
       button: onTap != null,
-      label: label ?? (onTap != null ? 'Thêm vào túi' : 'Ô trống'),
+      label: label ?? (onTap != null ? s.addToBag : s.emptyPocket),
       excludeSemantics: true,
       child: AspectRatio(
         aspectRatio: 1,
