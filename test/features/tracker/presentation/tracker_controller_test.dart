@@ -671,7 +671,10 @@ void main() {
     await emit(2);
     clearInteractions(ingest);
     await ctl().turnOff();
-    await settle();
+    // Turning off starts the upload without waiting for it (after reading the queue), so wait for the send itself:
+    // a fixed number of event-loop turns was too few on a busy CI runner.
+    await untilCalled(() => ingest.send(any(), any(), any()))
+        .timeout(const Duration(seconds: 5));
     await ctl().idle();
     verify(() => ingest.send(any(), any(that: hasLength(2)), any())).called(1);
   });
