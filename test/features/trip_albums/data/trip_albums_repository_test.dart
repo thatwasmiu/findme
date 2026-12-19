@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:findme/core/config/app_config.dart';
+import 'package:findme/features/pins/data/pins_repository.dart';
 import 'package:findme/features/trip_albums/data/trip_albums_repository.dart';
 import 'package:findme/features/trip_albums/domain/trip_album.dart';
 import 'package:findme/features/trips/domain/trip.dart';
@@ -54,6 +55,12 @@ void main() {
   void answer(Answer a) {
     when(look).thenAnswer((_) async => res(a));
   }
+
+  setUpAll(() {
+    registerFallbackValue(const PinFile('', ''));
+    registerFallbackValue(<String, String>{});
+    registerFallbackValue((double _) {});
+  });
 
   setUp(() => pins = MockPins());
 
@@ -123,8 +130,50 @@ void main() {
       'cover': 'c',
       'captions': false,
       'journey': true,
+      'maps': <String, String>{},
+      'routeMap': null,
     });
   });
+
+  test('save: map pictures by place and for the route', () async {
+    final repo = TripAlbumsRepository(cfg, pins);
+    answer((status: 200, data: album));
+    await repo.save(
+      trip,
+      'x',
+      const TripAlbumSettings(),
+      now,
+      maps: {'p1': 'm1'},
+      routeMap: 'r',
+    );
+    final call = verify(
+      () => pins.lookBack('PUT', '/trip-albums/by-trip/t1', captureAny()),
+    );
+    final body = call.captured.single as Map<String, Object?>;
+    expect(body['maps'], {'p1': 'm1'});
+    expect(body['routeMap'], 'r');
+  });
+
+  test(
+    'uploadMap: into your album as a map; null when it does not go',
+    () async {
+      final repo = TripAlbumsRepository(cfg, pins);
+      answer((status: 200, data: {'album': 'alb'}));
+      when(() => pins.uploadTus(any(), any(), any()))
+          .thenAnswer((_) async => 'mapId');
+      expect(await repo.uploadMap('/tmp/m.png'), 'mapId');
+      final call = verify(
+        () => pins.uploadTus(captureAny(), captureAny(), any()),
+      );
+      expect(call.captured[0], {'albumId': 'alb', 'role': 'map'});
+      expect((call.captured[1] as PinFile).type, 'image/png');
+      when(() => pins.uploadTus(any(), any(), any()))
+          .thenThrow(const PinUploadFailed('x', 'quota'));
+      expect(await repo.uploadMap('/tmp/m.png'), isNull);
+      answer(null);
+      expect(await repo.uploadMap('/tmp/m.png'), isNull);
+    },
+  );
 
   test("save: Look Back's refusals become codes the sheet explains", () async {
     final repo = TripAlbumsRepository(cfg, pins);

@@ -57,4 +57,13 @@ Back to build it; it then opens in the app.
   own, with a 10-second limit, and any failure only hides 📖. The sheet says "Không kết nối được Look Back" if it
   fails there.
 - **Config**: `LOOKBACK_URL` in `config/*.json` (https). Empty = no 📖 at all.
+- **Map pictures** (on by default, "Bản đồ từng nơi và cả chuyến đi"): before Look Back builds the album,
+  `MapCaptureScreen` shows each map on screen, one after the other (the whole route when the trip has two places or
+  more, then each place, 12 at most), waits about 2 seconds for its tiles and keeps a picture of it with
+  "© OpenStreetMap contributors" on it. That is OpenStreetMap's tile policy: tiles someone is looking at are fine,
+  fetching them elsewhere in bulk (for example on Look Back's server) is not. The pictures go up as role `map`
+  (`TripAlbumsRepository.uploadMap`, the bag's upload path) and their ids go with the build; each place's map leads
+  its pictures, the route map is the journey page. "Bỏ qua bản đồ" keeps what was taken so far. A rebuild takes new
+  maps and Look Back drops the old ones. Taking the picture itself was not checked in tests (it needs the real
+  engine).
 
