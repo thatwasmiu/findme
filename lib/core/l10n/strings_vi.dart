@@ -776,4 +776,62 @@ class StringsVi implements Strings {
       'Chưa tải được dấu chân — thử lại sau chút nhé ✨';
   @override
   String get view => 'Xem';
+
+  // Plans (plan pins)
+  @override
+  String get plansTitle => '📌 Kế hoạch';
+  @override
+  String get noPlansYet => 'Chưa có kế hoạch nào.';
+  @override
+  String get planHowToAdd =>
+      'Nhấn giữ trên bản đồ để thêm một điểm vào kế hoạch.';
+  @override
+  String get newPlan => 'Tạo kế hoạch';
+  @override
+  String get newPlanName => 'Kế hoạch mới';
+  @override
+  String get newPlanOption => '➕ Kế hoạch mới';
+  @override
+  String get planName => 'Tên kế hoạch';
+  @override
+  String get addToPlan => 'Thêm vào kế hoạch';
+  @override
+  String get planStopNameHint => 'Tên nơi này';
+  @override
+  String get planStopDefaultName => 'Điểm dừng';
+  @override
+  String planStopNumber(int n) => 'Điểm $n';
+  @override
+  String planStopLabel(int n, String name) => 'Điểm $n: $name';
+  @override
+  String planDay(int n) => 'Ngày $n';
+  @override
+  String get planDayEarlier => 'Ngày trước';
+  @override
+  String get planDayLater => 'Ngày sau';
+  @override
+  String get planAddTime => '🕘 Giờ';
+  @override
+  String get planClearTime => 'Bỏ giờ';
+  @override
+  String get planMoveEarlier => '↑ Lên trước';
+  @override
+  String get planMoveLater => '↓ Xuống sau';
+  @override
+  String get planRemoveStop => 'Xoá điểm này';
+  @override
+  String get planShow => 'Hiện trên bản đồ';
+  @override
+  String get planHide => '✓ Đang hiện';
+  @override
+  String planSummary(int stops, int days) => '$stops điểm · $days ngày';
+  @override
+  String get planNotSynced => 'chưa lưu lên máy chủ';
+  @override
+  String deletePlanConfirm(String name) => 'Xoá kế hoạch "$name"?';
+  @override
+  String get planLimit =>
+      'Bạn đã có số kế hoạch tối đa. Xoá bớt một cái để tạo mới.';
+  @override
+  String get planStopsFull => 'Kế hoạch này đã đủ 40 điểm.';
 }

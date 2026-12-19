@@ -4,6 +4,9 @@ import 'package:findme/features/auth/data/auth_repository.dart';
 import 'package:findme/features/friends/data/friends_repository.dart';
 import 'package:findme/features/friends/domain/friend_models.dart';
 import 'package:findme/features/pins/data/pins_repository.dart';
+import 'package:findme/features/plans/data/plan_store.dart';
+import 'package:findme/features/plans/data/plans_repository.dart';
+import 'package:findme/features/plans/domain/plan.dart';
 import 'package:findme/features/push/data/push_service.dart';
 import 'package:findme/features/shares/data/shares_repository.dart';
 import 'package:findme/features/tracker/data/charging.dart';
@@ -98,6 +101,36 @@ MockPins quietPins() {
 /// A friends API with no friends and no requests.
 class MockTrips extends Mock implements TripsRepository;
 
+class MockPlans extends Mock implements PlansRepository;
+
+/// No plans on the server (and nothing to send).
+MockPlans quietPlans() {
+  final p = MockPlans();
+  when(p.list).thenAnswer((_) async => (plans: <Plan>[], maxPlans: 5));
+  return p;
+}
+
+/// Plans kept in memory, for one account at a time.
+class MemoryPlanStore implements PlanStore {
+  String? who;
+  PlanCache? cache;
+
+  @override
+  Future<PlanCache?> read(String who) async => who == this.who ? cache : null;
+
+  @override
+  Future<void> write(String who, PlanCache cache) async {
+    this.who = who;
+    this.cache = cache;
+  }
+
+  @override
+  Future<void> clear() async {
+    who = null;
+    cache = null;
+  }
+}
+
 /// No trips on the server.
 MockTrips quietTrips() {
   final t = MockTrips();
@@ -134,6 +167,8 @@ List<Override> baseOverrides({
   MockFriends? friends,
   MockTrips? trips,
   MockPins? pins,
+  MockPlans? plans,
+  MemoryPlanStore? planStore,
   MemoryPrefs? prefs,
   MemoryTrackerStore? trackerStore,
   FakeTripChannel? trip,
@@ -160,6 +195,8 @@ List<Override> baseOverrides({
   friendsRepositoryProvider.overrideWithValue(friends ?? quietFriends()),
   tripsRepositoryProvider.overrideWithValue(trips ?? quietTrips()),
   pinsRepositoryProvider.overrideWithValue(pins ?? quietPins()),
+  plansRepositoryProvider.overrideWithValue(plans ?? quietPlans()),
+  planStoreProvider.overrideWithValue(planStore ?? MemoryPlanStore()),
   trackerStoreProvider.overrideWithValue(trackerStore ?? MemoryTrackerStore()),
   if (fakeTracker) trackerControllerProvider.overrideWith(FakeTracker.new),
 ];

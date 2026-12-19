@@ -10,6 +10,8 @@ import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/features/bag/presentation/bag_widgets.dart';
 import 'package:findme/features/pins/domain/pin.dart';
 import 'package:findme/features/pins/presentation/pin_layer.dart';
+import 'package:findme/features/plans/domain/plan.dart';
+import 'package:findme/features/plans/presentation/plan_layer.dart';
 import 'package:findme/features/trail/domain/models.dart';
 import 'package:findme/features/trail/domain/trail_math.dart';
 import 'package:findme/features/trail/presentation/furr_tiger.dart';
@@ -85,7 +87,19 @@ class MapView extends ConsumerStatefulWidget {
     this.pickAt,
     this.myAvatar,
     this.onFriend,
+    this.plan,
+    this.onPlanStop,
+    this.onLongPress,
   });
+
+  /// The plan shown on the map (plan pins): its numbered flags and dashed lines.
+  final Plan? plan;
+
+  /// Tapping one of [plan]'s flags.
+  final void Function(PlanStop)? onPlanStop;
+
+  /// A long-press on the map (a new plan stop goes there).
+  final void Function(double lat, double lon)? onLongPress;
 
   /// Your avatar (Look Back media id): replaces Furr, live and in replay, once it has loaded.
   final String? myAvatar;
@@ -278,6 +292,9 @@ class _MapViewState extends ConsumerState<MapView>
         // OSM has no tiles past 19: beyond it the map would be grey. Leaflet (the web) caps this by itself.
         maxZoom: 19,
         onTap: _onTap,
+        onLongPress: widget.onLongPress == null
+            ? null
+            : (_, at) => widget.onLongPress!(at.latitude, at.longitude),
         // A move can come from didUpdateWidget, in the middle of a build: tell the listeners right after it.
         onMapReady: () {
           _ready = true;
@@ -304,6 +321,8 @@ class _MapViewState extends ConsumerState<MapView>
         MarkerLayer(
           markers: [for (final stop in widget.stops) _stopMarker(stop)],
         ),
+        if (widget.plan case final plan?)
+          ...planLayers(plan, onStop: widget.onPlanStop),
         PinBubbles(
           pins: widget.pins,
           onOpen: (p) => widget.onPin?.call(p),

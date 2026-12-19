@@ -12,6 +12,8 @@ import 'package:findme/features/pins/presentation/add_pin_sheet.dart';
 import 'package:findme/features/pins/presentation/friend_pins_controller.dart';
 import 'package:findme/features/pins/presentation/pin_sheet.dart';
 import 'package:findme/features/pins/presentation/pins_controller.dart';
+import 'package:findme/features/plans/presentation/plan_stop_sheet.dart';
+import 'package:findme/features/plans/presentation/plans_controller.dart';
 import 'package:findme/features/push/data/push_service.dart';
 import 'package:findme/features/push/domain/push_config.dart';
 import 'package:findme/features/push/presentation/push_controller.dart';
@@ -65,6 +67,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         ref.read(pinsControllerProvider.notifier).resumed();
         ref.read(friendPinsControllerProvider.notifier).resumed();
         ref.read(phoneSpotProvider.notifier).resumed();
+        ref.read(plansControllerProvider.notifier).resumed();
         // A trip ended elsewhere (the web, its timer) stops GPS here too.
         unawaited(ref.read(trackerControllerProvider.notifier).syncTrip());
       },
@@ -122,6 +125,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   bool _adding = false;
   Spot? _spot; // where a new pin will go, while adding
   String? _openPinId;
+  Spot? _planAt; // a long-press: where a new plan stop goes
+  String? _planStopId; // a plan flag tapped
 
   /// The trail sheet's height (fraction of the screen): the round buttons ride just above it.
   double _sheetExtent = TrailSheet.initialExtent;
@@ -130,6 +135,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     _adding = false;
     _spot = null;
     _openPinId = null;
+    _planAt = null;
+    _planStopId = null;
   });
 
   void _fly(double lon, double lat) =>
@@ -176,6 +183,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       ),
     ];
     final openPin = pins.where((p) => p.id == _openPinId).firstOrNull;
+    final plan = ref.watch(plansControllerProvider.select((p) => p.openPlan));
     final pinOwner = openPin?.sub == null
         ? null
         : ref
@@ -199,6 +207,20 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               });
               unawaited(ref.read(pinsControllerProvider.notifier).refresh());
             },
+            onClose: _closeSheets,
+          )
+        : _planAt != null
+        ? PlanStopSheet.add(
+            key: ValueKey(_planAt),
+            at: _planAt!,
+            stops: trail.track.stops,
+            onClose: _closeSheets,
+          )
+        : _planStopId != null && plan != null
+        ? PlanStopSheet.edit(
+            key: ValueKey(_planStopId),
+            planId: plan.id,
+            stopId: _planStopId!,
             onClose: _closeSheets,
           )
         : openPin == null
@@ -226,9 +248,30 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                     onPin: (p) => setState(() {
                       _adding = false;
                       _spot = null;
+                      _planAt = null;
+                      _planStopId = null;
                       _openPinId = p.id;
                     }),
-                    pickAt: _adding ? _spot : null,
+                    pickAt: _adding ? _spot : _planAt,
+                    plan: plan,
+                    onPlanStop: replay != null
+                        ? null
+                        : (stop) => setState(() {
+                            _adding = false;
+                            _spot = null;
+                            _openPinId = null;
+                            _planAt = null;
+                            _planStopId = stop.id;
+                          }),
+                    onLongPress: replay != null
+                        ? null
+                        : (lat, lon) => setState(() {
+                            _adding = false;
+                            _spot = null;
+                            _openPinId = null;
+                            _planStopId = null;
+                            _planAt = (lat: lat, lon: lon);
+                          }),
                     myAvatar: ref.watch(
                       friendsControllerProvider.select((s) => s.me?.avatar),
                     ),
@@ -288,6 +331,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                             _CameraButton(
                               onTap: () => setState(() {
                                 _openPinId = null;
+                                _planAt = null;
+                                _planStopId = null;
                                 _adding = true;
                               }),
                             ),

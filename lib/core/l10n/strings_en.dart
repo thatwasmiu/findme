@@ -781,4 +781,62 @@ class StringsEn implements Strings {
       "Couldn't load your paw prints, try again in a bit ✨";
   @override
   String get view => 'View';
+
+  // Plans (plan pins)
+  @override
+  String get plansTitle => '📌 Plans';
+  @override
+  String get noPlansYet => 'No plans yet.';
+  @override
+  String get planHowToAdd => 'Long-press the map to add a stop to a plan.';
+  @override
+  String get newPlan => 'New plan';
+  @override
+  String get newPlanName => 'New plan';
+  @override
+  String get newPlanOption => '➕ New plan';
+  @override
+  String get planName => 'Plan name';
+  @override
+  String get addToPlan => 'Add to plan';
+  @override
+  String get planStopNameHint => 'Name of this place';
+  @override
+  String get planStopDefaultName => 'Stop';
+  @override
+  String planStopNumber(int n) => 'Stop $n';
+  @override
+  String planStopLabel(int n, String name) => 'Stop $n: $name';
+  @override
+  String planDay(int n) => 'Day $n';
+  @override
+  String get planDayEarlier => 'Earlier day';
+  @override
+  String get planDayLater => 'Later day';
+  @override
+  String get planAddTime => '🕘 Time';
+  @override
+  String get planClearTime => 'Clear time';
+  @override
+  String get planMoveEarlier => '↑ Earlier';
+  @override
+  String get planMoveLater => '↓ Later';
+  @override
+  String get planRemoveStop => 'Remove stop';
+  @override
+  String get planShow => 'Show on map';
+  @override
+  String get planHide => '✓ On the map';
+  @override
+  String planSummary(int stops, int days) =>
+      '$stops ${stops == 1 ? 'stop' : 'stops'} · $days ${days == 1 ? 'day' : 'days'}';
+  @override
+  String get planNotSynced => 'not saved online yet';
+  @override
+  String deletePlanConfirm(String name) => 'Delete the plan "$name"?';
+  @override
+  String get planLimit =>
+      'You have the most plans you can keep. Delete one to make a new one.';
+  @override
+  String get planStopsFull => 'This plan already has 40 stops.';
 }
