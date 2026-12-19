@@ -4,6 +4,12 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **Plan pins** (2026-12-19, local branch `claude/plan-pins`, not pushed; server side on travel-heatmap branch
+  `claude/plan-pins`). The owner picked "plan pins on the map" from five plan maker ideas, phone first. Long-press the
+  map to add a stop (name filled in, plan, day, time, note); the open plan shows as numbered gold flags with dashed
+  lines per day; tap a flag to edit or reorder; "📌 Kế hoạch" tab in the 🗂️ sheet. Plans are kept on the phone and
+  synced (`lib/features/plans`). Guide 24. `dart format`, `flutter analyze` and `flutter test` (TZ Vietnam) pass
+  locally. **Owed:** the owner's review, then push; deploy the server before the app build. **Not yet seen** on a phone.
 - **English next to Vietnamese** (2026-12-19, local branch `claude/english`, not pushed). The owner asked for English
   in the app and the web. Every UI text moved to `lib/core/l10n` (`Strings`, `StringsVi` with the Vietnamese verbatim,
   `StringsEn`), read through the global `s` (`ponytail:` a language change rebuilds the app from the root). The app

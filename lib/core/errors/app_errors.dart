@@ -52,6 +52,12 @@ class TripError extends AppError {
   final String code;
 }
 
+/// The plans API said no with a reason: `limit` (too many plans), `name`, `stops`, `id`.
+class PlanError extends AppError {
+  const PlanError(this.code);
+  final String code;
+}
+
 /// The friends API said no with a reason: `self`, `already`, `pending`, `code`, `not found`…
 class FriendError extends AppError {
   const FriendError(this.code);

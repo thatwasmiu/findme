@@ -387,4 +387,33 @@ abstract class Strings {
   String get max31Days;
   String get pawPrintsNotLoaded;
   String get view;
+
+  // Plans (plan pins: features/plans)
+  String get plansTitle;
+  String get noPlansYet;
+  String get planHowToAdd;
+  String get newPlan;
+  String get newPlanName;
+  String get newPlanOption;
+  String get planName;
+  String get addToPlan;
+  String get planStopNameHint;
+  String get planStopDefaultName;
+  String planStopNumber(int n);
+  String planStopLabel(int n, String name);
+  String planDay(int n);
+  String get planDayEarlier;
+  String get planDayLater;
+  String get planAddTime;
+  String get planClearTime;
+  String get planMoveEarlier;
+  String get planMoveLater;
+  String get planRemoveStop;
+  String get planShow;
+  String get planHide;
+  String planSummary(int stops, int days);
+  String get planNotSynced;
+  String deletePlanConfirm(String name);
+  String get planLimit;
+  String get planStopsFull;
 }

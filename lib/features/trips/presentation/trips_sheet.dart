@@ -9,6 +9,7 @@ import 'package:findme/features/friends/data/friends_repository.dart';
 import 'package:findme/features/friends/domain/friend_models.dart';
 import 'package:findme/features/pins/domain/pin.dart';
 import 'package:findme/features/pins/presentation/pins_controller.dart';
+import 'package:findme/features/plans/presentation/plans_tab.dart';
 import 'package:findme/features/shares/data/shares_repository.dart';
 import 'package:findme/features/shares/domain/share.dart';
 import 'package:findme/features/tracker/data/tracker_store.dart';
@@ -34,6 +35,7 @@ String? _why(String code) => switch (code) {
 };
 
 /// 🗂️ Các chuyến đi (the web's TripsPanel.tsx): your trips; end, rename, delete; make one from the range on the map.
+/// Its second tab is Kế hoạch, your plans (plan pins).
 /// The ticked links get every new trip, also the ones started with ▶, the tile or the widget.
 class TripsSheet extends ConsumerStatefulWidget {
   const TripsSheet({required this.range, super.key});
@@ -271,121 +273,140 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
       16,
       16 + MediaQuery.viewInsetsOf(context).bottom,
     ),
-    child: ListView(
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                s.tripsTitle,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 17,
+    // Two tabs: your trips, and your plans (plan pins).
+    child: DefaultTabController(
+      length: 2,
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: TabBar(
+                  isScrollable: true,
+                  tabAlignment: TabAlignment.start,
+                  labelStyle: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 16,
+                  ),
+                  tabs: [
+                    Tab(text: s.tripsTitle),
+                    Tab(text: s.plansTitle),
+                  ],
                 ),
               ),
-            ),
-            Pill(
-              label: '✕',
-              style: PillStyle.ghost,
-              semanticLabel: s.close,
-              onTap: () => Navigator.pop(context),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        for (final t in _trips)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: CardBox(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    t.name,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  Text(_when(t)),
-                  const SizedBox(height: 6),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: [
-                      if (t.running)
-                        Pill(
-                          label: s.endTrip,
-                          style: PillStyle.on,
-                          onTap: _busy ? null : () => _end(t),
-                        ),
-                      if (_canAlbum(t, pins))
-                        Pill(
-                          label: _albumOf(t) == null ? s.makeAlbum : '📖 Album',
-                          style: PillStyle.lav,
-                          onTap: _busy ? null : () => unawaited(_openAlbum(t)),
-                        ),
-                      Pill(
-                        label: s.rename,
-                        style: PillStyle.lav,
-                        onTap: _busy ? null : () => _rename(t),
-                      ),
-                      Pill(
-                        label: s.delete,
-                        style: PillStyle.ghost,
-                        onTap: _busy ? null : () => _delete(t),
-                      ),
-                    ],
-                  ),
-                ],
+              Pill(
+                label: '✕',
+                style: PillStyle.ghost,
+                semanticLabel: s.close,
+                onTap: () => Navigator.pop(context),
               ),
+            ],
+          ),
+          Expanded(
+            child: TabBarView(
+              children: [_tripsList(context, pins), const PlansTab()],
             ),
           ),
-        if (_trips.isEmpty) Notice(s.noTripsYet),
-        const SizedBox(height: 12),
-        TextField(
-          key: const Key('tripName'),
-          controller: _name,
-          maxLength: 60,
-          decoration: InputDecoration(labelText: s.tripName),
-        ),
-        if (_links.isNotEmpty) ...[
-          Text(
-            s.linksSeeTrip,
-            style: const TextStyle(fontWeight: FontWeight.w700),
-          ),
-          for (final link in _links)
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              controlAffinity: ListTileControlAffinity.leading,
-              value: _picked.contains(link.id),
-              onChanged: (_) => unawaited(_toggleLink(link.id)),
-              title: Text('🔗 ${link.label}'),
-            ),
         ],
-        if (_friends.isNotEmpty) ...[
-          Text(
-            s.friendsSeeTrip,
-            style: const TextStyle(fontWeight: FontWeight.w700),
-          ),
-          for (final f in _friends)
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              controlAffinity: ListTileControlAffinity.leading,
-              value: _pickedFriends.contains(f.id),
-              onChanged: (_) => unawaited(_toggleFriend(f.id)),
-              title: Text('👥 ${f.name}'),
+      ),
+    ),
+  );
+
+  Widget _tripsList(BuildContext context, List<Pin> pins) => ListView(
+    padding: const EdgeInsets.only(top: 8),
+    children: [
+      for (final t in _trips)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: CardBox(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  t.name,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                Text(_when(t)),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    if (t.running)
+                      Pill(
+                        label: s.endTrip,
+                        style: PillStyle.on,
+                        onTap: _busy ? null : () => _end(t),
+                      ),
+                    if (_canAlbum(t, pins))
+                      Pill(
+                        label: _albumOf(t) == null ? s.makeAlbum : '📖 Album',
+                        style: PillStyle.lav,
+                        onTap: _busy ? null : () => unawaited(_openAlbum(t)),
+                      ),
+                    Pill(
+                      label: s.rename,
+                      style: PillStyle.lav,
+                      onTap: _busy ? null : () => _rename(t),
+                    ),
+                    Pill(
+                      label: s.delete,
+                      style: PillStyle.ghost,
+                      onTap: _busy ? null : () => _delete(t),
+                    ),
+                  ],
+                ),
+              ],
             ),
-        ],
-        const SizedBox(height: 8),
-        Pill(
-          label: s.makeFromJourney,
-          style: PillStyle.on,
-          onTap: _busy ? null : _fromHistory,
+          ),
         ),
-        if (_err.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Notice(_err, error: true),
+      if (_trips.isEmpty) Notice(s.noTripsYet),
+      const SizedBox(height: 12),
+      TextField(
+        key: const Key('tripName'),
+        controller: _name,
+        maxLength: 60,
+        decoration: InputDecoration(labelText: s.tripName),
+      ),
+      if (_links.isNotEmpty) ...[
+        Text(
+          s.linksSeeTrip,
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+        for (final link in _links)
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            value: _picked.contains(link.id),
+            onChanged: (_) => unawaited(_toggleLink(link.id)),
+            title: Text('🔗 ${link.label}'),
           ),
       ],
-    ),
+      if (_friends.isNotEmpty) ...[
+        Text(
+          s.friendsSeeTrip,
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+        for (final f in _friends)
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            value: _pickedFriends.contains(f.id),
+            onChanged: (_) => unawaited(_toggleFriend(f.id)),
+            title: Text('👥 ${f.name}'),
+          ),
+      ],
+      const SizedBox(height: 8),
+      Pill(
+        label: s.makeFromJourney,
+        style: PillStyle.on,
+        onTap: _busy ? null : _fromHistory,
+      ),
+      if (_err.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Notice(_err, error: true),
+        ),
+    ],
   );
 }
