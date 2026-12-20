@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/pill.dart';
+import 'package:findme/features/checkin/presentation/checkin_controller.dart';
 import 'package:findme/features/pins/data/pins_repository.dart';
 import 'package:findme/features/pins/domain/pin.dart';
 import 'package:findme/features/pins/presentation/pins_controller.dart';
@@ -92,6 +93,8 @@ class _AddPinSheetState extends ConsumerState<AddPinSheet> {
       _err = '';
       _progress = 0;
     });
+    // Taken before the wait: the sheet may be closed by the time the upload ends.
+    final checkin = ref.read(checkinControllerProvider.notifier);
     try {
       final r = await ref.read(pinsRepositoryProvider).addFiles(
         (
@@ -105,6 +108,8 @@ class _AddPinSheetState extends ConsumerState<AddPinSheet> {
           if (mounted) setState(() => _progress = f);
         },
       );
+      // A pin with at least one picture counts as today's check-in (travel-heatmap chapter 30).
+      if (r.pin != null) unawaited(checkin.pinPicture());
       if (!mounted) return;
       if (r.pin != null && r.failed == 0) return widget.onAdded();
       setState(

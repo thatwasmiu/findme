@@ -416,4 +416,19 @@ abstract class Strings {
   String deletePlanConfirm(String name);
   String get planLimit;
   String get planStopsFull;
+
+  // Check-ins and streaks (travel-heatmap chapter 30)
+  String get checkIn;
+  String get checkInHere;
+  String checkedInToday(int days);
+  String checkinCounted(int days);
+  String get checkinAlready;
+  String get locationNeededForCheckin;
+  String get checkinOtherAccount;
+  String get checkinNotSent;
+  String get checkinTitle;
+  String streakSummary(int streak, int best, int total);
+  String get reminderLabel;
+  String get reminderOff;
+  String get reminderNotSaved;
 }

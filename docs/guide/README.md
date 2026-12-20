@@ -30,5 +30,6 @@ A step-by-step guide to the Find Me Flutter app (Android + iOS), written for som
 | 22 | [Push notifications](22-push-notifications.md): trip ended and link expired notices through FCM; config without google-services.json; sign-out order |
 | 23 | [Languages](23-languages.md): Vietnamese and English; `Strings` in `lib/core/l10n`, the global `s`, the account sheet's switch, Android's `strings.xml` |
 | 24 | [Plan pins](24-plan-pins.md): long-press the map to plan stops by day; gold flags, the Kế hoạch tab, offline edits sent later |
+| 25 | [Check-ins](25-checkins.md): the ✅ button (a point in your trail, then today's count), pin pictures count, 🔥 streak, evening reminder; the service is on Google Cloud |
 
 Every command and config key in one place: [cheatsheet.md](cheatsheet.md).

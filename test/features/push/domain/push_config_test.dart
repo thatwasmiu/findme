@@ -52,6 +52,7 @@ void main() {
     }, title: 'Hết giờ');
     expect([n!.kind, n.title], [PushKind.trip, 'Hết giờ']);
     expect(PushNote.fromData({'kind': 'link'})!.kind, PushKind.link);
+    expect(PushNote.fromData({'kind': 'checkin'})!.kind, PushKind.checkin);
     expect(PushNote.fromData({'kind': 'promo'}), isNull);
     expect(PushNote.fromData(const {}), isNull);
   });

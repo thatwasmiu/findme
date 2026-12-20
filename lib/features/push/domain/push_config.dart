@@ -58,8 +58,8 @@ class PushConfig {
 }
 
 /// What a push is about, from its `data.kind`: the server sends `trip` (a trip reached the end you set) and `link`
-/// (a share link expired).
-enum PushKind { trip, link }
+/// (a share link expired); the check-in service on Google Cloud sends `checkin` (the evening streak reminder).
+enum PushKind { trip, link, checkin }
 
 /// A push: its text (shown by the system when the app is in the background) and what it is about.
 @immutable
@@ -79,6 +79,7 @@ class PushNote {
     final kind = switch (data['kind']) {
       'trip' => PushKind.trip,
       'link' => PushKind.link,
+      'checkin' => PushKind.checkin,
       _ => null,
     };
     return kind == null ? null : PushNote(kind: kind, title: title, body: body);

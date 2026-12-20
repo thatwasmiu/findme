@@ -6,6 +6,8 @@ import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/pill.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
 import 'package:findme/features/bag/presentation/bag_editor.dart';
+import 'package:findme/features/checkin/data/checkin_repository.dart';
+import 'package:findme/features/checkin/presentation/reminder_setting.dart';
 import 'package:findme/features/friends/data/friends_repository.dart';
 import 'package:findme/features/friends/presentation/friends_controller.dart';
 import 'package:flutter/material.dart';
@@ -79,6 +81,9 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
     });
     final auth = ref.read(authControllerProvider.notifier);
     try {
+      // Check-ins on Google Cloud first, while the sign-in still works: every day and the streak go. A failure
+      // stops the delete, so nothing is left behind there; try again.
+      await ref.read(checkinRepositoryProvider)?.forget();
       await ref.read(friendsRepositoryProvider).deleteMe();
       // A deliberate sign-out: also stops the tracker, which would otherwise keep uploading for a deleted account.
       await auth.signOut();
@@ -142,6 +147,10 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
           ),
           const SizedBox(height: 12),
           const _LanguageSwitch(),
+          if (ref.watch(checkinRepositoryProvider) != null) ...[
+            const SizedBox(height: 12),
+            const ReminderSetting(),
+          ],
           const Divider(height: 24),
           if (me != null && me.owner)
             Notice(s.ownerCantDelete)

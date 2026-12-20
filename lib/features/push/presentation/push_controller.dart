@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
+import 'package:findme/features/checkin/data/checkin_repository.dart';
 import 'package:findme/features/push/data/push_repository.dart';
 import 'package:findme/features/push/data/push_service.dart';
 import 'package:findme/features/push/domain/push_config.dart';
@@ -55,6 +56,14 @@ class PushController extends Notifier<PushNote?> {
       // Offline or the server said no: the next start registers again. The token is never logged.
       debugPrint('push: register failed (${e.runtimeType})');
     }
+    // The check-in service on Google Cloud sends the evening streak reminder to the same phone.
+    final checkin = ref.mounted ? ref.read(checkinRepositoryProvider) : null;
+    if (checkin == null) return;
+    try {
+      await checkin.settings(token: token, platform: defaultTargetPlatform);
+    } on Object catch (e) {
+      debugPrint('push: check-in register failed (${e.runtimeType})');
+    }
   }
 
   /// The tapped push, once: the map opens its sheet.
@@ -74,13 +83,22 @@ final pushControllerProvider = NotifierProvider<PushController, PushNote?>(
 final pushSignOutProvider = Provider<Future<void> Function()>(
   (ref) => () async {
     final push = ref.read(pushServiceProvider);
+    final checkin = ref.read(checkinRepositoryProvider);
     try {
       final token = await push.token().timeout(const Duration(seconds: 3));
       if (token != null) {
-        await ref
-            .read(pushRepositoryProvider)
-            .unregister(token)
-            .timeout(const Duration(seconds: 5));
+        await Future.wait([
+          ref
+              .read(pushRepositoryProvider)
+              .unregister(token)
+              .timeout(const Duration(seconds: 5)),
+          // No more streak reminders on this phone either; a failure here only means one stray reminder.
+          if (checkin != null)
+            checkin
+                .dropDevice(token)
+                .timeout(const Duration(seconds: 5))
+                .catchError((Object _) {}),
+        ]);
       }
     } on Object catch (e) {
       // Offline, or the account is already gone (deleted): the server forgets the phone with the account, or when

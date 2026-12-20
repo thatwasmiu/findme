@@ -5,6 +5,9 @@ import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/features/auth/presentation/account_sheet.dart';
 import 'package:findme/features/bag/presentation/bag_sheet.dart';
+import 'package:findme/features/checkin/data/checkin_repository.dart';
+import 'package:findme/features/checkin/presentation/checkin_button.dart';
+import 'package:findme/features/checkin/presentation/checkin_controller.dart';
 import 'package:findme/features/friends/presentation/friends_controller.dart';
 import 'package:findme/features/friends/presentation/friends_sheet.dart';
 import 'package:findme/features/pins/domain/pin.dart';
@@ -68,6 +71,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         ref.read(friendPinsControllerProvider.notifier).resumed();
         ref.read(phoneSpotProvider.notifier).resumed();
         ref.read(plansControllerProvider.notifier).resumed();
+        unawaited(ref.read(checkinControllerProvider.notifier).refresh());
         // A trip ended elsewhere (the web, its timer) stops GPS here too.
         unawaited(ref.read(trackerControllerProvider.notifier).syncTrip());
       },
@@ -106,6 +110,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       ref.read(trailControllerProvider).range,
     ),
     PushKind.link => SharesSheet.open(context),
+    // The evening reminder: the streak may have moved (a new day), and the button is right there.
+    PushKind.checkin => ref.read(checkinControllerProvider.notifier).refresh(),
   });
 
   void _pushArrived(PushNote n) {
@@ -114,10 +120,17 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(
       SnackBar(
         content: Text(text.isEmpty ? s.newNotification : text),
-        action: SnackBarAction(
-          label: s.view,
-          onPressed: () => _openSheetFor(n.kind),
-        ),
+        action: n.kind == PushKind.checkin
+            ? SnackBarAction(
+                label: s.checkIn,
+                onPressed: () => unawaited(
+                  ref.read(checkinControllerProvider.notifier).checkIn(),
+                ),
+              )
+            : SnackBarAction(
+                label: s.view,
+                onPressed: () => _openSheetFor(n.kind),
+              ),
       ),
     );
   }
@@ -158,6 +171,26 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     // Watching keeps push registered while signed in; a tapped push opens its sheet.
     ref.listen(pushControllerProvider, (_, n) {
       if (n != null) _openPush();
+    });
+    // A check-in: today's first gets a cheer, a failure says why.
+    ref.listen(checkinControllerProvider, (before, now) {
+      final say = ScaffoldMessenger.maybeOf(context);
+      if (now.justCounted && !(before?.justCounted ?? false)) {
+        say?.showSnackBar(
+          SnackBar(content: Text(s.checkinCounted(now.streak?.streak ?? 1))),
+        );
+        ref.read(checkinControllerProvider.notifier).seen();
+      } else if (now.problem != null && before?.problem != now.problem) {
+        say?.showSnackBar(
+          SnackBar(content: Text(checkinProblem(now.problem!))),
+        );
+      } else if ((before?.busy ?? false) &&
+          !now.busy &&
+          now.problem == null &&
+          !now.justCounted &&
+          (now.streak?.today ?? false)) {
+        say?.showSnackBar(SnackBar(content: Text(s.checkinAlready)));
+      }
     });
     // The tile was long-pressed while the app runs.
     ref.listen(
@@ -328,6 +361,11 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                           children: [
                             const TrackButton(),
                             const SizedBox(height: 12),
+                            if (ref.watch(checkinRepositoryProvider) !=
+                                null) ...[
+                              const CheckinButton(),
+                              const SizedBox(height: 12),
+                            ],
                             _CameraButton(
                               onTap: () => setState(() {
                                 _openPinId = null;
