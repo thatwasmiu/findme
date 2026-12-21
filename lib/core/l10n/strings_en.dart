@@ -541,7 +541,8 @@ class StringsEn implements Strings {
   @override
   String get albumMaps => 'Maps of each place and the whole trip';
   @override
-  String get albumMapsSub => 'Taken from the map, credited © OpenStreetMap';
+  String get albumMapsSub =>
+      'Taken from the map; pages with a map credit © OpenStreetMap';
   @override
   String get albumJourney => 'Journey page (the places you went)';
   @override

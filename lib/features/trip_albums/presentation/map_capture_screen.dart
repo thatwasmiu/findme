@@ -20,7 +20,9 @@ typedef MapCapture = Future<Map<String, Uint8List>?> Function(
 
 final mapCaptureProvider = Provider<MapCapture>((_) => MapCaptureScreen.open);
 
-/// 🗺️ Shows each map on screen, one after the other, and keeps a picture of each, credit included.
+/// 🗺️ Shows each map on screen, one after the other, and keeps a picture of each. The picture has no credit of its own:
+/// Look Back puts "© OpenStreetMap contributors" on every album page that holds a map. The credit shows here, under
+/// the map, while it is on screen.
 ///
 /// OpenStreetMap's tile policy allows the tiles someone is looking at and forbids fetching them in bulk elsewhere,
 /// so the maps are taken here, from what the phone shows, and never drawn by Look Back's server.
@@ -122,6 +124,11 @@ class _MapCaptureScreenState extends State<MapCaptureScreen> {
                 ),
               ),
             ),
+            // Outside the RepaintBoundary: on screen, not in the picture.
+            const Text(
+              '© OpenStreetMap contributors',
+              style: TextStyle(fontSize: 11),
+            ),
             const SizedBox(height: 8),
             Text(s.takingMaps),
             TextButton(onPressed: _skip, child: Text(s.skipMaps)),
@@ -133,7 +140,7 @@ class _MapCaptureScreenState extends State<MapCaptureScreen> {
 }
 
 /// One map as it goes into the album: still, pastel like the app's map, the pins numbered in trip order, the route
-/// between them, and OpenStreetMap's credit.
+/// between them. No credit: Look Back adds it to the album page.
 class ShotMap extends StatelessWidget {
   const ShotMap({required this.shot, this.showTiles = true, super.key});
 
@@ -184,9 +191,6 @@ class ShotMap extends StatelessWidget {
                 child: _Dot(one ? '📍' : '${i + 1}', ink),
               ),
           ],
-        ),
-        const SimpleAttributionWidget(
-          source: Text('OpenStreetMap contributors'),
         ),
       ],
     );

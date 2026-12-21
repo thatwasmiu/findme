@@ -48,13 +48,21 @@ void main() {
     await t.pump(const Duration(milliseconds: 400));
   }
 
-  testWidgets('one map at a time, with its place and the OSM credit', (
+  testWidgets('one map at a time, with its place and the OSM credit under it', (
     t,
   ) async {
     await open(t, const Duration(seconds: 2));
     expect(find.text('🗺️ Bản đồ 1/2'), findsOneWidget);
     expect(find.text('Cả chuyến đi'), findsOneWidget);
     expect(find.textContaining('OpenStreetMap contributors'), findsOneWidget);
+    // The credit sits under the map, not inside the picture (Look Back credits the album page instead).
+    expect(
+      find.descendant(
+        of: find.byType(ShotMap),
+        matching: find.textContaining('OpenStreetMap'),
+      ),
+      findsNothing,
+    );
     // ponytail: taking the picture (toImage) needs the real engine; checked on a phone, not here.
     await t.tap(find.text('Bỏ qua bản đồ'));
     await t.pumpAndSettle();
