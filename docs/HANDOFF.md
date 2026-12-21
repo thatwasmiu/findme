@@ -118,6 +118,13 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   five mipmaps, every iOS AppIcon size and both adaptive layers (`ic_launcher_background.png` map,
   `ic_launcher_foreground.png` panel and Furr in the safe zone). Furr was cut from the old 1024 icon, so the drawing
   is unchanged; the generator script lives outside the repo. **Not yet seen** on a phone's home screen.
+- **Share sheet tidy** (2026-12-21, branch `claude/tidy-share-screen`, not pushed). The owner found Chia sẻ vị trí busy.
+  Gold now marks the one action (Tạo link) and the name plates: chips use the new `PillStyle.chip` (selected = gold
+  rim and words on a navy tile), Sao chép is a plain tile, captions are soft blue, and the sheet's panels drop
+  the gold side tab (`CardBox(tab: false)`). The title row stays put while the form scrolls. A link's four actions sit on
+  one row, icon over word (`Pill(compact: true)`), so Thu hồi no longer wraps. Túi đồ / Ảnh chia sẻ boxes carry the
+  theme's icons on one line; the emoji on this sheet (🎒 🖼️ 💖 ✨ 🧳) became icons or were dropped, in both languages.
+  The sheet is 92% tall (was 85%) so less of the map's bar shows above it. **Not yet seen** on a phone.
 - **Trip and record names for a moment** (2026-12-15, branch `claude/icon-and-trip-label`, not pushed). The owner asked for the
   "Bắt đầu chuyến đi" label beside 🧳 to show only briefly: it shows for 4 s when the map opens and again when a trip
   starts or ends ("Kết thúc chuyến đi" while one runs), then only 🧳 stays. The round button keeps the name for screen
