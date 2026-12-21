@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:findme/core/config/app_config.dart';
+import 'package:findme/features/trail/data/offline_map.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -10,15 +11,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Vietnamese labels) is filled in with that file's address. MapLibre reads only the parts of the file it needs.
 const mapStyleAsset = 'assets/map/style.json';
 
-final _mapFile = RegExp(r'^vietnam-\d{8}\.pmtiles$');
+/// A map file's name: `vietnam-<yyyymmdd>.pmtiles`.
+final mapFileName = RegExp(r'^vietnam-(\d{8})\.pmtiles$');
 
-/// The map file `latest.json` names, or null when it names none or something unexpected.
-String? mapFileFromLatest(Object? latest) {
+/// The newest map file `latest.json` names and its size in bytes.
+typedef MapRelease = ({String file, int bytes});
+
+/// The release `latest.json` names, or null when it names none or something unexpected.
+MapRelease? mapReleaseFromLatest(Object? latest) {
   final data = latest is String ? _decode(latest) : latest;
   if (data is! Map) return null;
   final file = data['file'];
-  return file is String && _mapFile.hasMatch(file) ? file : null;
+  final bytes = data['bytes'];
+  if (file is! String || !mapFileName.hasMatch(file)) return null;
+  return (file: file, bytes: bytes is int && bytes > 0 ? bytes : 0);
 }
+
+/// The map file `latest.json` names, or null when it names none or something unexpected.
+String? mapFileFromLatest(Object? latest) => mapReleaseFromLatest(latest)?.file;
 
 Object? _decode(String text) {
   try {
@@ -32,12 +42,8 @@ Object? _decode(String text) {
 String fillMapStyle(String template, String fileUrl) =>
     template.replaceAll('{{PMTILES_URL}}', 'pmtiles://$fileUrl');
 
-/// The style JSON for the app's own map; null = no map address set, or no answer: the map uses OpenStreetMap's tiles.
-// ponytail: asks for latest.json at every start and does not remember the file, so with no signal the map falls back
-// to OSM's tiles (cached ones only); the offline download comes in the next step of the plan.
-final vectorMapStyleProvider = FutureProvider<String?>((ref) async {
-  final base = ref.watch(appConfigProvider).map;
-  if (base == null) return null;
+/// latest.json at [base], or null with no answer.
+Future<MapRelease?> fetchMapRelease(String base) async {
   try {
     final dio = Dio(
       BaseOptions(
@@ -46,10 +52,31 @@ final vectorMapStyleProvider = FutureProvider<String?>((ref) async {
       ),
     );
     final res = await dio.get<Object?>('$base/latest.json');
-    final file = mapFileFromLatest(res.data);
-    if (file == null) return null;
+    return mapReleaseFromLatest(res.data);
+  } on Object {
+    return null;
+  }
+}
+
+/// The style JSON for the app's own map; null = no map address set, or no saved map and no answer: the map uses
+/// OpenStreetMap's tiles. A map saved on the phone (offline_map.dart) wins and needs no network for its shapes.
+// ponytail: labels and icons still come from Protomaps' fonts and sprite online (MapLibre keeps the ones it has
+// fetched); keeping them in the app is the next step of the plan.
+final vectorMapStyleProvider = FutureProvider<String?>((ref) async {
+  final base = ref.watch(appConfigProvider).map;
+  if (base == null) return null;
+  try {
+    final saved = await ref.watch(savedMapProvider.future);
+    final String url;
+    if (saved != null) {
+      url = 'file://$saved';
+    } else {
+      final release = await fetchMapRelease(base);
+      if (release == null) return null;
+      url = '$base/${release.file}';
+    }
     final template = await rootBundle.loadString(mapStyleAsset);
-    return fillMapStyle(template, '$base/$file');
+    return fillMapStyle(template, url);
   } on Object {
     return null;
   }

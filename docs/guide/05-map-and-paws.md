@@ -78,14 +78,31 @@ tiles exactly as before.
 The style is Protomaps' light style with Vietnamese labels, recoloured to the pastel the OSM tiles had after
 `pastelMatrix` (land, parks, water, buildings). It was made with `@protomaps/basemaps` 5.7.2 (`layers()` with
 `namedFlavor('light')` and those colours); edit it by hand or in Maputnik. Labels and icons still load from
-`protomaps.github.io/basemaps-assets` (fonts and sprites), so for now the map needs the network; the offline
-download and bundled fonts are the next step. The home screen widget and the album map pictures still use OSM tiles.
+`protomaps.github.io/basemaps-assets` (fonts and sprites); bundling them is the next step. The home screen widget and
+the album map pictures still use OSM tiles.
+
+### Offline map
+
+👤 Tài khoản → **Bản đồ ngoại tuyến** (shown only when `MAP_URL` is set) downloads the whole Vietnam file to
+`<app support>/maps/vietnam-<date>.pmtiles` (`lib/features/trail/data/offline_map.dart`). Once it is there,
+`vectorMapStyleProvider` points the style at `pmtiles://file://<path>` and skips `latest.json`, so the land, roads,
+water and buildings draw with no signal (MapLibre Native reads local PMTiles from 11.7 on). Labels and icons draw
+only if MapLibre already fetched those fonts and icons once online; bundling them in the app is the next step.
+
+- **Download:** the sheet shows the size from `latest.json` (`bytes`); the download writes `<file>.part` and renames
+  it only when it has exactly that many bytes, so a half file is never used.
+- **Pause / no signal:** the `.part` stays; the next tap asks only for the rest with an HTTP `Range` header (R2
+  answers 206; a 200 starts over). The download is kept alive when the sheet closes but stops when the app closes.
+- **Update:** when `latest.json` names a newer file than the saved one, an **Cập nhật** button appears; the new file
+  replaces the old one once complete.
+- **Delete:** removes the folder; the map goes back to streaming from `MAP_URL`.
 
 ## Tests
 
 `test/features/trail/presentation/paw_layer_test.dart` (sizes, same-trail check, nearest print) and
 `map_view_test.dart` (markers, Furr, replay walker; tiles switched off with `showTiles: false` so tests never
 touch the network). `test/features/trail/data/vector_map_test.dart` checks `latest.json` parsing and the style
-asset's source.
+asset's source; `offline_map_test.dart` checks the download (whole, resumed, Range ignored, short file refused, old
+map replaced, delete) against a fake server.
 
 Next: [06. Date filter and live refresh](06-date-filter-and-live-refresh.md).

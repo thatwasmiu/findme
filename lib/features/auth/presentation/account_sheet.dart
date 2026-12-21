@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:findme/core/config/app_config.dart';
 import 'package:findme/core/errors/app_errors.dart';
 import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/widgets/card_box.dart';
@@ -10,6 +11,7 @@ import 'package:findme/features/checkin/data/checkin_repository.dart';
 import 'package:findme/features/checkin/presentation/reminder_setting.dart';
 import 'package:findme/features/friends/data/friends_repository.dart';
 import 'package:findme/features/friends/presentation/friends_controller.dart';
+import 'package:findme/features/trail/presentation/offline_map_setting.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -147,6 +149,10 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
           ),
           const SizedBox(height: 12),
           const _LanguageSwitch(),
+          if (ref.watch(appConfigProvider).map != null) ...[
+            const SizedBox(height: 12),
+            const OfflineMapSetting(),
+          ],
           if (ref.watch(checkinRepositoryProvider) != null) ...[
             const SizedBox(height: 12),
             const ReminderSetting(),

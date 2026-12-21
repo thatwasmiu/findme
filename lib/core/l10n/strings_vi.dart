@@ -868,4 +868,25 @@ class StringsVi implements Strings {
   String get reminderOff => 'Tắt';
   @override
   String get reminderNotSaved => 'Chưa lưu được, thử lại nhé.';
+
+  // Offline map
+  @override
+  String get offlineMapTitle => 'Bản đồ ngoại tuyến';
+  @override
+  String get offlineMapNote =>
+      'Lưu bản đồ Việt Nam vào máy để xem khi không có mạng. Nên dùng Wi‑Fi và để app mở đến khi tải xong.';
+  @override
+  String offlineMapDownload(String size) => '⬇️ Tải về ($size)';
+  @override
+  String offlineMapUpdate(String size) => '🔄 Cập nhật ($size)';
+  @override
+  String offlineMapSaved(String date, String size) =>
+      'Đã lưu bản ngày $date ($size)';
+  @override
+  String offlineMapDownloading(int percent) => 'Đang tải… $percent%';
+  @override
+  String get offlineMapStop => '⏸️ Dừng';
+  @override
+  String get offlineMapFailed =>
+      'Tải chưa xong. Bấm tải để tải tiếp phần còn lại.';
 }

@@ -431,4 +431,14 @@ abstract class Strings {
   String get reminderLabel;
   String get reminderOff;
   String get reminderNotSaved;
+
+  // Offline map (trail/presentation/offline_map_setting.dart)
+  String get offlineMapTitle;
+  String get offlineMapNote;
+  String offlineMapDownload(String size);
+  String offlineMapUpdate(String size);
+  String offlineMapSaved(String date, String size);
+  String offlineMapDownloading(int percent);
+  String get offlineMapStop;
+  String get offlineMapFailed;
 }
