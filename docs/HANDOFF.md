@@ -4,7 +4,11 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
-- **Own map in album pictures and the widget** (2026-12-21, local branch `claude/album-own-map`, not pushed). With
+- **More place names on the own map** (2026-12-21, local branch `claude/more-place-names`, not pushed). The owner
+  saw many building names missing. `assets/map/style.json`'s `pois` layer now shows every kind of place in the file
+  (icons only where the sprite has one, grey label otherwise). Places Protomaps keeps for zoom 15 are still missing:
+  the file stops at 14 (a zoom-15 file would be about 911 MB). Style validated with `gl-style-validate`.
+- **Own map in album pictures and the widget** (2026-12-21, merged as PR 25). With
   `MAP_URL` set, `MapCaptureScreen` takes the album pictures from the MapLibre map (credit line on screen adds
   Protomaps; settle 3 s), and the home screen widget paints its tiles from the PMTiles file itself
   (`pmtiles.dart`, `mvt.dart`, `vector_tiles.dart`: saved file first, else HTTP Range on `MAP_URL`; no labels;
