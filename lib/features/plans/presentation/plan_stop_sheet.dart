@@ -276,7 +276,8 @@ class _PlanStopSheetState extends ConsumerState<PlanStopSheet> {
                   ),
                   const Spacer(),
                   Pill(
-                    label: _time == null ? s.planAddTime : '🕘 $_time',
+                    label: _time ?? s.planAddTime,
+                    icon: Icons.schedule_rounded,
                     style: PillStyle.lav,
                     onTap: _pickTime,
                   ),

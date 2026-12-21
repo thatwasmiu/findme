@@ -9,6 +9,7 @@ import 'package:findme/core/time/format.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/pill.dart';
 import 'package:findme/core/widgets/shapes.dart';
+import 'package:findme/core/widgets/sheet_header.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
 import 'package:findme/features/shares/data/shares_repository.dart';
 import 'package:findme/features/shares/domain/share.dart';
@@ -322,31 +323,7 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              const _Emblem(),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  s.shareLocation,
-                  style: const TextStyle(
-                    color: Palette.ink,
-                    fontWeight: FontWeight.w900,
-                    fontStyle: FontStyle.italic,
-                    fontSize: 20,
-                    shadows: [
-                      Shadow(color: Palette.edge, offset: Offset(3, 3)),
-                    ],
-                  ),
-                ),
-              ),
-              Pill(
-                label: '✕',
-                semanticLabel: s.close,
-                onTap: () => Navigator.maybePop(context),
-              ),
-            ],
-          ),
+          SheetHeader(icon: Icons.link_rounded, title: s.shareLocation),
           const SizedBox(height: 4),
           Expanded(
             child: ListView(
@@ -382,7 +359,7 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                           for (final e in _presets.entries)
                             Pill(
                               label: e.value.$1,
-                              style: PillStyle.chip,
+                              style: PillStyle.lav,
                               selected: _preset == e.key,
                               onTap: () => setState(() => _preset = e.key),
                             ),
@@ -391,7 +368,7 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                                 ? '${dm(ymd(_custom!))} ${hhmm(_custom!)}'
                                 : s.pickDate,
                             icon: Icons.event_rounded,
-                            style: PillStyle.chip,
+                            style: PillStyle.lav,
                             selected: _preset == 'custom',
                             onTap: () async {
                               setState(() => _preset = 'custom');
@@ -492,7 +469,7 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
         child: Pill(
           label: names.isEmpty ? s.pickTrips : s.tripsPicked(names.length),
           icon: Icons.luggage_rounded,
-          style: PillStyle.chip,
+          style: PillStyle.lav,
           selected: names.isNotEmpty,
           onTap: () async {
             final ids = await TripPicker.open(
@@ -636,7 +613,7 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                         label: s.edit,
                         icon: Icons.tune_rounded,
                         compact: true,
-                        style: PillStyle.chip,
+                        style: PillStyle.lav,
                         selected: editing,
                         onTap: () =>
                             setState(() => _extending = editing ? '' : link.id),
@@ -735,31 +712,6 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
       ),
     );
   }
-}
-
-/// The sheet's badge: a gold tile with a link on it, tipped a little.
-class _Emblem extends StatelessWidget {
-  const _Emblem();
-
-  @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: Transform.rotate(
-      angle: -0.14,
-      child: const DecoratedBox(
-        decoration: BoxDecoration(
-          color: Palette.gold,
-          border: Border.fromBorderSide(
-            BorderSide(color: Palette.goldEdge, width: 2),
-          ),
-          boxShadow: [BoxShadow(color: Palette.edge, offset: Offset(3, 4))],
-        ),
-        child: SizedBox.square(
-          dimension: 36,
-          child: Icon(Icons.link_rounded, color: Palette.onGold, size: 22),
-        ),
-      ),
-    ),
-  );
 }
 
 /// A gold name plate over a part of the sheet, slanted and tipped up, with

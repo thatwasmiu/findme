@@ -160,6 +160,7 @@ class _PlanCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CardBox(
+    tab: false,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -211,17 +212,38 @@ class _PlanCard extends StatelessWidget {
             ),
         ],
         const SizedBox(height: 6),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
+        Row(
           children: [
-            Pill(
-              label: shown ? s.planHide : s.planShow,
-              style: shown ? PillStyle.on : PillStyle.lav,
-              onTap: onShow,
+            Expanded(
+              child: Pill(
+                label: shown ? s.planHide : s.planShow,
+                icon: Icons.map_rounded,
+                compact: true,
+                style: PillStyle.lav,
+                selected: shown,
+                onTap: onShow,
+              ),
             ),
-            Pill(label: s.rename, style: PillStyle.lav, onTap: onRename),
-            Pill(label: s.delete, style: PillStyle.ghost, onTap: onDelete),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Pill(
+                label: s.rename,
+                icon: Icons.edit_rounded,
+                compact: true,
+                style: PillStyle.lav,
+                onTap: onRename,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Pill(
+                label: s.delete,
+                icon: Icons.delete_outline_rounded,
+                compact: true,
+                style: PillStyle.danger,
+                onTap: onDelete,
+              ),
+            ),
           ],
         ),
       ],

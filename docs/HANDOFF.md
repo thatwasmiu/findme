@@ -118,6 +118,14 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   five mipmaps, every iOS AppIcon size and both adaptive layers (`ic_launcher_background.png` map,
   `ic_launcher_foreground.png` panel and Furr in the safe zone). Furr was cut from the old 1024 icon, so the drawing
   is unchanged; the generator script lives outside the repo. **Not yet seen** on a phone's home screen.
+- **Sheets tidy, app-wide** (2026-12-22, branch `claude/tidy-sheets`, not pushed). After the Share sheet the owner asked to
+  tidy "any similar UI in app and web". `Pill(selected: true)` is now the quiet choice everywhere (gold rim and words
+  on a navy tile; `PillStyle.chip` folded into it), so solid gold means the one button that acts. Friends, Account,
+  Location, album and Share sheets share `SheetHeader` (gold badge + italic title + ✕). Friends, Trips and Plans
+  cards put their actions on one row, icon over word, with Xoá / Thu hồi as red-rimmed `danger`; their cards drop the
+  gold side tab; Friends and Trips sheets are 92% tall like Share. Emoji left the app's buttons, titles, check boxes
+  and short notes (both languages); theme icons stand in where they carried meaning. Map content (paw prints, pins,
+  📷, 🔥 streak chip, top-stop medals) keeps its emoji. **Not yet seen** on a phone.
 - **Share sheet tidy** (2026-12-21, branch `claude/tidy-share-screen`, not pushed). The owner found Chia sẻ vị trí busy.
   Gold now marks the one action (Tạo link) and the name plates: chips use the new `PillStyle.chip` (selected = gold
   rim and words on a navy tile), Sao chép is a plain tile, captions are soft blue, and the sheet's panels drop

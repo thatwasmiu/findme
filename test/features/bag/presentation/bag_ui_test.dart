@@ -72,7 +72,7 @@ void main() {
 
   testWidgets('an empty bag and one that will not open', (t) async {
     await pump(t, BagSheet(title: 'Túi', load: () async => eight([])), []);
-    expect(find.text('Túi còn trống trơn ✨'), findsOneWidget);
+    expect(find.text('Túi còn trống trơn.'), findsOneWidget);
     await pump(
       t,
       BagSheet(
@@ -82,10 +82,7 @@ void main() {
       ),
       [],
     );
-    expect(
-      find.text('Chưa mở được túi này, thử lại sau nhé 🎒'),
-      findsOneWidget,
-    );
+    expect(find.text('Chưa mở được túi này, thử lại sau nhé.'), findsOneWidget);
   });
 
   testWidgets('your bag: add a phone, save, say so', (t) async {
@@ -119,7 +116,7 @@ void main() {
     await t.pump();
     await t.pump();
     expect(sent!.first?.toSave(), {'type': 'phone', 'value': '0901 234 567'});
-    expect(find.text('Đã cất vào túi 🎒✨'), findsOneWidget);
+    expect(find.text('Đã cất vào túi.'), findsOneWidget);
   });
 
   testWidgets('a refused bag says why', (t) async {

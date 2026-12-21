@@ -139,10 +139,10 @@ void main() {
       ),
     ).thenAnswer((_) async => done);
     await t.enterText(find.byKey(const Key('tripName')), 'Chợ sáng');
-    await t.tap(find.text('🔗 Mẹ'));
+    await t.tap(find.text('Mẹ'));
     await t.pumpAndSettle();
     expect(store.links, [link.id]);
-    await t.tap(find.text('👥 Bơ'));
+    await t.tap(find.text('Bơ'));
     await t.pumpAndSettle();
     expect(store.friendIds, ['b']);
     await t.tap(find.text('Tạo từ hành trình đang xem'));

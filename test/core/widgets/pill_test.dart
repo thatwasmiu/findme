@@ -11,11 +11,9 @@ void main() {
   testWidgets('on pill has dark text on gold and taps', (t) async {
     var taps = 0;
     await t.pumpWidget(
-      host(
-        Pill(label: 'Đăng nhập 💖', style: PillStyle.on, onTap: () => taps++),
-      ),
+      host(Pill(label: 'Đăng nhập', style: PillStyle.on, onTap: () => taps++)),
     );
-    final text = t.widget<Text>(find.text('Đăng nhập 💖'));
+    final text = t.widget<Text>(find.text('Đăng nhập'));
     expect(text.style?.color, Palette.onGold);
     await t.tap(find.byType(Pill));
     expect(taps, 1);

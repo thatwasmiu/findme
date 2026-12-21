@@ -62,13 +62,13 @@ void main() {
     await t.pump();
     await t.enterText(find.byKey(const Key('email')), 'me@x.vn');
     await t.enterText(find.byKey(const Key('password')), 'pw');
-    await t.tap(find.text('Đăng nhập 💖'));
+    await t.tap(find.text('Đăng nhập'));
     await t.pump();
     await t.pump();
     await t.pump(const Duration(milliseconds: 100));
 
     expect(find.byType(TopBar), findsOneWidget);
-    expect(find.text('📅 Nhật ký ngày'), findsOneWidget);
+    expect(find.text('Nhật ký ngày'), findsOneWidget);
     expect(
       find.bySemanticsLabel('Điểm cuối của bạn, vừa xong'),
       findsOneWidget,
@@ -88,10 +88,10 @@ void main() {
     await t.tap(find.bySemanticsLabel('Tài khoản'));
     await t.pump();
     await t.pump(const Duration(milliseconds: 500));
-    await t.tap(find.text('👋 Đăng xuất'));
+    await t.tap(find.text('Đăng xuất'));
     await t.pump();
     await t.pump();
-    expect(find.text('Đăng nhập 💖'), findsOneWidget);
+    expect(find.text('Đăng nhập'), findsOneWidget);
     expect(find.byType(TopBar), findsNothing);
     await t.pumpWidget(const SizedBox()); // stop the polling timers
   });
@@ -137,7 +137,7 @@ void main() {
     await t.pump();
     await t.pump(const Duration(milliseconds: 500));
     expect(find.text('Mẹ'), findsNothing);
-    expect(find.text('Đăng nhập 💖'), findsOneWidget);
+    expect(find.text('Đăng nhập'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
   });
 

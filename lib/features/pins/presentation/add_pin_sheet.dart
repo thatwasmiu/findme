@@ -193,7 +193,12 @@ class _AddPinSheetState extends ConsumerState<AddPinSheet> {
                     child: LinearProgressIndicator(value: _progress),
                   )
                 else
-                  Pill(label: s.takePhoto, style: PillStyle.on, onTap: _pick),
+                  Pill(
+                    label: s.takePhoto,
+                    icon: Icons.photo_camera_rounded,
+                    style: PillStyle.on,
+                    onTap: _pick,
+                  ),
               ],
               if (_err.isNotEmpty) Notice(_err, error: true),
             ],

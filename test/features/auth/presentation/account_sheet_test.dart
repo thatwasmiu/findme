@@ -46,7 +46,7 @@ void main() {
   }
 
   Future<void> confirmWith(WidgetTester t, String name) async {
-    await t.tap(find.text('🗑️ Xoá tài khoản'));
+    await t.tap(find.text('Xoá tài khoản'));
     await t.pumpAndSettle();
     await t.enterText(find.byKey(const Key('confirmName')), name);
     await t.tap(find.text('Xoá'));
@@ -64,16 +64,16 @@ void main() {
 
   testWidgets('bag, sign out and delete in one place', (t) async {
     await pump(t);
-    expect(find.text('👤 Đạt'), findsOneWidget);
-    expect(find.text('🎒 Túi của tôi & ảnh đại diện'), findsOneWidget);
-    expect(find.text('👋 Đăng xuất'), findsOneWidget);
-    expect(find.text('🗑️ Xoá tài khoản'), findsOneWidget);
+    expect(find.text('Đạt'), findsOneWidget);
+    expect(find.text('Túi của tôi & ảnh đại diện'), findsOneWidget);
+    expect(find.text('Đăng xuất'), findsOneWidget);
+    expect(find.text('Xoá tài khoản'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
   });
 
   testWidgets('the owner account has no delete button', (t) async {
     await pump(t, owner: true);
-    expect(find.text('🗑️ Xoá tài khoản'), findsNothing);
+    expect(find.text('Xoá tài khoản'), findsNothing);
     expect(find.text('Tài khoản chủ không xoá được.'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
   });

@@ -52,7 +52,7 @@ void main() {
     t,
   ) async {
     await open(t, const Duration(seconds: 2));
-    expect(find.text('🗺️ Bản đồ 1/2'), findsOneWidget);
+    expect(find.text('Bản đồ 1/2'), findsOneWidget);
     expect(find.text('Cả chuyến đi'), findsOneWidget);
     expect(find.textContaining('OpenStreetMap contributors'), findsOneWidget);
     // The credit sits under the map, not inside the picture (Look Back credits the album page instead).

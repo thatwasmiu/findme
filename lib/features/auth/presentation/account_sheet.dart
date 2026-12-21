@@ -5,6 +5,7 @@ import 'package:findme/core/errors/app_errors.dart';
 import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/pill.dart';
+import 'package:findme/core/widgets/sheet_header.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
 import 'package:findme/features/bag/presentation/bag_editor.dart';
 import 'package:findme/features/checkin/data/checkin_repository.dart';
@@ -116,35 +117,22 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  '👤 ${me?.name ?? s.account}',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 17,
-                  ),
-                ),
-              ),
-              Pill(
-                label: '✕',
-                style: PillStyle.ghost,
-                semanticLabel: s.close,
-                onTap: () => Navigator.pop(context),
-              ),
-            ],
+          SheetHeader(
+            icon: Icons.account_circle_rounded,
+            title: me?.name ?? s.account,
           ),
           const SizedBox(height: 8),
           if (me != null)
             Pill(
               label: s.myBagAndAvatar,
+              icon: Icons.backpack_rounded,
               style: PillStyle.lav,
               onTap: () => BagEditor.open(context),
             ),
           const SizedBox(height: 8),
           Pill(
             label: s.signOutButton,
+            icon: Icons.logout_rounded,
             onTap: () => ref.read(authControllerProvider.notifier).signOut(),
           ),
           const SizedBox(height: 12),
@@ -163,6 +151,8 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
           else if (me != null) ...[
             Pill(
               label: _busy ? s.deleting : s.deleteAccountButton,
+              icon: Icons.delete_outline_rounded,
+              style: PillStyle.danger,
               onTap: _busy ? null : () => _delete(me.name),
             ),
             const SizedBox(height: 4),

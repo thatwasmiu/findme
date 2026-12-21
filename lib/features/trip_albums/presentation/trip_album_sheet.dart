@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/pill.dart';
+import 'package:findme/core/widgets/sheet_header.dart';
 import 'package:findme/features/pins/data/pins_repository.dart';
 import 'package:findme/features/pins/presentation/pins_controller.dart';
 import 'package:findme/features/trail/presentation/trail_controller.dart';
@@ -218,22 +219,12 @@ class _TripAlbumSheetState extends ConsumerState<TripAlbumSheet> {
       ),
       child: ListView(
         children: [
-          Row(
-            children: [
-              const Expanded(
-                child: Text(
-                  '📖 Album Look Back',
-                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
-                ),
-              ),
-              Pill(
-                label: '✕',
-                style: PillStyle.ghost,
-                semanticLabel: s.close,
-                onTap: () => Navigator.pop(context),
-              ),
-            ],
+          SheetHeader(
+            icon: Icons.photo_album_rounded,
+            title: 'Album Look Back',
+            onClose: () => Navigator.pop(context),
           ),
+          const SizedBox(height: 6),
           Text('${widget.trip.name} · ${tripDates(widget.trip, _now())}'),
           const SizedBox(height: 8),
           TextField(

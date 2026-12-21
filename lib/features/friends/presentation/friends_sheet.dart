@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:findme/core/config/version.dart';
 import 'package:findme/core/errors/app_errors.dart';
 import 'package:findme/core/l10n/l10n.dart';
+import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/time/format.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/pill.dart';
+import 'package:findme/core/widgets/sheet_header.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
 import 'package:findme/features/bag/presentation/bag_sheet.dart';
 import 'package:findme/features/bag/presentation/bag_widgets.dart';
@@ -39,7 +41,7 @@ class FriendsSheet extends ConsumerStatefulWidget {
     isScrollControlled: true,
     useSafeArea: true,
     builder: (_) =>
-        const FractionallySizedBox(heightFactor: 0.85, child: FriendsSheet()),
+        const FractionallySizedBox(heightFactor: 0.92, child: FriendsSheet()),
   );
 
   @override
@@ -199,25 +201,8 @@ class _FriendsSheetState extends ConsumerState<FriendsSheet> {
       ),
       child: ListView(
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  s.friendsTitle,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 17,
-                  ),
-                ),
-              ),
-              Pill(
-                label: '✕',
-                style: PillStyle.ghost,
-                semanticLabel: s.close,
-                onTap: () => Navigator.maybePop(context),
-              ),
-            ],
-          ),
+          SheetHeader(icon: Icons.people_alt_rounded, title: s.friendsTitle),
+          const SizedBox(height: 8),
           if (st.me != null)
             Row(
               children: [
@@ -323,8 +308,19 @@ class _FriendsSheetState extends ConsumerState<FriendsSheet> {
                 border: friendColor(f.id),
                 fallback: Initial(f.name, friendColor(f.id)),
               ),
-              title:
-                  '${f.name}${f.gives.trips.isNotEmpty ? ' · ${s.tripCount(f.gives.trips.length)}' : ''}${f.gives.pins ? ' · 🖼️' : ''}${f.gives.bag ? ' · 🎒' : ''}',
+              title: f.name,
+              // What they give you, as small icons after the name.
+              badges: [
+                if (f.gives.trips.isNotEmpty)
+                  _Gives(
+                    Icons.luggage_rounded,
+                    s.tripCount(f.gives.trips.length),
+                    count: f.gives.trips.length,
+                  ),
+                if (f.gives.pins)
+                  _Gives(Icons.photo_library_rounded, s.photosCheck),
+                if (f.gives.bag) _Gives(Icons.backpack_rounded, s.bagCheck),
+              ],
               subtitle: f.lastTs != null
                   ? s.seenAgo(ago(f.lastTs!, now: now()))
                   : '',
@@ -339,39 +335,48 @@ class _FriendsSheetState extends ConsumerState<FriendsSheet> {
                     Text(s.showOnMap),
                   ],
                 ),
-                if (f.gives.bag)
-                  Pill(
-                    label: s.bagButton,
-                    semanticLabel: s.openBagOf(f.name),
-                    onTap: () => openFriendBag(
-                      context,
-                      ref,
-                      id: f.id,
-                      name: f.name,
-                      avatar: f.avatar,
+                // One row, icon over word, so nothing wraps on its own line.
+                _ActionRow([
+                  if (f.gives.bag)
+                    Pill(
+                      label: s.bagButton,
+                      icon: Icons.backpack_rounded,
+                      compact: true,
+                      semanticLabel: s.openBagOf(f.name),
+                      onTap: () => openFriendBag(
+                        context,
+                        ref,
+                        id: f.id,
+                        name: f.name,
+                        avatar: f.avatar,
+                      ),
                     ),
+                  Pill(
+                    label: s.share,
+                    icon: Icons.share_rounded,
+                    compact: true,
+                    style: PillStyle.lav,
+                    selected: _setupOf == f.id,
+                    onTap: () => unawaited(_openSetup(f.id)),
                   ),
-                Pill(
-                  label: s.share,
-                  style: PillStyle.lav,
-                  selected: _setupOf == f.id,
-                  onTap: () => unawaited(_openSetup(f.id)),
-                ),
+                  Pill(
+                    label: s.removeFriend,
+                    icon: Icons.person_remove_rounded,
+                    compact: true,
+                    style: PillStyle.danger,
+                    onTap: _busy
+                        ? null
+                        : () async {
+                            if (await _confirm(s.removeFriendConfirm(f.name))) {
+                              await _act(
+                                () => ctl.remove(f.id),
+                                s.friendRemoved(f.name),
+                              );
+                            }
+                          },
+                  ),
+                ]),
                 if (_setupOf == f.id) _setupPanel(f),
-                Pill(
-                  label: s.removeFriend,
-                  style: PillStyle.ghost,
-                  onTap: _busy
-                      ? null
-                      : () async {
-                          if (await _confirm(s.removeFriendConfirm(f.name))) {
-                            await _act(
-                              () => ctl.remove(f.id),
-                              s.friendRemoved(f.name),
-                            );
-                          }
-                        },
-                ),
               ],
             ),
           if (rel.friends.isEmpty) Notice(s.noFriendsYet),
@@ -408,17 +413,20 @@ class _Row extends StatelessWidget {
     required this.subtitle,
     required this.actions,
     this.lead,
+    this.badges = const [],
   });
 
   final Widget? lead;
+  final List<Widget> badges;
   final String title;
   final String subtitle;
   final List<Widget> actions;
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 6),
+    padding: const EdgeInsets.only(top: 8),
     child: CardBox(
+      tab: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -429,11 +437,20 @@ class _Row extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      title,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                        ...badges,
+                      ],
                     ),
-                    Notice(subtitle),
+                    if (subtitle.isNotEmpty) Notice(subtitle),
                   ],
                 ),
               ),
@@ -447,6 +464,56 @@ class _Row extends StatelessWidget {
           ),
         ],
       ),
+    ),
+  );
+}
+
+/// One of the things a friend gives you, as a small icon after their name
+/// (with a count for trips), read out by its name.
+class _Gives extends StatelessWidget {
+  const _Gives(this.icon, this.label, {this.count});
+
+  final IconData icon;
+  final String label;
+  final int? count;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: label,
+    excludeSemantics: true,
+    child: Padding(
+      padding: const EdgeInsets.only(left: 6),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 16, color: Palette.muted),
+          if (count != null)
+            Text(
+              '$count',
+              style: const TextStyle(color: Palette.muted, fontSize: 12),
+            ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// A row of compact actions sharing the width evenly, with a gap between.
+class _ActionRow extends StatelessWidget {
+  const _ActionRow(this.pills);
+
+  final List<Widget> pills;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 4),
+    child: Row(
+      children: [
+        for (final (i, pill) in pills.indexed) ...[
+          if (i > 0) const SizedBox(width: 8),
+          Expanded(child: pill),
+        ],
+      ],
     ),
   );
 }

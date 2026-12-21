@@ -18,9 +18,9 @@ class StringsVi implements Strings {
   @override
   String get done => 'Xong';
   @override
-  String get cantConnect => 'Không kết nối được, thử lại sau chút nhé ✨';
+  String get cantConnect => 'Không kết nối được, thử lại sau chút nhé.';
   @override
-  String get lostConnection => 'Mất kết nối rồi, thử lại nhé 📶';
+  String get lostConnection => 'Mất kết nối rồi, thử lại nhé.';
 
   // Time words (core/time/format.dart)
   @override
@@ -94,9 +94,9 @@ class StringsVi implements Strings {
   @override
   String get privacyPolicy => 'Chính sách quyền riêng tư';
   @override
-  String get codeSent => 'Đã gửi mã 6 số tới email của bạn 💌';
+  String get codeSent => 'Đã gửi mã 6 số tới email của bạn.';
   @override
-  String get codeResent => 'Đã gửi lại mã 💌';
+  String get codeResent => 'Đã gửi lại mã.';
   @override
   String get yourName => 'Tên của bạn';
   @override
@@ -108,11 +108,11 @@ class StringsVi implements Strings {
   @override
   String get waitABit => 'Đợi chút…';
   @override
-  String get signInButton => 'Đăng nhập 💖';
+  String get signInButton => 'Đăng nhập';
   @override
-  String get createAccountButton => 'Tạo tài khoản ✨';
+  String get createAccountButton => 'Tạo tài khoản';
   @override
-  String get confirmButton => 'Xác nhận 💌';
+  String get confirmButton => 'Xác nhận';
   @override
   String get resendCode => 'Gửi lại mã';
   @override
@@ -136,13 +136,13 @@ class StringsVi implements Strings {
   @override
   String get account => 'Tài khoản';
   @override
-  String get myBagAndAvatar => '🎒 Túi của tôi & ảnh đại diện';
+  String get myBagAndAvatar => 'Túi của tôi & ảnh đại diện';
   @override
-  String get signOutButton => '👋 Đăng xuất';
+  String get signOutButton => 'Đăng xuất';
   @override
   String get deleting => 'Đang xoá…';
   @override
-  String get deleteAccountButton => '🗑️ Xoá tài khoản';
+  String get deleteAccountButton => 'Xoá tài khoản';
   @override
   String get deleteAccountNote =>
       'Xoá hết dấu chân, ảnh, bạn bè, link. Không hoàn tác được.';
@@ -195,7 +195,7 @@ class StringsVi implements Strings {
   @override
   String get bagNote => 'Thư bí mật';
   @override
-  String get photoNotSaved => 'Chưa lưu được ảnh, thử lại nhé ✨';
+  String get photoNotSaved => 'Chưa lưu được ảnh, thử lại nhé.';
   @override
   String get photoUnusable => 'Ảnh này không dùng được, thử ảnh khác nhé.';
   @override
@@ -207,7 +207,7 @@ class StringsVi implements Strings {
   @override
   String get bagEmailHint => 'ban@email.com';
   @override
-  String get bagNoteHint => 'Viết gì đó cho bạn bè nhé 💌';
+  String get bagNoteHint => 'Viết gì đó cho bạn bè nhé';
   @override
   String get bagTwice => 'Mỗi loại này chỉ bỏ vào túi một lần thôi.';
   @override
@@ -226,17 +226,17 @@ class StringsVi implements Strings {
   @override
   String get bagSomethingWrong => 'Có món chưa đúng, kiểm tra lại nhé.';
   @override
-  String get bagCantOpenMine => 'Chưa mở được túi, thử lại sau nhé 🎒';
+  String get bagCantOpenMine => 'Chưa mở được túi, thử lại sau nhé.';
   @override
   String uploadingPercent(int percent) => 'Đang tải ảnh lên… $percent%';
   @override
-  String get processingPhoto => 'Đang xử lý ảnh… ✨';
+  String get processingPhoto => 'Đang xử lý ảnh…';
   @override
   String get packingBag => 'Đang cất vào túi…';
   @override
-  String get bagSaved => 'Đã cất vào túi 🎒✨';
+  String get bagSaved => 'Đã cất vào túi.';
   @override
-  String get notSavedTryAgain => 'Chưa lưu được, thử lại nhé ✨';
+  String get notSavedTryAgain => 'Chưa lưu được, thử lại nhé.';
   @override
   String get bagUnsavedClose => 'Túi chưa được lưu. Đóng luôn nhé?';
   @override
@@ -252,9 +252,9 @@ class StringsVi implements Strings {
   @override
   String get addToBag => 'Thêm vào túi';
   @override
-  String get pickPhoto => '📷 Chọn ảnh';
+  String get pickPhoto => 'Chọn ảnh';
   @override
-  String get pickOtherPhoto => '📷 Chọn ảnh khác';
+  String get pickOtherPhoto => 'Chọn ảnh khác';
   @override
   String get itemNameHint => 'Tên món (không bắt buộc)';
   @override
@@ -292,11 +292,11 @@ class StringsVi implements Strings {
   @override
   String bagCount(int n) => '$n món nhỏ xinh';
   @override
-  String get bagEmpty => 'Túi còn trống trơn ✨';
+  String get bagEmpty => 'Túi còn trống trơn.';
   @override
-  String get bagCantOpen => 'Chưa mở được túi này, thử lại sau nhé 🎒';
+  String get bagCantOpen => 'Chưa mở được túi này, thử lại sau nhé.';
   @override
-  String get photoHiding => 'Ảnh này đang trốn mất rồi 🙈 Thử lại sau nhé.';
+  String get photoHiding => 'Ảnh này đang trốn mất rồi. Thử lại sau nhé.';
   @override
   String get tapToClose => 'Chạm để đóng';
   @override
@@ -306,13 +306,13 @@ class StringsVi implements Strings {
 
   // Friends (bạn bè)
   @override
-  String friendsNow(String name) => 'Bạn và $name đã là bạn bè 🎉';
+  String friendsNow(String name) => 'Bạn và $name đã là bạn bè.';
   @override
-  String get requestSent => 'Đã gửi lời mời 💌';
+  String get requestSent => 'Đã gửi lời mời.';
   @override
   String get friendCodeNotFound => 'Không tìm thấy mã này.';
   @override
-  String get friendCodeSelf => 'Đây là mã của bạn mà 😄';
+  String get friendCodeSelf => 'Đây là mã của bạn mà.';
   @override
   String get friendAlready => 'Hai bạn đã là bạn bè rồi.';
   @override
@@ -339,7 +339,7 @@ class StringsVi implements Strings {
   @override
   String get cantDoTryAgain => 'Không làm được, thử lại nhé.';
   @override
-  String get friendsTitle => '👥 Bạn bè';
+  String get friendsTitle => 'Bạn bè';
   @override
   String get yourCodeLabel => 'Mã của bạn  ';
   @override
@@ -363,13 +363,13 @@ class StringsVi implements Strings {
   @override
   String friendsCount(int n) => 'Bạn bè ($n)';
   @override
-  String tripCount(int n) => '🧳 $n chuyến đi';
+  String tripCount(int n) => '$n chuyến đi';
   @override
   String seenAgo(String when) => 'thấy $when';
   @override
   String get showOnMap => 'Hiện trên bản đồ';
   @override
-  String get bagButton => '🎒 Túi';
+  String get bagButton => 'Túi';
   @override
   String openBagOf(String name) => 'Mở túi của $name';
   @override
@@ -397,13 +397,13 @@ class StringsVi implements Strings {
   @override
   String get fileTooBig => 'File này lớn quá, tối đa 500 MB nhé.';
   @override
-  String get photoQuotaUsed => 'Bạn đã dùng hết dung lượng ảnh rồi 💾';
+  String get photoQuotaUsed => 'Bạn đã dùng hết dung lượng ảnh rồi.';
   @override
   String get serverFull => 'Find Me đang đầy chỗ, thử lại sau nhé.';
   @override
   String get fileTypeUnsupported => 'Không hỗ trợ loại file này.';
   @override
-  String get uploadFailed => 'Chưa tải lên được, thử lại sau chút nhé ✨';
+  String get uploadFailed => 'Chưa tải lên được, thử lại sau chút nhé.';
   @override
   String get locationNeededForPin =>
       'Cần quyền vị trí để ghim ảnh ở đây. Bật quyền Vị trí cho Find Me trong Cài đặt của máy nhé.';
@@ -415,7 +415,7 @@ class StringsVi implements Strings {
   @override
   String get viewVideo => 'Xem video';
   @override
-  String get notDoneTryAgain => 'Chưa làm được, thử lại sau chút nhé ✨';
+  String get notDoneTryAgain => 'Chưa làm được, thử lại sau chút nhé.';
   @override
   String get deletePinConfirm =>
       'Xoá hết ảnh và video của nơi này? Không lấy lại được đâu.';
@@ -431,16 +431,16 @@ class StringsVi implements Strings {
   String get sharedPhotoNote =>
       'Ảnh bật Chia sẻ: bạn bè và link có “Ảnh” đều thấy.';
   @override
-  String get deleteButton => '🗑️ Xoá';
+  String get deleteButton => 'Xoá';
   @override
-  String get cantOpenTryAgain => 'Chưa mở được — thử lại sau chút nhé ✨';
+  String get cantOpenTryAgain => 'Chưa mở được — thử lại sau chút nhé.';
   @override
   String filesNotUploaded(int n, String why) =>
       '$n file chưa tải lên được. $why';
   @override
   String get takePhotoHere => 'Chụp ảnh ở đây';
   @override
-  String get findingYou => 'Đang tìm vị trí của bạn… 📍';
+  String get findingYou => 'Đang tìm vị trí của bạn…';
   @override
   String get tryAgain => 'Thử lại';
   @override
@@ -450,7 +450,7 @@ class StringsVi implements Strings {
   @override
   String get noteHint => 'Ghi chú (không bắt buộc)';
   @override
-  String get takePhoto => '📷 Chụp ảnh';
+  String get takePhoto => 'Chụp ảnh';
 
   // Replay (phát lại)
   @override
@@ -487,11 +487,11 @@ class StringsVi implements Strings {
   @override
   String onTripLeft(String left) => 'Đang đi · $left';
   @override
-  String get tripsTitle => '🗂️ Các chuyến đi';
+  String get tripsTitle => 'Các chuyến đi';
   @override
   String get endTrip => 'Kết thúc';
   @override
-  String get makeAlbum => '📖 Làm album';
+  String get makeAlbum => 'Làm album';
   @override
   String get tripName => 'Tên chuyến đi';
   @override
@@ -514,7 +514,7 @@ class StringsVi implements Strings {
       'Chuyến đi này dài quá hoặc chưa bắt đầu, chưa làm album được.';
   @override
   String get albumNoLookBack =>
-      'Không kết nối được Look Back, thử lại sau chút nhé ✨';
+      'Không kết nối được Look Back, thử lại sau chút nhé.';
   @override
   String get albumNeedsTitle => 'Đặt tên cho album nhé.';
   @override
@@ -554,9 +554,9 @@ class StringsVi implements Strings {
   @override
   String get photoInAlbum => 'Ảnh trong album';
   @override
-  String get albumCantOpen => 'Chưa mở được album, thử lại sau chút nhé ✨';
+  String get albumCantOpen => 'Chưa mở được album, thử lại sau chút nhé.';
   @override
-  String mapNofM(int n, int total) => '🗺️ Bản đồ $n/$total';
+  String mapNofM(int n, int total) => 'Bản đồ $n/$total';
   @override
   String get takingMaps => 'Find Me đang chụp bản đồ cho album…';
   @override
@@ -689,7 +689,7 @@ class StringsVi implements Strings {
   @override
   String get notYet => 'chưa';
   @override
-  String get locationTitle => '📍 Vị trí';
+  String get locationTitle => 'Vị trí';
   @override
   String get batterySaverOn =>
       'Chế độ tiết kiệm pin đang bật: khi tắt màn hình, máy ngừng GPS nên vị trí thưa và lệch. Hãy tắt tiết kiệm pin khi cần ghi đúng.';
@@ -743,19 +743,19 @@ class StringsVi implements Strings {
   @override
   String get toYourLastPoint => 'Về điểm cuối của bạn';
   @override
-  String get noPawPrints => 'Chưa có dấu chân nào trong khoảng này 🐾';
+  String get noPawPrints => 'Chưa có dấu chân nào trong khoảng này.';
   @override
-  String get topStops => '⭐ Chỗ dừng nhiều nhất';
+  String get topStops => 'Chỗ dừng nhiều nhất';
   @override
   String get noLongStops => 'Chưa dừng chỗ nào lâu hơn 5 phút';
   @override
-  String get dayDiary => '📅 Nhật ký ngày';
+  String get dayDiary => 'Nhật ký ngày';
   @override
   String get stopReplay => '⏹ Dừng';
   @override
   String get replayButton => '▶️ Phát lại';
   @override
-  String movingKm(String km) => '🛵 di chuyển · $km km';
+  String movingKm(String km) => 'di chuyển · $km km';
   @override
   String yourLocationSeen(String seen) => 'Vị trí của bạn, $seen';
   @override
@@ -769,18 +769,18 @@ class StringsVi implements Strings {
   @override
   String get trips => 'Các chuyến đi';
   @override
-  String get followingPawPrints => 'Đang lần theo dấu chân… 🐾';
+  String get followingPawPrints => 'Đang lần theo dấu chân…';
   @override
-  String get max31Days => 'Chọn tối đa 31 ngày một lần nhé 📅';
+  String get max31Days => 'Chọn tối đa 31 ngày một lần nhé.';
   @override
   String get pawPrintsNotLoaded =>
-      'Chưa tải được dấu chân — thử lại sau chút nhé ✨';
+      'Chưa tải được dấu chân — thử lại sau chút nhé.';
   @override
   String get view => 'Xem';
 
   // Plans (plan pins)
   @override
-  String get plansTitle => '📌 Kế hoạch';
+  String get plansTitle => 'Kế hoạch';
   @override
   String get noPlansYet => 'Chưa có kế hoạch nào.';
   @override
@@ -791,7 +791,7 @@ class StringsVi implements Strings {
   @override
   String get newPlanName => 'Kế hoạch mới';
   @override
-  String get newPlanOption => '➕ Kế hoạch mới';
+  String get newPlanOption => 'Kế hoạch mới';
   @override
   String get planName => 'Tên kế hoạch';
   @override
@@ -811,7 +811,7 @@ class StringsVi implements Strings {
   @override
   String get planDayLater => 'Ngày sau';
   @override
-  String get planAddTime => '🕘 Giờ';
+  String get planAddTime => 'Giờ';
   @override
   String get planClearTime => 'Bỏ giờ';
   @override
@@ -823,7 +823,7 @@ class StringsVi implements Strings {
   @override
   String get planShow => 'Hiện trên bản đồ';
   @override
-  String get planHide => '✓ Đang hiện';
+  String get planHide => 'Đang hiện';
   @override
   String planSummary(int stops, int days) => '$stops điểm · $days ngày';
   @override
@@ -844,8 +844,8 @@ class StringsVi implements Strings {
   String checkedInToday(int days) => 'Hôm nay đã check-in, chuỗi $days ngày';
   @override
   String checkinCounted(int days) => days > 1
-      ? 'Đã check-in! Chuỗi $days ngày liền 🔥'
-      : 'Đã check-in! Ngày đầu tiên của chuỗi 🔥';
+      ? 'Đã check-in! Chuỗi $days ngày liền.'
+      : 'Đã check-in! Ngày đầu tiên của chuỗi.';
   @override
   String get checkinAlready =>
       'Đã lưu vị trí. Hôm nay bạn đã check-in rồi, mai quay lại nhé.';
@@ -856,9 +856,9 @@ class StringsVi implements Strings {
   String get checkinOtherAccount =>
       'Máy này đang ghi hành trình cho tài khoản khác, nên chưa check-in được.';
   @override
-  String get checkinNotSent => 'Chưa check-in được, thử lại sau chút nhé ✨';
+  String get checkinNotSent => 'Chưa check-in được, thử lại sau chút nhé.';
   @override
-  String get checkinTitle => '🔥 Chuỗi check-in';
+  String get checkinTitle => 'Chuỗi check-in';
   @override
   String streakSummary(int streak, int best, int total) =>
       'Đang có $streak ngày liền · dài nhất $best · tổng $total ngày';
@@ -878,7 +878,7 @@ class StringsVi implements Strings {
   @override
   String offlineMapDownload(String size) => '⬇️ Tải về ($size)';
   @override
-  String offlineMapUpdate(String size) => '🔄 Cập nhật ($size)';
+  String offlineMapUpdate(String size) => 'Cập nhật ($size)';
   @override
   String offlineMapSaved(String date, String size) =>
       'Đã lưu bản ngày $date ($size)';

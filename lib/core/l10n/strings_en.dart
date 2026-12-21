@@ -18,9 +18,9 @@ class StringsEn implements Strings {
   @override
   String get done => 'Done';
   @override
-  String get cantConnect => "Couldn't connect, try again in a bit ✨";
+  String get cantConnect => "Couldn't connect, try again in a bit.";
   @override
-  String get lostConnection => 'Lost the connection, try again 📶';
+  String get lostConnection => 'Lost the connection, try again.';
 
   // Time words (core/time/format.dart)
   @override
@@ -94,9 +94,9 @@ class StringsEn implements Strings {
   @override
   String get privacyPolicy => 'Privacy policy';
   @override
-  String get codeSent => 'We sent a 6-digit code to your email 💌';
+  String get codeSent => 'We sent a 6-digit code to your email.';
   @override
-  String get codeResent => 'Sent a new code 💌';
+  String get codeResent => 'Sent a new code.';
   @override
   String get yourName => 'Your name';
   @override
@@ -108,11 +108,11 @@ class StringsEn implements Strings {
   @override
   String get waitABit => 'One moment…';
   @override
-  String get signInButton => 'Sign in 💖';
+  String get signInButton => 'Sign in';
   @override
-  String get createAccountButton => 'Create account ✨';
+  String get createAccountButton => 'Create account';
   @override
-  String get confirmButton => 'Confirm 💌';
+  String get confirmButton => 'Confirm';
   @override
   String get resendCode => 'Send a new code';
   @override
@@ -137,13 +137,13 @@ class StringsEn implements Strings {
   @override
   String get account => 'Account';
   @override
-  String get myBagAndAvatar => '🎒 My bag & profile picture';
+  String get myBagAndAvatar => 'My bag & profile picture';
   @override
-  String get signOutButton => '👋 Sign out';
+  String get signOutButton => 'Sign out';
   @override
   String get deleting => 'Deleting…';
   @override
-  String get deleteAccountButton => '🗑️ Delete account';
+  String get deleteAccountButton => 'Delete account';
   @override
   String get deleteAccountNote =>
       "Deletes all paw prints, photos, friends and links. Can't be undone.";
@@ -196,7 +196,7 @@ class StringsEn implements Strings {
   @override
   String get bagNote => 'Secret note';
   @override
-  String get photoNotSaved => "Couldn't save the photo, try again ✨";
+  String get photoNotSaved => "Couldn't save the photo, try again.";
   @override
   String get photoUnusable => "This photo can't be used, try another one.";
   @override
@@ -209,7 +209,7 @@ class StringsEn implements Strings {
   @override
   String get bagEmailHint => 'you@email.com';
   @override
-  String get bagNoteHint => 'Write something for your friends 💌';
+  String get bagNoteHint => 'Write something for your friends';
   @override
   String get bagTwice => 'Each of these goes in the bag only once.';
   @override
@@ -231,17 +231,17 @@ class StringsEn implements Strings {
   String get bagSomethingWrong =>
       "Something in the bag isn't right, check it again.";
   @override
-  String get bagCantOpenMine => "Couldn't open the bag, try again later 🎒";
+  String get bagCantOpenMine => "Couldn't open the bag, try again later.";
   @override
   String uploadingPercent(int percent) => 'Uploading the photo… $percent%';
   @override
-  String get processingPhoto => 'Processing the photo… ✨';
+  String get processingPhoto => 'Processing the photo…';
   @override
   String get packingBag => 'Packing the bag…';
   @override
-  String get bagSaved => 'Packed in the bag 🎒✨';
+  String get bagSaved => 'Packed in the bag.';
   @override
-  String get notSavedTryAgain => "Couldn't save, try again ✨";
+  String get notSavedTryAgain => "Couldn't save, try again.";
   @override
   String get bagUnsavedClose => "Your bag isn't saved. Close anyway?";
   @override
@@ -257,9 +257,9 @@ class StringsEn implements Strings {
   @override
   String get addToBag => 'Add to bag';
   @override
-  String get pickPhoto => '📷 Pick a photo';
+  String get pickPhoto => 'Pick a photo';
   @override
-  String get pickOtherPhoto => '📷 Pick another photo';
+  String get pickOtherPhoto => 'Pick another photo';
   @override
   String get itemNameHint => 'Item name (optional)';
   @override
@@ -297,11 +297,11 @@ class StringsEn implements Strings {
   @override
   String bagCount(int n) => n == 1 ? '1 lovely item' : '$n lovely items';
   @override
-  String get bagEmpty => 'The bag is still empty ✨';
+  String get bagEmpty => 'The bag is still empty.';
   @override
-  String get bagCantOpen => "Couldn't open this bag, try again later 🎒";
+  String get bagCantOpen => "Couldn't open this bag, try again later.";
   @override
-  String get photoHiding => 'This photo is hiding 🙈 Try again later.';
+  String get photoHiding => 'This photo is hiding. Try again later.';
   @override
   String get tapToClose => 'Tap to close';
   @override
@@ -311,13 +311,13 @@ class StringsEn implements Strings {
 
   // Friends (bạn bè)
   @override
-  String friendsNow(String name) => 'You and $name are friends now 🎉';
+  String friendsNow(String name) => 'You and $name are friends now.';
   @override
-  String get requestSent => 'Request sent 💌';
+  String get requestSent => 'Request sent.';
   @override
   String get friendCodeNotFound => "Couldn't find this code.";
   @override
-  String get friendCodeSelf => "That's your own code 😄";
+  String get friendCodeSelf => "That's your own code.";
   @override
   String get friendAlready => "You're already friends.";
   @override
@@ -344,7 +344,7 @@ class StringsEn implements Strings {
   @override
   String get cantDoTryAgain => "Couldn't do that, try again.";
   @override
-  String get friendsTitle => '👥 Friends';
+  String get friendsTitle => 'Friends';
   @override
   String get yourCodeLabel => 'Your code  ';
   @override
@@ -368,13 +368,13 @@ class StringsEn implements Strings {
   @override
   String friendsCount(int n) => 'Friends ($n)';
   @override
-  String tripCount(int n) => n == 1 ? '🧳 1 trip' : '🧳 $n trips';
+  String tripCount(int n) => n == 1 ? '1 trip' : '$n trips';
   @override
   String seenAgo(String when) => 'seen $when';
   @override
   String get showOnMap => 'Show on map';
   @override
-  String get bagButton => '🎒 Bag';
+  String get bagButton => 'Bag';
   @override
   String openBagOf(String name) => "Open $name's bag";
   @override
@@ -401,13 +401,13 @@ class StringsEn implements Strings {
   @override
   String get fileTooBig => 'This file is too big, 500 MB at most.';
   @override
-  String get photoQuotaUsed => "You've used up all your photo space 💾";
+  String get photoQuotaUsed => "You've used up all your photo space.";
   @override
   String get serverFull => 'Find Me is out of space, try again later.';
   @override
   String get fileTypeUnsupported => "This file type isn't supported.";
   @override
-  String get uploadFailed => "Couldn't upload, try again in a bit ✨";
+  String get uploadFailed => "Couldn't upload, try again in a bit.";
   @override
   String get locationNeededForPin =>
       "Find Me needs location access to pin photos here. Turn on Location for Find Me in your phone's Settings.";
@@ -419,7 +419,7 @@ class StringsEn implements Strings {
   @override
   String get viewVideo => 'View video';
   @override
-  String get notDoneTryAgain => "Couldn't do that, try again in a bit ✨";
+  String get notDoneTryAgain => "Couldn't do that, try again in a bit.";
   @override
   String get deletePinConfirm =>
       "Delete all photos and videos of this place? They can't be brought back.";
@@ -435,16 +435,16 @@ class StringsEn implements Strings {
   String get sharedPhotoNote =>
       'Photos with Share on: friends and links with “Photos” can see them.';
   @override
-  String get deleteButton => '🗑️ Delete';
+  String get deleteButton => 'Delete';
   @override
-  String get cantOpenTryAgain => "Couldn't open it, try again in a bit ✨";
+  String get cantOpenTryAgain => "Couldn't open it, try again in a bit.";
   @override
   String filesNotUploaded(int n, String why) =>
       "$n file(s) didn't upload. $why";
   @override
   String get takePhotoHere => 'Take a photo here';
   @override
-  String get findingYou => 'Finding where you are… 📍';
+  String get findingYou => 'Finding where you are…';
   @override
   String get tryAgain => 'Try again';
   @override
@@ -454,7 +454,7 @@ class StringsEn implements Strings {
   @override
   String get noteHint => 'Note (optional)';
   @override
-  String get takePhoto => '📷 Take a photo';
+  String get takePhoto => 'Take a photo';
 
   // Replay (phát lại)
   @override
@@ -491,11 +491,11 @@ class StringsEn implements Strings {
   @override
   String onTripLeft(String left) => 'On a trip · $left';
   @override
-  String get tripsTitle => '🗂️ Trips';
+  String get tripsTitle => 'Trips';
   @override
   String get endTrip => 'End';
   @override
-  String get makeAlbum => '📖 Make album';
+  String get makeAlbum => 'Make album';
   @override
   String get tripName => 'Trip name';
   @override
@@ -517,7 +517,7 @@ class StringsEn implements Strings {
       "This trip is too long or hasn't started, so no album yet.";
   @override
   String get albumNoLookBack =>
-      "Couldn't connect to Look Back, try again in a bit ✨";
+      "Couldn't connect to Look Back, try again in a bit.";
   @override
   String get albumNeedsTitle => 'Give the album a name.';
   @override
@@ -558,9 +558,9 @@ class StringsEn implements Strings {
   @override
   String get photoInAlbum => 'Photo in the album';
   @override
-  String get albumCantOpen => "Couldn't open the album, try again in a bit ✨";
+  String get albumCantOpen => "Couldn't open the album, try again in a bit.";
   @override
-  String mapNofM(int n, int total) => '🗺️ Map $n/$total';
+  String mapNofM(int n, int total) => 'Map $n/$total';
   @override
   String get takingMaps => 'Find Me is taking the maps for the album…';
   @override
@@ -694,7 +694,7 @@ class StringsEn implements Strings {
   @override
   String get notYet => 'not yet';
   @override
-  String get locationTitle => '📍 Location';
+  String get locationTitle => 'Location';
   @override
   String get batterySaverOn =>
       'Battery saver is on: with the screen off, the phone stops GPS, so locations are sparse and off. Turn battery saver off when you need an accurate record.';
@@ -748,19 +748,19 @@ class StringsEn implements Strings {
   @override
   String get toYourLastPoint => 'Go to your last point';
   @override
-  String get noPawPrints => 'No paw prints in this range yet 🐾';
+  String get noPawPrints => 'No paw prints in this range yet.';
   @override
-  String get topStops => '⭐ Top stops';
+  String get topStops => 'Top stops';
   @override
   String get noLongStops => 'No stop longer than 5 minutes yet';
   @override
-  String get dayDiary => '📅 Day diary';
+  String get dayDiary => 'Day diary';
   @override
   String get stopReplay => '⏹ Stop';
   @override
   String get replayButton => '▶️ Replay';
   @override
-  String movingKm(String km) => '🛵 moving · $km km';
+  String movingKm(String km) => 'moving · $km km';
   @override
   String yourLocationSeen(String seen) => 'Your location, $seen';
   @override
@@ -774,18 +774,18 @@ class StringsEn implements Strings {
   @override
   String get trips => 'Trips';
   @override
-  String get followingPawPrints => 'Following the paw prints… 🐾';
+  String get followingPawPrints => 'Following the paw prints…';
   @override
-  String get max31Days => 'Pick 31 days at most at a time 📅';
+  String get max31Days => 'Pick 31 days at most at a time.';
   @override
   String get pawPrintsNotLoaded =>
-      "Couldn't load your paw prints, try again in a bit ✨";
+      "Couldn't load your paw prints, try again in a bit.";
   @override
   String get view => 'View';
 
   // Plans (plan pins)
   @override
-  String get plansTitle => '📌 Plans';
+  String get plansTitle => 'Plans';
   @override
   String get noPlansYet => 'No plans yet.';
   @override
@@ -795,7 +795,7 @@ class StringsEn implements Strings {
   @override
   String get newPlanName => 'New plan';
   @override
-  String get newPlanOption => '➕ New plan';
+  String get newPlanOption => 'New plan';
   @override
   String get planName => 'Plan name';
   @override
@@ -815,7 +815,7 @@ class StringsEn implements Strings {
   @override
   String get planDayLater => 'Later day';
   @override
-  String get planAddTime => '🕘 Time';
+  String get planAddTime => 'Time';
   @override
   String get planClearTime => 'Clear time';
   @override
@@ -827,7 +827,7 @@ class StringsEn implements Strings {
   @override
   String get planShow => 'Show on map';
   @override
-  String get planHide => '✓ On the map';
+  String get planHide => 'On the map';
   @override
   String planSummary(int stops, int days) =>
       '$stops ${stops == 1 ? 'stop' : 'stops'} · $days ${days == 1 ? 'day' : 'days'}';
@@ -849,8 +849,8 @@ class StringsEn implements Strings {
   String checkedInToday(int days) => 'Checked in today, $days-day streak';
   @override
   String checkinCounted(int days) => days > 1
-      ? 'Checked in! $days days in a row 🔥'
-      : 'Checked in! Day one of your streak 🔥';
+      ? 'Checked in! $days days in a row.'
+      : 'Checked in! Day one of your streak.';
   @override
   String get checkinAlready =>
       'Location saved. You already checked in today, come back tomorrow.';
@@ -861,9 +861,9 @@ class StringsEn implements Strings {
   String get checkinOtherAccount =>
       "This phone is recording a trail for another account, so it can't check in.";
   @override
-  String get checkinNotSent => "Couldn't check in, try again in a bit ✨";
+  String get checkinNotSent => "Couldn't check in, try again in a bit.";
   @override
-  String get checkinTitle => '🔥 Check-in streak';
+  String get checkinTitle => 'Check-in streak';
   @override
   String streakSummary(int streak, int best, int total) =>
       '$streak days in a row · best $best · $total days in all';
@@ -883,7 +883,7 @@ class StringsEn implements Strings {
   @override
   String offlineMapDownload(String size) => '⬇️ Download ($size)';
   @override
-  String offlineMapUpdate(String size) => '🔄 Update ($size)';
+  String offlineMapUpdate(String size) => 'Update ($size)';
   @override
   String offlineMapSaved(String date, String size) =>
       'Saved: the $date map ($size)';

@@ -142,7 +142,7 @@ void main() {
     expect(find.text('3. Đồi chè · 07:00'), findsOneWidget);
     await t.tap(find.text('Hiện trên bản đồ'));
     await t.pump();
-    expect(find.text('✓ Đang hiện'), findsOneWidget);
+    expect(find.text('Đang hiện'), findsOneWidget);
     final c = ProviderScope.containerOf(t.element(find.byType(PlansTab)));
     expect(c.read(plansControllerProvider).open, plan.id);
   });

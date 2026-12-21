@@ -2,13 +2,13 @@ import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/widgets/shapes.dart';
 import 'package:flutter/material.dart';
 
-/// The web's `.pill` variants: plain (a raised navy tile), `on` (gold), `lav`
-/// (the soft one, flat panel navy), `ghost` (transparent, no edge),
-/// `danger` (dark, with a red rim and red words, for Thu hồi and Xoá) and
-/// `chip` (like `lav`, but selected shows as a gold rim and gold words on a
-/// navy tile, not a solid gold fill, so a row of choices doesn't compete with
-/// the one gold button that acts).
-enum PillStyle { plain, on, lav, ghost, danger, chip }
+/// The web's `.pill` variants: plain (a raised navy tile), `on` (gold, for the
+/// one button that acts), `lav` (the soft one, flat panel navy), `ghost`
+/// (transparent, no edge) and `danger` (dark, with a red rim and red words, for
+/// Thu hồi and Xoá). Any of them [Pill.selected] shows as a gold rim and gold
+/// words on a navy tile, not a solid gold fill, so a row of choices doesn't
+/// compete with the gold button that acts.
+enum PillStyle { plain, on, lav, ghost, danger }
 
 /// The button used everywhere (`.pill` in the web's CSS), in the slanted
 /// look: a parallelogram tile with a dark outline, bold italic words and a
@@ -31,7 +31,8 @@ class Pill extends StatelessWidget {
   final VoidCallback? onTap;
   final PillStyle style;
 
-  /// Selected beats the soft grey, like `.pill.lav.on`.
+  /// The chosen one of a row of choices (or a toggle that is on): a gold
+  /// rim and gold words, like the web's `.pill.lav.on`.
   final bool selected;
   final String? semanticLabel;
 
@@ -49,20 +50,20 @@ class Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final chip = style == PillStyle.chip;
-    final picked = chip && selected; // the quiet selected: a gold rim
-    final on = style == PillStyle.on || (selected && !chip);
-    final ghost = style == PillStyle.ghost && !on;
+    final on = style == PillStyle.on;
+    final picked = selected && !on; // the quiet selected: a gold rim
+    final ghost = style == PillStyle.ghost && !picked;
     final bg = on
         ? Palette.gold
+        : picked
+        ? Palette.tile
         : switch (style) {
-            PillStyle.chip when picked => Palette.tile,
-            PillStyle.lav || PillStyle.chip => Palette.panel,
+            PillStyle.lav => Palette.panel,
             PillStyle.ghost => Colors.transparent,
             PillStyle.danger => Palette.panelDeep,
             _ => Palette.tile,
           };
-    final danger = style == PillStyle.danger && !on;
+    final danger = style == PillStyle.danger && !picked;
     final drop = on ? Palette.goldEdge : Palette.edge;
     final rim = danger
         ? Palette.rec

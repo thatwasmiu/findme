@@ -65,12 +65,12 @@ void main() {
     await t.tap(find.text('Gửi lời mời'));
     await t.pump();
     await t.pump();
-    expect(find.text('Đã gửi lời mời 💌'), findsOneWidget);
+    expect(find.text('Đã gửi lời mời.'), findsOneWidget);
     when(() => repo.sendRequest(any())).thenThrow(const FriendError('self'));
     await t.enterText(find.byKey(const Key('code')), 'mine');
     await t.tap(find.text('Gửi lời mời'));
     await t.pump();
-    expect(find.text('Đây là mã của bạn mà 😄'), findsOneWidget);
+    expect(find.text('Đây là mã của bạn mà.'), findsOneWidget);
     when(() => repo.sendRequest(any())).thenThrow(const FriendError('limit'));
     await t.enterText(find.byKey(const Key('code')), 'k7qm 3xpa');
     await t.tap(find.text('Gửi lời mời'));
@@ -122,16 +122,20 @@ void main() {
     expect(find.text('Lời mời đến'), findsOneWidget);
     expect(find.text('muốn làm bạn với bạn'), findsOneWidget);
     expect(find.text('Bạn bè (3)'), findsOneWidget);
-    expect(find.text('Dũng · 🧳 1 chuyến đi · 🖼️ · 🎒'), findsOneWidget);
+    expect(find.text('Dũng'), findsOneWidget);
+    // What Dũng gives, as icons after the name (the trips with a count).
+    expect(find.byIcon(Icons.luggage_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.photo_library_rounded), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
     expect(find.text('thấy 3 giờ trước'), findsOneWidget);
-    expect(find.text('🎒 Túi'), findsOneWidget); // only Dũng gives the bag
+    expect(find.text('Túi'), findsOneWidget); // only Dũng gives the bag
     expect(find.text('Đang chờ'), findsOneWidget);
     when(() => repo.answer(any(), accept: any(named: 'accept')))
         .thenAnswer((_) async {});
     await t.tap(find.text('Đồng ý'));
     await t.pump();
     await t.pump();
-    expect(find.text('Bạn và Lan đã là bạn bè 🎉'), findsOneWidget);
+    expect(find.text('Bạn và Lan đã là bạn bè.'), findsOneWidget);
     when(() => repo.remove(any())).thenAnswer((_) async {});
     await t.tap(find.text('Huỷ'));
     await t.pump();
