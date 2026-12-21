@@ -4,10 +4,11 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
-- **RPG map look** (2026-12-21, local branch `claude/rpg-map-style`, not pushed). The owner asked for the map to look
-  like an RPG game map while staying fast. `assets/map/style.json` recoloured (parchment, woods, blue water with shore
-  line, gold roads with brown edges, dashed trails, brown labels); the widget painter's colours match. Colours and
-  dashes only. Validated with `gl-style-validate`. **Not yet seen** on a phone.
+- **RPG map look** (2026-12-21, PR 29). The owner asked for the map to look like a fantasy RPG map, then darker.
+  `assets/map/style.json` recoloured (aged parchment, deep woods, dark blue water with shore line, gold and amber roads
+  with dark brown edges, dashed trails, near-black labels); the widget painter's colours match. Colours and dashes
+  only. With `MAP_URL` set the map never falls back to OSM: the last map file is remembered (`findme.mapFile`) and
+  the map is parchment while it loads. Validated with `gl-style-validate`; 698 tests. **Not yet seen** on a phone.
 - **More place names on the own map** (2026-12-21, local branch `claude/more-place-names`, not pushed). The owner
   saw many building names missing. `assets/map/style.json`'s `pois` layer now shows every kind of place in the file
   (icons only where the sprite has one, grey label otherwise). Places Protomaps keeps for zoom 15 are still missing:

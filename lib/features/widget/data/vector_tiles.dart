@@ -76,14 +76,14 @@ class VectorWidgetTiles {
 const sourceZoom = 14;
 
 // Colours from assets/map/style.json (the RPG map look: parchment land, green woods, blue water, gold roads).
-const _earth = Color(0xFFEFDFB8);
-const _park = Color(0xFFA9C77C);
-const _water = Color(0xFF7FB3C8);
-const _building = Color(0xFFC9A27E);
-const _casing = Color(0xFF7A5A3A);
-const _road = Color(0xFFF2D27E);
-const _pathColour = Color(0xFF9C7B52);
-const _rail = Color(0xFF5E4A3A);
+const _earth = Color(0xFFC4A46B);
+const _park = Color(0xFF5F7D3A);
+const _water = Color(0xFF3D6E86);
+const _building = Color(0xFF8C6240);
+const _casing = Color(0xFF3E2A18);
+const _road = Color(0xFFD9A441);
+const _pathColour = Color(0xFF5A3B24);
+const _rail = Color(0xFF2F241A);
 
 const _landuse = <String, Color>{
   'park': _park,
@@ -98,26 +98,26 @@ const _landuse = <String, Color>{
   'playground': _park,
   'garden': _park,
   'grass': _park,
-  'hospital': Color(0xFFE6C4B0),
-  'industrial': Color(0xFFD2C19E),
-  'school': Color(0xFFE5CDA2),
-  'university': Color(0xFFE5CDA2),
-  'college': Color(0xFFE5CDA2),
-  'beach': Color(0xFFF1DC96),
-  'zoo': Color(0xFFBFD08C),
-  'aerodrome': Color(0xFFD6C7A2),
-  'pedestrian': Color(0xFFE8D4A8),
-  'pier': Color(0xFFC4AB80),
+  'hospital': Color(0xFFB98D74),
+  'industrial': Color(0xFFA08F6C),
+  'school': Color(0xFFB89C70),
+  'university': Color(0xFFB89C70),
+  'college': Color(0xFFB89C70),
+  'beach': Color(0xFFD8BD78),
+  'zoo': Color(0xFF7F9450),
+  'aerodrome': Color(0xFFA99872),
+  'pedestrian': Color(0xFFBDA274),
+  'pier': Color(0xFF8C7350),
 };
 
 const _landcover = <String, Color>{
-  'grassland': Color(0xFFD3DC9E),
-  'barren': Color(0xFFE6CF9E),
-  'urban_area': Color(0xFFE4D1A8),
-  'farmland': Color(0xFFE2D99C),
-  'glacier': Color(0xFFF6F3EA),
-  'scrub': Color(0xFFBFCD86),
-  'forest': Color(0xFF8FB46A),
+  'grassland': Color(0xFFA9A965),
+  'barren': Color(0xFFBFA06A),
+  'urban_area': Color(0xFFB89A68),
+  'farmland': Color(0xFFB9AE6A),
+  'glacier': Color(0xFFE8E2D2),
+  'scrub': Color(0xFF8A9254),
+  'forest': Color(0xFF4F6E33),
 };
 
 /// Road width at the widget's zoom (16), in pixels, by kind.
