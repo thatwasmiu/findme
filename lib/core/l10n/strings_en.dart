@@ -584,9 +584,9 @@ class StringsEn implements Strings {
   @override
   String get linkNotCreated => "Couldn't create the link";
   @override
-  String get linkCreated => 'Link made ✨ Tap Copy to send it.';
+  String get linkCreated => 'Link made. Tap Copy to send it.';
   @override
-  String linkCopied(String label) => 'Copied the link for "$label" 💖';
+  String linkCopied(String label) => 'Copied the link for "$label".';
   @override
   String myLocation(String label) => 'My location ($label)';
   @override
@@ -594,11 +594,11 @@ class StringsEn implements Strings {
   @override
   String bagClosedFor(String label) => 'Closed the bag for "$label".';
   @override
-  String bagOpenFor(String label) => '"$label" can open your bag 🎒';
+  String bagOpenFor(String label) => '"$label" can open your bag.';
   @override
   String photosOffFor(String label) => 'Turned photos off for "$label".';
   @override
-  String photosOnFor(String label) => '"$label" can see your shared photos 🖼️';
+  String photosOnFor(String label) => '"$label" can see your shared photos.';
   @override
   String get bagLinkConfirm =>
       'Anyone with this link sees your phone number, QR codes and everything in your bag, and links can be passed on to others. Turn it on?';
@@ -632,11 +632,11 @@ class StringsEn implements Strings {
   @override
   String get alsoShow => 'Also show';
   @override
-  String get bagCheck => 'Bag 🎒';
+  String get bagCheck => 'Bag';
   @override
-  String get photosCheck => 'Shared photos 🖼️';
+  String get photosCheck => 'Shared photos';
   @override
-  String get createLink => 'Create link 💖';
+  String get createLink => 'Create link';
   @override
   String get sharedLinks => 'Shared links';
   @override
@@ -653,7 +653,7 @@ class StringsEn implements Strings {
   String get edit => 'Edit';
   @override
   String linkRenewed(String label, String more) =>
-      'Renewed "$label" for $more more ✨';
+      'Renewed "$label" for $more more.';
   @override
   String linkTripsChanged(String label) => 'Changed the trips of "$label".';
   @override

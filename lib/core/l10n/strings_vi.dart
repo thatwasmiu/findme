@@ -579,9 +579,9 @@ class StringsVi implements Strings {
   @override
   String get linkNotCreated => 'Chưa tạo được link';
   @override
-  String get linkCreated => 'Đã tạo link ✨ — bấm Sao chép để gửi.';
+  String get linkCreated => 'Đã tạo link. Bấm Sao chép để gửi.';
   @override
-  String linkCopied(String label) => 'Đã sao chép link cho "$label" 💖';
+  String linkCopied(String label) => 'Đã sao chép link cho "$label".';
   @override
   String myLocation(String label) => 'Vị trí của mình ($label)';
   @override
@@ -589,11 +589,11 @@ class StringsVi implements Strings {
   @override
   String bagClosedFor(String label) => 'Đã đóng túi với "$label".';
   @override
-  String bagOpenFor(String label) => '"$label" mở được túi đồ 🎒';
+  String bagOpenFor(String label) => '"$label" mở được túi đồ.';
   @override
   String photosOffFor(String label) => 'Đã tắt ảnh với "$label".';
   @override
-  String photosOnFor(String label) => '"$label" xem được ảnh đã chia sẻ 🖼️';
+  String photosOnFor(String label) => '"$label" xem được ảnh đã chia sẻ.';
   @override
   String get bagLinkConfirm =>
       'Ai có link này đều thấy số điện thoại, mã QR và mọi thứ trong túi của bạn, và link có thể bị chuyển tiếp cho người khác. Bật nhé?';
@@ -627,11 +627,11 @@ class StringsVi implements Strings {
   @override
   String get alsoShow => 'Cho xem thêm';
   @override
-  String get bagCheck => 'Túi đồ 🎒';
+  String get bagCheck => 'Túi đồ';
   @override
-  String get photosCheck => 'Ảnh chia sẻ 🖼️';
+  String get photosCheck => 'Ảnh chia sẻ';
   @override
-  String get createLink => 'Tạo link 💖';
+  String get createLink => 'Tạo link';
   @override
   String get sharedLinks => 'Link đang chia sẻ';
   @override
@@ -648,7 +648,7 @@ class StringsVi implements Strings {
   String get edit => 'Sửa';
   @override
   String linkRenewed(String label, String more) =>
-      'Đã gia hạn "$label" thêm $more ✨';
+      'Đã gia hạn "$label" thêm $more.';
   @override
   String linkTripsChanged(String label) => 'Đã đổi chuyến đi của "$label".';
   @override

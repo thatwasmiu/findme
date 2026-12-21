@@ -57,7 +57,7 @@ class SharesSheet extends ConsumerStatefulWidget {
     isScrollControlled: true,
     useSafeArea: true,
     builder: (_) =>
-        const FractionallySizedBox(heightFactor: 0.85, child: SharesSheet()),
+        const FractionallySizedBox(heightFactor: 0.92, child: SharesSheet()),
   );
 
   @override
@@ -317,7 +317,10 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
         16,
         16 + MediaQuery.viewInsetsOf(context).bottom,
       ),
-      child: ListView(
+      // The title stays put while the form scrolls under it, so the sheet
+      // always says what it is and the plates never slide under the map's bar.
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
@@ -344,104 +347,118 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          _Plate(s.newLink),
-          const SizedBox(height: 6),
-          CardBox(
-            padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+          const SizedBox(height: 4),
+          Expanded(
+            child: ListView(
+              // Room above the first plate, which is tipped up a little.
+              padding: const EdgeInsets.only(top: 10),
               children: [
-                TextField(
-                  key: const Key('label'),
-                  controller: _label,
-                  maxLength: 40,
-                  decoration: InputDecoration(
-                    hintText: s.linkLabelHint,
-                    counterText: '',
-                    prefixIcon: const Icon(
-                      Icons.person_outline_rounded,
-                      color: Palette.accent,
-                    ),
-                  ),
-                ),
-                _Caption(s.expiresIn),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    for (final e in _presets.entries)
+                _Plate(s.newLink),
+                const SizedBox(height: 6),
+                CardBox(
+                  tab: false,
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      TextField(
+                        key: const Key('label'),
+                        controller: _label,
+                        maxLength: 40,
+                        decoration: InputDecoration(
+                          hintText: s.linkLabelHint,
+                          counterText: '',
+                          prefixIcon: const Icon(
+                            Icons.person_outline_rounded,
+                            color: Palette.accent,
+                          ),
+                        ),
+                      ),
+                      _Caption(s.expiresIn),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
+                          for (final e in _presets.entries)
+                            Pill(
+                              label: e.value.$1,
+                              style: PillStyle.chip,
+                              selected: _preset == e.key,
+                              onTap: () => setState(() => _preset = e.key),
+                            ),
+                          Pill(
+                            label: _preset == 'custom' && _custom != null
+                                ? '${dm(ymd(_custom!))} ${hhmm(_custom!)}'
+                                : s.pickDate,
+                            icon: Icons.event_rounded,
+                            style: PillStyle.chip,
+                            selected: _preset == 'custom',
+                            onTap: () async {
+                              setState(() => _preset = 'custom');
+                              await _pickExpiry();
+                            },
+                          ),
+                        ],
+                      ),
+                      ..._tripPick(
+                        _picked,
+                        (ids) => setState(() => _picked = ids),
+                      ),
+                      _Caption(s.alsoShow),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _Check(
+                              value: _bag,
+                              icon: Icons.backpack_rounded,
+                              title: s.bagCheck,
+                              onChanged: (v) async {
+                                final on = v == true && await _bagOk();
+                                if (mounted) setState(() => _bag = on);
+                              },
+                            ),
+                          ),
+                          Expanded(
+                            child: _Check(
+                              value: _pins,
+                              icon: Icons.photo_library_rounded,
+                              title: s.photosCheck,
+                              onChanged: (v) async {
+                                final on = v == true && await _picsOk();
+                                if (mounted) setState(() => _pins = on);
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
                       Pill(
-                        label: e.value.$1,
-                        style: PillStyle.lav,
-                        selected: _preset == e.key,
-                        onTap: () => setState(() => _preset = e.key),
+                        label: s.createLink,
+                        icon: Icons.add_link_rounded,
+                        style: PillStyle.on,
+                        onTap: _busy ? null : _create,
                       ),
-                    Pill(
-                      label: _preset == 'custom' && _custom != null
-                          ? '${dm(ymd(_custom!))} ${hhmm(_custom!)}'
-                          : s.pickDate,
-                      icon: Icons.event_rounded,
-                      style: PillStyle.lav,
-                      selected: _preset == 'custom',
-                      onTap: () async {
-                        setState(() => _preset = 'custom');
-                        await _pickExpiry();
-                      },
-                    ),
-                  ],
-                ),
-                ..._tripPick(_picked, (ids) => setState(() => _picked = ids)),
-                _Caption(s.alsoShow),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _Check(
-                        value: _bag,
-                        title: s.bagCheck,
-                        onChanged: (v) async {
-                          final on = v == true && await _bagOk();
-                          if (mounted) setState(() => _bag = on);
-                        },
-                      ),
-                    ),
-                    Expanded(
-                      child: _Check(
-                        value: _pins,
-                        title: s.photosCheck,
-                        onChanged: (v) async {
-                          final on = v == true && await _picsOk();
-                          if (mounted) setState(() => _pins = on);
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Pill(
-                  label: s.createLink,
-                  icon: Icons.add_link_rounded,
-                  style: PillStyle.on,
-                  onTap: _busy ? null : _create,
-                ),
-                if (_err.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Notice(_err, error: true),
+                      if (_err.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Notice(_err, error: true),
+                        ),
+                      if (_note.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Notice(_note),
+                        ),
+                    ],
                   ),
-                if (_note.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Notice(_note),
-                  ),
+                ),
+                const SizedBox(height: 14),
+                _Plate(s.sharedLinks, count: live),
+                const SizedBox(height: 6),
+                for (final link in _shares) _shareRow(link),
+                if (_shares.isEmpty) Notice(s.noLinksYet),
               ],
             ),
           ),
-          const SizedBox(height: 14),
-          _Plate(s.sharedLinks, count: live),
-          const SizedBox(height: 6),
-          for (final link in _shares) _shareRow(link),
-          if (_shares.isEmpty) Notice(s.noLinksYet),
         ],
       ),
     );
@@ -475,7 +492,7 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
         child: Pill(
           label: names.isEmpty ? s.pickTrips : s.tripsPicked(names.length),
           icon: Icons.luggage_rounded,
-          style: PillStyle.lav,
+          style: PillStyle.chip,
           selected: names.isNotEmpty,
           onTap: () async {
             final ids = await TripPicker.open(
@@ -490,11 +507,26 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
       if (names.isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(top: 6),
-          child: Text(
-            '🧳 ${names.join(', ')}',
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Palette.muted, fontSize: 13),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Padding(
+                padding: EdgeInsets.only(top: 1, right: 6),
+                child: Icon(
+                  Icons.luggage_rounded,
+                  size: 15,
+                  color: Palette.muted,
+                ),
+              ),
+              Expanded(
+                child: Text(
+                  names.join(', '),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Palette.muted, fontSize: 13),
+                ),
+              ),
+            ],
           ),
         ),
     ];
@@ -508,6 +540,7 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
       child: Opacity(
         opacity: expired ? 0.7 : 1,
         child: CardBox(
+          tab: false,
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -516,9 +549,11 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                 children: [
                   _Gem(on: !expired),
                   const SizedBox(width: 8),
-                  Expanded(
+                  Flexible(
                     child: Text(
-                      '${link.label}${_names(link).isNotEmpty ? ' · 🧳 ${_names(link).join(', ')}' : ''}${link.bag ? ' · 🎒' : ''}${link.pins ? ' · 🖼️' : ''}',
+                      link.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: Palette.ink,
                         fontWeight: FontWeight.w900,
@@ -530,8 +565,37 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                       ),
                     ),
                   ),
+                  // What else the link shows, as small icons after the name.
+                  if (link.bag) _Shows(Icons.backpack_rounded, s.bagCheck),
+                  if (link.pins)
+                    _Shows(Icons.photo_library_rounded, s.photosCheck),
                 ],
               ),
+              if (_names(link).isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(left: 18, top: 2),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.luggage_rounded,
+                        size: 14,
+                        color: Palette.muted,
+                      ),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          _names(link).join(', '),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Palette.muted,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               Padding(
                 padding: const EdgeInsets.only(left: 18, top: 2),
                 child: Text(
@@ -540,44 +604,56 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                     '${dm(ymd(DateTime.parse(link.createdAt)))} '
                     '${hhmmIso(link.createdAt)}',
                   ),
-                  style: TextStyle(
-                    color: expired ? Palette.muted : Palette.accent,
+                  style: const TextStyle(
+                    color: Palette.muted,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 6,
-                runSpacing: 8,
+              const SizedBox(height: 10),
+              // One row of four, icon over word, so Revoke doesn't drop to a
+              // line of its own on a narrow phone.
+              Row(
                 children: [
-                  if (!expired)
+                  for (final (i, pill) in [
+                    if (!expired)
+                      Pill(
+                        label: s.copy,
+                        icon: Icons.copy_rounded,
+                        compact: true,
+                        onTap: () => _copy(link),
+                      ),
+                    if (!expired)
+                      Pill(
+                        label: s.send,
+                        icon: Icons.send_rounded,
+                        compact: true,
+                        onTap: () => _send(link),
+                      ),
+                    if (!expired) // an expired link is gone on the server: it can only be removed
+                      Pill(
+                        label: s.edit,
+                        icon: Icons.tune_rounded,
+                        compact: true,
+                        style: PillStyle.chip,
+                        selected: editing,
+                        onTap: () =>
+                            setState(() => _extending = editing ? '' : link.id),
+                      ),
                     Pill(
-                      label: s.copy,
-                      icon: Icons.copy_rounded,
-                      style: PillStyle.on,
-                      onTap: () => _copy(link),
+                      label: expired ? s.delete : s.revoke,
+                      icon: expired
+                          ? Icons.delete_outline_rounded
+                          : Icons.link_off_rounded,
+                      compact: true,
+                      style: PillStyle.danger,
+                      onTap: () => _revoke(link),
                     ),
-                  if (!expired)
-                    Pill(
-                      label: s.send,
-                      icon: Icons.send_rounded,
-                      onTap: () => _send(link),
-                    ),
-                  if (!expired) // an expired link is gone on the server: it can only be removed
-                    Pill(
-                      label: s.edit,
-                      icon: Icons.tune_rounded,
-                      selected: editing,
-                      onTap: () =>
-                          setState(() => _extending = editing ? '' : link.id),
-                    ),
-                  Pill(
-                    label: expired ? s.delete : s.revoke,
-                    style: PillStyle.danger,
-                    onTap: () => _revoke(link),
-                  ),
+                  ].indexed) ...[
+                    if (i > 0) const SizedBox(width: 8),
+                    Expanded(child: pill),
+                  ],
                 ],
               ),
               if (editing && !expired)
@@ -633,6 +709,7 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                               Expanded(
                                 child: _Check(
                                   value: link.bag,
+                                  icon: Icons.backpack_rounded,
                                   title: s.bagCheck,
                                   onChanged: (_) => _bagFor(link),
                                 ),
@@ -640,6 +717,7 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                               Expanded(
                                 child: _Check(
                                   value: link.pins,
+                                  icon: Icons.photo_library_rounded,
                                   title: s.photosCheck,
                                   onChanged: (_) => _picsFor(link),
                                 ),
@@ -755,7 +833,8 @@ class _Plate extends StatelessWidget {
   }
 }
 
-/// A small light-gold heading inside a panel.
+/// A small heading inside a panel, in the soft blue (gold stays for the
+/// plates and the one button that acts).
 class _Caption extends StatelessWidget {
   const _Caption(this.text);
 
@@ -767,7 +846,7 @@ class _Caption extends StatelessWidget {
     child: Text(
       text,
       style: const TextStyle(
-        color: Palette.accent,
+        color: Palette.muted,
         fontWeight: FontWeight.w900,
         fontStyle: FontStyle.italic,
         fontSize: 12,
@@ -777,15 +856,19 @@ class _Caption extends StatelessWidget {
   );
 }
 
-/// A compact checkbox row, gold when ticked.
+/// A compact checkbox row with the theme's icon, gold when ticked. The words
+/// stay on one line (shrinking if they must), so the two boxes side by side
+/// line up.
 class _Check extends StatelessWidget {
   const _Check({
     required this.value,
+    required this.icon,
     required this.title,
     required this.onChanged,
   });
 
   final bool value;
+  final IconData icon;
   final String title;
   final ValueChanged<bool?> onChanged;
 
@@ -797,10 +880,42 @@ class _Check extends StatelessWidget {
     controlAffinity: ListTileControlAffinity.leading,
     value: value,
     onChanged: onChanged,
-    title: Text(
-      title,
-      style: const TextStyle(color: Palette.ink, fontWeight: FontWeight.w600),
+    horizontalTitleGap: 4,
+    title: Row(
+      children: [
+        Icon(icon, size: 18, color: Palette.accent),
+        const SizedBox(width: 6),
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              title,
+              maxLines: 1,
+              style: const TextStyle(
+                color: Palette.ink,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ),
+      ],
     ),
+  );
+}
+
+/// A small icon after a link's name for what else it shows (the bag, the
+/// shared photos), read out by its name.
+class _Shows extends StatelessWidget {
+  const _Shows(this.icon, this.label);
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(left: 6),
+    child: Icon(icon, size: 16, color: Palette.muted, semanticLabel: label),
   );
 }
 

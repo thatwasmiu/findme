@@ -35,10 +35,15 @@ class CardBox extends StatelessWidget {
     required this.child,
     super.key,
     this.padding = const EdgeInsets.all(10),
+    this.tab = true,
   });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
+
+  /// The short gold tab on the left edge; off where a screen already has its
+  /// gold (a gold plate over the panel, a gold button inside it).
+  final bool tab;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
@@ -61,16 +66,17 @@ class CardBox extends StatelessWidget {
             textStyle: DefaultTextStyle.of(context).style,
             child: Padding(padding: padding, child: child),
           ),
-          const Positioned(
-            left: 2,
-            top: 14,
-            child: ExcludeSemantics(
-              child: ColoredBox(
-                color: Palette.gold,
-                child: SizedBox(width: 4, height: 24),
+          if (tab)
+            const Positioned(
+              left: 2,
+              top: 14,
+              child: ExcludeSemantics(
+                child: ColoredBox(
+                  color: Palette.gold,
+                  child: SizedBox(width: 4, height: 24),
+                ),
               ),
             ),
-          ),
         ],
       ),
     ),

@@ -104,7 +104,7 @@ void main() {
     ).thenAnswer((_) async => live);
     await t.enterText(find.byKey(const Key('label')), ' Mẹ ');
     await t.tap(find.text('1 giờ'));
-    await t.tap(find.text('Tạo link 💖'));
+    await t.tap(find.text('Tạo link'));
     await t.pumpAndSettle();
     verify(
       () => repo.create(
@@ -112,7 +112,7 @@ void main() {
         expiresAt: isoMs(now.add(const Duration(hours: 1))),
       ),
     ).called(1);
-    expect(find.text('Đã tạo link ✨ — bấm Sao chép để gửi.'), findsOneWidget);
+    expect(find.text('Đã tạo link. Bấm Sao chép để gửi.'), findsOneWidget);
     expect(find.text('Mẹ'), findsOneWidget);
   });
 
@@ -126,7 +126,7 @@ void main() {
     await t.tap(find.text('Xong · 1'));
     await t.pumpAndSettle();
     expect(find.text('Đã chọn 1 chuyến'), findsOneWidget);
-    expect(find.text('🧳 Đà Lạt'), findsOneWidget);
+    expect(find.text('Đà Lạt'), findsOneWidget); // under the trip button
     when(
       () => repo.create(
         label: any(named: 'label'),
@@ -137,7 +137,7 @@ void main() {
       ),
     ).thenAnswer((_) async => live.copyWith(trips: ['t1']));
     await t.enterText(find.byKey(const Key('label')), 'Mẹ');
-    await t.tap(find.text('Tạo link 💖'));
+    await t.tap(find.text('Tạo link'));
     await t.pumpAndSettle();
     verify(
       () => repo.create(
@@ -175,7 +175,7 @@ void main() {
   testWidgets('"Ảnh" on a new link asks first; cancel keeps it off', (t) async {
     tallView(t);
     await pump(t, []);
-    await t.tap(find.text('Ảnh chia sẻ 🖼️'));
+    await t.tap(find.text('Ảnh chia sẻ'));
     await t.pumpAndSettle();
     expect(
       find.text('Ai có link này đều thấy mọi ảnh bạn đã bật Chia sẻ. Bật nhé?'),
@@ -185,11 +185,11 @@ void main() {
     await t.pumpAndSettle();
     bool picsBox() => t
         .widget<CheckboxListTile>(
-          find.widgetWithText(CheckboxListTile, 'Ảnh chia sẻ 🖼️'),
+          find.widgetWithText(CheckboxListTile, 'Ảnh chia sẻ'),
         )
         .value!;
     expect(picsBox(), isFalse);
-    await t.tap(find.text('Ảnh chia sẻ 🖼️'));
+    await t.tap(find.text('Ảnh chia sẻ'));
     await t.pumpAndSettle();
     await t.tap(find.text('Bật'));
     await t.pumpAndSettle();
@@ -204,7 +204,7 @@ void main() {
       ),
     ).thenAnswer((_) async => live.copyWith(pins: true));
     await t.enterText(find.byKey(const Key('label')), 'Mẹ');
-    await t.tap(find.text('Tạo link 💖'));
+    await t.tap(find.text('Tạo link'));
     await t.pumpAndSettle();
     verify(
       () => repo.create(
@@ -215,7 +215,9 @@ void main() {
         pins: true,
       ),
     ).called(1);
-    expect(find.text('Mẹ · 🖼️'), findsOneWidget);
+    expect(find.text('Mẹ'), findsOneWidget);
+    // The photos icon: once on the form's box, once after the link's name.
+    expect(find.byIcon(Icons.photo_library_rounded), findsNWidgets(2));
   });
 
   testWidgets('🖼️ under Sửa: on asks first, off does not', (t) async {
@@ -225,16 +227,16 @@ void main() {
         .thenAnswer((_) async => live.copyWith(pins: true));
     when(() => repo.edit(live.id, pins: false)).thenAnswer((_) async => live);
     // Not on the link's row any more: only under Sửa.
-    expect(find.bySemanticsLabel('Ảnh chia sẻ'), findsNothing);
+    expect(find.text('Ảnh chia sẻ'), findsOneWidget); // the new-link box only
     await t.tap(find.text('Sửa'));
     await t.pumpAndSettle();
-    await t.tap(find.text('Ảnh chia sẻ 🖼️').last);
+    await t.tap(find.text('Ảnh chia sẻ').last);
     await t.pumpAndSettle();
     await t.tap(find.text('Bật'));
     await t.pumpAndSettle();
     verify(() => repo.edit(live.id, pins: true)).called(1);
-    expect(find.text('"Mẹ" xem được ảnh đã chia sẻ 🖼️'), findsOneWidget);
-    await t.tap(find.text('Ảnh chia sẻ 🖼️').last);
+    expect(find.text('"Mẹ" xem được ảnh đã chia sẻ.'), findsOneWidget);
+    await t.tap(find.text('Ảnh chia sẻ').last);
     await t.pumpAndSettle();
     verify(() => repo.edit(live.id, pins: false)).called(1);
     expect(find.text('Đã tắt ảnh với "Mẹ".'), findsOneWidget);
@@ -250,7 +252,7 @@ void main() {
       ),
     ).thenThrow(const ShareInvalid('limit'));
     await t.enterText(find.byKey(const Key('label')), 'x');
-    await t.tap(find.text('Tạo link 💖'));
+    await t.tap(find.text('Tạo link'));
     await t.pumpAndSettle();
     expect(
       find.text(
@@ -277,7 +279,7 @@ void main() {
       ),
     ).thenThrow(const ShareInvalid('label'));
     await t.enterText(find.byKey(const Key('label')), 'x');
-    await t.tap(find.text('Tạo link 💖'));
+    await t.tap(find.text('Tạo link'));
     await t.pumpAndSettle();
     expect(find.text('Tên cần từ 1 đến 40 ký tự nhé.'), findsOneWidget);
   });
@@ -288,7 +290,7 @@ void main() {
     await t.tap(find.text('Sao chép'));
     await t.pumpAndSettle();
     expect(clipboard, 'https://findme.test/s/${'a' * 22}');
-    expect(find.text('Đã sao chép link cho "Mẹ" 💖'), findsOneWidget);
+    expect(find.text('Đã sao chép link cho "Mẹ".'), findsOneWidget);
     await t.tap(find.text('Gửi'));
     expect(shared.single, (
       'Vị trí của mình (Mẹ)',
@@ -342,7 +344,7 @@ void main() {
           expiresAt: isoMs(now.add(const Duration(days: 1))),
         ),
       ).called(1);
-      expect(find.text('Đã gia hạn "Mẹ" thêm 1 ngày ✨'), findsOneWidget);
+      expect(find.text('Đã gia hạn "Mẹ" thêm 1 ngày.'), findsOneWidget);
     },
   );
 
