@@ -12,23 +12,27 @@ const _furrTigerHeight = 56.0;
 
 /// The widget's picture: pastel map, paw trail, Furr on the latest spot. OpenStreetMap's credit is a view in
 /// `trail_widget.xml`, not part of the picture: the launcher crops the picture when its cells are not square.
+///
+/// [tint] = OpenStreetMap's tiles, made pastel like the app's map; the app's own map (vector_tiles.dart) already is.
 Future<Uint8List> renderWidgetPng(
   WidgetScene scene,
   Map<TileKey, Uint8List> tiles,
-  Uint8List furrTiger,
-) async {
+  Uint8List furrTiger, {
+  bool tint = true,
+}) async {
   final here = scene.here;
   final recorder = ui.PictureRecorder();
   final canvas = Canvas(recorder);
   final area = Size.square(widgetSizePx.toDouble());
   canvas.drawRect(Offset.zero & area, Paint()..color = Palette.land);
 
-  final tint = Paint()..colorFilter = const ColorFilter.matrix(pastelMatrix);
+  final tilePaint = Paint();
+  if (tint) tilePaint.colorFilter = const ColorFilter.matrix(pastelMatrix);
   for (final MapEntry(:key, :value) in tiles.entries) {
     final image = await _decode(value);
     if (image == null) continue; // a damaged tile stays land colour
     final at = tileRect(key, centreLat: here.lat, centreLon: here.lon);
-    canvas.drawImage(image, at.topLeft, tint);
+    canvas.drawImage(image, at.topLeft, tilePaint);
     image.dispose();
   }
 
