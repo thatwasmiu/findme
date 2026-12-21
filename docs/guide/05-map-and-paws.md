@@ -77,10 +77,13 @@ tiles exactly as before.
 
 The style is Protomaps' light style with Vietnamese labels, recoloured to the pastel the OSM tiles had after
 `pastelMatrix` (land, parks, water, buildings). It was made with `@protomaps/basemaps` 5.7.2 (`layers()` with
-`namedFlavor('light')` and those colours); edit it by hand or in Maputnik. Labels and icons still load from
-`protomaps.github.io/basemaps-assets` (fonts and sprites); bundling them is the next step. The album map pictures use
-the same map (`MapCaptureScreen` passes the style to `ShotMap`; MapLibre draws into a texture, which the picture
-includes), and the home screen widget paints it itself (chapter 17).
+`namedFlavor('light')` and those colours); edit it by hand or in Maputnik. One change from Protomaps' own style: its
+`pois` layer labelled only about 35 kinds of places, so most named buildings (hotels, banks, offices, temples, malls)
+stayed blank. The filter now keeps every kind from its own `min_zoom` on; the icon shows only for the kinds the
+sprite has, and the others get a grey label (`#91888b`) instead of the original near-white fallback. Labels and
+icons still load from `protomaps.github.io/basemaps-assets` (fonts and sprites); bundling them is the next step. The
+album map pictures use the same map (`MapCaptureScreen` passes the style to `ShotMap`; MapLibre draws into a texture,
+which the picture includes), and the home screen widget paints it itself (chapter 17).
 
 ### Offline map
 
