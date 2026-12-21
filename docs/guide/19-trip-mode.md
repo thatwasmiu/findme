@@ -59,8 +59,10 @@ Back to build it; it then opens in the app.
 - **Config**: `LOOKBACK_URL` in `config/*.json` (https). Empty = no 📖 at all.
 - **Map pictures** (on by default, "Bản đồ từng nơi và cả chuyến đi"): before Look Back builds the album,
   `MapCaptureScreen` shows each map on screen, one after the other (the whole route when the trip has two places or
-  more, then each place, 12 at most), waits about 2 seconds for its tiles and keeps a picture of it with
-  "© OpenStreetMap contributors" on it. That is OpenStreetMap's tile policy: tiles someone is looking at are fine,
+  more, then each place, 12 at most), waits about 2 seconds for its tiles and keeps a picture of it. The picture has
+  no credit drawn in (since 2026-12-21): Look Back puts "© OpenStreetMap contributors" at the foot of every album page
+  that holds a map, and the capture screen shows the credit under the map while it is on screen. Ship Look Back's
+  change first, or new albums have no credit. Taking the maps on the phone follows OpenStreetMap's tile policy: tiles someone is looking at are fine,
   fetching them elsewhere in bulk (for example on Look Back's server) is not. The pictures go up as role `map`
   (`TripAlbumsRepository.uploadMap`, the bag's upload path) and their ids go with the build; each place's map leads
   its pictures, the route map is the journey page. "Bỏ qua bản đồ" keeps what was taken so far. A rebuild takes new

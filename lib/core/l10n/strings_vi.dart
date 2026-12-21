@@ -537,7 +537,8 @@ class StringsVi implements Strings {
   @override
   String get albumMaps => 'Bản đồ từng nơi và cả chuyến đi';
   @override
-  String get albumMapsSub => 'Chụp từ bản đồ, ghi nguồn © OpenStreetMap';
+  String get albumMapsSub =>
+      'Chụp từ bản đồ; trang có bản đồ ghi nguồn © OpenStreetMap';
   @override
   String get albumJourney => 'Trang hành trình (các nơi đã đến)';
   @override
