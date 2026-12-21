@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:findme/core/config/app_config.dart';
 import 'package:findme/features/widget/data/file_day_log.dart';
 import 'package:findme/features/widget/data/home_widget_host.dart';
 import 'package:findme/features/widget/data/render.dart';
 import 'package:findme/features/widget/data/tile_cache.dart';
+import 'package:findme/features/widget/data/vector_tiles.dart';
 import 'package:findme/features/widget/data/widget_updater.dart';
 import 'package:findme/features/widget/domain/trail_widget.dart';
 import 'package:flutter/services.dart';
@@ -43,14 +45,21 @@ Future<WidgetParts> _load() async {
     asset.offsetInBytes,
     asset.lengthInBytes,
   );
+  // The app's own map when MAP_URL is set (painted here: no MapLibre in the background), else OpenStreetMap's tiles.
+  // Each keeps its own folder, so a build that switches never mixes the two.
+  final mapUrl = AppConfig.fromEnvironment().map;
+  final vector = mapUrl == null
+      ? null
+      : VectorWidgetTiles(mapUrl, Directory('${root.path}/maps'));
   return WidgetParts(
     days: FileDayLog(dir),
     tiles: TileCache(
-      Directory('${dir.path}/tiles'),
-      fetchOsmTile,
+      Directory('${dir.path}/${vector == null ? 'tiles' : 'map_tiles'}'),
+      vector?.png ?? fetchOsmTile,
       DateTime.now,
     ),
     host: HomeWidgetHost(dir),
-    render: (scene, tiles) => renderWidgetPng(scene, tiles, furrTiger),
+    render: (scene, tiles) =>
+        renderWidgetPng(scene, tiles, furrTiger, tint: vector == null),
   );
 }

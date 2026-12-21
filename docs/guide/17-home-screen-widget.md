@@ -79,6 +79,24 @@ redraws all day could be a real nuisance, so Find Me:
 - waits 5 minutes before retrying a tile that failed (your office network blocks these servers, for example),
 - identifies itself, and shows the required **© OpenStreetMap** credit on the picture.
 
+### The app's own map in the widget (`MAP_URL`)
+
+When the build has `MAP_URL` set, the widget uses the app's own Vietnam map instead (chapter 5) and never asks
+OpenStreetMap's servers. MapLibre needs a screen and can't run where the widget draws, in the tracker's background
+isolate, so the widget reads the map file itself:
+
+- `pmtiles.dart` reads one zoom-14 vector tile out of `vietnam-<date>.pmtiles`: the copy saved on the phone (👤 Bản đồ
+  ngoại tuyến) when there is one, otherwise the newest on `MAP_URL` with HTTP Range requests (`latest.json` asked once a
+  day).
+- `mvt.dart` decodes it (the Mapbox Vector Tile format, by hand: a few protobuf fields).
+- `vector_tiles.dart` paints the quarter of that tile the widget needs at zoom 16 as a 256 px PNG, in
+  `assets/map/style.json`'s colours: land, parks, water, buildings, roads with a light edge, railways. No labels: on a
+  picture this small they would be unreadable.
+
+Those PNGs go through the same `TileCache` (folder `widget/map_tiles`, so the two kinds never mix) and the same
+`render.dart`, without the pastel filter, since the style already is pastel. The **© OpenStreetMap** credit stays: the
+map's data is OpenStreetMap's.
+
 ### What iPhone would need
 
 The idea carries over, but the pieces differ: **WidgetKit** with a SwiftUI view instead of `RemoteViews`, and a
@@ -128,6 +146,7 @@ the real widget can be built.
 | `lib/features/widget/domain/trail_widget.dart` | `TrailWidget`, what the tracker calls. `NoTrailWidget` does nothing (tests, iPhone) |
 | `lib/features/widget/data/file_day_log.dart` | Today's points in `day.jsonl`, the latest point in `last.json`. Needed because the tracker's queue deletes points once uploaded |
 | `lib/features/widget/data/tile_cache.dart` | Map tiles on the phone, and the polite fetching described above |
+| `lib/features/widget/data/pmtiles.dart`, `mvt.dart`, `vector_tiles.dart` | The app's own map instead of OSM tiles when `MAP_URL` is set (above) |
 | `lib/features/widget/data/render.dart` | Draws the 400x400 PNG with `dart:ui` |
 | `lib/features/widget/data/widget_updater.dart` | The once-a-minute rule, and clearing without a late draw bringing the location back |
 | `lib/features/widget/data/home_widget_host.dart` | Saves the PNG, hands its path and the time to Kotlin through the `home_widget` package |

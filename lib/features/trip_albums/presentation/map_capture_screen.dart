@@ -3,13 +3,16 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:findme/core/l10n/l10n.dart';
+import 'package:findme/features/trail/data/vector_map.dart';
 import 'package:findme/features/trail/presentation/trail_painting.dart';
 import 'package:findme/features/trip_albums/domain/trip_album.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_map_maplibre/flutter_map_maplibre.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart' show LatLng;
+import 'package:maplibre/maplibre.dart' as ml;
 
 /// Takes the album's map pictures and gives back PNG bytes by [MapShot.key] (null or fewer when skipped). A provider
 /// so tests can stand in for it: a real capture needs the map's tiles and the screen.
@@ -26,15 +29,23 @@ final mapCaptureProvider = Provider<MapCapture>((_) => MapCaptureScreen.open);
 ///
 /// OpenStreetMap's tile policy allows the tiles someone is looking at and forbids fetching them in bulk elsewhere,
 /// so the maps are taken here, from what the phone shows, and never drawn by Look Back's server.
+///
+/// With the app's own Vietnam map (MAP_URL, vector_map.dart) the pictures use it, as the main map does: the same
+/// pastel style, read from the phone when the offline map is saved. Its data is OpenStreetMap's too, so the album
+/// credit stays the same.
 class MapCaptureScreen extends StatefulWidget {
   const MapCaptureScreen({
     required this.shots,
+    this.style,
     this.settle = const Duration(milliseconds: 1800),
     this.showTiles = true,
     super.key,
   });
 
   final List<MapShot> shots;
+
+  /// The app's own map style (JSON), or null for OpenStreetMap's tiles.
+  final String? style;
 
   /// Off in tests only: tiles need the network and a cache folder.
   final bool showTiles;
@@ -46,11 +57,23 @@ class MapCaptureScreen extends StatefulWidget {
   static Future<Map<String, Uint8List>?> open(
     BuildContext context,
     List<MapShot> shots,
-  ) {
+  ) async {
+    final navigator = Navigator.of(context);
+    final style = await ProviderScope.containerOf(
+      context,
+      listen: false,
+    ).read(vectorMapStyleProvider.future);
     final route = MaterialPageRoute<Map<String, Uint8List>>(
-      builder: (_) => MapCaptureScreen(shots: shots),
+      builder: (_) => MapCaptureScreen(
+        shots: shots,
+        style: style,
+        // MapLibre loads the style, fonts and tiles before its first full frame.
+        settle: style == null
+            ? const Duration(milliseconds: 1800)
+            : const Duration(seconds: 3),
+      ),
     );
-    return Navigator.of(context).push(route);
+    return await navigator.push(route);
   }
 
   @override
@@ -120,14 +143,17 @@ class _MapCaptureScreenState extends State<MapCaptureScreen> {
                 child: ShotMap(
                   key: ValueKey(shot.key),
                   shot: shot,
+                  style: widget.style,
                   showTiles: widget.showTiles,
                 ),
               ),
             ),
             // Outside the RepaintBoundary: on screen, not in the picture.
-            const Text(
-              '© OpenStreetMap contributors',
-              style: TextStyle(fontSize: 11),
+            Text(
+              widget.style == null
+                  ? '© OpenStreetMap contributors'
+                  : '© OpenStreetMap contributors · Protomaps',
+              style: const TextStyle(fontSize: 11),
             ),
             const SizedBox(height: 8),
             Text(s.takingMaps),
@@ -140,11 +166,18 @@ class _MapCaptureScreenState extends State<MapCaptureScreen> {
 }
 
 /// One map as it goes into the album: still, pastel like the app's map, the pins numbered in trip order, the route
-/// between them. No credit: Look Back adds it to the album page.
+/// between them. No credit: Look Back adds it to the album page. [style] = the app's own map (MapLibre draws into a
+/// texture, which the RepaintBoundary's picture includes), else OpenStreetMap's tiles.
 class ShotMap extends StatelessWidget {
-  const ShotMap({required this.shot, this.showTiles = true, super.key});
+  const ShotMap({
+    required this.shot,
+    this.style,
+    this.showTiles = true,
+    super.key,
+  });
 
   final MapShot shot;
+  final String? style;
   final bool showTiles;
 
   @override
@@ -168,7 +201,9 @@ class ShotMap extends StatelessWidget {
         ),
       ),
       children: [
-        if (showTiles)
+        if (showTiles && style != null)
+          MapLibreLayer(style: ml.MapStyle.json(style!))
+        else if (showTiles)
           ColorFiltered(
             colorFilter: const ColorFilter.matrix(pastelMatrix),
             child: TileLayer(

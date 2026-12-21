@@ -4,7 +4,14 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
-- **Offline Vietnam map** (2026-12-21, local branch `claude/offline-map`, not pushed). The owner asked for the offline
+- **Own map in album pictures and the widget** (2026-12-21, local branch `claude/album-own-map`, not pushed). With
+  `MAP_URL` set, `MapCaptureScreen` takes the album pictures from the MapLibre map (credit line on screen adds
+  Protomaps; settle 3 s), and the home screen widget paints its tiles from the PMTiles file itself
+  (`pmtiles.dart`, `mvt.dart`, `vector_tiles.dart`: saved file first, else HTTP Range on `MAP_URL`; no labels;
+  cached in `widget/map_tiles`). Guides 05 and 17. Reader checked against the Python pmtiles library on a file with
+  leaf directories (300/300). `flutter analyze` clean, `flutter test` 695 pass (TZ Vietnam). **Not yet seen** on a
+  phone; the album picture of a MapLibre texture is the part most worth checking.
+- **Offline Vietnam map** (2026-12-21, merged as PR 24). The owner asked for the offline
   download next. 👤 → Bản đồ ngoại tuyến downloads `vietnam-<date>.pmtiles` (285 MB) to app support with pause and
   resume (HTTP Range), update when `latest.json` names a newer file, and delete; the map then reads
   `pmtiles://file://…` with no network. Labels and icons still need fonts and sprites fetched online once. Guide 05.
