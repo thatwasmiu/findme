@@ -94,7 +94,7 @@ isolate, so the widget reads the map file itself:
   picture this small they would be unreadable.
 
 Those PNGs go through the same `TileCache` (folder `widget/map_tiles`, so the two kinds never mix) and the same
-`render.dart`, without the pastel filter, since the style already is pastel. The **© OpenStreetMap** credit stays: the
+`render.dart`, without the pastel filter, since the style has its own colours. The **© OpenStreetMap** credit stays: the
 map's data is OpenStreetMap's.
 
 ### What iPhone would need

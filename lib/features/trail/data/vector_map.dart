@@ -7,7 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The app's own Vietnam map (travel-heatmap's Map publish workflow puts it on R2): `<mapUrl>/latest.json` names the
-/// newest `vietnam-<date>.pmtiles`, and `assets/map/style.json` (Protomaps' light style in the app's pastel colours,
+/// newest `vietnam-<date>.pmtiles`, and `assets/map/style.json` (Protomaps' light style recoloured as a parchment RPG map,
 /// Vietnamese labels) is filled in with that file's address. MapLibre reads only the parts of the file it needs.
 const mapStyleAsset = 'assets/map/style.json';
 
