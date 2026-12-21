@@ -13,6 +13,7 @@ class AppConfig {
     this.mqttUrl,
     this.lookBackUrl,
     this.checkinUrl,
+    this.mapUrl,
   });
 
   factory AppConfig.fromEnvironment() => AppConfig.fromMap(const {
@@ -23,6 +24,7 @@ class AppConfig {
     'MQTT_URL': String.fromEnvironment('MQTT_URL'),
     'LOOKBACK_URL': String.fromEnvironment('LOOKBACK_URL'),
     'CHECKIN_URL': String.fromEnvironment('CHECKIN_URL'),
+    'MAP_URL': String.fromEnvironment('MAP_URL'),
   });
 
   factory AppConfig.fromMap(Map<String, String?> m) {
@@ -52,6 +54,9 @@ class AppConfig {
     if (checkin != null && !checkin.startsWith('https://')) {
       throw StateError(bad);
     }
+    final mu = m['MAP_URL'];
+    final map = mu == null || mu.isEmpty ? null : mu;
+    if (map != null && !map.startsWith('https://')) throw StateError(bad);
     return AppConfig(
       apiUrl: api,
       authority: need('AUTHORITY'),
@@ -60,6 +65,7 @@ class AppConfig {
       mqttUrl: live,
       lookBackUrl: album,
       checkinUrl: checkin,
+      mapUrl: map,
     );
   }
 
@@ -99,6 +105,13 @@ class AppConfig {
 
   /// [checkinUrl] without trailing slashes.
   String? get checkin => checkinUrl?.replaceFirst(RegExp(r'/+$'), '');
+
+  /// Where the app's own Vietnam map lives (`https://maps.daste.io.vn`, the R2 bucket's domain: `latest.json` and the
+  /// `vietnam-<date>.pmtiles` it names); null = OpenStreetMap's picture tiles, as before.
+  final String? mapUrl;
+
+  /// [mapUrl] without trailing slashes.
+  String? get map => mapUrl?.replaceFirst(RegExp(r'/+$'), '');
 }
 
 /// Overridden in `main.dart` (and in tests).

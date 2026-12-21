@@ -12,6 +12,7 @@ import 'package:findme/features/pins/domain/pin.dart';
 import 'package:findme/features/pins/presentation/pin_layer.dart';
 import 'package:findme/features/plans/domain/plan.dart';
 import 'package:findme/features/plans/presentation/plan_layer.dart';
+import 'package:findme/features/trail/data/vector_map.dart';
 import 'package:findme/features/trail/domain/models.dart';
 import 'package:findme/features/trail/domain/trail_math.dart';
 import 'package:findme/features/trail/presentation/furr_tiger.dart';
@@ -19,8 +20,10 @@ import 'package:findme/features/trail/presentation/paw_layer.dart';
 import 'package:findme/features/trail/presentation/trail_painting.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_map_maplibre/flutter_map_maplibre.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart' show LatLng;
+import 'package:maplibre/maplibre.dart' as ml;
 
 /// Hà Nội (Hoàn Kiếm): where the map opens until this phone has seen a last point.
 const home = LatLng(21.0285, 105.8542);
@@ -285,10 +288,23 @@ class _MapViewState extends ConsumerState<MapView>
     final replay = widget.replay;
     final here = replay?.here;
     final last = widget.last;
+    // The app's own Vietnam map when MAP_URL is set and latest.json answered; else OpenStreetMap's picture tiles.
+    final vector = widget.showTiles
+        ? ref.watch(vectorMapStyleProvider).value
+        : null;
     return FlutterMap(
       mapController: _map,
       options: MapOptions(
         initialCenter: home,
+        // MapLibre can't follow a camera past the poles.
+        cameraConstraint: vector == null
+            ? const CameraConstraint.unconstrained()
+            : CameraConstraint.contain(
+                bounds: LatLngBounds(
+                  const LatLng(-85, -180),
+                  const LatLng(85, 180),
+                ),
+              ),
         // OSM has no tiles past 19: beyond it the map would be grey. Leaflet (the web) caps this by itself.
         maxZoom: 19,
         onTap: _onTap,
@@ -303,7 +319,9 @@ class _MapViewState extends ConsumerState<MapView>
         },
       ),
       children: [
-        if (widget.showTiles)
+        if (vector != null)
+          MapLibreLayer(style: ml.MapStyle.json(vector))
+        else if (widget.showTiles)
           ColorFiltered(
             colorFilter: const ColorFilter.matrix(pastelMatrix),
             child: TileLayer(
@@ -350,9 +368,12 @@ class _MapViewState extends ConsumerState<MapView>
               ),
           ],
         ),
-        const RichAttributionWidget(
+        RichAttributionWidget(
           alignment: AttributionAlignment.bottomLeft,
-          attributions: [TextSourceAttribution('OpenStreetMap contributors')],
+          attributions: [
+            const TextSourceAttribution('OpenStreetMap contributors'),
+            if (vector != null) const TextSourceAttribution('Protomaps'),
+          ],
         ),
       ],
     );

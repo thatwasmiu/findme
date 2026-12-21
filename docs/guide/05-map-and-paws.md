@@ -65,10 +65,27 @@ These show as a small bar at the bottom of the screen (a SnackBar) instead of Le
 
 Tapping Furr's spot on the top bar (the crosshair chip, "12 phút trước" or "vừa xong"), the round gold crosshair at the bottom left of the map ("Về vị trí của bạn", or "Về điểm cuối của bạn" on a saved point; shown once Furr has a spot, hidden with the 📷 when the sheet is high), or a row in the diary sets `flyToProvider`; `MapView` animates there (zoom 17, 0.8 s).
 
+## The app's own Vietnam map (trial)
+
+Set `MAP_URL` in `config/dev.json` (for example `https://maps.daste.io.vn`, the R2 bucket's domain) and the map stops
+asking OpenStreetMap for picture tiles. `vectorMapStyleProvider` (`lib/features/trail/data/vector_map.dart`) reads
+`<MAP_URL>/latest.json`, which travel-heatmap's Map publish workflow writes next to each `vietnam-<date>.pmtiles`, fills
+that file's address into `assets/map/style.json` and hands the style to a `MapLibreLayer`
+(`flutter_map_maplibre`). MapLibre draws the map natively and fetches only the parts of the file it needs; the paw
+prints, pins and Furr stay `flutter_map` layers on top. Empty `MAP_URL`, or no answer from `latest.json`, keeps the OSM
+tiles exactly as before.
+
+The style is Protomaps' light style with Vietnamese labels, recoloured to the pastel the OSM tiles had after
+`pastelMatrix` (land, parks, water, buildings). It was made with `@protomaps/basemaps` 5.7.2 (`layers()` with
+`namedFlavor('light')` and those colours); edit it by hand or in Maputnik. Labels and icons still load from
+`protomaps.github.io/basemaps-assets` (fonts and sprites), so for now the map needs the network; the offline
+download and bundled fonts are the next step. The home screen widget and the album map pictures still use OSM tiles.
+
 ## Tests
 
 `test/features/trail/presentation/paw_layer_test.dart` (sizes, same-trail check, nearest print) and
 `map_view_test.dart` (markers, Furr, replay walker; tiles switched off with `showTiles: false` so tests never
-touch the network).
+touch the network). `test/features/trail/data/vector_map_test.dart` checks `latest.json` parsing and the style
+asset's source.
 
 Next: [06. Date filter and live refresh](06-date-filter-and-live-refresh.md).

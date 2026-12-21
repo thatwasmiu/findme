@@ -6,6 +6,7 @@
   "MQTT_URL": "",
   "LOOKBACK_URL": "",
   "CHECKIN_URL": "",
+  "MAP_URL": "",
   "SENTRY_DSN": "",
   "FIREBASE_PROJECT_ID": "",
   "FIREBASE_SENDER_ID": "",

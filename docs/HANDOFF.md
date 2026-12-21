@@ -4,6 +4,13 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **Own Vietnam map, MapLibre trial** (2026-12-21, branch `claude/maplibre-trial`). The owner asked to try MapLibre
+  with the Vietnam map now on R2 (travel-heatmap Map publish workflow: `vietnam-20261221.pmtiles`, 285 MB, zoom 14,
+  `latest.json` beside it at `https://maps.daste.io.vn`). New optional config `MAP_URL`; when set, the main map is a
+  `MapLibreLayer` with `assets/map/style.json` (Protomaps light, pastel, Vietnamese labels); empty = OSM tiles as
+  before. Guide 05. Not formatted, analysed or tested locally (no Flutter in that session): CI is the first check;
+  `pubspec.lock` needs a local `flutter pub get`. **Not yet seen** on a phone. Left: offline download, bundled fonts
+  and sprites, widget and album maps.
 - **Daily check-ins and streaks** (2026-12-19, local branch `claude/daily-checkin`, not pushed; server side on
   travel-heatmap branch `claude/daily-checkin`, chapter 30, on Google Cloud). The owner asked for a daily check-in
   and streak with the data and work on Google Cloud's free tier, at $0. ✅ above 📷 sends one point to `/ingest`, then
