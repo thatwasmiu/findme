@@ -37,6 +37,19 @@ void main() {
     }
   });
 
+  test('MAP_URL: empty = OSM, https = own map, http refused', () {
+    expect(AppConfig.fromMap(full).map, isNull);
+    expect(AppConfig.fromMap(const {...full, 'MAP_URL': ''}).map, isNull);
+    expect(
+      AppConfig.fromMap(const {...full, 'MAP_URL': 'https://maps.test/'}).map,
+      'https://maps.test',
+    );
+    expect(
+      () => AppConfig.fromMap(const {...full, 'MAP_URL': 'http://maps.test'}),
+      throwsA(isA<StateError>()),
+    );
+  });
+
   test('a relative API_URL (as in the web config: /api) is refused', () {
     expect(
       () => AppConfig.fromMap(Map.of(full)..['API_URL'] = '/api'),
