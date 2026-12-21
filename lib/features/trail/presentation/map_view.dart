@@ -292,6 +292,44 @@ class _MapViewState extends ConsumerState<MapView>
     final vector = widget.showTiles
         ? ref.watch(vectorMapStyleProvider).value
         : null;
+    // Everything that sits on the map and moves with it.
+    final moving = <Widget>[
+      PawLayer(points: widget.points),
+      for (final f in widget.friends)
+        PawLayer(points: f.points, color: f.color),
+      MarkerLayer(
+        markers: [for (final stop in widget.stops) _stopMarker(stop)],
+      ),
+      if (widget.plan case final plan?)
+        ...planLayers(plan, onStop: widget.onPlanStop),
+      PinBubbles(
+        pins: widget.pins,
+        onOpen: (p) => widget.onPin?.call(p),
+        onZoomIn: _fly,
+      ),
+      MarkerLayer(
+        markers: [
+          for (final f in widget.friends) ?_friendMarker(f, replay?.clock),
+          if (replay == null && last != null)
+            _furrTiger(
+              LatLng(last.lat, last.lon),
+              widget.lastIsNow ? s.hereNow : s.lastSeenHere,
+            ),
+          if (replay != null && here != null)
+            _furrTiger(LatLng(here.$2, here.$1), s.replay),
+          if (widget.pickAt case final at?)
+            Marker(
+              point: LatLng(at.lat, at.lon),
+              width: 40,
+              height: 40,
+              alignment: Alignment.topCenter, // the tip on the spot
+              child: const IgnorePointer(
+                child: Text('📍', style: TextStyle(fontSize: 34)),
+              ),
+            ),
+        ],
+      ),
+    ];
     return FlutterMap(
       mapController: _map,
       options: MapOptions(
@@ -320,54 +358,30 @@ class _MapViewState extends ConsumerState<MapView>
       ),
       children: [
         if (vector != null)
-          MapLibreLayer(style: ml.MapStyle.json(vector))
-        else if (widget.showTiles)
-          ColorFiltered(
-            colorFilter: const ColorFilter.matrix(pastelMatrix),
-            child: TileLayer(
-              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-              userAgentPackageName: 'app.findme.mobile',
-              maxZoom: 19,
-              errorTileCallback: debugConsoleEnabled
-                  ? (_, error, _) => DebugLog.instance.tileFailed(error)
-                  : null,
+          // MapLibre draws on its own thread, a frame or two behind flutter_map's camera: layers inside its children,
+          // each in a FlutterMapAdapter, are drawn at the camera of the map frame on screen, so they don't float or
+          // shake above the map during a drag (flutter_map_maplibre README).
+          MapLibreLayer(
+            style: ml.MapStyle.json(vector),
+            children: [
+              for (final layer in moving) FlutterMapAdapter(child: layer),
+            ],
+          )
+        else ...[
+          if (widget.showTiles)
+            ColorFiltered(
+              colorFilter: const ColorFilter.matrix(pastelMatrix),
+              child: TileLayer(
+                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                userAgentPackageName: 'app.findme.mobile',
+                maxZoom: 19,
+                errorTileCallback: debugConsoleEnabled
+                    ? (_, error, _) => DebugLog.instance.tileFailed(error)
+                    : null,
+              ),
             ),
-          ),
-        PawLayer(points: widget.points),
-        for (final f in widget.friends)
-          PawLayer(points: f.points, color: f.color),
-        MarkerLayer(
-          markers: [for (final stop in widget.stops) _stopMarker(stop)],
-        ),
-        if (widget.plan case final plan?)
-          ...planLayers(plan, onStop: widget.onPlanStop),
-        PinBubbles(
-          pins: widget.pins,
-          onOpen: (p) => widget.onPin?.call(p),
-          onZoomIn: _fly,
-        ),
-        MarkerLayer(
-          markers: [
-            for (final f in widget.friends) ?_friendMarker(f, replay?.clock),
-            if (replay == null && last != null)
-              _furrTiger(
-                LatLng(last.lat, last.lon),
-                widget.lastIsNow ? s.hereNow : s.lastSeenHere,
-              ),
-            if (replay != null && here != null)
-              _furrTiger(LatLng(here.$2, here.$1), s.replay),
-            if (widget.pickAt case final at?)
-              Marker(
-                point: LatLng(at.lat, at.lon),
-                width: 40,
-                height: 40,
-                alignment: Alignment.topCenter, // the tip on the spot
-                child: const IgnorePointer(
-                  child: Text('📍', style: TextStyle(fontSize: 34)),
-                ),
-              ),
-          ],
-        ),
+          ...moving,
+        ],
         RichAttributionWidget(
           alignment: AttributionAlignment.bottomLeft,
           attributions: [
