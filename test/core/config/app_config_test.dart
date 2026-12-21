@@ -39,13 +39,13 @@ void main() {
 
   test('MAP_URL: empty = OSM, https = own map, http refused', () {
     expect(AppConfig.fromMap(full).map, isNull);
-    expect(AppConfig.fromMap({...full, 'MAP_URL': ''}).map, isNull);
+    expect(AppConfig.fromMap(const {...full, 'MAP_URL': ''}).map, isNull);
     expect(
-      AppConfig.fromMap({...full, 'MAP_URL': 'https://maps.test/'}).map,
+      AppConfig.fromMap(const {...full, 'MAP_URL': 'https://maps.test/'}).map,
       'https://maps.test',
     );
     expect(
-      () => AppConfig.fromMap({...full, 'MAP_URL': 'http://maps.test'}),
+      () => AppConfig.fromMap(const {...full, 'MAP_URL': 'http://maps.test'}),
       throwsA(isA<StateError>()),
     );
   });
