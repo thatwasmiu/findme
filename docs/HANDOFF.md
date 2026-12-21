@@ -4,6 +4,12 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **Offline Vietnam map** (2026-12-21, local branch `claude/offline-map`, not pushed). The owner asked for the offline
+  download next. 👤 → Bản đồ ngoại tuyến downloads `vietnam-<date>.pmtiles` (285 MB) to app support with pause and
+  resume (HTTP Range), update when `latest.json` names a newer file, and delete; the map then reads
+  `pmtiles://file://…` with no network. Labels and icons still need fonts and sprites fetched online once. Guide 05.
+  `pubspec.lock` now resolved for the MapLibre packages. `dart format`, `flutter analyze` (no issues) and
+  `flutter test` (689, TZ Vietnam) pass locally; no APK built (CI does). **Not yet seen** on a phone.
 - **Own Vietnam map, MapLibre trial** (2026-12-21, branch `claude/maplibre-trial`). The owner asked to try MapLibre
   with the Vietnam map now on R2 (travel-heatmap Map publish workflow: `vietnam-20261221.pmtiles`, 285 MB, zoom 14,
   `latest.json` beside it at `https://maps.daste.io.vn`). New optional config `MAP_URL`; when set, the main map is a

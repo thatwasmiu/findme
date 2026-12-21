@@ -873,4 +873,25 @@ class StringsEn implements Strings {
   String get reminderOff => 'Off';
   @override
   String get reminderNotSaved => "Couldn't save that, try again.";
+
+  // Offline map
+  @override
+  String get offlineMapTitle => 'Offline map';
+  @override
+  String get offlineMapNote =>
+      'Save the Vietnam map on this phone to use it with no signal. Use Wi‑Fi, and keep the app open until it finishes.';
+  @override
+  String offlineMapDownload(String size) => '⬇️ Download ($size)';
+  @override
+  String offlineMapUpdate(String size) => '🔄 Update ($size)';
+  @override
+  String offlineMapSaved(String date, String size) =>
+      'Saved: the $date map ($size)';
+  @override
+  String offlineMapDownloading(int percent) => 'Downloading… $percent%';
+  @override
+  String get offlineMapStop => '⏸️ Pause';
+  @override
+  String get offlineMapFailed =>
+      "The download didn't finish. Tap download to get the rest.";
 }
