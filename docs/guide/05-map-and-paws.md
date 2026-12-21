@@ -72,7 +72,9 @@ asking OpenStreetMap for picture tiles. `vectorMapStyleProvider` (`lib/features/
 `<MAP_URL>/latest.json`, which travel-heatmap's Map publish workflow writes next to each `vietnam-<date>.pmtiles`, fills
 that file's address into `assets/map/style.json` and hands the style to a `MapLibreLayer`
 (`flutter_map_maplibre`). MapLibre draws the map natively and fetches only the parts of the file it needs; the paw
-prints, pins and Furr stay `flutter_map` layers on top. Empty `MAP_URL`, or no answer from `latest.json`, keeps the OSM
+prints, pins and Furr stay `flutter_map` layers on top. MapLibre draws on its own thread, a frame or two behind `flutter_map`'s
+camera, so those layers sit in the `MapLibreLayer`'s `children`, each wrapped in a `FlutterMapAdapter`: they are
+then drawn at the camera of the map frame on screen and stay put during a drag instead of shaking above the map. Empty `MAP_URL`, or no answer from `latest.json`, keeps the OSM
 tiles exactly as before.
 
 The style is Protomaps' light style with Vietnamese labels, recoloured to the pastel the OSM tiles had after
