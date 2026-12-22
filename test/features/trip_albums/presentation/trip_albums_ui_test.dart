@@ -142,13 +142,13 @@ void main() {
   testWidgets('📖 only on a trip with pictures', (t) async {
     when(albums.list).thenAnswer((_) async => []);
     await pump(t, const TripsSheet(range: range));
-    expect(find.text('📖 Làm album'), findsOneWidget); // Đà Lạt, not Đi chợ
+    expect(find.text('Làm album'), findsOneWidget); // Đà Lạt, not Đi chợ
   });
 
   testWidgets('a trip with an album says so', (t) async {
     when(albums.list).thenAnswer((_) async => [saved]);
     await pump(t, const TripsSheet(range: range));
-    expect(find.text('📖 Album'), findsOneWidget);
+    expect(find.text('Album'), findsOneWidget);
   });
 
   testWidgets('sheet: leave one out, make the album, see it', (t) async {

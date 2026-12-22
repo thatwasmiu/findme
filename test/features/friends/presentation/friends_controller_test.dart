@@ -160,7 +160,7 @@ void main() {
             .then((n) => note = n),
       );
       f.flushMicrotasks();
-      expect(note, 'Bạn và Bình đã là bạn bè 🎉');
+      expect(note, 'Bạn và Bình đã là bạn bè.');
     });
   });
 

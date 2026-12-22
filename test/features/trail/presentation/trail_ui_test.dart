@@ -43,7 +43,7 @@ void main() {
     testWidgets('empty range', (t) async {
       await t.pumpWidget(sheet(Track.empty));
       expect(
-        find.text('Chưa có dấu chân nào trong khoảng này 🐾'),
+        find.text('Chưa có dấu chân nào trong khoảng này.'),
         findsOneWidget,
       );
     });
@@ -70,14 +70,14 @@ void main() {
       );
       var replays = 0;
       await t.pumpWidget(sheet(track, onReplay: () => replays++));
-      expect(find.text('📅 Nhật ký ngày'), findsOneWidget);
+      expect(find.text('Nhật ký ngày'), findsOneWidget);
       expect(
         find.text('🐾 Một nơi xinh xinh'),
         findsOneWidget,
       ); // stop without a name
       expect(find.text('09:30 – 10:30'), findsOneWidget);
       expect(find.text('1 giờ'), findsOneWidget);
-      expect(find.text('🛵 di chuyển · 2,2 km'), findsOneWidget);
+      expect(find.text('di chuyển · 2,2 km'), findsOneWidget);
       await t.tap(find.text('▶️ Phát lại'));
       expect(replays, 1);
       await t.pumpWidget(sheet(track, replaying: true));
@@ -107,7 +107,7 @@ void main() {
           oneDay: false,
         ),
       );
-      expect(find.text('⭐ Chỗ dừng nhiều nhất'), findsOneWidget);
+      expect(find.text('Chỗ dừng nhiều nhất'), findsOneWidget);
       for (final m in ['🥇', '🥈', '🥉', '📍']) {
         expect(find.text(m), findsOneWidget);
       }
@@ -199,7 +199,7 @@ void main() {
     testWidgets('loading line and the 31-day error', (t) async {
       await pump(t, answer: () => Future.error(const FormatException()));
       expect(
-        find.text('Chưa tải được dấu chân — thử lại sau chút nhé ✨'),
+        find.text('Chưa tải được dấu chân — thử lại sau chút nhé.'),
         findsOneWidget,
       );
     });

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:findme/core/errors/app_errors.dart';
 import 'package:findme/core/l10n/l10n.dart';
+import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/time/format.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/pill.dart';
@@ -49,7 +50,7 @@ class TripsSheet extends ConsumerStatefulWidget {
         isScrollControlled: true,
         useSafeArea: true,
         builder: (_) => FractionallySizedBox(
-          heightFactor: 0.85,
+          heightFactor: 0.92,
           child: TripsSheet(range: range),
         ),
       );
@@ -319,6 +320,7 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
           child: CardBox(
+            tab: false,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -326,34 +328,46 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
                   t.name,
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
-                Text(_when(t)),
-                const SizedBox(height: 6),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
+                Text(_when(t), style: const TextStyle(color: Palette.muted)),
+                const SizedBox(height: 8),
+                // One row, icon over word, so nothing wraps on its own line.
+                Row(
                   children: [
-                    if (t.running)
+                    for (final (i, pill) in [
+                      if (t.running)
+                        Pill(
+                          label: s.endTrip,
+                          icon: Icons.stop_rounded,
+                          compact: true,
+                          style: PillStyle.on,
+                          onTap: _busy ? null : () => _end(t),
+                        ),
+                      if (_canAlbum(t, pins))
+                        Pill(
+                          label: _albumOf(t) == null ? s.makeAlbum : 'Album',
+                          icon: Icons.photo_album_rounded,
+                          compact: true,
+                          style: PillStyle.lav,
+                          onTap: _busy ? null : () => unawaited(_openAlbum(t)),
+                        ),
                       Pill(
-                        label: s.endTrip,
-                        style: PillStyle.on,
-                        onTap: _busy ? null : () => _end(t),
-                      ),
-                    if (_canAlbum(t, pins))
-                      Pill(
-                        label: _albumOf(t) == null ? s.makeAlbum : '📖 Album',
+                        label: s.rename,
+                        icon: Icons.edit_rounded,
+                        compact: true,
                         style: PillStyle.lav,
-                        onTap: _busy ? null : () => unawaited(_openAlbum(t)),
+                        onTap: _busy ? null : () => _rename(t),
                       ),
-                    Pill(
-                      label: s.rename,
-                      style: PillStyle.lav,
-                      onTap: _busy ? null : () => _rename(t),
-                    ),
-                    Pill(
-                      label: s.delete,
-                      style: PillStyle.ghost,
-                      onTap: _busy ? null : () => _delete(t),
-                    ),
+                      Pill(
+                        label: s.delete,
+                        icon: Icons.delete_outline_rounded,
+                        compact: true,
+                        style: PillStyle.danger,
+                        onTap: _busy ? null : () => _delete(t),
+                      ),
+                    ].indexed) ...[
+                      if (i > 0) const SizedBox(width: 8),
+                      Expanded(child: pill),
+                    ],
                   ],
                 ),
               ],
@@ -379,7 +393,7 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
             controlAffinity: ListTileControlAffinity.leading,
             value: _picked.contains(link.id),
             onChanged: (_) => unawaited(_toggleLink(link.id)),
-            title: Text('🔗 ${link.label}'),
+            title: _Labelled(Icons.link_rounded, link.label),
           ),
       ],
       if (_friends.isNotEmpty) ...[
@@ -393,7 +407,7 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
             controlAffinity: ListTileControlAffinity.leading,
             value: _pickedFriends.contains(f.id),
             onChanged: (_) => unawaited(_toggleFriend(f.id)),
-            title: Text('👥 ${f.name}'),
+            title: _Labelled(Icons.people_alt_rounded, f.name),
           ),
       ],
       const SizedBox(height: 8),
@@ -407,6 +421,23 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
           padding: const EdgeInsets.only(top: 8),
           child: Notice(_err, error: true),
         ),
+    ],
+  );
+}
+
+/// A check box's words with a small icon before them.
+class _Labelled extends StatelessWidget {
+  const _Labelled(this.icon, this.text);
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Icon(icon, size: 18, color: Palette.accent),
+      const SizedBox(width: 8),
+      Expanded(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis)),
     ],
   );
 }

@@ -63,6 +63,7 @@ class OfflineMapSetting extends ConsumerWidget {
               else if (st != null && st.updatable)
                 Pill(
                   label: s.offlineMapUpdate(megabytes(latest!.bytes)),
+                  icon: Icons.refresh_rounded,
                   style: PillStyle.lav,
                   onTap: ctl.download,
                 ),

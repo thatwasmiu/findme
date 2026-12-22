@@ -78,7 +78,7 @@ class _TripAlbumScreenState extends ConsumerState<TripAlbumScreen> {
       body = const Center(child: CircularProgressIndicator());
     }
     return Scaffold(
-      appBar: AppBar(title: Text('📖 ${widget.album.title}')),
+      appBar: AppBar(title: Text(widget.album.title)),
       body: SafeArea(child: body),
     );
   }

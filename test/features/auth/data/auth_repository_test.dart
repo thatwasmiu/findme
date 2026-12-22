@@ -204,7 +204,7 @@ void main() {
     expect(signInMessage(const AuthError('Weird')), 'Chưa được (Weird).');
     expect(
       signInMessage(const NetworkError()),
-      'Không kết nối được, thử lại sau chút nhé ✨',
+      'Không kết nối được, thử lại sau chút nhé.',
     );
   });
 

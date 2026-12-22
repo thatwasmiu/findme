@@ -147,14 +147,11 @@ void main() {
     () {
       fakeAsync((f) {
         start(f, (_) async => throw const HttpError(400));
-        expect(state().error, 'Chọn tối đa 31 ngày một lần nhé 📅');
+        expect(state().error, 'Chọn tối đa 31 ngày một lần nhé.');
       });
       fakeAsync((f) {
         start(f, (_) async => throw const NetworkError());
-        expect(
-          state().error,
-          'Chưa tải được dấu chân — thử lại sau chút nhé ✨',
-        );
+        expect(state().error, 'Chưa tải được dấu chân — thử lại sau chút nhé.');
       });
     },
   );

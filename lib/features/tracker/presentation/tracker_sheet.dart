@@ -5,6 +5,7 @@ import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/time/format.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/pill.dart';
+import 'package:findme/core/widgets/sheet_header.dart';
 import 'package:findme/features/tracker/domain/location_source.dart';
 import 'package:findme/features/tracker/domain/trip.dart';
 import 'package:findme/features/tracker/presentation/tracker_controller.dart';
@@ -153,11 +154,8 @@ class _TrackerSheetState extends ConsumerState<TrackerSheet> {
       ),
       child: ListView(
         children: [
-          Text(
-            s.locationTitle,
-            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
-          ),
-          const SizedBox(height: 4),
+          SheetHeader(icon: Icons.my_location_rounded, title: s.locationTitle),
+          const SizedBox(height: 8),
           Notice(status, error: bad),
           if (st.on && st.saving) Text(s.batterySaverOn),
           // Any combination: live = friends see you now (MQTT); record = your own trail (/ingest).

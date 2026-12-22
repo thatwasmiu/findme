@@ -189,7 +189,11 @@ class _AvatarCropState extends ConsumerState<AvatarCrop> {
             clipBehavior: Clip.antiAlias,
             child: img == null || c == null
                 ? const Center(
-                    child: Text('🙂', style: TextStyle(fontSize: 72)),
+                    child: Icon(
+                      Icons.face_rounded,
+                      size: 72,
+                      color: Palette.muted,
+                    ),
                   )
                 : GestureDetector(
                     onPanUpdate: _move,
@@ -199,7 +203,7 @@ class _AvatarCropState extends ConsumerState<AvatarCrop> {
           if (img != null) ...[
             Row(
               children: [
-                const Text('🔍'),
+                const Icon(Icons.zoom_in_rounded, color: Palette.muted),
                 Expanded(
                   child: Semantics(
                     label: s.zoom,
@@ -218,6 +222,7 @@ class _AvatarCropState extends ConsumerState<AvatarCrop> {
           const SizedBox(height: 10),
           Pill(
             label: img != null ? s.pickOtherPhoto : s.pickPhoto,
+            icon: Icons.photo_camera_rounded,
             onTap: _busy.isEmpty ? _choose : null,
           ),
           if (_busy.isNotEmpty) Notice(_busy),

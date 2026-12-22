@@ -70,14 +70,14 @@ void main() {
     await t.tap(find.bySemanticsLabel('Bật vị trí trực tiếp'));
     await t.pumpAndSettle();
     expect(tracker.calls, ['setLive:true']);
-    expect(find.text('📍 Vị trí'), findsNothing);
+    expect(find.text('Vị trí'), findsNothing);
   });
 
   testWidgets('off: 📍 without the permission opens the sheet', (t) async {
     await pump(t, const TrackerState(), make: _NoPermission.new);
     await t.tap(find.bySemanticsLabel('Bật vị trí trực tiếp'));
     await t.pumpAndSettle();
-    expect(find.text('📍 Vị trí'), findsOneWidget);
+    expect(find.text('Vị trí'), findsOneWidget);
   });
 
   testWidgets('live: "Ghi lại vị trí" beside ⏺ for a few seconds', (t) async {
@@ -179,7 +179,7 @@ void main() {
     await pump(t, const TrackerState(problem: TrackerProblem.needAlways));
     await t.tap(find.text('Thiếu quyền vị trí "Luôn luôn"'));
     await t.pumpAndSettle();
-    expect(find.text('📍 Vị trí'), findsOneWidget);
+    expect(find.text('Vị trí'), findsOneWidget);
   });
 }
 

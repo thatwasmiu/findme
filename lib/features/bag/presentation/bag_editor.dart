@@ -374,6 +374,7 @@ class _BagEditorState extends ConsumerState<BagEditor> {
             alignment: Alignment.centerLeft,
             child: Pill(
               label: draft.media != null ? s.pickOtherPhoto : s.pickPhoto,
+              icon: Icons.photo_camera_rounded,
               onTap: _busy.isEmpty ? _pickPicture : null,
             ),
           ),

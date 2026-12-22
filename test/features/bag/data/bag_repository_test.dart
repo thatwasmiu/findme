@@ -116,7 +116,7 @@ void main() {
       cardErrorText(const CardError('Ảnh này lớn quá, tối đa 20 MB nhé.')),
       'Ảnh này lớn quá, tối đa 20 MB nhé.',
     );
-    expect(cardErrorText(Exception('x')), 'Chưa lưu được ảnh, thử lại nhé ✨');
+    expect(cardErrorText(Exception('x')), 'Chưa lưu được ảnh, thử lại nhé.');
   });
 
   group('the API', () {

@@ -238,7 +238,12 @@ class _PinSheetState extends ConsumerState<PinSheet> {
               if (_pin.note != null) Text(_pin.note!),
               if (_mine) ...[
                 Notice(s.sharedPhotoNote),
-                Pill(label: s.deleteButton, onTap: _remove),
+                Pill(
+                  label: s.deleteButton,
+                  icon: Icons.delete_outline_rounded,
+                  style: PillStyle.danger,
+                  onTap: _remove,
+                ),
               ],
               if (_err.isNotEmpty) Notice(_err, error: true),
             ],

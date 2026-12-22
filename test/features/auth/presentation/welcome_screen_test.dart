@@ -43,7 +43,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text('Đăng nhập 💖'), findsOneWidget);
+    expect(find.text('Đăng nhập'), findsOneWidget);
   });
 
   testWidgets(
@@ -56,7 +56,7 @@ void main() {
       await t.pumpAndSettle();
       await t.enterText(find.byKey(const Key('email')), 'me@x.vn');
       await t.enterText(find.byKey(const Key('password')), 'pw');
-      await t.tap(find.text('Đăng nhập 💖'));
+      await t.tap(find.text('Đăng nhập'));
       await t.pump();
       expect(find.text('Đợi chút…'), findsOneWidget);
       gate.completeError(const AuthError('NotAuthorizedException'));
@@ -97,20 +97,20 @@ void main() {
     await t.enterText(find.byKey(const Key('name')), 'Bơ');
     await t.enterText(find.byKey(const Key('email')), 'me@x.vn');
     await t.enterText(find.byKey(const Key('password')), 'pw');
-    await t.tap(find.text('Tạo tài khoản ✨'));
+    await t.tap(find.text('Tạo tài khoản'));
     await t.pumpAndSettle();
     verify(() => auth.signUp('me@x.vn', 'Bơ')).called(1);
-    expect(find.text('Đã gửi mã 6 số tới email của bạn 💌'), findsOneWidget);
+    expect(find.text('Đã gửi mã 6 số tới email của bạn.'), findsOneWidget);
     // The password stays on the form: it goes with the code.
     expect(find.byKey(const Key('password')), findsOneWidget);
 
     await t.tap(find.text('Gửi lại mã'));
     await t.pumpAndSettle();
     verify(() => auth.signUp('me@x.vn', 'Bơ')).called(1); // a new code
-    expect(find.text('Đã gửi lại mã 💌'), findsOneWidget);
+    expect(find.text('Đã gửi lại mã.'), findsOneWidget);
 
     await t.enterText(find.byKey(const Key('code')), '123456');
-    await t.tap(find.text('Xác nhận 💌'));
+    await t.tap(find.text('Xác nhận'));
     await t.pumpAndSettle();
     verify(() => auth.confirmSignUp('me@x.vn', '123456', 'pw')).called(1);
     verify(() => auth.login('me@x.vn', 'pw')).called(1);
@@ -135,10 +135,10 @@ void main() {
       await t.enterText(find.byKey(const Key('name')), 'Bơ');
       await t.enterText(find.byKey(const Key('email')), 'me@x.vn');
       await t.enterText(find.byKey(const Key('password')), 'weak');
-      await t.tap(find.text('Tạo tài khoản ✨'));
+      await t.tap(find.text('Tạo tài khoản'));
       await t.pumpAndSettle();
       await t.enterText(find.byKey(const Key('code')), '123456');
-      await t.tap(find.text('Xác nhận 💌'));
+      await t.tap(find.text('Xác nhận'));
       await t.pumpAndSettle();
       expect(
         find.text(
@@ -147,7 +147,7 @@ void main() {
         findsOneWidget,
       );
       await t.enterText(find.byKey(const Key('password')), 'Str0ng!pw');
-      await t.tap(find.text('Xác nhận 💌'));
+      await t.tap(find.text('Xác nhận'));
       await t.pumpAndSettle();
       verify(() => auth.login('me@x.vn', 'Str0ng!pw')).called(1);
     },
@@ -165,13 +165,13 @@ void main() {
       for (final k in ['name', 'email', 'password']) {
         await t.enterText(find.byKey(Key(k)), 'x');
       }
-      await t.tap(find.text('Tạo tài khoản ✨'));
+      await t.tap(find.text('Tạo tài khoản'));
       await t.pumpAndSettle();
       expect(find.text('Email này đã có tài khoản.'), findsOneWidget);
-      expect(find.text('Tạo tài khoản ✨'), findsOneWidget);
+      expect(find.text('Tạo tài khoản'), findsOneWidget);
       await t.tap(find.text('Quay lại đăng nhập'));
       await t.pumpAndSettle();
-      expect(find.text('Đăng nhập 💖'), findsOneWidget);
+      expect(find.text('Đăng nhập'), findsOneWidget);
     },
   );
 
@@ -185,13 +185,13 @@ void main() {
       await t.pumpAndSettle();
       await t.enterText(find.byKey(const Key('email')), 'me@x.vn');
       await t.enterText(find.byKey(const Key('password')), 'pw');
-      await t.tap(find.text('Đăng nhập 💖'));
+      await t.tap(find.text('Đăng nhập'));
       await t.pumpAndSettle();
       expect(
         find.text('Email này chưa xác nhận: đăng ký lại để nhận mã mới nhé.'),
         findsOneWidget,
       );
-      expect(find.text('Tạo tài khoản ✨'), findsOneWidget);
+      expect(find.text('Tạo tài khoản'), findsOneWidget);
     },
   );
 

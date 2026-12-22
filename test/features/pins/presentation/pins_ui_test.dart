@@ -284,7 +284,7 @@ void main() {
       await t.pumpWidget(sheet(pins, fixes: [const FixDenied()]));
       await t.pump();
       expect(find.textContaining('Cần quyền vị trí'), findsOneWidget);
-      expect(find.text('📷 Chụp ảnh'), findsNothing);
+      expect(find.text('Chụp ảnh'), findsNothing);
       verifyNever(() => pins.addFiles(any(), any(), any()));
     });
 
@@ -303,11 +303,11 @@ void main() {
         find.text('Chưa lấy được vị trí, thử lại nhé (silent)'),
         findsOneWidget,
       );
-      expect(find.text('📷 Chụp ảnh'), findsNothing);
+      expect(find.text('Chụp ảnh'), findsNothing);
       await t.tap(find.text('Thử lại'));
       await t.pump();
       expect(spots, [(21.03, 105.78)]);
-      expect(find.text('📷 Chụp ảnh'), findsOneWidget);
+      expect(find.text('Chụp ảnh'), findsOneWidget);
     });
 
     testWidgets('near a stop: named from it, no /place-name', (t) async {
@@ -343,7 +343,7 @@ void main() {
       late.complete('Chợ Bến Thành');
       await t.pump();
       expect(nameText(t), 'Nhà');
-      await t.tap(find.text('📷 Chụp ảnh'));
+      await t.tap(find.text('Chụp ảnh'));
       await t.pump();
       final sent =
           verify(() => pins.addFiles(captureAny(), any(), any()))
@@ -368,7 +368,7 @@ void main() {
       picker.next = const [];
       await t.pumpWidget(sheet(pins, fixes: [atStop]));
       await t.pump();
-      await t.tap(find.text('📷 Chụp ảnh'));
+      await t.tap(find.text('Chụp ảnh'));
       await t.pump();
       verifyNever(() => pins.addFiles(any(), any(), any()));
     });
@@ -381,7 +381,7 @@ void main() {
       var added = 0;
       await t.pumpWidget(sheet(pins, fixes: [atStop], onAdded: () => added++));
       await t.pump();
-      await t.tap(find.text('📷 Chụp ảnh'));
+      await t.tap(find.text('Chụp ảnh'));
       await t.pump();
       await t.pump();
       expect(find.text('Đầy rồi'), findsOneWidget);
@@ -472,10 +472,7 @@ void main() {
       await t.tap(find.bySemanticsLabel('Chia sẻ'));
       await t.pump();
       expect(t.widget<Switch>(find.byType(Switch)).value, isFalse);
-      expect(
-        find.text('Chưa làm được, thử lại sau chút nhé ✨'),
-        findsOneWidget,
-      );
+      expect(find.text('Chưa làm được, thử lại sau chút nhé.'), findsOneWidget);
     });
 
     testWidgets('videos get no switch', (t) async {
@@ -498,7 +495,7 @@ void main() {
       expect(find.textContaining('Ảnh của Mai · '), findsOneWidget);
       expect(find.byType(Switch), findsNothing);
       expect(find.bySemanticsLabel('Chụp thêm ảnh'), findsNothing);
-      expect(find.text('🗑️ Xoá'), findsNothing);
+      expect(find.text('Xoá'), findsNothing);
     });
 
     testWidgets('add more uses the camera', (t) async {
@@ -533,14 +530,14 @@ void main() {
       var closed = 0;
       await t.pumpWidget(sheet(pin(), pins, onClose: () => closed++));
       await t.pump();
-      await t.tap(find.text('🗑️ Xoá'));
+      await t.tap(find.text('Xoá'));
       await t.pumpAndSettle();
       await t.tap(find.text('Thôi'));
       await t.pumpAndSettle();
       verifyNever(() => pins.deletePin(any()));
-      await t.tap(find.text('🗑️ Xoá'));
-      await t.pumpAndSettle();
       await t.tap(find.text('Xoá'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Xoá').last); // the dialog's, over the sheet's
       await t.pumpAndSettle();
       verify(() => pins.deletePin('a')).called(1);
       expect(closed, 1);
