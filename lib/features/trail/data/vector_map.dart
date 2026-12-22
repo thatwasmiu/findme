@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:findme/core/config/app_config.dart';
+import 'package:findme/features/trail/data/map_styles.dart';
 import 'package:findme/features/trail/data/offline_map.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -212,8 +213,18 @@ final vectorMapStyleProvider = FutureProvider<String?>((ref) async {
       if (file == null) return null;
       url = '$base/$file';
     }
-    final template = await rootBundle.loadString(mapStyleAsset);
-    final sprite = await ref.watch(mapSpriteProvider.future);
+    var template = await rootBundle.loadString(mapStyleAsset);
+    var sprite = await ref.watch(mapSpriteProvider.future);
+    // An imported style (👤 Kiểu bản đồ) brings only its layers and maybe its sprite; sources and fonts stay ours.
+    final picked = await ref.watch(mapStyleChoiceProvider.future);
+    if (picked != null) {
+      final store = ref.read(mapStyleStoreProvider);
+      final layers = await store.layers(picked);
+      if (layers != null) {
+        template = withLayers(template, layers);
+        sprite = await store.spriteUrl(picked) ?? sprite;
+      }
+    }
     return fillMapStyle(template, url, spriteUrl: sprite);
   } on Object {
     return null;

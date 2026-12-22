@@ -12,6 +12,7 @@ import 'package:findme/features/checkin/data/checkin_repository.dart';
 import 'package:findme/features/checkin/presentation/reminder_setting.dart';
 import 'package:findme/features/friends/data/friends_repository.dart';
 import 'package:findme/features/friends/presentation/friends_controller.dart';
+import 'package:findme/features/trail/presentation/map_style_setting.dart';
 import 'package:findme/features/trail/presentation/offline_map_setting.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -140,6 +141,8 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
           if (ref.watch(appConfigProvider).map != null) ...[
             const SizedBox(height: 12),
             const OfflineMapSetting(),
+            const SizedBox(height: 12),
+            const MapStyleSetting(),
           ],
           if (ref.watch(checkinRepositoryProvider) != null) ...[
             const SizedBox(height: 12),

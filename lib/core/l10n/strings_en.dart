@@ -894,4 +894,31 @@ class StringsEn implements Strings {
   @override
   String get offlineMapFailed =>
       "The download didn't finish. Tap download to get the rest.";
+
+  @override
+  String get mapStyleTitle => 'Map style';
+  @override
+  String get mapStyleNote =>
+      'Import a map style file made for Find Me. A style only changes colours and pictures and sends nothing out.';
+  @override
+  String get mapStyleDefault => 'Default';
+  @override
+  String get mapStyleImport => '📥 Import a file';
+  @override
+  String mapStyleError(String reason) => "Couldn't import: $reason";
+  @override
+  String get mapStyleNotAPack => "this file isn't a Find Me map style.";
+  @override
+  String get mapStyleTooBig => 'the file is bigger than 3 MB.';
+  @override
+  String get mapStyleOutside =>
+      "this style calls an outside address, so it can't be used.";
+  @override
+  String get mapStyleNotOurMap =>
+      "this style is made for another map and doesn't fit Find Me's.";
+  @override
+  String get mapStyleTooHeavy =>
+      'this style is too heavy (3D or too many layers).';
+  @override
+  String get mapStyleBadImage => 'the icon pictures in the file are broken.';
 }

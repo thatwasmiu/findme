@@ -4,7 +4,12 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
-- **Charge-flush race** (2026-12-22, local branch `claude/charge-flush-race`, not pushed). Main's CI after PR 32
+- **Map style import** (2026-12-22, local branch `claude/map-style-import`, not pushed). The owner picked "allow
+  imports": 👤 Kiểu bản đồ imports a style pack file (`map_styles.dart`, `file_picker` added), checks it (layers
+  only, Find Me's own source, fonts and sprite, no addresses, no 3D, at most 300 layers and 3 MB), saves it and
+  switches the map, album pictures and widget colours. `tool/map/make_style_pack.py` builds packs. Example night pack
+  made for the owner to try. Not yet seen on a phone.
+- **Charge-flush race** (2026-12-22, merged as PR 33). Main's CI after PR 32
   failed one tracker test ("plugged in: what waits goes at once"); the same tree had passed on the PR. The flush on
   plugging in ran outside `_work`, so `idle()` could return before its upload started when the queue's disk read was
   slow. It now runs in line with `_work` (the upload itself still runs on its own); with a 20 ms slower `count()` the

@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:findme/core/config/app_config.dart';
+import 'package:findme/features/trail/data/map_styles.dart';
 import 'package:findme/features/widget/data/file_day_log.dart';
 import 'package:findme/features/widget/data/home_widget_host.dart';
 import 'package:findme/features/widget/data/render.dart';
@@ -50,7 +52,11 @@ Future<WidgetParts> _load() async {
   final mapUrl = AppConfig.fromEnvironment().map;
   final vector = mapUrl == null
       ? null
-      : VectorWidgetTiles(mapUrl, Directory('${root.path}/maps'));
+      : VectorWidgetTiles(
+          mapUrl,
+          Directory('${root.path}/maps'),
+          colours: _pickedColours(root.path),
+        );
   return WidgetParts(
     days: FileDayLog(dir),
     tiles: TileCache(
@@ -62,4 +68,17 @@ Future<WidgetParts> _load() async {
     render: (scene, tiles) =>
         renderWidgetPng(scene, tiles, furrTiger, tint: vector == null),
   );
+}
+
+/// The colours of the map style picked in 👤 Kiểu bản đồ, written there for the widget; the app's own otherwise.
+WidgetMapColours _pickedColours(String support) {
+  try {
+    final f = File(widgetColoursPath(support));
+    if (f.existsSync()) {
+      return WidgetMapColours.fromJson(jsonDecode(f.readAsStringSync()));
+    }
+  } on Object {
+    // unreadable: the app's own colours
+  }
+  return const WidgetMapColours();
 }
