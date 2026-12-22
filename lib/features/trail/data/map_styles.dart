@@ -402,12 +402,13 @@ class MapStyleChoice extends AsyncNotifier<String?> {
     state = AsyncData(id);
   }
 
-  /// Reads, checks and saves a pack file, then picks it. Throws [StylePackError].
-  Future<void> import(Uint8List bytes) async {
+  /// Reads, checks and saves a pack file, then picks it; answers the style's name. Throws [StylePackError].
+  Future<String> import(Uint8List bytes) async {
     final pack = parseStylePack(bytes);
     await ref.read(mapStyleStoreProvider).install(pack);
     ref.invalidate(savedStylesProvider);
     await pick(pack.id);
+    return pack.name;
   }
 
   Future<void> delete(String id) async {

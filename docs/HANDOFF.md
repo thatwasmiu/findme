@@ -4,7 +4,13 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
-- **Map style import** (2026-12-22, local branch `claude/map-style-import`, not pushed). The owner picked "allow
+- **Style templates in the app** (2026-12-22, local branch `claude/style-gallery`, not pushed). New optional config
+  `STYLES_URL` (the templates page from travel-heatmap PR 24, live at `https://find-me-styles.vercel.app`). With it,
+  👤 Kiểu bản đồ shows 🛍️ Kho kiểu: the page in a WebView; a tap on a pack's Download makes the app fetch that pack
+  from the same site and import it like a file (same checks), then pick it. `style_gallery_screen.dart`, texts in
+  vi and en, 730 tests pass. Needs the page's Download links without the `download` attribute (travel-heatmap
+  change), because a WebView can hand those to its own download handler and skip the app. Not yet seen on a phone.
+- **Map style import** (2026-12-22, merged as PR 35). The owner picked "allow
   imports": 👤 Kiểu bản đồ imports a style pack file (`map_styles.dart`, `file_picker` added), checks it (layers
   only, Find Me's own source, fonts and sprite, no addresses, no 3D, at most 300 layers and 3 MB), saves it and
   switches the map, album pictures and widget colours. `tool/map/make_style_pack.py` builds packs. Example night pack

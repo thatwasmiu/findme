@@ -6,6 +6,7 @@ import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/pill.dart';
 import 'package:findme/features/trail/data/map_styles.dart';
+import 'package:findme/features/trail/presentation/style_gallery_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -49,7 +50,7 @@ class _MapStyleSettingState extends ConsumerState<MapStyleSetting> {
         await ref.read(mapStyleChoiceProvider.notifier).import(bytes);
       }
     } on StylePackError catch (e) {
-      _error = s.mapStyleError(_reason(e.problem));
+      _error = s.mapStyleError(stylePackReason(e.problem));
     } on Object {
       _error = s.mapStyleError(s.mapStyleNotAPack);
     } finally {
@@ -59,9 +60,9 @@ class _MapStyleSettingState extends ConsumerState<MapStyleSetting> {
 
   @override
   Widget build(BuildContext context) {
-    if (ref.watch(appConfigProvider).map == null) {
-      return const SizedBox.shrink();
-    }
+    final config = ref.watch(appConfigProvider);
+    if (config.map == null) return const SizedBox.shrink();
+    final styles = config.styles;
     final picked = ref.watch(mapStyleChoiceProvider).value;
     final saved = ref.watch(savedStylesProvider).value ?? const [];
     final choice = ref.read(mapStyleChoiceProvider.notifier);
@@ -99,6 +100,13 @@ class _MapStyleSettingState extends ConsumerState<MapStyleSetting> {
                 onTap: () => choice.delete(style.id),
               ),
             ],
+            if (styles != null)
+              Pill(
+                label: s.mapStyleGallery,
+                style: PillStyle.lav,
+                onTap: () =>
+                    StyleGalleryScreen.open(context, Uri.parse(styles)),
+              ),
             Pill(
               label: s.mapStyleImport,
               style: PillStyle.lav,
@@ -116,7 +124,8 @@ class _MapStyleSettingState extends ConsumerState<MapStyleSetting> {
   }
 }
 
-String _reason(StylePackProblem p) => switch (p) {
+/// Why a pack can't be used, as the end of [Strings.mapStyleError].
+String stylePackReason(StylePackProblem p) => switch (p) {
   StylePackProblem.notAPack => s.mapStyleNotAPack,
   StylePackProblem.tooBig => s.mapStyleTooBig,
   StylePackProblem.outsideAddress => s.mapStyleOutside,

@@ -156,6 +156,16 @@ The same file imported twice is kept once (its id comes from its bytes). Deletin
 **Mặc định**. A pack that passes the checks but still draws badly shows a mostly empty map until another style is
 picked: MapLibre's style errors aren't reported back to the app yet.
 
+### Style templates in the app (Kho kiểu)
+
+With `STYLES_URL` set in `config/dev.json` (the templates page, `https://find-me-styles.vercel.app`, built from
+travel-heatmap `styles/`), Kiểu bản đồ also shows **🛍️ Kho kiểu**. It opens that page in a WebView
+(`style_gallery_screen.dart`, JavaScript off: the page has none). The WebView never downloads anything itself:
+`galleryLink` sorts each link the page opens. A pack file on the same site (`/packs/<id>.json`) is fetched by the
+app (`fetchPack`: no redirects, stops past 3 MB), goes through the same `parseStylePack` checks as a file import,
+is saved and picked, and a message says so. Other pages of the site open in the WebView, other https links in the
+phone's browser, anything else nowhere. Without `STYLES_URL` the button is hidden and file import works as before.
+
 ## Tests
 
 `test/features/trail/presentation/paw_layer_test.dart` (sizes, same-trail check, nearest print) and

@@ -454,4 +454,8 @@ abstract class Strings {
   String get mapStyleNotOurMap;
   String get mapStyleTooHeavy;
   String get mapStyleBadImage;
+  String get mapStyleGallery;
+  String get mapStyleGalleryTitle;
+  String mapStyleInstalled(String name);
+  String get mapStyleGalleryFailed;
 }

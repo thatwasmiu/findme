@@ -14,6 +14,7 @@ class AppConfig {
     this.lookBackUrl,
     this.checkinUrl,
     this.mapUrl,
+    this.stylesUrl,
   });
 
   factory AppConfig.fromEnvironment() => AppConfig.fromMap(const {
@@ -25,6 +26,7 @@ class AppConfig {
     'LOOKBACK_URL': String.fromEnvironment('LOOKBACK_URL'),
     'CHECKIN_URL': String.fromEnvironment('CHECKIN_URL'),
     'MAP_URL': String.fromEnvironment('MAP_URL'),
+    'STYLES_URL': String.fromEnvironment('STYLES_URL'),
   });
 
   factory AppConfig.fromMap(Map<String, String?> m) {
@@ -57,6 +59,11 @@ class AppConfig {
     final mu = m['MAP_URL'];
     final map = mu == null || mu.isEmpty ? null : mu;
     if (map != null && !map.startsWith('https://')) throw StateError(bad);
+    final su = m['STYLES_URL'];
+    final styles = su == null || su.isEmpty ? null : su;
+    if (styles != null && !styles.startsWith('https://')) {
+      throw StateError(bad);
+    }
     return AppConfig(
       apiUrl: api,
       authority: need('AUTHORITY'),
@@ -66,6 +73,7 @@ class AppConfig {
       lookBackUrl: album,
       checkinUrl: checkin,
       mapUrl: map,
+      stylesUrl: styles,
     );
   }
 
@@ -112,6 +120,13 @@ class AppConfig {
 
   /// [mapUrl] without trailing slashes.
   String? get map => mapUrl?.replaceFirst(RegExp(r'/+$'), '');
+
+  /// The map style templates page (`https://find-me-styles.vercel.app`, travel-heatmap `styles/site`), opened in a
+  /// WebView from 👤 Kiểu bản đồ; its Download buttons install a style. Null = no button (a file import still works).
+  final String? stylesUrl;
+
+  /// [stylesUrl] without trailing slashes.
+  String? get styles => stylesUrl?.replaceFirst(RegExp(r'/+$'), '');
 }
 
 /// Overridden in `main.dart` (and in tests).

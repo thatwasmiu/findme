@@ -915,4 +915,13 @@ class StringsVi implements Strings {
   String get mapStyleTooHeavy => 'kiểu này quá nặng (3D hoặc quá nhiều lớp).';
   @override
   String get mapStyleBadImage => 'hình biểu tượng trong tệp bị lỗi.';
+  @override
+  String get mapStyleGallery => '🛍️ Kho kiểu';
+  @override
+  String get mapStyleGalleryTitle => 'Kho kiểu bản đồ';
+  @override
+  String mapStyleInstalled(String name) => 'Đã cài và chọn kiểu $name.';
+  @override
+  String get mapStyleGalleryFailed =>
+      'Không tải được kiểu này. Kiểm tra mạng rồi thử lại.';
 }
