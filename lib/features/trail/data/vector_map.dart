@@ -9,7 +9,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// The app's own Vietnam map (travel-heatmap's Map publish workflow puts it on R2): `<mapUrl>/latest.json` names the
-/// newest `vietnam-<date>.pmtiles`, and `assets/map/style.json` (Protomaps' light style recoloured as a parchment RPG map,
+/// newest `vietnam-<date>.pmtiles` (zoom 14, the offline download) and, under `stream`, `vietnam-<date>-z15.pmtiles`
+/// (zoom 15, more places and building names, streamed online), and `assets/map/style.json` (Protomaps' light style recoloured as a parchment RPG map,
 /// Vietnamese labels) is filled in with that file's address. MapLibre reads only the parts of the file it needs.
 const mapStyleAsset = 'assets/map/style.json';
 
@@ -18,6 +19,9 @@ const ownMapLand = Color(0xFFC4A46B);
 
 /// A map file's name: `vietnam-<yyyymmdd>.pmtiles`.
 final mapFileName = RegExp(r'^vietnam-(\d{8})\.pmtiles$');
+
+/// A streamed map file's name: `vietnam-<yyyymmdd>-z<zoom>.pmtiles`.
+final streamFileName = RegExp(r'^vietnam-(\d{8})-z\d{1,2}\.pmtiles$');
 
 /// The newest map file `latest.json` names and its size in bytes.
 typedef MapRelease = ({String file, int bytes});
@@ -35,6 +39,17 @@ MapRelease? mapReleaseFromLatest(Object? latest) {
 /// The map file `latest.json` names, or null when it names none or something unexpected.
 String? mapFileFromLatest(Object? latest) => mapReleaseFromLatest(latest)?.file;
 
+/// The file to stream online: `latest.json`'s `stream` file (zoom 15) when it names one, else its `file`; null when
+/// it names nothing usable.
+String? streamFileFromLatest(Object? latest) {
+  final data = latest is String ? _decode(latest) : latest;
+  if (data is! Map) return null;
+  final stream = data['stream'];
+  final file = stream is Map ? stream['file'] : null;
+  if (file is String && streamFileName.hasMatch(file)) return file;
+  return mapFileFromLatest(data);
+}
+
 Object? _decode(String text) {
   try {
     return jsonDecode(text);
@@ -47,8 +62,8 @@ Object? _decode(String text) {
 String fillMapStyle(String template, String fileUrl) =>
     template.replaceAll('{{PMTILES_URL}}', 'pmtiles://$fileUrl');
 
-/// latest.json at [base], or null with no answer.
-Future<MapRelease?> fetchMapRelease(String base) async {
+/// latest.json at [base] as JSON data, or null with no answer.
+Future<Object?> fetchLatest(String base) async {
   try {
     final dio = Dio(
       BaseOptions(
@@ -56,14 +71,21 @@ Future<MapRelease?> fetchMapRelease(String base) async {
         receiveTimeout: const Duration(seconds: 10),
       ),
     );
-    final res = await dio.get<Object?>('$base/latest.json');
-    return mapReleaseFromLatest(res.data);
+    return (await dio.get<Object?>('$base/latest.json')).data;
   } on Object {
     return null;
   }
 }
 
-/// SharedPreferences key: the map file the last start used, so the next one draws at once.
+/// The offline file latest.json at [base] names, or null with no answer.
+Future<MapRelease?> fetchMapRelease(String base) async =>
+    mapReleaseFromLatest(await fetchLatest(base));
+
+/// The file to stream that latest.json at [base] names, or null with no answer.
+Future<String?> fetchStreamFile(String base) async =>
+    streamFileFromLatest(await fetchLatest(base));
+
+/// SharedPreferences key: the map file the last start streamed, so the next one draws at once.
 const mapFileKey = 'findme.mapFile';
 
 /// The map file to stream from [base]. With one remembered from an earlier start it is returned at once, with no
@@ -72,20 +94,20 @@ const mapFileKey = 'findme.mapFile';
 Future<String?> currentMapFile(
   String base,
   void Function() onNewer, {
-  Future<MapRelease?> Function(String base) fetch = fetchMapRelease,
+  Future<String?> Function(String base) fetch = fetchStreamFile,
 }) async {
   final prefs = await SharedPreferences.getInstance();
   final known = prefs.getString(mapFileKey);
-  final remembered = known != null && mapFileName.hasMatch(known)
+  final remembered =
+      known != null &&
+          (mapFileName.hasMatch(known) || streamFileName.hasMatch(known))
       ? known
       : null;
   Future<String?> ask() async {
-    final release = await fetch(base);
-    if (release == null) return null;
-    if (release.file != remembered) {
-      await prefs.setString(mapFileKey, release.file);
-    }
-    return release.file;
+    final file = await fetch(base);
+    if (file == null) return null;
+    if (file != remembered) await prefs.setString(mapFileKey, file);
+    return file;
   }
 
   if (remembered == null) return await ask();
@@ -97,9 +119,19 @@ Future<String?> currentMapFile(
   return remembered;
 }
 
+/// The file to stream when this start has a signal: asked once per app start, or null with no answer.
+final onlineStreamFileProvider = FutureProvider<String?>((ref) async {
+  final base = ref.watch(appConfigProvider).map;
+  return base == null ? null : await fetchStreamFile(base);
+});
+
 /// The style JSON for the app's own map; null = no map address set, or no saved map, nothing remembered and no
-/// answer from `latest.json`. A map saved on the phone (offline_map.dart) wins and needs no network for its shapes.
-/// With a map address set the app never falls back to OpenStreetMap's tiles (map_view.dart).
+/// answer from `latest.json`. Online it streams the zoom-15 file (`stream` in latest.json, more places and building
+/// names). With a map saved on the phone (offline_map.dart) the map opens on that at once, with no network, and
+/// switches to the stream once latest.json answers. With a map address set the app never falls back to
+/// OpenStreetMap's tiles (map_view.dart).
+// ponytail: online and offline is decided once per start: if the signal goes later, places not yet seen stay blank
+// until the next start opens the saved file.
 // ponytail: labels and icons still come from Protomaps' fonts and sprite online (MapLibre keeps the ones it has
 // fetched); keeping them in the app is the next step of the plan.
 final vectorMapStyleProvider = FutureProvider<String?>((ref) async {
@@ -108,7 +140,12 @@ final vectorMapStyleProvider = FutureProvider<String?>((ref) async {
   try {
     final saved = await ref.watch(savedMapProvider.future);
     final String url;
-    if (saved != null) {
+    final online = saved == null
+        ? null
+        : ref.watch(onlineStreamFileProvider).value;
+    if (online != null) {
+      url = '$base/$online';
+    } else if (saved != null) {
       url = 'file://$saved';
     } else {
       final file = await currentMapFile(base, ref.invalidateSelf);

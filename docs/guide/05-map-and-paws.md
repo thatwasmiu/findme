@@ -74,7 +74,11 @@ that file's address into `assets/map/style.json` and hands the style to a `MapLi
 (`flutter_map_maplibre`). MapLibre draws the map natively and fetches only the parts of the file it needs; the paw
 prints, pins and Furr stay `flutter_map` layers on top. MapLibre draws on its own thread, a frame or two behind `flutter_map`'s
 camera, so those layers sit in the `MapLibreLayer`'s `children`, each wrapped in a `FlutterMapAdapter`: they are
-then drawn at the camera of the map frame on screen and stay put during a drag instead of shaking above the map. Empty `MAP_URL` keeps the OSM tiles exactly as before. With `MAP_URL` set the map never shows OSM: the file name
+then drawn at the camera of the map frame on screen and stay put during a drag instead of shaking above the map. Online the map streams the zoom 15 file that `latest.json` names under `stream` (`vietnam-<date>-z15.pmtiles`,
+about 911 MB on R2, with the places and building names Protomaps keeps for zoom 15); the zoom 14 file
+(`vietnam-<date>.pmtiles`, 285 MB) stays the offline download. With the offline map saved, the map opens on the
+saved file at once and switches to the stream when `latest.json` answers (`onlineStreamFileProvider`, once per
+start). Empty `MAP_URL` keeps the OSM tiles exactly as before. With `MAP_URL` set the map never shows OSM: the file name
 from the last start is remembered (SharedPreferences `findme.mapFile`), so the map draws at once while
 `latest.json` is asked in the background (a newer file switches the map over); until the first style loads, the
 map is plain parchment (`ownMapLand`).
