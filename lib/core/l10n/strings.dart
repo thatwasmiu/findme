@@ -441,4 +441,17 @@ abstract class Strings {
   String offlineMapDownloading(int percent);
   String get offlineMapStop;
   String get offlineMapFailed;
+
+  // Map style (trail/presentation/map_style_setting.dart)
+  String get mapStyleTitle;
+  String get mapStyleNote;
+  String get mapStyleDefault;
+  String get mapStyleImport;
+  String mapStyleError(String reason);
+  String get mapStyleNotAPack;
+  String get mapStyleTooBig;
+  String get mapStyleOutside;
+  String get mapStyleNotOurMap;
+  String get mapStyleTooHeavy;
+  String get mapStyleBadImage;
 }

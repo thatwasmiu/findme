@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:findme/features/trail/data/map_styles.dart';
 import 'package:findme/features/trail/data/offline_map.dart';
 import 'package:findme/features/trail/data/vector_map.dart';
 import 'package:findme/features/widget/data/mvt.dart';
@@ -15,10 +16,17 @@ import 'package:flutter/painting.dart';
 ///
 /// The file is the one saved on the phone (👤 Bản đồ ngoại tuyến) when there is one, else the newest on [mapUrl].
 class VectorWidgetTiles {
-  VectorWidgetTiles(this.mapUrl, this.mapsDir);
+  VectorWidgetTiles(
+    this.mapUrl,
+    this.mapsDir, {
+    this.colours = const WidgetMapColours(),
+  });
 
   final String mapUrl;
   final Directory mapsDir;
+
+  /// The picked map style's colours (👤 Kiểu bản đồ); the app's own by default.
+  final WidgetMapColours colours;
 
   PmTiles? _archive;
   String? _archiveFor;
@@ -35,7 +43,7 @@ class VectorWidgetTiles {
           : key;
       final mvt = await archive.tile(parent.z, parent.x, parent.y);
       if (mvt == null) return null;
-      return await paintTile(decodeMvt(mvt), key, parent);
+      return await paintTile(decodeMvt(mvt), key, parent, colours: colours);
     } on Object {
       return null;
     }
@@ -75,30 +83,25 @@ class VectorWidgetTiles {
 /// The zoom the vector tiles are read at: the file's deepest.
 const sourceZoom = 14;
 
-// Colours from assets/map/style.json (the cute game map: cream land, mint parks, aqua water, white roads with navy
-// edges, coral highways, buildings with a navy outline and a hard shadow).
-const _earth = Color(0xFFFFF1D6);
-const _park = Color(0xFFA8DD9C);
-const _water = Color(0xFF9FDBE6);
-const _building = Color(0xFFFFD9B8);
-const _shadow = Color(0xFFE3C9A3);
-const _ink = Color(0xFF3D3F5E);
-const _road = Color(0xFFFFFFFF);
-const _highway = Color(0xFFFF8A73);
+// The land-use and land-cover colours of assets/map/style.json; land, parks, water, buildings and roads come from
+// [WidgetMapColours], so an imported style can change them.
+/// Land uses drawn in the park colour.
+const _parkKinds = {
+  'park',
+  'national_park',
+  'nature_reserve',
+  'protected_area',
+  'forest',
+  'cemetery',
+  'golf_course',
+  'allotments',
+  'village_green',
+  'playground',
+  'garden',
+  'grass',
+};
 
 const _landuse = <String, Color>{
-  'park': _park,
-  'national_park': _park,
-  'nature_reserve': _park,
-  'protected_area': _park,
-  'forest': _park,
-  'cemetery': _park,
-  'golf_course': _park,
-  'allotments': _park,
-  'village_green': _park,
-  'playground': _park,
-  'garden': _park,
-  'grass': _park,
   'hospital': Color(0xFFFFDCDC),
   'industrial': Color(0xFFEEE1CC),
   'school': Color(0xFFFFF0B3),
@@ -134,12 +137,14 @@ double _roadWidth(String kind) => switch (kind) {
 Future<Uint8List> paintTile(
   Map<String, MvtLayer> layers,
   TileKey key,
-  TileKey parent,
-) async {
+  TileKey parent, {
+  WidgetMapColours colours = const WidgetMapColours(),
+}) async {
+  final c = colours;
   final recorder = ui.PictureRecorder();
   final canvas = Canvas(recorder);
   final size = tileSizePx.toDouble();
-  canvas.drawRect(Offset.zero & Size.square(size), Paint()..color = _earth);
+  canvas.drawRect(Offset.zero & Size.square(size), Paint()..color = c.earth);
   canvas.clipRect(Offset.zero & Size.square(size));
 
   final scale = 1 << (key.z - parent.z);
@@ -162,15 +167,15 @@ Future<Uint8List> paintTile(
     final p = at(l);
     for (final f in l.features) {
       if (f.type != 3) continue;
-      final c = colour(f);
-      if (c == null) continue;
+      final fillColour = colour(f);
+      if (fillColour == null) continue;
       final path = _path(f, p, close: true).shift(shift);
-      canvas.drawPath(path, Paint()..color = c);
+      canvas.drawPath(path, Paint()..color = fillColour);
       if (outline > 0) {
         canvas.drawPath(
           path,
           Paint()
-            ..color = _ink
+            ..color = c.ink
             ..style = PaintingStyle.stroke
             ..strokeWidth = outline
             ..strokeJoin = StrokeJoin.round,
@@ -206,14 +211,17 @@ Future<Uint8List> paintTile(
   bool road(MvtFeature f) =>
       !f.tags.containsKey('is_tunnel') && kind(f) != 'rail';
 
-  fill('earth', (_) => _earth);
+  fill('earth', (_) => c.earth);
   fill('landcover', (f) => _landcover[kind(f)]);
-  fill('landuse', (f) => _landuse[kind(f)]);
-  fill('water', (_) => _water, outline: 1.5);
+  fill(
+    'landuse',
+    (f) => _parkKinds.contains(kind(f)) ? c.park : _landuse[kind(f)],
+  );
+  fill('water', (_) => c.water, outline: 1.5);
   stroke(
     'water',
     (f) => kind(f) == 'river' || kind(f) == 'stream',
-    _water,
+    c.water,
     (f) => kind(f) == 'river' ? 4 : 1.5,
   );
   bool building(MvtFeature f) =>
@@ -221,31 +229,31 @@ Future<Uint8List> paintTile(
   // The hard shadow first, a little down and right, then the building with its navy outline.
   fill(
     'buildings',
-    (f) => building(f) ? _shadow : null,
+    (f) => building(f) ? c.shadow : null,
     shift: const Offset(2, 3),
   );
-  fill('buildings', (f) => building(f) ? _building : null, outline: 1);
+  fill('buildings', (f) => building(f) ? c.building : null, outline: 1);
   bool path(MvtFeature f) => kind(f) == 'other' || kind(f) == 'path';
   stroke(
     'roads',
     (f) => road(f) && !path(f),
-    _ink,
+    c.ink,
     (f) => _roadWidth(kind(f)) + 2.5,
   );
-  stroke('roads', (f) => road(f) && path(f), _ink, (f) => _roadWidth(kind(f)));
+  stroke('roads', (f) => road(f) && path(f), c.ink, (f) => _roadWidth(kind(f)));
   stroke(
     'roads',
     (f) => road(f) && !path(f) && kind(f) != 'highway',
-    _road,
+    c.road,
     (f) => _roadWidth(kind(f)),
   );
   stroke(
     'roads',
     (f) => road(f) && kind(f) == 'highway',
-    _highway,
+    c.highway,
     (f) => _roadWidth(kind(f)),
   );
-  stroke('roads', (f) => kind(f) == 'rail', _ink, (_) => 1.5);
+  stroke('roads', (f) => kind(f) == 'rail', c.ink, (_) => 1.5);
 
   final picture = recorder.endRecording();
   final image = await picture.toImage(tileSizePx, tileSizePx);

@@ -1,10 +1,12 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:findme/features/trail/data/map_styles.dart';
 import 'package:findme/features/widget/data/mvt.dart';
 import 'package:findme/features/widget/data/pmtiles.dart';
 import 'package:findme/features/widget/data/vector_tiles.dart';
 import 'package:findme/features/widget/domain/tile_math.dart';
+import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'render_test.dart' show decode, pixel;
@@ -91,6 +93,26 @@ void main() {
       // The major road (white) along y = 2048 sits on the top edge of quarter (0, 2).
       final road = await decode(await paintTile(layers, quarter(0, 2), parent));
       expect(await pixel(road, 100, 1), 0xFFFFFFFF);
+    });
+  });
+
+  testWidgets('an imported style paints the widget in its colours', (t) async {
+    await t.runAsync(() async {
+      final layers = decodeMvt(
+        (await PmTiles(FileSource(fixture)).tile(14, 13009, 7213))!,
+      );
+      const night = WidgetMapColours(
+        water: Color(0xFF2D4F7A),
+        earth: Color(0xFF1D2236),
+      );
+      final lake = await decode(
+        await paintTile(layers, quarter(0, 0), parent, colours: night),
+      );
+      expect(await pixel(lake, 10, 10), 0xFF2D4F7A);
+      final park = await decode(
+        await paintTile(layers, quarter(3, 3), parent, colours: night),
+      );
+      expect(await pixel(park, 32, 32), 0xFF1D2236);
     });
   });
 

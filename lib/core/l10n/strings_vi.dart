@@ -889,4 +889,30 @@ class StringsVi implements Strings {
   @override
   String get offlineMapFailed =>
       'Tải chưa xong. Bấm tải để tải tiếp phần còn lại.';
+
+  @override
+  String get mapStyleTitle => 'Kiểu bản đồ';
+  @override
+  String get mapStyleNote =>
+      'Nhập một tệp kiểu bản đồ làm cho Find Me. Kiểu chỉ đổi màu và hình, không gửi gì ra ngoài.';
+  @override
+  String get mapStyleDefault => 'Mặc định';
+  @override
+  String get mapStyleImport => '📥 Nhập từ tệp';
+  @override
+  String mapStyleError(String reason) => 'Không nhập được: $reason';
+  @override
+  String get mapStyleNotAPack => 'tệp này không phải kiểu bản đồ của Find Me.';
+  @override
+  String get mapStyleTooBig => 'tệp lớn hơn 3 MB.';
+  @override
+  String get mapStyleOutside =>
+      'kiểu này gọi tới một địa chỉ bên ngoài, nên không dùng được.';
+  @override
+  String get mapStyleNotOurMap =>
+      'kiểu này làm cho bản đồ khác, không khớp bản đồ Find Me.';
+  @override
+  String get mapStyleTooHeavy => 'kiểu này quá nặng (3D hoặc quá nhiều lớp).';
+  @override
+  String get mapStyleBadImage => 'hình biểu tượng trong tệp bị lỗi.';
 }

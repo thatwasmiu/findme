@@ -162,6 +162,8 @@ another account signs in, never by an expired session.
 | `adb shell run-as app.findme.mobile.dev ls -l files/map-sprite` | The map's badges, name box and patterns, copied out of the app at start |
 | `python3 tool/map/game_sprite.py assets/map/sprite` | Redraw the map's sprite (needs Pillow) |
 | `python3 tool/map/game_style.py assets/map/style.json` | Re-apply the game look to the style (safe to run again) |
+| `python3 tool/map/make_style_pack.py --name "Đêm" --style assets/map/style.json --out night.json` | Pack a style for 👤 Kiểu bản đồ (`--sprite`, `--widget`, `--recolour`) |
+| `adb shell run-as app.findme.mobile.dev ls -l files/map-styles` | Imported map styles (`packs/<id>/`) and the widget's colours |
 | `flutter test test/features/widget` | Widget unit tests |
 
 - Redraw at most once a minute while the tracker runs; label alone about every 30 min when it doesn't.

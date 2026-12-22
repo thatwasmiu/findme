@@ -127,13 +127,44 @@ once online; bundling them in the app is the next step.
   replaces the old one once complete.
 - **Delete:** removes the folder; the map goes back to streaming from `MAP_URL`.
 
+### Map styles (import)
+
+👤 Tài khoản → **Kiểu bản đồ** (shown only when `MAP_URL` is set) switches between the app's own style
+(**Mặc định**) and styles imported from a file (**📥 Nhập từ tệp**, the phone's file picker through `file_picker`).
+`lib/features/trail/data/map_styles.dart` reads and checks the file, saves it to
+`<app support>/map-styles/packs/<id>/` and remembers the pick (SharedPreferences `findme.mapStyle`);
+`vectorMapStyleProvider` then swaps the layers of `assets/map/style.json` for the pack's, so the map and the album
+pictures follow the pick, and the widget paints with the pack's widget colours.
+
+A style pack is one JSON file: `findmeStyle: 1`, a `name`, a MapLibre `style` (only its `layers` are kept), an
+optional `sprite` (`1x` and `2x`, each an `index` and a base64 `png`; without it the pack uses the app's own badges,
+boxes and patterns by name) and optional `widget` colours (`earth`, `park`, `water`, `building`, `shadow`, `ink`,
+`road`, `highway` as `#rrggbb`). `tool/map/make_style_pack.py` builds one from a style JSON, with `--recolour` to
+turn a light style dark (cheatsheet).
+
+What a pack can't do, checked before it is saved (`parseStylePack`, each with its own message):
+
+- **Call another server:** sources, fonts and the sprite address are always Find Me's, and any string in a layer or
+  the sprite index that holds an address (`://` or `//`) refuses the file. Otherwise a style could tell a stranger
+  where people look on the map.
+- **Read another map:** every layer except the background must use `source: protomaps`. Styles made for other data
+  (OpenMapTiles, Mapbox) don't fit Protomaps' layer names and would draw an empty map anyway.
+- **Weigh the phone down:** at most 300 layers, only `background`, `fill`, `line`, `symbol` and `circle` (no 3D
+  buildings, terrain, heat maps or pictures), a file of at most 3 MB, sprite pictures PNG and at most 2048 px a side.
+
+The same file imported twice is kept once (its id comes from its bytes). Deleting the picked style goes back to
+**Mặc định**. A pack that passes the checks but still draws badly shows a mostly empty map until another style is
+picked: MapLibre's style errors aren't reported back to the app yet.
+
 ## Tests
 
 `test/features/trail/presentation/paw_layer_test.dart` (sizes, same-trail check, nearest print) and
 `map_view_test.dart` (markers, Furr, replay walker; tiles switched off with `showTiles: false` so tests never
 touch the network). `test/features/trail/data/vector_map_test.dart` checks `latest.json` parsing and the style
 asset's source; `map_sprite_test.dart` checks that every image the style asks for is in both sprite sheets and that
-the sprite is copied out once; `offline_map_test.dart` checks the download (whole, resumed, Range ignored, short file refused, old
+the sprite is copied out once; `map_styles_test.dart` checks the pack checks (the app's own style passes, addresses,
+3D, other maps and broken pictures don't) and the saved packs; `map_style_setting_test.dart` imports, picks and
+deletes a style in the 👤 row; `offline_map_test.dart` checks the download (whole, resumed, Range ignored, short file refused, old
 map replaced, delete) against a fake server.
 
 Next: [06. Date filter and live refresh](06-date-filter-and-live-refresh.md).
