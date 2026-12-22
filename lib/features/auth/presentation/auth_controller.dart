@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:findme/core/errors/app_errors.dart';
 import 'package:findme/core/storage/prefs.dart';
+import 'package:findme/core/widgets/picture.dart';
 import 'package:findme/features/auth/data/auth_repository.dart';
 import 'package:findme/features/auth/data/session_store.dart';
 import 'package:findme/features/plans/data/plan_store.dart';
@@ -67,6 +68,7 @@ class AuthController extends Notifier<AuthPhase> {
       ref.read(authRepositoryProvider).logout(),
       ref.read(prefsProvider).clear(),
       ref.read(planStoreProvider).clear(),
+      forgetPictures(ref.read(pictureCacheProvider)),
     ]);
   }
 
@@ -76,6 +78,7 @@ class AuthController extends Notifier<AuthPhase> {
     // The next login may be someone else: forget where this account's map was and whom it showed.
     unawaited(ref.read(prefsProvider).clear());
     unawaited(ref.read(planStoreProvider).clear());
+    forgetPicturesSoon(ref.read(pictureCacheProvider));
   }
 
   /// The server said 403. Like the web: a login without a map forgets today's trail kept on this phone.

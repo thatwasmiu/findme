@@ -1,6 +1,8 @@
 import 'package:findme/core/storage/prefs.dart';
 import 'package:findme/features/trail/domain/models.dart';
 import 'package:findme/features/trail/presentation/paw_layer.dart';
+import 'package:findme/features/trail/presentation/trail_painting.dart';
+import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -48,5 +50,51 @@ void main() {
   test('start point is stored with 4 decimals', () {
     expect(round4(105.12345), 105.1235);
     expect(round4(21.98766), 21.9877);
+  });
+
+  group('pawsToDraw', () {
+    // x = lon px, y = lat px: a straight easy projection for the tests.
+    Offset px(TrackPoint p) => Offset(p.lon, p.lat);
+    const area = Size(100, 100);
+
+    test('prints far apart: every one is drawn', () {
+      final pts = [for (var i = 0; i < 5; i++) TrackPoint(i * 20.0, 50, i)];
+      expect(pawsToDraw(pts, project: px, area: area, minGap: 8), [
+        0,
+        1,
+        2,
+        3,
+        4,
+      ]);
+    });
+
+    test('prints on top of each other: one per gap', () {
+      // 100 prints 1 px apart, an 8 px gap: about one in eight is drawn.
+      final pts = [for (var i = 0; i < 100; i++) TrackPoint(i * 1.0, 50, i)];
+      final drawn = pawsToDraw(pts, project: px, area: area, minGap: 8);
+      expect(drawn.first, 0);
+      expect(drawn.length, 13);
+      for (var k = 1; k < drawn.length; k++) {
+        expect(drawn[k] - drawn[k - 1], 8);
+      }
+    });
+
+    test('prints off the screen are left out', () {
+      const pts = [
+        TrackPoint(-50, 50, 0),
+        TrackPoint(50, 50, 1),
+        TrackPoint(50, 500, 2),
+      ];
+      expect(pawsToDraw(pts, project: px, area: area, minGap: 8), [1]);
+    });
+
+    test('coming back to a spot later draws it again', () {
+      const pts = [
+        TrackPoint(10, 10, 0),
+        TrackPoint(60, 10, 1),
+        TrackPoint(10, 11, 2), // near the first, but not the last drawn
+      ];
+      expect(pawsToDraw(pts, project: px, area: area, minGap: 8), [0, 1, 2]);
+    });
   });
 }

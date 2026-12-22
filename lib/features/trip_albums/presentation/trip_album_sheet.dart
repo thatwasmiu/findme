@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/widgets/card_box.dart';
+import 'package:findme/core/widgets/picture.dart';
 import 'package:findme/core/widgets/pill.dart';
 import 'package:findme/core/widgets/sheet_header.dart';
 import 'package:findme/features/pins/data/pins_repository.dart';
@@ -217,123 +218,135 @@ class _TripAlbumSheetState extends ConsumerState<TripAlbumSheet> {
         16,
         16 + MediaQuery.viewInsetsOf(context).bottom,
       ),
-      child: ListView(
-        children: [
-          SheetHeader(
-            icon: Icons.photo_album_rounded,
-            title: 'Album Look Back',
-            onClose: () => Navigator.pop(context),
-          ),
-          const SizedBox(height: 6),
-          Text('${widget.trip.name} · ${tripDates(widget.trip, _now())}'),
-          const SizedBox(height: 8),
-          TextField(
-            key: const Key('albumTitle'),
-            controller: _title,
-            maxLength: _titleMax,
-            decoration: InputDecoration(labelText: s.albumTitle),
-          ),
-          Text(
-            s.albumStyle,
-            style: const TextStyle(fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
+      // Slivers, so a long trip's photos are built (and downloaded) only as they scroll into view.
+      child: CustomScrollView(
+        slivers: [
+          SliverList.list(
             children: [
-              for (final st in AlbumStyle.values)
-                Pill(
-                  label: st.label,
-                  style: PillStyle.lav,
-                  selected: _s.style == st,
-                  onTap: () => setState(() => _s = _s.copyWith(style: st)),
-                ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(
-            s.albumPhotos(kept.length, pictures.length),
-            style: const TextStyle(fontWeight: FontWeight.w700),
-          ),
-          Text(s.albumPhotosHelp),
-          const SizedBox(height: 6),
-          GridView.count(
-            crossAxisCount: 4,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 4,
-            crossAxisSpacing: 4,
-            children: [
-              for (final p in pictures)
-                _Tile(
-                  key: Key('pic-${p.media.id}'),
-                  picture: p,
-                  out: _s.exclude.contains(p.media.id),
-                  cover: _s.cover == p.media.id,
-                  onTap: () => _toggle(p.media.id),
-                  onLongPress: p.media.isVideo
-                      ? null
-                      : () => _cover(p.media.id),
-                ),
-            ],
-          ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(s.albumCaptions),
-            value: _s.captions,
-            onChanged: (v) => setState(() => _s = _s.copyWith(captions: v)),
-          ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(s.albumMaps),
-            subtitle: Text(s.albumMapsSub),
-            value: _maps,
-            onChanged: (v) => setState(() => _maps = v),
-          ),
-          if (_s.style == AlbumStyle.scrapbook)
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(s.albumJourney),
-              value: _s.journey,
-              onChanged: (v) => setState(() => _s = _s.copyWith(journey: v)),
-            ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              Pill(
-                label: album == null ? s.createAlbum : s.updateAlbum,
-                style: PillStyle.on,
-                onTap: _busy || kept.isEmpty ? null : () => unawaited(_save()),
+              SheetHeader(
+                icon: Icons.photo_album_rounded,
+                title: 'Album Look Back',
+                onClose: () => Navigator.pop(context),
               ),
-              if (album != null) ...[
-                Pill(
-                  label: s.viewAlbum,
-                  style: PillStyle.lav,
-                  onTap: _busy
-                      ? null
-                      : () => unawaited(TripAlbumScreen.open(context, album)),
-                ),
-                Pill(
-                  label: s.deleteAlbum,
-                  style: PillStyle.ghost,
-                  onTap: _busy ? null : () => unawaited(_delete()),
-                ),
-              ],
+              const SizedBox(height: 6),
+              Text('${widget.trip.name} · ${tripDates(widget.trip, _now())}'),
+              const SizedBox(height: 8),
+              TextField(
+                key: const Key('albumTitle'),
+                controller: _title,
+                maxLength: _titleMax,
+                decoration: InputDecoration(labelText: s.albumTitle),
+              ),
+              Text(
+                s.albumStyle,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (final st in AlbumStyle.values)
+                    Pill(
+                      label: st.label,
+                      style: PillStyle.lav,
+                      selected: _s.style == st,
+                      onTap: () => setState(() => _s = _s.copyWith(style: st)),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text(
+                s.albumPhotos(kept.length, pictures.length),
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+              Text(s.albumPhotosHelp),
+              const SizedBox(height: 6),
             ],
           ),
-          if (_doing.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(_doing),
+          SliverGrid.builder(
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 4,
+              mainAxisSpacing: 4,
+              crossAxisSpacing: 4,
             ),
-          if (_err.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Notice(_err, error: true),
-            ),
+            itemCount: pictures.length,
+            itemBuilder: (_, i) {
+              final p = pictures[i];
+              return _Tile(
+                key: Key('pic-${p.media.id}'),
+                picture: p,
+                out: _s.exclude.contains(p.media.id),
+                cover: _s.cover == p.media.id,
+                onTap: () => _toggle(p.media.id),
+                onLongPress: p.media.isVideo ? null : () => _cover(p.media.id),
+              );
+            },
+          ),
+          SliverList.list(
+            children: [
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(s.albumCaptions),
+                value: _s.captions,
+                onChanged: (v) => setState(() => _s = _s.copyWith(captions: v)),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(s.albumMaps),
+                subtitle: Text(s.albumMapsSub),
+                value: _maps,
+                onChanged: (v) => setState(() => _maps = v),
+              ),
+              if (_s.style == AlbumStyle.scrapbook)
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(s.albumJourney),
+                  value: _s.journey,
+                  onChanged: (v) =>
+                      setState(() => _s = _s.copyWith(journey: v)),
+                ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  Pill(
+                    label: album == null ? s.createAlbum : s.updateAlbum,
+                    style: PillStyle.on,
+                    onTap: _busy || kept.isEmpty
+                        ? null
+                        : () => unawaited(_save()),
+                  ),
+                  if (album != null) ...[
+                    Pill(
+                      label: s.viewAlbum,
+                      style: PillStyle.lav,
+                      onTap: _busy
+                          ? null
+                          : () =>
+                                unawaited(TripAlbumScreen.open(context, album)),
+                    ),
+                    Pill(
+                      label: s.deleteAlbum,
+                      style: PillStyle.ghost,
+                      onTap: _busy ? null : () => unawaited(_delete()),
+                    ),
+                  ],
+                ],
+              ),
+              if (_doing.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(_doing),
+                ),
+              if (_err.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Notice(_err, error: true),
+                ),
+            ],
+          ),
         ],
       ),
     );
@@ -373,11 +386,12 @@ class _Tile extends ConsumerWidget {
               opacity: out ? 0.3 : 1,
               child: thumb == null
                   ? const ColoredBox(color: Colors.black12)
-                  : Image.network(
+                  : Picture(
                       repo.mediaUrl(thumb),
                       headers: repo.mediaHeaders,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => const Center(child: Text('⏳')),
+                      decodeWidth: 100,
+                      placeholder: const ColoredBox(color: Colors.black12),
+                      error: const Center(child: Text('⏳')),
                     ),
             ),
             if (picture.media.isVideo)

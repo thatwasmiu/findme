@@ -5,6 +5,7 @@ import 'package:findme/core/config/app_config.dart';
 import 'package:findme/core/errors/app_errors.dart';
 import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/widgets/card_box.dart';
+import 'package:findme/core/widgets/picture.dart';
 import 'package:findme/core/widgets/pill.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
 import 'package:findme/features/bag/data/bag_repository.dart';
@@ -363,12 +364,7 @@ class _BagEditorState extends ConsumerState<BagEditor> {
           if (local != null)
             Image.file(File(local), height: 220, fit: BoxFit.contain)
           else if (draft.image != null)
-            Image.network(
-              '$web${draft.image}',
-              height: 220,
-              fit: BoxFit.contain,
-              errorBuilder: (_, _, _) => const SizedBox(),
-            ),
+            Picture('$web${draft.image}', height: 220, fit: BoxFit.contain),
           const SizedBox(height: 8),
           Align(
             alignment: Alignment.centerLeft,

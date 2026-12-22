@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:findme/core/config/app_config.dart';
 import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/theme/palette.dart';
+import 'package:findme/core/widgets/picture.dart';
 import 'package:findme/features/bag/data/bag_repository.dart';
 import 'package:findme/features/bag/domain/bag.dart';
 import 'package:findme/features/bag/presentation/bag_widgets.dart';
@@ -183,10 +184,10 @@ class BagFull extends ConsumerWidget {
                         ? gone
                         : ClipRRect(
                             borderRadius: BorderRadius.circular(12),
-                            child: Image.network(
+                            child: Picture(
                               '$web${item.image}',
                               fit: BoxFit.contain,
-                              errorBuilder: (_, _, _) => gone,
+                              error: gone,
                             ),
                           ),
                   ),

@@ -1,6 +1,7 @@
 import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/widgets/card_box.dart';
+import 'package:findme/core/widgets/picture.dart';
 import 'package:findme/features/pins/data/pins_repository.dart';
 import 'package:findme/features/pins/domain/pin.dart';
 import 'package:findme/features/trail/domain/colors.dart';
@@ -75,11 +76,11 @@ class PinBubbles extends ConsumerWidget {
               borderRadius: BorderRadius.circular(12),
               child: b.thumb == null
                   ? const _Waiting()
-                  : Image.network(
+                  : Picture(
                       repo.mediaUrl(b.thumb!),
                       headers: repo.mediaHeaders,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => const _Waiting(),
+                      decodeWidth: 64,
+                      placeholder: const _Waiting(),
                     ),
             ),
           ),

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/widgets/card_box.dart';
+import 'package:findme/core/widgets/picture.dart';
 import 'package:findme/core/widgets/pill.dart';
 import 'package:findme/features/checkin/presentation/checkin_controller.dart';
 import 'package:findme/features/pins/data/pins_repository.dart';
@@ -347,11 +348,11 @@ class _Media extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final repo = ref.read(pinsRepositoryProvider);
-    return Image.network(
+    return Picture(
       repo.mediaUrl(mediaKey),
       headers: repo.mediaHeaders,
       fit: fit,
-      errorBuilder: (_, _, _) => const Center(child: Text('⏳')),
+      error: const Center(child: Text('⏳')),
     );
   }
 }
