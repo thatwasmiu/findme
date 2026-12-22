@@ -35,7 +35,6 @@ void main() {
 
   group('currentMapFile', () {
     const base = 'https://maps.test';
-    MapRelease release(String file) => (file: file, bytes: 1);
 
     test('first start waits for latest.json and remembers its file', () async {
       SharedPreferences.setMockInitialValues({});
@@ -43,7 +42,7 @@ void main() {
       final file = await currentMapFile(
         base,
         () => newer++,
-        fetch: (_) async => release('vietnam-20261221.pmtiles'),
+        fetch: (_) async => 'vietnam-20261221.pmtiles',
       );
       expect(file, 'vietnam-20261221.pmtiles');
       expect(
@@ -57,7 +56,7 @@ void main() {
       SharedPreferences.setMockInitialValues({
         mapFileKey: 'vietnam-20261221.pmtiles',
       });
-      final answer = Completer<MapRelease?>();
+      final answer = Completer<String?>();
       var newer = 0;
       final file = await currentMapFile(
         base,
@@ -65,12 +64,12 @@ void main() {
         fetch: (_) => answer.future,
       );
       expect(file, 'vietnam-20261221.pmtiles'); // before latest.json answered
-      answer.complete(release('vietnam-20270121.pmtiles'));
+      answer.complete('vietnam-20270121-z15.pmtiles');
       await pumpEventQueue();
       expect(newer, 1);
       expect(
         (await SharedPreferences.getInstance()).getString(mapFileKey),
-        'vietnam-20270121.pmtiles',
+        'vietnam-20270121-z15.pmtiles',
       );
     });
 
@@ -82,4 +81,33 @@ void main() {
       );
     });
   });
+
+  test(
+    'latest.json: the zoom 15 stream file when named, else the offline file',
+    () {
+      const both = {
+        'file': 'vietnam-20261222.pmtiles',
+        'bytes': 285000000,
+        'stream': {'file': 'vietnam-20261222-z15.pmtiles', 'maxzoom': 15},
+      };
+      expect(streamFileFromLatest(both), 'vietnam-20261222-z15.pmtiles');
+      expect(
+        streamFileFromLatest(jsonEncode(both)),
+        'vietnam-20261222-z15.pmtiles',
+      );
+      expect(mapFileFromLatest(both), 'vietnam-20261222.pmtiles');
+      expect(
+        streamFileFromLatest(const {'file': 'vietnam-20261222.pmtiles'}),
+        'vietnam-20261222.pmtiles',
+      );
+      expect(
+        streamFileFromLatest(const {
+          'file': 'vietnam-20261222.pmtiles',
+          'stream': {'file': '../evil.pmtiles'},
+        }),
+        'vietnam-20261222.pmtiles',
+      );
+      expect(streamFileFromLatest('<html>'), isNull);
+    },
+  );
 }
