@@ -1,0 +1,192 @@
+{
+ "arrow": {
+  "height": 12,
+  "pixelRatio": 1,
+  "width": 12,
+  "x": 0,
+  "y": 54
+ },
+ "bar": {
+  "height": 24,
+  "pixelRatio": 1,
+  "width": 24,
+  "x": 52,
+  "y": 0
+ },
+ "cafe": {
+  "height": 24,
+  "pixelRatio": 1,
+  "width": 24,
+  "x": 0,
+  "y": 0
+ },
+ "dot": {
+  "height": 10,
+  "pixelRatio": 1,
+  "width": 10,
+  "x": 182,
+  "y": 26
+ },
+ "fuel": {
+  "height": 24,
+  "pixelRatio": 1,
+  "width": 24,
+  "x": 130,
+  "y": 26
+ },
+ "health": {
+  "height": 24,
+  "pixelRatio": 1,
+  "width": 24,
+  "x": 130,
+  "y": 0
+ },
+ "hotel": {
+  "height": 24,
+  "pixelRatio": 1,
+  "width": 24,
+  "x": 0,
+  "y": 26
+ },
+ "label-box": {
+  "content": [
+   9,
+   4,
+   30,
+   19
+  ],
+  "height": 26,
+  "pixelRatio": 1,
+  "stretchX": [
+   [
+    15,
+    25
+   ]
+  ],
+  "stretchY": [
+   [
+    9,
+    14
+   ]
+  ],
+  "width": 40,
+  "x": 194,
+  "y": 26
+ },
+ "money": {
+  "height": 24,
+  "pixelRatio": 1,
+  "width": 24,
+  "x": 78,
+  "y": 26
+ },
+ "office": {
+  "height": 24,
+  "pixelRatio": 1,
+  "width": 24,
+  "x": 156,
+  "y": 26
+ },
+ "park": {
+  "height": 24,
+  "pixelRatio": 1,
+  "width": 24,
+  "x": 182,
+  "y": 0
+ },
+ "restaurant": {
+  "height": 24,
+  "pixelRatio": 1,
+  "width": 24,
+  "x": 26,
+  "y": 0
+ },
+ "school": {
+  "height": 24,
+  "pixelRatio": 1,
+  "width": 24,
+  "x": 104,
+  "y": 0
+ },
+ "shield": {
+  "content": [
+   4,
+   3,
+   16,
+   13
+  ],
+  "height": 16,
+  "pixelRatio": 1,
+  "stretchX": [
+   [
+    7,
+    13
+   ]
+  ],
+  "stretchY": [
+   [
+    6,
+    10
+   ]
+  ],
+  "width": 20,
+  "x": 236,
+  "y": 26
+ },
+ "shop": {
+  "height": 24,
+  "pixelRatio": 1,
+  "width": 24,
+  "x": 78,
+  "y": 0
+ },
+ "show": {
+  "height": 24,
+  "pixelRatio": 1,
+  "width": 24,
+  "x": 52,
+  "y": 26
+ },
+ "sight": {
+  "height": 24,
+  "pixelRatio": 1,
+  "width": 24,
+  "x": 26,
+  "y": 26
+ },
+ "sport": {
+  "height": 24,
+  "pixelRatio": 1,
+  "width": 24,
+  "x": 104,
+  "y": 26
+ },
+ "transit": {
+  "height": 24,
+  "pixelRatio": 1,
+  "width": 24,
+  "x": 208,
+  "y": 0
+ },
+ "trees": {
+  "height": 32,
+  "pixelRatio": 1,
+  "width": 32,
+  "x": 14,
+  "y": 54
+ },
+ "waves": {
+  "height": 32,
+  "pixelRatio": 1,
+  "width": 32,
+  "x": 48,
+  "y": 54
+ },
+ "worship": {
+  "height": 24,
+  "pixelRatio": 1,
+  "width": 24,
+  "x": 156,
+  "y": 0
+ }
+}

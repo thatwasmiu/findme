@@ -75,15 +75,16 @@ class VectorWidgetTiles {
 /// The zoom the vector tiles are read at: the file's deepest.
 const sourceZoom = 14;
 
-// Colours from assets/map/style.json (the RPG map look: parchment land, green woods, blue water, gold roads).
-const _earth = Color(0xFFC4A46B);
-const _park = Color(0xFF5F7D3A);
-const _water = Color(0xFF3D6E86);
-const _building = Color(0xFF8C6240);
-const _casing = Color(0xFF3E2A18);
-const _road = Color(0xFFD9A441);
-const _pathColour = Color(0xFF5A3B24);
-const _rail = Color(0xFF2F241A);
+// Colours from assets/map/style.json (the cute game map: cream land, mint parks, aqua water, white roads with navy
+// edges, coral highways, buildings with a navy outline and a hard shadow).
+const _earth = Color(0xFFFFF1D6);
+const _park = Color(0xFFA8DD9C);
+const _water = Color(0xFF9FDBE6);
+const _building = Color(0xFFFFD9B8);
+const _shadow = Color(0xFFE3C9A3);
+const _ink = Color(0xFF3D3F5E);
+const _road = Color(0xFFFFFFFF);
+const _highway = Color(0xFFFF8A73);
 
 const _landuse = <String, Color>{
   'park': _park,
@@ -98,26 +99,26 @@ const _landuse = <String, Color>{
   'playground': _park,
   'garden': _park,
   'grass': _park,
-  'hospital': Color(0xFFB98D74),
-  'industrial': Color(0xFFA08F6C),
-  'school': Color(0xFFB89C70),
-  'university': Color(0xFFB89C70),
-  'college': Color(0xFFB89C70),
-  'beach': Color(0xFFD8BD78),
-  'zoo': Color(0xFF7F9450),
-  'aerodrome': Color(0xFFA99872),
-  'pedestrian': Color(0xFFBDA274),
-  'pier': Color(0xFF8C7350),
+  'hospital': Color(0xFFFFDCDC),
+  'industrial': Color(0xFFEEE1CC),
+  'school': Color(0xFFFFF0B3),
+  'university': Color(0xFFFFF0B3),
+  'college': Color(0xFFFFF0B3),
+  'beach': Color(0xFFFFE6A8),
+  'zoo': Color(0xFFB8E3A5),
+  'aerodrome': Color(0xFFE8E4F5),
+  'pedestrian': Color(0xFFFBE7C6),
+  'pier': Color(0xFFE8D3B0),
 };
 
 const _landcover = <String, Color>{
-  'grassland': Color(0xFFA9A965),
-  'barren': Color(0xFFBFA06A),
-  'urban_area': Color(0xFFB89A68),
-  'farmland': Color(0xFFB9AE6A),
-  'glacier': Color(0xFFE8E2D2),
-  'scrub': Color(0xFF8A9254),
-  'forest': Color(0xFF4F6E33),
+  'grassland': Color(0xFFC9E8A8),
+  'barren': Color(0xFFF3E2C0),
+  'urban_area': Color(0xFFF8E6C8),
+  'farmland': Color(0xFFE6EEB0),
+  'glacier': Color(0xFFF4F7FB),
+  'scrub': Color(0xFFB9E0A0),
+  'forest': Color(0xFF8FD18A),
 };
 
 /// Road width at the widget's zoom (16), in pixels, by kind.
@@ -150,7 +151,12 @@ Future<Uint8List> paintTile(
     return (x, y) => Offset((x - ox) * k, (y - oy) * k);
   }
 
-  void fill(String layer, Color? Function(MvtFeature) colour) {
+  void fill(
+    String layer,
+    Color? Function(MvtFeature) colour, {
+    Offset shift = Offset.zero,
+    double outline = 0,
+  }) {
     final l = layers[layer];
     if (l == null) return;
     final p = at(l);
@@ -158,7 +164,18 @@ Future<Uint8List> paintTile(
       if (f.type != 3) continue;
       final c = colour(f);
       if (c == null) continue;
-      canvas.drawPath(_path(f, p, close: true), Paint()..color = c);
+      final path = _path(f, p, close: true).shift(shift);
+      canvas.drawPath(path, Paint()..color = c);
+      if (outline > 0) {
+        canvas.drawPath(
+          path,
+          Paint()
+            ..color = _ink
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = outline
+            ..strokeJoin = StrokeJoin.round,
+        );
+      }
     }
   }
 
@@ -192,32 +209,43 @@ Future<Uint8List> paintTile(
   fill('earth', (_) => _earth);
   fill('landcover', (f) => _landcover[kind(f)]);
   fill('landuse', (f) => _landuse[kind(f)]);
-  fill('water', (_) => _water);
+  fill('water', (_) => _water, outline: 1.5);
   stroke(
     'water',
     (f) => kind(f) == 'river' || kind(f) == 'stream',
     _water,
     (f) => kind(f) == 'river' ? 4 : 1.5,
   );
+  bool building(MvtFeature f) =>
+      kind(f) == 'building' || kind(f) == 'building_part';
+  // The hard shadow first, a little down and right, then the building with its navy outline.
   fill(
     'buildings',
-    (f) =>
-        kind(f) == 'building' || kind(f) == 'building_part' ? _building : null,
+    (f) => building(f) ? _shadow : null,
+    shift: const Offset(2, 3),
   );
-  stroke('roads', road, _casing, (f) => _roadWidth(kind(f)) + 1.5);
+  fill('buildings', (f) => building(f) ? _building : null, outline: 1);
+  bool path(MvtFeature f) => kind(f) == 'other' || kind(f) == 'path';
   stroke(
     'roads',
-    (f) => road(f) && (kind(f) == 'other' || kind(f) == 'path'),
-    _pathColour,
-    (f) => _roadWidth(kind(f)),
+    (f) => road(f) && !path(f),
+    _ink,
+    (f) => _roadWidth(kind(f)) + 2.5,
   );
+  stroke('roads', (f) => road(f) && path(f), _ink, (f) => _roadWidth(kind(f)));
   stroke(
     'roads',
-    (f) => road(f) && kind(f) != 'other' && kind(f) != 'path',
+    (f) => road(f) && !path(f) && kind(f) != 'highway',
     _road,
     (f) => _roadWidth(kind(f)),
   );
-  stroke('roads', (f) => kind(f) == 'rail', _rail, (_) => 1.5);
+  stroke(
+    'roads',
+    (f) => road(f) && kind(f) == 'highway',
+    _highway,
+    (f) => _roadWidth(kind(f)),
+  );
+  stroke('roads', (f) => kind(f) == 'rail', _ink, (_) => 1.5);
 
   final picture = recorder.endRecording();
   final image = await picture.toImage(tileSizePx, tileSizePx);
