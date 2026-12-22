@@ -1,11 +1,15 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:findme/core/theme/palette.dart';
 import 'package:flutter/material.dart';
 
 /// The web's `.me` marker (travel-heatmap `web/src/styles.css`): Furr the white tiger in a pink-ringed, glowing circle,
-/// hopping on the spot every 1.6 s, a shadow that shrinks as he jumps and a pink ripple when he lands.
-/// 56 × 66, feet (the shadow) at the bottom centre. Still when the phone asks for reduced motion.
+/// hopping on the spot (one 1.6 s hop, then [furrRest] standing still), a shadow that shrinks as he jumps and a pink
+/// ripple when he lands. 56 × 66, feet (the shadow) at the bottom centre. Still when the phone asks for reduced motion.
+///
+/// The rest is not for looks: while he hops the app draws 60 frames a second, and a hop that never stopped kept the
+/// screen redrawing (the map under him included) for as long as the map was open, which costs battery.
 class FurrTiger extends StatefulWidget {
   const FurrTiger({required this.label, super.key});
 
@@ -20,22 +24,40 @@ class _FurrTigerState extends State<FurrTiger>
   late final _loop = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1600),
-  );
+  )..addStatusListener(_landed);
+
+  /// Until the next hop; no frames are drawn while it runs.
+  Timer? _rest;
+  bool _still = false;
+
+  void _landed(AnimationStatus status) {
+    if (status != AnimationStatus.completed || _still) return;
+    _loop.value = 0; // the landing pose (the same as the loop's end)
+    _rest = Timer(furrRest, _hop);
+  }
+
+  void _hop() {
+    if (!mounted || _still) return;
+    _loop.forward(from: 0);
+  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
+    _still = MediaQuery.disableAnimationsOf(context);
+    if (_still) {
+      _rest?.cancel();
       _loop
         ..stop()
         ..value = 0;
-    } else if (!_loop.isAnimating) {
-      _loop.repeat();
+    } else if (!_loop.isAnimating && !(_rest?.isActive ?? false)) {
+      _hop();
     }
   }
 
   @override
   void dispose() {
+    _rest?.cancel();
     _loop.dispose();
     super.dispose();
   }
@@ -149,6 +171,9 @@ class _FurrTigerState extends State<FurrTiger>
     ),
   );
 }
+
+/// How long Furr stands still between two hops.
+const furrRest = Duration(seconds: 4);
 
 typedef Hop = ({double dy, double sx, double sy, double turnDeg});
 typedef Fade = ({double scale, double opacity});

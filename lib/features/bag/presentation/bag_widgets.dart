@@ -1,6 +1,7 @@
 import 'package:findme/core/config/app_config.dart';
 import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/theme/palette.dart';
+import 'package:findme/core/widgets/picture.dart';
 import 'package:findme/features/bag/domain/bag.dart';
 import 'package:findme/features/bag/presentation/bag_icons.dart';
 import 'package:flutter/material.dart';
@@ -119,13 +120,7 @@ class AvatarCircle extends ConsumerWidget {
       clipBehavior: Clip.antiAlias,
       child: url == null
           ? fallback
-          : Image.network(
-              url,
-              fit: BoxFit.cover,
-              frameBuilder: (_, child, frame, sync) =>
-                  frame == null && !sync ? fallback : child,
-              errorBuilder: (_, _, _) => fallback,
-            ),
+          : Picture(url, decodeWidth: size, placeholder: fallback),
     );
   }
 }

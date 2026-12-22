@@ -52,6 +52,19 @@ void main() {
     expect(hopY(t), closeTo(0, 0.5));
   });
 
+  testWidgets('then he rests: no frames until the next hop', (t) async {
+    await t.pumpWidget(host(const FurrTiger(label: 'x')));
+    await t.pump(const Duration(milliseconds: 2000)); // landed
+    expect(hopY(t), 0);
+    expect(
+      t.binding.transientCallbackCount,
+      0,
+    ); // no ticker: nothing redraws while he stands
+    await t.pump(furrRest);
+    await t.pump(const Duration(milliseconds: 720)); // 45% of the next hop
+    expect(hopY(t), lessThan(-11));
+  });
+
   testWidgets('pink ring and glow around him', (t) async {
     await t.pumpWidget(host(const FurrTiger(label: 'x')));
     final d =

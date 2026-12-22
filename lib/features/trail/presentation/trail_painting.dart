@@ -11,8 +11,38 @@ const pastelMatrix = <double>[
   0, 0, 0, 1, 0, //
 ];
 
+/// The prints worth drawing, as indexes into [points]: those on [area] (with a margin) and at least [minGap] px from
+/// the last one drawn. Zoomed out, a day's prints land on top of each other by the thousand; drawing them all looked
+/// the same as drawing one per paw width, but redrew every one of them on each frame of a drag.
+List<int> pawsToDraw(
+  List<TrackPoint> points, {
+  required Offset Function(TrackPoint) project,
+  required Size area,
+  required double minGap,
+}) {
+  final keep = <int>[];
+  Offset? lastDrawn;
+  final gap2 = minGap * minGap;
+  for (var i = 0; i < points.length; i++) {
+    final at = project(points[i]);
+    if (at.dx < -20 ||
+        at.dy < -20 ||
+        at.dx > area.width + 20 ||
+        at.dy > area.height + 20) {
+      continue;
+    }
+    if (lastDrawn != null && (at - lastDrawn).distanceSquared < gap2) {
+      continue;
+    }
+    keep.add(i);
+    lastDrawn = at;
+  }
+  return keep;
+}
+
 /// Paints the prints on a canvas. Each print points toward the next one and steps alternately left/right.
-/// [color]: one colour for every print (a friend's trail); else coloured by time of day.
+/// [color]: one colour for every print (a friend's trail); else coloured by time of day. Prints closer than most of a
+/// paw to the last one drawn are left out ([pawsToDraw]).
 void paintPaws(
   Canvas canvas,
   List<TrackPoint> points, {
@@ -30,21 +60,22 @@ void paintPaws(
     ..strokeWidth = 2.5
     ..strokeJoin = StrokeJoin.round;
   final paw = _pawPath(size);
-  for (var i = 0; i < points.length; i++) {
+  final drawn = pawsToDraw(
+    points,
+    project: project,
+    area: area,
+    minGap: size * 0.8,
+  );
+  for (var k = 0; k < drawn.length; k++) {
+    final i = drawn[k];
     final p = points[i];
     final at = project(p);
-    if (at.dx < -20 ||
-        at.dy < -20 ||
-        at.dx > area.width + 20 ||
-        at.dy > area.height + 20) {
-      continue;
-    }
     final next = i + 1 < points.length ? points[i + 1] : p;
     final prev = i > 0 ? points[i - 1] : p;
     final angle = next != p
         ? bearing(p, next)
         : (prev != p ? bearing(prev, p) : 0.0);
-    final side = i.isOdd ? 1 : -1; // left, right, left, … like real footprints
+    final side = k.isOdd ? 1 : -1; // left, right, left, … like real footprints
     canvas
       ..save()
       ..translate(at.dx, at.dy)
