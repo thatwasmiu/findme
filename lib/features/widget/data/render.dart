@@ -13,7 +13,7 @@ const _furrTigerHeight = 56.0;
 /// The widget's picture: pastel map, paw trail, Furr on the latest spot. OpenStreetMap's credit is a view in
 /// `trail_widget.xml`, not part of the picture: the launcher crops the picture when its cells are not square.
 ///
-/// [tint] = OpenStreetMap's tiles, made pastel like the app's map; the app's own map (vector_tiles.dart) already is.
+/// [tint] = OpenStreetMap's tiles, made pastel; the app's own map (vector_tiles.dart) already has its own colours.
 Future<Uint8List> renderWidgetPng(
   WidgetScene scene,
   Map<TileKey, Uint8List> tiles,

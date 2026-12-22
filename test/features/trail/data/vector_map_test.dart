@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:findme/features/trail/data/vector_map.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   test('latest.json: the file it names, as a map or as text', () {
@@ -29,5 +31,55 @@ void main() {
     final source = sources['protomaps'] as Map<String, dynamic>;
     expect(source['url'], 'pmtiles://$url');
     expect(style['layers'], isNotEmpty);
+  });
+
+  group('currentMapFile', () {
+    const base = 'https://maps.test';
+    MapRelease release(String file) => (file: file, bytes: 1);
+
+    test('first start waits for latest.json and remembers its file', () async {
+      SharedPreferences.setMockInitialValues({});
+      var newer = 0;
+      final file = await currentMapFile(
+        base,
+        () => newer++,
+        fetch: (_) async => release('vietnam-20261221.pmtiles'),
+      );
+      expect(file, 'vietnam-20261221.pmtiles');
+      expect(
+        (await SharedPreferences.getInstance()).getString(mapFileKey),
+        'vietnam-20261221.pmtiles',
+      );
+      expect(newer, 0);
+    });
+
+    test('later starts use the remembered file at once', () async {
+      SharedPreferences.setMockInitialValues({
+        mapFileKey: 'vietnam-20261221.pmtiles',
+      });
+      final answer = Completer<MapRelease?>();
+      var newer = 0;
+      final file = await currentMapFile(
+        base,
+        () => newer++,
+        fetch: (_) => answer.future,
+      );
+      expect(file, 'vietnam-20261221.pmtiles'); // before latest.json answered
+      answer.complete(release('vietnam-20270121.pmtiles'));
+      await pumpEventQueue();
+      expect(newer, 1);
+      expect(
+        (await SharedPreferences.getInstance()).getString(mapFileKey),
+        'vietnam-20270121.pmtiles',
+      );
+    });
+
+    test('no answer and nothing remembered: no file', () async {
+      SharedPreferences.setMockInitialValues({});
+      expect(
+        await currentMapFile(base, () {}, fetch: (_) async => null),
+        isNull,
+      );
+    });
   });
 }

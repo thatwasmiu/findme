@@ -74,12 +74,18 @@ that file's address into `assets/map/style.json` and hands the style to a `MapLi
 (`flutter_map_maplibre`). MapLibre draws the map natively and fetches only the parts of the file it needs; the paw
 prints, pins and Furr stay `flutter_map` layers on top. MapLibre draws on its own thread, a frame or two behind `flutter_map`'s
 camera, so those layers sit in the `MapLibreLayer`'s `children`, each wrapped in a `FlutterMapAdapter`: they are
-then drawn at the camera of the map frame on screen and stay put during a drag instead of shaking above the map. Empty `MAP_URL`, or no answer from `latest.json`, keeps the OSM
-tiles exactly as before.
+then drawn at the camera of the map frame on screen and stay put during a drag instead of shaking above the map. Empty `MAP_URL` keeps the OSM tiles exactly as before. With `MAP_URL` set the map never shows OSM: the file name
+from the last start is remembered (SharedPreferences `findme.mapFile`), so the map draws at once while
+`latest.json` is asked in the background (a newer file switches the map over); until the first style loads, the
+map is plain parchment (`ownMapLand`).
 
-The style is Protomaps' light style with Vietnamese labels, recoloured to the pastel the OSM tiles had after
-`pastelMatrix` (land, parks, water, buildings). It was made with `@protomaps/basemaps` 5.7.2 (`layers()` with
-`namedFlavor('light')` and those colours); edit it by hand or in Maputnik. One change from Protomaps' own style: its
+The style is Protomaps' light style with Vietnamese labels (made with `@protomaps/basemaps` 5.7.2, `layers()` with
+`namedFlavor('light')`), recoloured as an original dark fantasy RPG map at the owner's ask: aged parchment land (`#c4a46b`), deep green
+woods and parks, dark blue water with a darker shore line (`fill-outline-color`), gold main roads and amber highways
+with dark brown edges, pale side streets, dashed dark brown trails for paths, brown buildings with an outline, and
+near-black brown labels on a parchment halo (water labels pale on dark blue). Only colours, outlines and dashes changed, so it draws exactly as fast as
+before (no textures, 3D or extra layers). The widget's painter (`vector_tiles.dart`) uses the same colours. Edit it
+by hand or in Maputnik. One change from Protomaps' own style: its
 `pois` layer labelled only about 35 kinds of places, so most named buildings (hotels, banks, offices, temples, malls)
 stayed blank. The filter now keeps every kind from its own `min_zoom` on; the icon shows only for the kinds the
 sprite has, and the others get a grey label (`#91888b`) instead of the original near-white fallback. Labels and

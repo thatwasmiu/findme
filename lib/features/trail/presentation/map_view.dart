@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:findme/core/config/app_config.dart';
 import 'package:findme/core/debug/debug_log.dart';
 import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/storage/prefs.dart';
@@ -288,8 +289,10 @@ class _MapViewState extends ConsumerState<MapView>
     final replay = widget.replay;
     final here = replay?.here;
     final last = widget.last;
-    // The app's own Vietnam map when MAP_URL is set and latest.json answered; else OpenStreetMap's picture tiles.
-    final vector = widget.showTiles
+    // The app's own Vietnam map when MAP_URL is set; else OpenStreetMap's picture tiles. With MAP_URL set the map
+    // never shows OpenStreetMap: while the style loads (or with no answer at all) it is plain parchment.
+    final ownMap = ref.watch(appConfigProvider).map != null;
+    final vector = widget.showTiles && ownMap
         ? ref.watch(vectorMapStyleProvider).value
         : null;
     // Everything that sits on the map and moves with it.
@@ -334,6 +337,8 @@ class _MapViewState extends ConsumerState<MapView>
       mapController: _map,
       options: MapOptions(
         initialCenter: home,
+        // The own map's land colour (assets/map/style.json) while it loads; flutter_map's grey otherwise.
+        backgroundColor: ownMap ? ownMapLand : const Color(0xFFE0E0E0),
         // MapLibre can't follow a camera past the poles.
         cameraConstraint: vector == null
             ? const CameraConstraint.unconstrained()
@@ -368,7 +373,7 @@ class _MapViewState extends ConsumerState<MapView>
             ],
           )
         else ...[
-          if (widget.showTiles)
+          if (widget.showTiles && !ownMap)
             ColorFiltered(
               colorFilter: const ColorFilter.matrix(pastelMatrix),
               child: TileLayer(

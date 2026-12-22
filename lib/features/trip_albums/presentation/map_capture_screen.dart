@@ -31,7 +31,7 @@ final mapCaptureProvider = Provider<MapCapture>((_) => MapCaptureScreen.open);
 /// so the maps are taken here, from what the phone shows, and never drawn by Look Back's server.
 ///
 /// With the app's own Vietnam map (MAP_URL, vector_map.dart) the pictures use it, as the main map does: the same
-/// pastel style, read from the phone when the offline map is saved. Its data is OpenStreetMap's too, so the album
+/// style, read from the phone when the offline map is saved. Its data is OpenStreetMap's too, so the album
 /// credit stays the same.
 class MapCaptureScreen extends StatefulWidget {
   const MapCaptureScreen({
