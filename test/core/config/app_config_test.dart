@@ -50,6 +50,22 @@ void main() {
     );
   });
 
+  test('STYLES_URL: empty = no templates button, https kept, http refused', () {
+    expect(AppConfig.fromMap(full).styles, isNull);
+    expect(
+      AppConfig.fromMap(const {...full, 'STYLES_URL': 'https://styles.test/'})
+          .styles,
+      'https://styles.test',
+    );
+    expect(
+      () => AppConfig.fromMap(const {
+        ...full,
+        'STYLES_URL': 'http://styles.test',
+      }),
+      throwsA(isA<StateError>()),
+    );
+  });
+
   test('a relative API_URL (as in the web config: /api) is refused', () {
     expect(
       () => AppConfig.fromMap(Map.of(full)..['API_URL'] = '/api'),

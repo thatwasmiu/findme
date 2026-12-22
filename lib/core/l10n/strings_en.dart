@@ -921,4 +921,13 @@ class StringsEn implements Strings {
       'this style is too heavy (3D or too many layers).';
   @override
   String get mapStyleBadImage => 'the icon pictures in the file are broken.';
+  @override
+  String get mapStyleGallery => '🛍️ Get styles';
+  @override
+  String get mapStyleGalleryTitle => 'Map style templates';
+  @override
+  String mapStyleInstalled(String name) => 'Installed and picked $name.';
+  @override
+  String get mapStyleGalleryFailed =>
+      "Couldn't download this style. Check the connection and try again.";
 }

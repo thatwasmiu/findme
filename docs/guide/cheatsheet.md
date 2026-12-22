@@ -163,6 +163,7 @@ another account signs in, never by an expired session.
 | `python3 tool/map/game_sprite.py assets/map/sprite` | Redraw the map's sprite (needs Pillow) |
 | `python3 tool/map/game_style.py assets/map/style.json` | Re-apply the game look to the style (safe to run again) |
 | `python3 tool/map/make_style_pack.py --name "Đêm" --style assets/map/style.json --out night.json` | Pack a style for 👤 Kiểu bản đồ (`--sprite`, `--widget`, `--recolour`) |
+| `"STYLES_URL": "https://find-me-styles.vercel.app"` in `config/dev.json` | Shows 🛍️ Kho kiểu in 👤 Kiểu bản đồ: the templates page in the app, Download installs the style (empty = hidden) |
 | `adb shell run-as app.findme.mobile.dev ls -l files/map-styles` | Imported map styles (`packs/<id>/`) and the widget's colours |
 | `flutter test test/features/widget` | Widget unit tests |
 
