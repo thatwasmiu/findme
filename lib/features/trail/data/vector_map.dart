@@ -1,21 +1,30 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:findme/core/config/app_config.dart';
 import 'package:findme/features/trail/data/offline_map.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// The app's own Vietnam map (travel-heatmap's Map publish workflow puts it on R2): `<mapUrl>/latest.json` names the
 /// newest `vietnam-<date>.pmtiles` (zoom 14, the offline download) and, under `stream`, `vietnam-<date>-z15.pmtiles`
-/// (zoom 15, more places and building names, streamed online), and `assets/map/style.json` (Protomaps' light style recoloured as a parchment RPG map,
-/// Vietnamese labels) is filled in with that file's address. MapLibre reads only the parts of the file it needs.
+/// (zoom 15, more places and building names, streamed online), and `assets/map/style.json` (Protomaps' light style made
+/// into a cute game map, Vietnamese labels) is filled in with that file's address. MapLibre reads only the parts of
+/// the file it needs.
 const mapStyleAsset = 'assets/map/style.json';
 
 /// The land colour of `assets/map/style.json`, for what sits behind the map while it loads.
-const ownMapLand = Color(0xFFC4A46B);
+const ownMapLand = Color(0xFFFFF1D6);
+
+/// The map's own sprite (place badges, name boxes, tree and ripple patterns), drawn by `tool/map/game_sprite.py`.
+const mapSpriteFolder = 'assets/map/sprite';
+
+/// The sprite's files: MapLibre adds `.json` / `.png` (and `@2x`) to the sprite address itself.
+const mapSpriteFiles = ['game.json', 'game.png', 'game@2x.json', 'game@2x.png'];
 
 /// A map file's name: `vietnam-<yyyymmdd>.pmtiles`.
 final mapFileName = RegExp(r'^vietnam-(\d{8})\.pmtiles$');
@@ -58,9 +67,60 @@ Object? _decode(String text) {
   }
 }
 
-/// [template] with its source pointed at the map file at [fileUrl].
-String fillMapStyle(String template, String fileUrl) =>
-    template.replaceAll('{{PMTILES_URL}}', 'pmtiles://$fileUrl');
+/// [template] with its source pointed at the map file at [fileUrl] and its sprite at [spriteUrl]. With no sprite the
+/// style has none: the map still draws, without place badges, name boxes or the tree and ripple patterns.
+String fillMapStyle(String template, String fileUrl, {String? spriteUrl}) {
+  final style = jsonDecode(
+    template.replaceAll('{{PMTILES_URL}}', 'pmtiles://$fileUrl'),
+  ) as Map<String, dynamic>;
+  if (spriteUrl == null) {
+    style.remove('sprite');
+  } else {
+    style['sprite'] = spriteUrl;
+  }
+  return jsonEncode(style);
+}
+
+/// Copies the sprite's files out of the app into [dir] (MapLibre reads a sprite from an address, and `file://` works
+/// with no signal) and returns the sprite's address. A file already there with the same bytes is left alone.
+Future<String> installMapSprite(
+  Directory dir,
+  Future<ByteData> Function(String asset) load,
+) async {
+  await dir.create(recursive: true);
+  for (final name in mapSpriteFiles) {
+    final data = await load('$mapSpriteFolder/$name');
+    final bytes = data.buffer.asUint8List(
+      data.offsetInBytes,
+      data.lengthInBytes,
+    );
+    final file = File('${dir.path}/$name');
+    if (file.existsSync() && _same(file.readAsBytesSync(), bytes)) continue;
+    await file.writeAsBytes(bytes, flush: true);
+  }
+  return 'file://${dir.path}/game';
+}
+
+bool _same(List<int> a, List<int> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
+}
+
+/// The sprite's address on the phone, or null when it can't be copied (the map then draws without it).
+final mapSpriteProvider = FutureProvider<String?>((ref) async {
+  try {
+    final support = await getApplicationSupportDirectory();
+    return await installMapSprite(
+      Directory('${support.path}/map-sprite'),
+      rootBundle.load,
+    );
+  } on Object {
+    return null;
+  }
+});
 
 /// latest.json at [base] as JSON data, or null with no answer.
 Future<Object?> fetchLatest(String base) async {
@@ -132,8 +192,8 @@ final onlineStreamFileProvider = FutureProvider<String?>((ref) async {
 /// OpenStreetMap's tiles (map_view.dart).
 // ponytail: online and offline is decided once per start: if the signal goes later, places not yet seen stay blank
 // until the next start opens the saved file.
-// ponytail: labels and icons still come from Protomaps' fonts and sprite online (MapLibre keeps the ones it has
-// fetched); keeping them in the app is the next step of the plan.
+// ponytail: label fonts still come from Protomaps online (MapLibre keeps the ones it has fetched); the sprite is in
+// the app.
 final vectorMapStyleProvider = FutureProvider<String?>((ref) async {
   final base = ref.watch(appConfigProvider).map;
   if (base == null) return null;
@@ -153,7 +213,8 @@ final vectorMapStyleProvider = FutureProvider<String?>((ref) async {
       url = '$base/$file';
     }
     final template = await rootBundle.loadString(mapStyleAsset);
-    return fillMapStyle(template, url);
+    final sprite = await ref.watch(mapSpriteProvider.future);
+    return fillMapStyle(template, url, spriteUrl: sprite);
   } on Object {
     return null;
   }

@@ -159,6 +159,9 @@ another account signs in, never by an expired session.
 | `adb emu geo fix <lon> <lat>` | One fake position on the emulator (lon first; move 10 m or more each time) |
 | `adb shell run-as app.findme.mobile.dev ls -l files/widget` | The widget's files: `widget.png`, `day.jsonl`, `last.json`, `tiles/` (OSM) or `map_tiles/` (`MAP_URL` set) |
 | `adb shell run-as app.findme.mobile.dev ls -l files/maps` | The offline Vietnam map (👤 Bản đồ ngoại tuyến), read by the map, album pictures and widget |
+| `adb shell run-as app.findme.mobile.dev ls -l files/map-sprite` | The map's badges, name box and patterns, copied out of the app at start |
+| `python3 tool/map/game_sprite.py assets/map/sprite` | Redraw the map's sprite (needs Pillow) |
+| `python3 tool/map/game_style.py assets/map/style.json` | Re-apply the game look to the style (safe to run again) |
 | `flutter test test/features/widget` | Widget unit tests |
 
 - Redraw at most once a minute while the tracker runs; label alone about every 30 min when it doesn't.

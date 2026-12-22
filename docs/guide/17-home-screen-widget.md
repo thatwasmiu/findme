@@ -90,7 +90,9 @@ isolate, so the widget reads the map file itself:
   day).
 - `mvt.dart` decodes it (the Mapbox Vector Tile format, by hand: a few protobuf fields).
 - `vector_tiles.dart` paints the quarter of that tile the widget needs at zoom 16 as a 256 px PNG, in
-  `assets/map/style.json`'s colours: land, parks, water, buildings, roads with a light edge, railways. No labels: on a
+  `assets/map/style.json`'s colours: cream land, mint parks, aqua water with a navy shore, peach buildings with a navy
+  outline and a hard shadow, white roads with navy edges, coral highways, navy railways (no tree or ripple patterns,
+  no badges). No labels: on a
   picture this small they would be unreadable.
 
 Those PNGs go through the same `TileCache` (folder `widget/map_tiles`, so the two kinds never mix) and the same

@@ -4,12 +4,17 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
-- **Zoom 15 stream** (2026-12-22, local branch `claude/stream-z15`, not pushed; travel-heatmap branch
-  `claude/map-stream-z15` for Map publish). The owner wanted more building names. Map publish also uploads
+- **Cute game map** (2026-12-22, local branch `claude/game-map-style`, not pushed). After previews (red comic, pink,
+  cream and coral, peach and yellow) the owner picked a cream and coral game map that keeps the real shapes:
+  `tool/map/game_style.py` rewrote `assets/map/style.json` (tree and ripple patterns, outlined buildings with a hard
+  shadow, chunky navy road edges, coral highways, slanted name boxes for towns and neighbourhoods, round place
+  badges); `tool/map/game_sprite.py` drew the app's own sprite (`assets/map/sprite/`), copied to
+  `<support>/map-sprite` and used through `file://`. Widget colours match. Style validated with `gl-style-validate`;
+  703 tests. **Not yet seen** on real map data or a phone (the previews used sample streets).
+- **Zoom 15 stream** (2026-12-22, PR 31 merged; travel-heatmap PR 22). Map publish also uploads
   `vietnam-<date>-z15.pmtiles` (named under `stream` in `latest.json`); the app streams it online, the zoom 14 file
-  stays the offline download. Guide 05. Needs a Map publish run before the app sees a stream; until then it streams
-  the zoom 14 file as before. The 911 MB file is too big for Cloudflare's free cache (512 MB), so its tiles come
-  from R2 each time (Class B reads, free up to 10 million a month).
+  stays the offline download. Guide 05. The owner's first run made it: 525,582,750 bytes. A Cloudflare Cache Rule on
+  `maps.daste.io.vn` (eligible, use cache-control) makes it cache (HIT checked); `.pmtiles` isn't cached by default.
 - **RPG map look** (2026-12-21, PR 29). The owner asked for the map to look like a fantasy RPG map, then darker.
   `assets/map/style.json` recoloured (aged parchment, deep woods, dark blue water with shore line, gold and amber roads
   with dark brown edges, dashed trails, near-black labels); the widget painter's colours match. Colours and dashes

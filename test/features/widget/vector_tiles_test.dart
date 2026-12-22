@@ -80,17 +80,17 @@ void main() {
       // Top-left quarter: all lake.
       final lake = await decode(await paintTile(layers, quarter(0, 0), parent));
       expect(lake.width, 256);
-      expect(await pixel(lake, 10, 10), 0xFF3D6E86);
+      expect(await pixel(lake, 10, 10), 0xFF9FDBE6);
       // Second quarter on the diagonal: the building at units 1800..2200.
       final town = await decode(await paintTile(layers, quarter(1, 1), parent));
-      expect(await pixel(town, 219, 219), 0xFF8C6240);
+      expect(await pixel(town, 219, 219), 0xFFFFD9B8);
       // Bottom-right quarter: park, and earth in the park's hole.
       final park = await decode(await paintTile(layers, quarter(3, 3), parent));
-      expect(await pixel(park, 132, 32), 0xFF5F7D3A);
-      expect(await pixel(park, 32, 32), 0xFFC4A46B);
-      // The major road (gold) along y = 2048 sits on the top edge of quarter (0, 2).
+      expect(await pixel(park, 132, 32), 0xFFA8DD9C);
+      expect(await pixel(park, 32, 32), 0xFFFFF1D6);
+      // The major road (white) along y = 2048 sits on the top edge of quarter (0, 2).
       final road = await decode(await paintTile(layers, quarter(0, 2), parent));
-      expect(await pixel(road, 100, 1), 0xFFD9A441);
+      expect(await pixel(road, 100, 1), 0xFFFFFFFF);
     });
   });
 

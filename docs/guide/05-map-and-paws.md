@@ -75,7 +75,7 @@ that file's address into `assets/map/style.json` and hands the style to a `MapLi
 prints, pins and Furr stay `flutter_map` layers on top. MapLibre draws on its own thread, a frame or two behind `flutter_map`'s
 camera, so those layers sit in the `MapLibreLayer`'s `children`, each wrapped in a `FlutterMapAdapter`: they are
 then drawn at the camera of the map frame on screen and stay put during a drag instead of shaking above the map. Online the map streams the zoom 15 file that `latest.json` names under `stream` (`vietnam-<date>-z15.pmtiles`,
-about 911 MB on R2, with the places and building names Protomaps keeps for zoom 15); the zoom 14 file
+about 526 MB on R2, with the places and building names Protomaps keeps for zoom 15; Cloudflare caches it once a Cache Rule makes `maps.daste.io.vn` eligible, since it doesn't cache `.pmtiles` by default); the zoom 14 file
 (`vietnam-<date>.pmtiles`, 285 MB) stays the offline download. With the offline map saved, the map opens on the
 saved file at once and switches to the stream when `latest.json` answers (`onlineStreamFileProvider`, once per
 start). Empty `MAP_URL` keeps the OSM tiles exactly as before. With `MAP_URL` set the map never shows OSM: the file name
@@ -84,26 +84,40 @@ from the last start is remembered (SharedPreferences `findme.mapFile`), so the m
 map is plain parchment (`ownMapLand`).
 
 The style is Protomaps' light style with Vietnamese labels (made with `@protomaps/basemaps` 5.7.2, `layers()` with
-`namedFlavor('light')`), recoloured as an original dark fantasy RPG map at the owner's ask: aged parchment land (`#c4a46b`), deep green
-woods and parks, dark blue water with a darker shore line (`fill-outline-color`), gold main roads and amber highways
-with dark brown edges, pale side streets, dashed dark brown trails for paths, brown buildings with an outline, and
-near-black brown labels on a parchment halo (water labels pale on dark blue). Only colours, outlines and dashes changed, so it draws exactly as fast as
-before (no textures, 3D or extra layers). The widget's painter (`vector_tiles.dart`) uses the same colours. Edit it
-by hand or in Maputnik. One change from Protomaps' own style: its
-`pois` layer labelled only about 35 kinds of places, so most named buildings (hotels, banks, offices, temples, malls)
-stayed blank. The filter now keeps every kind from its own `min_zoom` on; the icon shows only for the kinds the
-sprite has, and the others get a grey label (`#91888b`) instead of the original near-white fallback. Labels and
-icons still load from `protomaps.github.io/basemaps-assets` (fonts and sprites); bundling them is the next step. The
-album map pictures use the same map (`MapCaptureScreen` passes the style to `ShotMap`; MapLibre draws into a texture,
-which the picture includes), and the home screen widget paints it itself (chapter 17).
+`namedFlavor('light')`), turned into a cute game map at the owner's ask by `tool/map/game_style.py`, with images
+from the app's own sprite (`assets/map/sprite/game[@2x].png` + `.json`, drawn by `tool/map/game_sprite.py`; both
+scripts need Python and Pillow):
+
+- **Land and parks:** cream land (`#fff1d6`), mint parks with a pattern of little trees from zoom 13
+  (`landuse_park_trees`, `fill-pattern: trees`), soft pastels for the other land uses.
+- **Water:** aqua (`#9fdbe6`) with white ripples from zoom 12 (`water_waves`) and a navy shore line (`water_shore`).
+- **Buildings:** peach with a navy outline (`buildings_outline`) and a hard shadow down and to the right
+  (`buildings_shadow`, `fill-translate`).
+- **Roads:** white with chunky navy edges, coral highways, dashed navy paths, navy railways.
+- **Names:** towns (from zoom 8) and neighbourhoods sit in slanted white boxes with a coral shadow (`label-box`,
+  stretched around the text with `icon-text-fit`, turned 2°); places get round badges by kind (16 badges, `dot` for
+  any other kind) with a bold navy name on a white halo; road numbers sit on a small yellow shield.
+
+The shapes are the map file's own: the style sets only colours, patterns, outlines and images. Speed: the patterns
+and badges cost about what the old icons did; the building outline and shadow are the only extra drawing (two more
+passes over the buildings), which only an old phone might feel at street zoom. Names in boxes take more room, so a
+few more labels hide where they would overlap. The sprite is copied out of the app to
+`<app support>/map-sprite/` (`installMapSprite`, `mapSpriteProvider`) and the style points at it with `file://`,
+so badges and boxes draw with no signal; label fonts still come from `protomaps.github.io/basemaps-assets` (MapLibre
+keeps the ones it has fetched). To change the look, edit the two scripts and run them again (cheatsheet), or edit
+`style.json` by hand or in Maputnik. Protomaps' own `pois` layer labelled only about 35 kinds of places; the filter
+keeps every kind from its own `min_zoom` on. The album map pictures use the same map (`MapCaptureScreen` passes the
+style to `ShotMap`; MapLibre draws into a texture, which the picture includes), and the home screen widget paints it
+itself in the same colours (chapter 17).
 
 ### Offline map
 
 👤 Tài khoản → **Bản đồ ngoại tuyến** (shown only when `MAP_URL` is set) downloads the whole Vietnam file to
 `<app support>/maps/vietnam-<date>.pmtiles` (`lib/features/trail/data/offline_map.dart`). Once it is there,
 `vectorMapStyleProvider` points the style at `pmtiles://file://<path>` and skips `latest.json`, so the land, roads,
-water and buildings draw with no signal (MapLibre Native reads local PMTiles from 11.7 on). Labels and icons draw
-only if MapLibre already fetched those fonts and icons once online; bundling them in the app is the next step.
+water and buildings draw with no signal (MapLibre Native reads local PMTiles from 11.7 on), and so do the badges,
+name boxes and patterns (the sprite is in the app). Label text draws only if MapLibre already fetched those fonts
+once online; bundling them in the app is the next step.
 
 - **Download:** the sheet shows the size from `latest.json` (`bytes`); the download writes `<file>.part` and renames
   it only when it has exactly that many bytes, so a half file is never used.
@@ -118,7 +132,8 @@ only if MapLibre already fetched those fonts and icons once online; bundling the
 `test/features/trail/presentation/paw_layer_test.dart` (sizes, same-trail check, nearest print) and
 `map_view_test.dart` (markers, Furr, replay walker; tiles switched off with `showTiles: false` so tests never
 touch the network). `test/features/trail/data/vector_map_test.dart` checks `latest.json` parsing and the style
-asset's source; `offline_map_test.dart` checks the download (whole, resumed, Range ignored, short file refused, old
+asset's source; `map_sprite_test.dart` checks that every image the style asks for is in both sprite sheets and that
+the sprite is copied out once; `offline_map_test.dart` checks the download (whole, resumed, Range ignored, short file refused, old
 map replaced, delete) against a fake server.
 
 Next: [06. Date filter and live refresh](06-date-filter-and-live-refresh.md).
