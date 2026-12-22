@@ -4,7 +4,12 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
-- **Cute game map** (2026-12-22, local branch `claude/game-map-style`, not pushed). After previews (red comic, pink,
+- **Charge-flush race** (2026-12-22, local branch `claude/charge-flush-race`, not pushed). Main's CI after PR 32
+  failed one tracker test ("plugged in: what waits goes at once"); the same tree had passed on the PR. The flush on
+  plugging in ran outside `_work`, so `idle()` could return before its upload started when the queue's disk read was
+  slow. It now runs in line with `_work` (the upload itself still runs on its own); with a 20 ms slower `count()` the
+  old code fails the test and the new code passes.
+- **Cute game map** (2026-12-22, merged as PR 32). After previews (red comic, pink,
   cream and coral, peach and yellow) the owner picked a cream and coral game map that keeps the real shapes:
   `tool/map/game_style.py` rewrote `assets/map/style.json` (tree and ripple patterns, outlined buildings with a hard
   shadow, chunky navy road edges, coral highways, slanted name boxes for towns and neighbourhoods, round place

@@ -587,10 +587,14 @@ class TrackerController extends Notifier<TrackerState> {
   /// Everything queued goes now, unless a failure's backoff is still running: the app went to the background, a
   /// trip ended, the phone was plugged in.
   Future<void> flush() async {
-    if (state.problem == TrackerProblem.noAccount) return;
-    if (_notBefore != null && _now().isBefore(_notBefore!)) return;
-    if (await (await _queue).count() == 0) return;
-    await _upload(force: true);
+    if (await _canFlush()) await _upload(force: true);
+  }
+
+  /// Whether [flush] would send now: an account, no backoff running, something waiting.
+  Future<bool> _canFlush() async {
+    if (state.problem == TrackerProblem.noAccount) return false;
+    if (_notBefore != null && _now().isBefore(_notBefore!)) return false;
+    return await (await _queue).count() > 0;
   }
 
   /// This account's tracking ends on this phone: one last upload (best effort), then queue and token are gone.
@@ -643,7 +647,16 @@ class TrackerController extends Notifier<TrackerState> {
     _tick ??= Timer.periodic(movingEvery, (_) => unawaited(_onTick()));
     _power ??= ref.read(chargingProvider).listen(
       (on) {
-        if (on) unawaited(flush());
+        // In line with the fixes being written (so `idle()` sees it), but the upload itself runs on its own: a
+        // slow upload must not hold back the next fix.
+        if (!on) return;
+        _work = _work.then((_) async {
+          try {
+            if (await _canFlush()) unawaited(_upload(force: true));
+          } on Object catch (e) {
+            debugPrint('flush on charge failed: ${e.runtimeType}');
+          }
+        });
       },
       onError: (Object _) {}, // no battery info: no flush on charge
     );
