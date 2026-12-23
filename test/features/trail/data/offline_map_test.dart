@@ -75,7 +75,10 @@ void main() {
     );
     expect(file.readAsBytesSync(), bytes);
     expect(progress.last, 1000);
-    expect((await s.saved())?.path, file.path);
+    expect(
+      (await s.saved())?.absolute.uri,
+      file.absolute.uri,
+    ); // Windows lists paths with \
     expect(File('${file.path}.part').existsSync(), isFalse);
   });
 

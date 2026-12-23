@@ -89,7 +89,7 @@ class OfflineMapStore {
     }
     part.renameSync(done.path);
     for (final f in dir.listSync().whereType<File>()) {
-      if (f.path != done.path) f.deleteSync();
+      if (_name(f) != release.file) f.deleteSync();
     }
     return done;
   }
