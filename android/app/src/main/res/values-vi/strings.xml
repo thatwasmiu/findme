@@ -22,4 +22,6 @@
 
     <string name="reminders_channel">Nhắc nhở</string>
     <string name="reminders_channel_description">Chuyến đi hết giờ, link chia sẻ hết hạn</string>
+    <string name="nearby_channel">Bạn bè ở gần</string>
+    <string name="nearby_channel_description">Một người bạn bạn muốn được báo đang ở gần</string>
 </resources>

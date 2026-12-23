@@ -967,4 +967,29 @@ class StringsEn implements Strings {
   @override
   String get mapStyleGalleryFailed =>
       "Couldn't download this style. Check the connection and try again.";
+
+  @override
+  String nearbyTitle(String name) => '🐾 $name is nearby';
+  @override
+  String nearbyBody(String name, int metres) =>
+      '$name is about $metres m away. Say hi?';
+  @override
+  String get nearbyToggle => 'Tell me when nearby';
+  @override
+  String get nearbyNeedsLive => 'Works while you both have live location on.';
+  @override
+  String get togetherButton => 'Together';
+  @override
+  String togetherLabel(String name) => "Mark that you're out with $name";
+  @override
+  String togetherAsked(String name) =>
+      'Told $name. If they tap Together too within 30 minutes, the moment is kept.';
+  @override
+  String togetherKept(String name) => 'One more time out with $name! 🐾';
+  @override
+  String togetherCount(int n, String when) =>
+      '🐾 Together ${n == 1 ? 'once' : '$n times'} · last $when';
+  @override
+  String togetherAskFrom(String name) =>
+      "$name says you're out together. Tap Together to keep it.";
 }

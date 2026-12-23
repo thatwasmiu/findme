@@ -89,6 +89,7 @@ object TripBridge {
     fun attach(context: Context, engine: FlutterEngine) {
         val app = context.applicationContext
         StillDetector.attach(app, engine)
+        NearbyBridge.attach(app, engine) // nearby buzz shows from whichever engine runs the tracker
         MethodChannel(engine.dartExecutor.binaryMessenger, CHANNEL).setMethodCallHandler { call, result ->
             when (call.method) {
                 "sync" -> {

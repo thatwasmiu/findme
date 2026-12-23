@@ -8,6 +8,12 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   `StillDetector.kt` (accelerometer, channel `findme/motion`) tells `GeolocatorSource` whether the phone has lain
   still since the last GPS fix; a fix rougher than 25 m then goes out as that GPS spot (`holdWhenStill`). Not tried on
   a phone yet: the 0.5 m/s² threshold may need tuning (a smooth car ride read as still would freeze the trail).
+- **Nearby buzz and together moments** (2026-12-23, local branch `claude/nearby-together`, not pushed; chapter 27;
+  travel-heatmap branch `claude/together`, chapter 32). 👥 → "Báo khi ở gần" per friend who shares live: while your
+  Live is on, `LiveSender` also subscribes to their `live/<id>` (`WatchLink`, `FriendWatch`), `NearbyRule` buzzes once
+  within 500 m (again only after 1 km apart and 3 h), shown by `NearbyBridge.kt` on channel `nearby`. 🐾 Đi cùng on a
+  card: `POST /friends/{id}/together`; both tapping within 30 min keeps a moment, the card shows the count. 768 tests
+  pass. Needs the server deploy for together (nearby needs nothing new on the server). Not tried on a phone.
 - **Play release workflow** (2026-12-23, local branch `claude/play-release`, not pushed; chapters 12, 26). The signed
   AAB and Play upload moved out of CI into `.github/workflows/play.yml`, started by hand or by a `v*` tag (tag names
   the version). Version code `10000 + run number × 10 + attempt` (above 2081, the first hand upload). Without

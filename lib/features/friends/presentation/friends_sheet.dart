@@ -14,6 +14,9 @@ import 'package:findme/features/bag/presentation/bag_widgets.dart';
 import 'package:findme/features/friends/data/friends_repository.dart';
 import 'package:findme/features/friends/domain/friend_models.dart';
 import 'package:findme/features/friends/presentation/friends_controller.dart';
+import 'package:findme/features/nearby/presentation/nearby_watch.dart';
+import 'package:findme/features/together/domain/together.dart';
+import 'package:findme/features/together/presentation/together_controller.dart';
 import 'package:findme/features/trail/domain/colors.dart';
 import 'package:findme/features/trail/presentation/trail_controller.dart';
 import 'package:findme/features/trips/data/trips_repository.dart';
@@ -51,6 +54,62 @@ class FriendsSheet extends ConsumerStatefulWidget {
 class _FriendsSheetState extends ConsumerState<FriendsSheet> {
   final _code = TextEditingController();
   bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Moments and open asks for the cards (guide 27); the friend list itself refreshes on its own.
+    unawaited(
+      Future.microtask(
+        () => ref.read(togetherControllerProvider.notifier).refresh(),
+      ),
+    );
+  }
+
+  /// Together (guide 27): keeps the moment if they asked within 30 minutes, else asks them.
+  Future<void> _together(Friend f) => _act(() async {
+    final r = await ref.read(togetherControllerProvider.notifier).tap(f.id);
+    if (r.moment == null) return s.togetherAsked(f.name);
+    if (mounted) unawaited(_cheer(f.name));
+    return s.togetherKept(f.name);
+  }, s.togetherAsked(f.name));
+
+  Future<void> _cheer(String name) => showDialog<void>(
+    context: context,
+    builder: (c) => AlertDialog(
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ClipOval(
+            child: Image.asset(
+              'assets/images/furr_tiger.webp',
+              width: 96,
+              height: 96,
+              fit: BoxFit.cover,
+              alignment: const Alignment(0, -0.3),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            s.togetherKept(name),
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(c), child: Text(s.close)),
+      ],
+    ),
+  );
+
+  /// The card's together line: how many times, and when last.
+  String _togetherLine(List<Moment> ms) => ms.isEmpty
+      ? ''
+      : s.togetherCount(
+          ms.length,
+          dayMonth(ms.first.at.millisecondsSinceEpoch / 1000),
+        );
   String _setupOf = ''; // the friend whose "Chia sẻ" panel is open
   List<TripView> _myTrips = [];
 
@@ -189,6 +248,8 @@ class _FriendsSheetState extends ConsumerState<FriendsSheet> {
   Widget build(BuildContext context) {
     final st = ref.watch(friendsControllerProvider);
     final ctl = ref.read(friendsControllerProvider.notifier);
+    final together = ref.watch(togetherControllerProvider);
+    final nearby = ref.watch(nearbyWatchProvider);
     final now = ref.watch(nowProvider);
     final rel = st.relations;
     const bold = TextStyle(fontWeight: FontWeight.w700);
@@ -321,10 +382,13 @@ class _FriendsSheetState extends ConsumerState<FriendsSheet> {
                   _Gives(Icons.photo_library_rounded, s.photosCheck),
                 if (f.gives.bag) _Gives(Icons.backpack_rounded, s.bagCheck),
               ],
-              subtitle: f.lastTs != null
-                  ? s.seenAgo(ago(f.lastTs!, now: now()))
-                  : '',
+              subtitle: [
+                if (f.lastTs != null) s.seenAgo(ago(f.lastTs!, now: now())),
+                _togetherLine(together.withFriend(f.id)),
+              ].where((x) => x.isNotEmpty).join('\n'),
               actions: [
+                if (together.askFrom(f.id, now()) != null)
+                  Notice(s.togetherAskFrom(f.name)),
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -335,6 +399,19 @@ class _FriendsSheetState extends ConsumerState<FriendsSheet> {
                     Text(s.showOnMap),
                   ],
                 ),
+                // Nearby buzz: only a friend who shares live with you can be read.
+                if (f.gives.live)
+                  Tooltip(
+                    message: s.nearbyNeedsLive,
+                    child: _check(
+                      s.nearbyToggle,
+                      value: nearby.watching(f.id),
+                      onChanged: (v) async {
+                        await nearby.set(f.id, f.name, on: v);
+                        if (mounted) setState(() {});
+                      },
+                    ),
+                  ),
                 // One row, icon over word, so nothing wraps on its own line.
                 _ActionRow([
                   if (f.gives.bag)
@@ -351,6 +428,16 @@ class _FriendsSheetState extends ConsumerState<FriendsSheet> {
                         avatar: f.avatar,
                       ),
                     ),
+                  Pill(
+                    label: s.togetherButton,
+                    icon: Icons.pets_rounded,
+                    compact: true,
+                    style: together.askFrom(f.id, now()) != null
+                        ? PillStyle.on
+                        : PillStyle.ghost,
+                    semanticLabel: s.togetherLabel(f.name),
+                    onTap: _busy ? null : () => unawaited(_together(f)),
+                  ),
                   Pill(
                     label: s.share,
                     icon: Icons.share_rounded,
