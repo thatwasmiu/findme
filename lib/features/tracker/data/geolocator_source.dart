@@ -12,10 +12,10 @@ import 'package:geolocator/geolocator.dart';
 /// still answers, mostly 5-30 m), pause when still (not while live), and keep running with the app in the background.
 /// On Android, a rough Wi-Fi fix while the phone lies still is taken back to the last GPS spot ([holdWhenStill]).
 class GeolocatorSource implements LocationSource {
-  GeolocatorSource({MotionChannel motion = const MotionChannel()})
-    : _motion = motion;
+  GeolocatorSource({this.motion = const MotionChannel()});
 
-  final MotionChannel _motion;
+  /// Whether the phone has lain still (Android's accelerometer watch).
+  final MotionChannel motion;
 
   @override
   Future<LocationAccess> access() async =>
@@ -66,7 +66,7 @@ class GeolocatorSource implements LocationSource {
               return holdWhenStill(
                 f,
                 good: good,
-                stillSince: await _motion.stillSince(),
+                stillSince: await motion.stillSince(),
               );
             });
     // The accelerometer watch runs exactly as long as someone listens to the fixes.
@@ -74,12 +74,12 @@ class GeolocatorSource implements LocationSource {
     late final StreamController<Fix> out;
     out = StreamController<Fix>(
       onListen: () {
-        unawaited(_motion.start());
+        unawaited(motion.start());
         sub = source.listen(
           out.add,
           onError: out.addError,
           onDone: () {
-            unawaited(_motion.stop());
+            unawaited(motion.stop());
             unawaited(out.close());
           },
         );
@@ -88,7 +88,7 @@ class GeolocatorSource implements LocationSource {
       onResume: () => sub?.resume(),
       onCancel: () async {
         await sub?.cancel();
-        await _motion.stop();
+        await motion.stop();
       },
     );
     return out.stream;
