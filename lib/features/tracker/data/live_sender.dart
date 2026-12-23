@@ -27,9 +27,21 @@ abstract interface class LiveLink {
   abstract void Function()? onDrop;
 }
 
+/// A connection that sends one-off messages (replies to share link viewers, travel-heatmap chapter 31): never retained.
+abstract interface class ReplyLink {
+  Future<bool> connect({required String clientId, required String password});
+
+  /// QoS 0, not retained. Throws when not connected.
+  void publishOnce(String topic, String payload);
+
+  void disconnect();
+
+  abstract void Function()? onDrop;
+}
+
 /// MQTT 3.1.1 over WebSockets (travel-heatmap guide chapter 23). Username `findme` (ignored by the broker, but 3.1.1
 /// refuses a password without one). No logging: the client would print the token and the topic.
-class MqttLiveLink implements LiveLink {
+class MqttLiveLink implements LiveLink, ReplyLink {
   MqttLiveLink(this.url);
 
   final String url;
@@ -89,6 +101,14 @@ class MqttLiveLink implements LiveLink {
     if (c == null) throw StateError('not connected');
     final b = MqttClientPayloadBuilder()..addUTF8String(payload);
     c.publishMessage(topic, MqttQos.atMostOnce, b.payload!, retain: true);
+  }
+
+  @override
+  void publishOnce(String topic, String payload) {
+    final c = _c;
+    if (c == null) throw StateError('not connected');
+    final b = MqttClientPayloadBuilder()..addUTF8String(payload);
+    c.publishMessage(topic, MqttQos.atMostOnce, b.payload!);
   }
 
   @override

@@ -56,4 +56,37 @@ void main() {
     expect(PushNote.fromData({'kind': 'promo'}), isNull);
     expect(PushNote.fromData(const {}), isNull);
   });
+
+  test(
+    'a note: its words, the link, the name and the room; junk is dropped',
+    () {
+      final room = 'r' * 22;
+      final n = PushNote.fromData({
+        'kind': 'note',
+        'text': 'Đến nơi chưa?',
+        'label': 'Mẹ',
+        'name': 'Lan',
+        'room': room,
+      }, title: 'Lan · “Mẹ”');
+      expect(n!.kind, PushKind.note);
+      expect(
+        [n.note!.text, n.note!.label, n.note!.name, n.note!.room],
+        ['Đến nơi chưa?', 'Mẹ', 'Lan', room],
+      );
+      final bare = PushNote.fromData({
+        'kind': 'note',
+        'text': 'hi',
+        'label': 'Mẹ',
+        'name': '  ',
+        'room': 'not a room',
+      })!;
+      expect([bare.note!.name, bare.note!.room], [null, null]);
+      expect(PushNote.fromData({'kind': 'note', 'label': 'Mẹ'}), isNull);
+      expect(
+        PushNote.fromData({'kind': 'note', 'text': ' ', 'label': 'x'}),
+        isNull,
+      );
+      expect(PushNote.fromData({'kind': 'note', 'text': 'hi'}), isNull);
+    },
+  );
 }

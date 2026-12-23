@@ -631,6 +631,12 @@ class StringsVi implements Strings {
   @override
   String get photosCheck => 'Ảnh chia sẻ';
   @override
+  String get notesCheck => 'Nhận lời nhắn';
+  @override
+  String notesOnFor(String label) => '"$label" nhắn được cho bạn.';
+  @override
+  String notesOffFor(String label) => 'Đã tắt lời nhắn từ "$label".';
+  @override
   String get createLink => 'Tạo link';
   @override
   String get sharedLinks => 'Link đang chia sẻ';
@@ -738,6 +744,33 @@ class StringsVi implements Strings {
   String get lovelySpot => 'Một nơi xinh xinh';
   @override
   String get newNotification => 'Có thông báo mới';
+  @override
+  String get notesTitle => 'Lời nhắn';
+  @override
+  String noteFrom(String? name, String label) =>
+      name == null ? 'Người có link “$label”' : '$name · “$label”';
+  @override
+  String get notesEmpty =>
+      'Chưa có lời nhắn nào. Lời nhắn chỉ ở đây khi app còn mở, không lưu ở đâu cả.';
+  @override
+  String get replyHint => 'Trả lời…';
+  @override
+  String get reply => 'Trả lời';
+  @override
+  String get replyOnlyLive =>
+      'Câu trả lời chỉ tới được khi trang của họ còn mở.';
+  @override
+  String get replySending => 'Đang gửi…';
+  @override
+  String get replySent => 'Đã gửi';
+  @override
+  String get replyFailed => 'Chưa gửi được, bấm để gửi lại';
+  @override
+  String replyTooLong(int max) => 'Câu trả lời tối đa $max ký tự.';
+  @override
+  String get noReplyHere => 'Lời nhắn này không trả lời được.';
+  @override
+  String get notesYou => 'Bạn';
   @override
   String get toYourLocation => 'Về vị trí của bạn';
   @override

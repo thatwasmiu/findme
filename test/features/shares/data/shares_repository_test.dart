@@ -111,6 +111,26 @@ void main() {
   });
 
   test(
+    '"Nhận lời nhắn" (notes): sent only when on, read back, editable',
+    () async {
+      adapter = FakeAdapter(
+        (_) => (status: 200, body: {...shareJson, 'notes': true}),
+      );
+      final s = await repo().create(label: 'Mẹ', expiresAt: 'x', notes: true);
+      expect(s.notes, isTrue);
+      expect((sentBody(adapter.requests.single)! as Map)['notes'], true);
+      adapter = FakeAdapter((_) => (status: 200, body: shareJson));
+      expect((await repo().create(label: 'Mẹ', expiresAt: 'x')).notes, isFalse);
+      expect(
+        (sentBody(adapter.requests.single)! as Map).containsKey('notes'),
+        isFalse,
+      );
+      await repo().edit('a', notes: false);
+      expect(sentBody(adapter.requests.last), {'notes': false});
+    },
+  );
+
+  test(
     '"Ảnh chia sẻ" (pins): sent only when on, read back from the link',
     () async {
       adapter = FakeAdapter(

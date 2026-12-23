@@ -28,6 +28,7 @@ class SharesRepository {
     List<String> trips = const [],
     bool pins = false,
     bool bag = false,
+    bool notes = false,
   }) async => Share.fromJson(
     await _send('POST', '/shares', {
       'label': label,
@@ -35,6 +36,7 @@ class SharesRepository {
       if (trips.isNotEmpty) 'trips': trips,
       if (pins) 'pins': true,
       if (bag) 'bag': true,
+      if (notes) 'notes': true,
     }) as Map<String, dynamic>,
   );
 
@@ -46,19 +48,21 @@ class SharesRepository {
     ];
   }
 
-  /// A live link: a new expiry, its trips, shared photos and/or the bag on/off.
+  /// A live link: a new expiry, its trips, shared photos, the bag and/or notes on/off.
   Future<Share> edit(
     String id, {
     String? expiresAt,
     List<String>? trips,
     bool? pins,
     bool? bag,
+    bool? notes,
   }) async => Share.fromJson(
     await _send('PATCH', '/shares/${Uri.encodeComponent(id)}', {
       'expiresAt': ?expiresAt,
       'trips': ?trips,
       'pins': ?pins,
       'bag': ?bag,
+      'notes': ?notes,
     }) as Map<String, dynamic>,
   );
 

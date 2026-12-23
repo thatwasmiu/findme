@@ -10,6 +10,8 @@ import 'package:findme/features/checkin/presentation/checkin_button.dart';
 import 'package:findme/features/checkin/presentation/checkin_controller.dart';
 import 'package:findme/features/friends/presentation/friends_controller.dart';
 import 'package:findme/features/friends/presentation/friends_sheet.dart';
+import 'package:findme/features/notes/presentation/notes_controller.dart';
+import 'package:findme/features/notes/presentation/notes_sheet.dart';
 import 'package:findme/features/pins/domain/pin.dart';
 import 'package:findme/features/pins/presentation/add_pin_sheet.dart';
 import 'package:findme/features/pins/presentation/friend_pins_controller.dart';
@@ -97,10 +99,15 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     super.dispose();
   }
 
-  /// A tapped push: its sheet (Chuyến đi for a trip that ended, Chia sẻ for an expired link).
+  /// A tapped push: its sheet (Chuyến đi for a trip that ended, Chia sẻ for an expired link, the chat for a note).
   void _openPush() {
     final n = ref.read(pushControllerProvider.notifier).take();
     if (n == null || !mounted) return;
+    final note = n.note;
+    if (note != null) {
+      final chat = ref.read(notesControllerProvider.notifier).received(note);
+      return unawaited(NotesSheet.open(context, chat: chat));
+    }
     _openSheetFor(n.kind);
   }
 
@@ -112,10 +119,26 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     PushKind.link => SharesSheet.open(context),
     // The evening reminder: the streak may have moved (a new day), and the button is right there.
     PushKind.checkin => ref.read(checkinControllerProvider.notifier).refresh(),
+    PushKind.note => NotesSheet.open(context),
   });
 
   void _pushArrived(PushNote n) {
     if (!mounted) return;
+    // A viewer's note while the app is open: into its chat (an open chat shows it at once), and a nudge to reply.
+    final note = n.note;
+    if (note != null) {
+      final chat = ref.read(notesControllerProvider.notifier).received(note);
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(
+          content: Text('${s.noteFrom(note.name, note.label)}: ${note.text}'),
+          action: SnackBarAction(
+            label: note.room == null ? s.view : s.reply,
+            onPressed: () => unawaited(NotesSheet.open(context, chat: chat)),
+          ),
+        ),
+      );
+      return;
+    }
     final text = [n.title, n.body].whereType<String>().join(': ');
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(
       SnackBar(

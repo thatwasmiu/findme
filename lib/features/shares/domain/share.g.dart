@@ -16,6 +16,7 @@ _Share _$ShareFromJson(Map<String, dynamic> json) => _Share(
       const <String>[],
   pins: json['pins'] as bool? ?? false,
   bag: json['bag'] as bool? ?? false,
+  notes: json['notes'] as bool? ?? false,
 );
 
 Map<String, dynamic> _$ShareToJson(_Share instance) => <String, dynamic>{
@@ -26,4 +27,5 @@ Map<String, dynamic> _$ShareToJson(_Share instance) => <String, dynamic>{
   'trips': instance.trips,
   'pins': instance.pins,
   'bag': instance.bag,
+  'notes': instance.notes,
 };
