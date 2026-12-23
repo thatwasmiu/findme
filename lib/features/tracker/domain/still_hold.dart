@@ -13,11 +13,7 @@ const stillAtLeast = Duration(minutes: 1);
 /// [good] ([stillSince] at or before it, and for at least [stillAtLeast]), a rough [f] says nothing new: it becomes
 /// [good]'s spot and accuracy at [f]'s time, so the trail, the live position and the widget stay put. [stillSince]
 /// null (no sensor, no recent readings): [f] as it came.
-Fix holdWhenStill(
-  Fix f, {
-  required Fix? good,
-  required DateTime? stillSince,
-}) {
+Fix holdWhenStill(Fix f, {required Fix? good, required DateTime? stillSince}) {
   if (f.acc <= roughM || good == null || stillSince == null) return f;
   // Moved after the GPS fix: that spot may no longer be where we are.
   if (stillSince.isAfter(good.at)) return f;

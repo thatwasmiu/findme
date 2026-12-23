@@ -3,22 +3,23 @@ import 'package:findme/features/tracker/domain/still_hold.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final t0 = DateTime.utc(2026, 12, 23, 10);
-Fix fix(int sec, double lat, double acc) =>
-    Fix(at: t0.add(Duration(seconds: sec)), lat: lat, lon: 105.78, acc: acc);
+
+Fix fix(int sec, double lat, double acc) {
+  final at = t0.add(Duration(seconds: sec));
+  return Fix(at: at, lat: lat, lon: 105.78, acc: acc);
+}
 
 void main() {
   final good = fix(0, 21.03, 6);
 
-  test('a Wi-Fi guess while lying still since the GPS fix: the GPS spot', () {
+  test('lying still since the GPS fix: a guess becomes the GPS spot', () {
     final f = fix(120, 21.033, 60);
     final still = t0.subtract(const Duration(seconds: 30));
-    expect(
-      holdWhenStill(f, good: good, stillSince: still),
-      Fix(at: f.at, lat: 21.03, lon: 105.78, acc: 6),
-    );
+    final want = Fix(at: f.at, lat: 21.03, lon: 105.78, acc: 6);
+    expect(holdWhenStill(f, good: good, stillSince: still), want);
   });
 
-  test('as it came: GPS, no GPS fix, no sensor, moved, still too briefly', () {
+  test('as it came: GPS, no GPS fix, no sensor, moved, too briefly', () {
     final rough = fix(120, 21.033, 60);
     final still = t0.subtract(const Duration(minutes: 5));
     final gps = fix(120, 21.031, 8);
