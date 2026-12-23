@@ -1,8 +1,25 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// Upload key for Google Play (guide 26). CI sets the ANDROID_UPLOAD_* variables; on a PC, android/key.properties
+// (chapter 14 B.3, never committed) gives the same four values. With neither, release builds are signed with the
+// debug key as before, so `flutter run --release` and the plain release APK keep working (Play rejects those).
+val keyProps = Properties().apply {
+    val f = rootProject.file("key.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+
+fun uploadKey(env: String, prop: String): String? =
+    System.getenv(env)?.takeIf { it.isNotBlank() } ?: (keyProps[prop] as String?)?.takeIf { it.isNotBlank() }
+
+val uploadStoreFile = uploadKey("ANDROID_UPLOAD_KEYSTORE", "storeFile")
+val uploadStorePassword = uploadKey("ANDROID_UPLOAD_KEYSTORE_PASSWORD", "storePassword")
+val hasUploadKey = uploadStoreFile != null && uploadStorePassword != null
 
 android {
     namespace = "app.findme.findme"
@@ -46,11 +63,21 @@ android {
         }
     }
 
+    signingConfigs {
+        if (hasUploadKey) {
+            create("upload") {
+                storeFile = file(uploadStoreFile!!)
+                storePassword = uploadStorePassword
+                // keytool's default PKCS12 store has one password for the store and the key.
+                keyAlias = uploadKey("ANDROID_UPLOAD_KEY_ALIAS", "keyAlias") ?: "upload"
+                keyPassword = uploadKey("ANDROID_UPLOAD_KEY_PASSWORD", "keyPassword") ?: uploadStorePassword
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (hasUploadKey) "upload" else "debug")
         }
     }
 }

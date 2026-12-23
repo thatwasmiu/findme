@@ -203,7 +203,7 @@ another account signs in, never by an expired session.
 |---|---|
 | `git remote add origin https://github.com/YOUR-USER/findme.git` | Connects to GitHub (chapter 12) |
 | `git push -u origin main` | First push; CI starts |
-| GitHub → Actions → CI → Run workflow | Starts the iOS build by hand |
+| GitHub → Actions → CI → Run workflow | Starts the iOS build (and the Play build, chapter 26) by hand |
 
 ## Store release (chapter 14)
 
@@ -218,6 +218,10 @@ another account signs in, never by an expired session.
 | Apple ID | free at account.apple.com: email + phone for SMS, no Apple device needed |
 | iPhone without a Mac | Sideloadly (Windows, free, third-party) + `findme-unsigned-ipa` from CI, second Apple ID; chapter 14 A2 |
 | `FINDME_DEV_CONFIG` | GitHub Actions secret = content of `config/dev.json`; CI's APK / `.ipa` use it (else placeholders) |
+| `android/key.properties` | Local upload key: `storeFile`, `storePassword`, `keyAlias` (never commit; chapter 26) |
+| `ANDROID_UPLOAD_KEYSTORE_BASE64`, `ANDROID_UPLOAD_KEYSTORE_PASSWORD` | GitHub secrets: the upload key for CI's signed `.aab` (optional `ANDROID_UPLOAD_KEY_ALIAS`, `ANDROID_UPLOAD_KEY_PASSWORD`) |
+| `PLAY_SERVICE_ACCOUNT_JSON` | GitHub secret: Google Cloud service account key; CI then uploads the `.aab` to internal testing |
+| `PLAY_VERSION_CODE_OFFSET`, `PLAY_RELEASE_STATUS` | GitHub variables: raise the version code; `draft` while Play calls the app a draft |
 | Google Play Console | 25 USD once; new personal accounts: 12 testers × 14 days before production |
 | Plan limits | links ≤ 24 h, 3 live links, 10 friends incl. pending (server 409 `limit`); see travel-heatmap guide ch. 25 §8 |
 | Map location controls | 📍 (share-location pin) live on/off (off also stops recording); red ⏺ / ■ recording, shown while live; 🧳 with its name beside it starts or ends a trip; chip or long press opens the 📍 sheet (`track_button.dart`) |
