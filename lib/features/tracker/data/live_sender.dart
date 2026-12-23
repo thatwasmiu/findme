@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:findme/core/config/app_config.dart';
 import 'package:findme/core/debug/debug_log.dart';
+import 'package:findme/features/nearby/presentation/nearby_watch.dart';
 import 'package:findme/features/tracker/data/ingest_client.dart';
 import 'package:findme/features/tracker/data/tracker_store.dart';
 import 'package:findme/features/tracker/domain/fix.dart';
@@ -39,16 +41,46 @@ abstract interface class ReplyLink {
   abstract void Function()? onDrop;
 }
 
+/// Friends' live topics read on the same connection (nearby buzz, guide 27): MqttLiveLink, a fake in tests. Each
+/// connect starts with no subscriptions (clean session): the sender subscribes again after every connect.
+abstract interface class WatchLink {
+  /// QoS 0. The broker refuses a friend who does not share live with you: nothing arrives, nothing breaks.
+  void subscribe(String topic);
+  void unsubscribe(String topic);
+
+  /// Every message on a subscribed topic (retained ones too, right after subscribing). Empty = cleared.
+  abstract void Function(String topic, String payload)? onMessage;
+}
+
+/// Whom the live connection also reads and where their positions go (NearbyWatch, guide 27).
+abstract interface class FriendWatch {
+  /// Account ids to read (only friends who share live with you can be read; the broker drops the rest).
+  Set<String> get ids;
+
+  /// Every fix of yours while live runs.
+  void ownFix(Fix f);
+
+  /// A friend's message on `live/<id>`: a position, or empty when they turned Live off.
+  void friendMessage(String id, String payload);
+
+  /// The sender's hook: [f] is called whenever [ids] changes.
+  void listen(void Function()? f);
+}
+
 /// MQTT 3.1.1 over WebSockets (travel-heatmap guide chapter 23). Username `findme` (ignored by the broker, but 3.1.1
 /// refuses a password without one). No logging: the client would print the token and the topic.
-class MqttLiveLink implements LiveLink, ReplyLink {
+class MqttLiveLink implements LiveLink, ReplyLink, WatchLink {
   MqttLiveLink(this.url);
 
   final String url;
   MqttServerClient? _c;
+  StreamSubscription<List<MqttReceivedMessage<MqttMessage>>>? _updates;
 
   @override
   void Function()? onDrop;
+
+  @override
+  void Function(String topic, String payload)? onMessage;
 
   @override
   Future<bool> connect({
@@ -86,7 +118,24 @@ class MqttLiveLink implements LiveLink, ReplyLink {
     } on Object {
       ready = false;
     }
-    if (ready && identical(_c, c)) return true;
+    if (ready && identical(_c, c)) {
+      unawaited(_updates?.cancel());
+      _updates = c.updates?.listen((msgs) {
+        for (final m in msgs) {
+          final p = m.payload;
+          if (p is! MqttPublishMessage) continue;
+          try {
+            onMessage?.call(
+              m.topic,
+              utf8.decode(p.payload.message, allowMalformed: true),
+            );
+          } on Object {
+            // a listener's trouble never closes the connection
+          }
+        }
+      });
+      return true;
+    }
     ready = false;
     if (identical(_c, c)) _c = null;
     _quietly(
@@ -112,9 +161,25 @@ class MqttLiveLink implements LiveLink, ReplyLink {
   }
 
   @override
+  void subscribe(String topic) {
+    final c = _c;
+    if (c == null) throw StateError('not connected');
+    c.subscribe(topic, MqttQos.atMostOnce);
+  }
+
+  @override
+  void unsubscribe(String topic) {
+    final c = _c;
+    if (c == null) throw StateError('not connected');
+    c.unsubscribe(topic);
+  }
+
+  @override
   void disconnect() {
     final c = _c;
     _c = null;
+    unawaited(_updates?.cancel());
+    _updates = null;
     if (c != null) _quietly(c.disconnect);
   }
 
@@ -142,7 +207,9 @@ class LiveSender {
     DateTime Function()? now,
     Random? random,
     this._log,
-  }) : _now = now ?? DateTime.now,
+    FriendWatch? watch,
+  }) : _watch = watch,
+       _now = now ?? DateTime.now,
        _suffix = List.generate(
          4,
          (_) => (random ?? Random.secure())
@@ -151,7 +218,17 @@ class LiveSender {
              .padLeft(2, '0'),
        ).join() {
     _link.onDrop = _dropped;
+    if (_link case final WatchLink link when watch != null) {
+      link.onMessage = _message;
+      watch.listen(_rewatch);
+    }
   }
+
+  /// Friends whose live positions this connection also reads (nearby buzz, guide 27); null = none.
+  final FriendWatch? _watch;
+
+  /// The `live/<id>` topics subscribed on the open connection.
+  final _subscribed = <String>{};
 
   final LiveLink _link;
   final Future<IngestToken?> Function() _token;
@@ -232,7 +309,9 @@ class LiveSender {
   }
 
   void onFix(Fix f) {
-    if (!_running || !worthPublishing(f, _published)) return;
+    if (!_running) return;
+    _watch?.ownFix(f);
+    if (!worthPublishing(f, _published)) return;
     _pending = f;
     _send();
   }
@@ -324,6 +403,46 @@ class LiveSender {
     _pending ??=
         _published; // the newest fix again: friends who missed it get it now
     _send();
+    _subscribed.clear(); // a new connection has none
+    _rewatch();
+  }
+
+  /// Subscribes to the watched friends not yet read on this connection, and drops the ones no longer watched.
+  void _rewatch() {
+    final watch = _watch;
+    final me = _who?.id;
+    if (!_up || watch == null) return;
+    if (_link case final WatchLink link) {
+      _subscribe(link, watch, me);
+    }
+  }
+
+  void _subscribe(WatchLink link, FriendWatch watch, String? me) {
+    final want = {
+      for (final id in watch.ids)
+        if (id != me) liveTopic(id),
+    };
+    try {
+      for (final t in want.difference(_subscribed)) {
+        link.subscribe(t);
+        _subscribed.add(t);
+      }
+      for (final t in _subscribed.difference(want).toList()) {
+        link.unsubscribe(t);
+        _subscribed.remove(t);
+      }
+    } on Object {
+      return; // dropped meanwhile: the reconnect subscribes again
+    }
+    if (want.isNotEmpty) _log?.call('watching ${want.length}');
+  }
+
+  void _message(String topic, String payload) {
+    final watch = _watch;
+    if (watch == null || !topic.startsWith('live/')) return;
+    final id = topic.substring(5);
+    if (id == _who?.id || !_subscribed.contains(topic)) return;
+    watch.friendMessage(id, payload);
   }
 
   void _renewIn(Duration d) {
@@ -375,6 +494,7 @@ class LiveSender {
   void _dropped() {
     if (!_running || !_up) return;
     _up = false;
+    _subscribed.clear();
     _soon?.cancel();
     _soon = null;
     _renew?.cancel();
@@ -418,6 +538,7 @@ class LiveSender {
     final who = _who;
     final wasUp = _up;
     _up = false;
+    _subscribed.clear();
     if (who == null) return; // never connected: nothing of ours is retained
     try {
       final pass = wasUp ? null : await _passOrNull(who.token);
@@ -455,6 +576,7 @@ final liveSenderProvider = Provider<LiveSender?>((ref) {
     MqttLiveLink(url),
     store.token,
     ref.watch(ingestClientProvider).mqttPass,
+    watch: ref.watch(nearbyWatchProvider),
     log: debugConsoleEnabled
         ? (e) => DebugLog.instance.mqtt(
             e,

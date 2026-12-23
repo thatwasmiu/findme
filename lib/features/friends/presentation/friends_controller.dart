@@ -7,6 +7,7 @@ import 'package:findme/core/storage/prefs.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
 import 'package:findme/features/friends/data/friends_repository.dart';
 import 'package:findme/features/friends/domain/friend_models.dart';
+import 'package:findme/features/nearby/presentation/nearby_watch.dart';
 import 'package:findme/features/trail/domain/colors.dart';
 import 'package:findme/features/trail/domain/date_range.dart';
 import 'package:findme/features/trail/domain/models.dart';
@@ -106,6 +107,13 @@ class FriendsController extends Notifier<FriendsState> {
       ).wait;
       if (!ref.mounted) return;
       state = state.copyWith(me: me, relations: rel);
+      // Nearby buzz keeps only friends who still share live with you, under their current names.
+      unawaited(
+        ref.read(nearbyWatchProvider).sync({
+          for (final f in rel.friends)
+            if (f.gives.live) f.id: f.name,
+        }),
+      );
     } on ParallelWaitError<dynamic, dynamic> catch (e) {
       // dart:async's AsyncError, not Riverpod's (flutter_riverpod exports a class of the same name).
       final errs = e.errors as (async.AsyncError?, async.AsyncError?);

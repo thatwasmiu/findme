@@ -477,4 +477,16 @@ abstract class Strings {
   String get mapStyleGalleryTitle;
   String mapStyleInstalled(String name);
   String get mapStyleGalleryFailed;
+
+  // Nearby buzz and together moments (features/nearby, features/together; guide 27)
+  String nearbyTitle(String name);
+  String nearbyBody(String name, int metres);
+  String get nearbyToggle;
+  String get nearbyNeedsLive;
+  String get togetherButton;
+  String togetherLabel(String name);
+  String togetherAsked(String name);
+  String togetherKept(String name);
+  String togetherCount(int n, String when);
+  String togetherAskFrom(String name);
 }

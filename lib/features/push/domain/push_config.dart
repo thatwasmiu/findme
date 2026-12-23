@@ -59,8 +59,9 @@ class PushConfig {
 
 /// What a push is about, from its `data.kind`: the server sends `trip` (a trip reached the end you set), `link`
 /// (a share link expired) and `note` (someone holding one of your links sent a note); the check-in service on Google
-/// Cloud sends `checkin` (the evening streak reminder).
-enum PushKind { trip, link, checkin, note }
+/// Cloud sends `checkin` (the evening streak reminder); `together` is a friend's together ask, or their answer
+/// (travel-heatmap chapter 32).
+enum PushKind { trip, link, checkin, note, together }
 
 /// A share link viewer's note (travel-heatmap chapter 31): their words, the link's name, their name if they gave one,
 /// and `room`, their open page's id, where a reply goes. Never stored by the app either.
@@ -144,6 +145,7 @@ class PushNote {
       'link' => PushKind.link,
       'checkin' => PushKind.checkin,
       'note' => PushKind.note,
+      'together' => PushKind.together,
       _ => null,
     };
     if (kind == null) return null;

@@ -961,4 +961,29 @@ class StringsVi implements Strings {
   @override
   String get mapStyleGalleryFailed =>
       'Không tải được kiểu này. Kiểm tra mạng rồi thử lại.';
+
+  @override
+  String nearbyTitle(String name) => '🐾 $name đang ở gần';
+  @override
+  String nearbyBody(String name, int metres) =>
+      '$name cách bạn khoảng $metres m. Ra chào một câu nhé?';
+  @override
+  String get nearbyToggle => 'Báo khi ở gần';
+  @override
+  String get nearbyNeedsLive => 'Chỉ báo khi cả hai đang bật vị trí trực tiếp.';
+  @override
+  String get togetherButton => 'Đi cùng';
+  @override
+  String togetherLabel(String name) => 'Đánh dấu đang đi cùng $name';
+  @override
+  String togetherAsked(String name) =>
+      'Đã báo $name. Nếu bạn ấy cũng bấm "Đi cùng" trong 30 phút, khoảnh khắc này sẽ được lưu.';
+  @override
+  String togetherKept(String name) => 'Thêm một lần đi chơi cùng $name! 🐾';
+  @override
+  String togetherCount(int n, String when) =>
+      '🐾 $n lần đi cùng · gần nhất $when';
+  @override
+  String togetherAskFrom(String name) =>
+      '$name nói hai bạn đang đi cùng. Bấm "Đi cùng" để lưu.';
 }
