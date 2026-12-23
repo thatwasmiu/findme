@@ -56,4 +56,59 @@ void main() {
     expect(PushNote.fromData({'kind': 'promo'}), isNull);
     expect(PushNote.fromData(const {}), isNull);
   });
+
+  test(
+    'a note: its words, the link, the name and the room; junk is dropped',
+    () {
+      final room = 'r' * 22;
+      final n = PushNote.fromData({
+        'kind': 'note',
+        'text': 'Đến nơi chưa?',
+        'label': 'Mẹ',
+        'name': 'Lan',
+        'room': room,
+      }, title: 'Lan · “Mẹ”');
+      expect(n!.kind, PushKind.note);
+      expect(
+        [n.note!.text, n.note!.label, n.note!.name, n.note!.room],
+        ['Đến nơi chưa?', 'Mẹ', 'Lan', room],
+      );
+      final bare = PushNote.fromData({
+        'kind': 'note',
+        'text': 'hi',
+        'label': 'Mẹ',
+        'name': '  ',
+        'room': 'not a room',
+      })!;
+      expect([bare.note!.name, bare.note!.room], [null, null]);
+      expect(PushNote.fromData({'kind': 'note', 'label': 'Mẹ'}), isNull);
+      expect(
+        PushNote.fromData({'kind': 'note', 'text': ' ', 'label': 'x'}),
+        isNull,
+      );
+      expect(PushNote.fromData({'kind': 'note', 'text': 'hi'}), isNull);
+    },
+  );
+
+  test(
+    "a note with the viewer's spot: numbers from strings, both halves or none",
+    () {
+      LinkNote n(Map<String, dynamic> extra) => PushNote.fromData({
+        'kind': 'note',
+        'text': 'hi',
+        'label': 'Mẹ',
+        ...extra,
+      })!.note!;
+      final at = n({'lat': '10.77691', 'lon': '106.70099', 'acc': '13'});
+      expect(
+        [at.lat, at.lon, at.acc, at.hasSpot],
+        [10.77691, 106.70099, 13.0, true],
+      );
+      expect(n({'lat': '10.7'}).hasSpot, isFalse);
+      expect(n({'lat': '91', 'lon': '1'}).hasSpot, isFalse);
+      expect(n({'lat': 'x', 'lon': '1'}).hasSpot, isFalse);
+      expect(n({'lat': '1', 'lon': '2', 'acc': '-5'}).acc, isNull);
+      expect(n(const {}).hasSpot, isFalse);
+    },
+  );
 }

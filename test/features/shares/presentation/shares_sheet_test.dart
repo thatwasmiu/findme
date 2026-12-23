@@ -99,6 +99,7 @@ void main() {
       () => repo.create(
         label: any(named: 'label'),
         expiresAt: any(named: 'expiresAt'),
+        notes: any(named: 'notes'),
         trips: any(named: 'trips'),
       ),
     ).thenAnswer((_) async => live);
@@ -110,15 +111,57 @@ void main() {
       () => repo.create(
         label: 'Mẹ',
         expiresAt: isoMs(now.add(const Duration(hours: 1))),
+        notes: any(named: 'notes'),
       ),
     ).called(1);
     expect(find.text('Đã tạo link. Bấm Sao chép để gửi.'), findsOneWidget);
     expect(find.text('Mẹ'), findsOneWidget);
   });
 
+  testWidgets(
+    '"Nhận lời nhắn": on for a new link; unticked, the link takes none',
+    (t) async {
+      await pump(t, []);
+      when(
+        () => repo.create(
+          label: any(named: 'label'),
+          expiresAt: any(named: 'expiresAt'),
+          notes: any(named: 'notes'),
+        ),
+      ).thenAnswer((_) async => live.copyWith(notes: true));
+      await t.enterText(find.byKey(const Key('label')), 'Mẹ');
+      await t.tap(find.text('Tạo link'));
+      await t.pumpAndSettle();
+      verify(
+        () => repo.create(
+          label: 'Mẹ',
+          expiresAt: any(named: 'expiresAt'),
+          notes: true,
+        ),
+      ).called(1);
+      expect(
+        find.byIcon(Icons.chat_bubble_rounded),
+        findsNWidgets(2),
+      ); // the box, and the new link's icon
+      await t.enterText(find.byKey(const Key('label')), 'Ba');
+      await t.tap(find.text('Nhận lời nhắn').first);
+      await t.tap(find.text('Tạo link'));
+      await t.pumpAndSettle();
+      verify(
+        () => repo.create(
+          label: 'Ba',
+          expiresAt: any(named: 'expiresAt'),
+        ),
+      ).called(1);
+    },
+  );
+
   testWidgets('trip button: gallery pick goes on the new link', (t) async {
     await pump(t, [], trips: [dalat, hoian]);
-    expect(find.byType(CheckboxListTile), findsNWidgets(2)); // bag and photos
+    expect(
+      find.byType(CheckboxListTile),
+      findsNWidgets(3),
+    ); // bag, photos, notes
     await t.tap(find.text('Chọn chuyến đi'));
     await t.pumpAndSettle();
     await t.tap(find.text('Đà Lạt'));
@@ -131,6 +174,7 @@ void main() {
       () => repo.create(
         label: any(named: 'label'),
         expiresAt: any(named: 'expiresAt'),
+        notes: any(named: 'notes'),
         trips: any(named: 'trips'),
         bag: any(named: 'bag'),
         pins: any(named: 'pins'),
@@ -143,6 +187,7 @@ void main() {
       () => repo.create(
         label: 'Mẹ',
         expiresAt: any(named: 'expiresAt'),
+        notes: any(named: 'notes'),
         trips: ['t1'],
         bag: any(named: 'bag'),
         pins: any(named: 'pins'),
@@ -198,6 +243,7 @@ void main() {
       () => repo.create(
         label: any(named: 'label'),
         expiresAt: any(named: 'expiresAt'),
+        notes: any(named: 'notes'),
         trips: any(named: 'trips'),
         bag: any(named: 'bag'),
         pins: any(named: 'pins'),
@@ -210,6 +256,7 @@ void main() {
       () => repo.create(
         label: 'Mẹ',
         expiresAt: any(named: 'expiresAt'),
+        notes: any(named: 'notes'),
         trips: any(named: 'trips'),
         bag: any(named: 'bag'),
         pins: true,
@@ -248,6 +295,7 @@ void main() {
       () => repo.create(
         label: any(named: 'label'),
         expiresAt: any(named: 'expiresAt'),
+        notes: any(named: 'notes'),
         trips: any(named: 'trips'),
       ),
     ).thenThrow(const ShareInvalid('limit'));
@@ -275,6 +323,7 @@ void main() {
       () => repo.create(
         label: any(named: 'label'),
         expiresAt: any(named: 'expiresAt'),
+        notes: any(named: 'notes'),
         trips: any(named: 'trips'),
       ),
     ).thenThrow(const ShareInvalid('label'));

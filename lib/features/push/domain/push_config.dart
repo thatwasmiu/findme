@@ -57,20 +57,83 @@ class PushConfig {
   final String apiKey;
 }
 
-/// What a push is about, from its `data.kind`: the server sends `trip` (a trip reached the end you set) and `link`
-/// (a share link expired); the check-in service on Google Cloud sends `checkin` (the evening streak reminder).
-enum PushKind { trip, link, checkin }
+/// What a push is about, from its `data.kind`: the server sends `trip` (a trip reached the end you set), `link`
+/// (a share link expired) and `note` (someone holding one of your links sent a note); the check-in service on Google
+/// Cloud sends `checkin` (the evening streak reminder).
+enum PushKind { trip, link, checkin, note }
+
+/// A share link viewer's note (travel-heatmap chapter 31): their words, the link's name, their name if they gave one,
+/// and `room`, their open page's id, where a reply goes. Never stored by the app either.
+@immutable
+class LinkNote {
+  const LinkNote({
+    required this.text,
+    required this.label,
+    this.name,
+    this.room,
+    this.lat,
+    this.lon,
+    this.acc,
+  });
+
+  final String text;
+  final String label;
+  final String? name;
+
+  /// Null: the page can't take a reply.
+  final String? room;
+
+  /// Where the viewer was when they sent it, only if they chose to send it (never stored); acc in metres.
+  final double? lat;
+  final double? lon;
+  final double? acc;
+
+  bool get hasSpot => lat != null && lon != null;
+
+  static final _room = RegExp(r'^[A-Za-z0-9_-]{22}$');
+
+  static LinkNote? fromData(Map<String, dynamic> data) {
+    final text = data['text'];
+    final label = data['label'];
+    if (text is! String || text.trim().isEmpty || label is! String) {
+      return null;
+    }
+    final name = data['name'];
+    final room = data['room'];
+    // FCM data values are strings; a spot counts only when both halves are real coordinates.
+    double? num(String k, double lo, double hi) {
+      final v = double.tryParse('${data[k] ?? ''}');
+      return v != null && v.isFinite && v >= lo && v <= hi ? v : null;
+    }
+
+    final lat = num('lat', -90, 90);
+    final lon = num('lon', -180, 180);
+    final spot = lat != null && lon != null;
+    return LinkNote(
+      text: text,
+      label: label,
+      name: name is String && name.trim().isNotEmpty ? name : null,
+      room: room is String && _room.hasMatch(room) ? room : null,
+      lat: spot ? lat : null,
+      lon: spot ? lon : null,
+      acc: spot ? num('acc', 0, 100000) : null,
+    );
+  }
+}
 
 /// A push: its text (shown by the system when the app is in the background) and what it is about.
 @immutable
 class PushNote {
-  const PushNote({required this.kind, this.title, this.body});
+  const PushNote({required this.kind, this.title, this.body, this.note});
 
   final PushKind kind;
   final String? title;
   final String? body;
 
-  /// Null for a push this app version does not know.
+  /// The note, for [PushKind.note].
+  final LinkNote? note;
+
+  /// Null for a push this app version does not know (or a note without its words).
   static PushNote? fromData(
     Map<String, dynamic> data, {
     String? title,
@@ -80,8 +143,16 @@ class PushNote {
       'trip' => PushKind.trip,
       'link' => PushKind.link,
       'checkin' => PushKind.checkin,
+      'note' => PushKind.note,
       _ => null,
     };
-    return kind == null ? null : PushNote(kind: kind, title: title, body: body);
+    if (kind == null) return null;
+    if (kind == PushKind.note) {
+      final note = LinkNote.fromData(data);
+      return note == null
+          ? null
+          : PushNote(kind: kind, title: title, body: body, note: note);
+    }
+    return PushNote(kind: kind, title: title, body: body);
   }
 }

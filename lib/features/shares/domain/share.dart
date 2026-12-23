@@ -18,6 +18,10 @@ abstract class Share with _$Share {
 
     /// Anyone holding the link can open the bag.
     @Default(false) bool bag,
+
+    /// "Nhận lời nhắn": anyone holding the link can send you a note (a push, never stored), and you can reply live
+    /// while their page is open (travel-heatmap chapter 31).
+    @Default(false) bool notes,
   }) = _Share;
   const Share._();
 

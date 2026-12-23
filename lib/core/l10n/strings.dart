@@ -314,6 +314,9 @@ abstract class Strings {
   String get alsoShow;
   String get bagCheck;
   String get photosCheck;
+  String get notesCheck;
+  String notesOnFor(String label);
+  String notesOffFor(String label);
   String get createLink;
   String get sharedLinks;
   String get noLinksYet;
@@ -368,6 +371,22 @@ abstract class Strings {
   String get replay;
   String get lovelySpot;
   String get newNotification;
+
+  // Notes from share link viewers, and live replies (features/notes)
+  String get notesTitle;
+  String noteFrom(String? name, String label);
+  String get notesEmpty;
+  String get replyHint;
+  String get reply;
+  String get replyOnlyLive;
+  String get replySending;
+  String get replySent;
+  String get replyFailed;
+  String replyTooLong(int max);
+  String get noReplyHere;
+  String get notesYou;
+  String get onTheMap;
+  String get spotSentWithNote;
   String get toYourLocation;
   String get toYourLastPoint;
   String get noPawPrints;

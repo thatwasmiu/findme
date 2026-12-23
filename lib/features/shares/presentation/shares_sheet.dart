@@ -11,6 +11,8 @@ import 'package:findme/core/widgets/pill.dart';
 import 'package:findme/core/widgets/shapes.dart';
 import 'package:findme/core/widgets/sheet_header.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
+import 'package:findme/features/notes/presentation/notes_controller.dart';
+import 'package:findme/features/notes/presentation/notes_sheet.dart';
 import 'package:findme/features/shares/data/shares_repository.dart';
 import 'package:findme/features/shares/domain/share.dart';
 import 'package:findme/features/shares/presentation/trip_picker.dart';
@@ -74,6 +76,8 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
   List<String> _picked = []; // the trips a new link shows
   bool _bag = false; // opt-in: the bag (phone, QR…) for anyone holding the link
   bool _pins = false; // opt-in: photos switched to "Chia sẻ"
+  bool _notes =
+      true; // viewers may send notes (never stored): on for a new link
   String _extending = ''; // id of the link whose "Gia hạn" choices are open
   String _err = '';
   String _note = '';
@@ -151,6 +155,7 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
         trips: _picked,
         pins: _pins,
         bag: _bag,
+        notes: _notes,
       ),
       (e) => _why(e, s.linkNotCreated),
     );
@@ -162,6 +167,7 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
       _picked = [];
       _bag = false;
       _pins = false;
+      _notes = true;
       _shares = [link, ..._shares];
     });
     _say(note: s.linkCreated);
@@ -186,6 +192,7 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
     List<String>? trips,
     bool? pins,
     bool? bag,
+    bool? notes,
   }) async {
     _say();
     final n = await _run(
@@ -195,6 +202,7 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
         trips: trips,
         pins: pins,
         bag: bag,
+        notes: notes,
       ),
       (e) => _why(e, s.notChanged),
     );
@@ -330,6 +338,20 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
               // Room above the first plate, which is tipped up a little.
               padding: const EdgeInsets.only(top: 10),
               children: [
+                // Notes from viewers of your links while the app runs (never stored): one tap to read and reply.
+                if (ref.watch(notesControllerProvider).isNotEmpty) ...[
+                  Pill(
+                    label: s.notesTitle,
+                    icon: Icons.chat_bubble_rounded,
+                    badge: ref.watch(
+                      notesControllerProvider.select(
+                        (c) => c.fold<int>(0, (n, x) => n + x.unread),
+                      ),
+                    ),
+                    onTap: () => unawaited(NotesSheet.open(context)),
+                  ),
+                  const SizedBox(height: 10),
+                ],
                 _Plate(s.newLink),
                 const SizedBox(height: 6),
                 CardBox(
@@ -407,6 +429,12 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                             ),
                           ),
                         ],
+                      ),
+                      _Check(
+                        value: _notes,
+                        icon: Icons.chat_bubble_rounded,
+                        title: s.notesCheck,
+                        onChanged: (v) => setState(() => _notes = v == true),
                       ),
                       const SizedBox(height: 10),
                       Pill(
@@ -546,6 +574,8 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                   if (link.bag) _Shows(Icons.backpack_rounded, s.bagCheck),
                   if (link.pins)
                     _Shows(Icons.photo_library_rounded, s.photosCheck),
+                  if (link.notes)
+                    _Shows(Icons.chat_bubble_rounded, s.notesCheck),
                 ],
               ),
               if (_names(link).isNotEmpty)
@@ -700,6 +730,18 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                                 ),
                               ),
                             ],
+                          ),
+                          _Check(
+                            value: link.notes,
+                            icon: Icons.chat_bubble_rounded,
+                            title: s.notesCheck,
+                            onChanged: (v) => _edit(
+                              link,
+                              notes: v == true,
+                              done: v == true
+                                  ? s.notesOnFor(link.label)
+                                  : s.notesOffFor(link.label),
+                            ),
                           ),
                         ],
                       ),

@@ -94,7 +94,13 @@ class MapView extends ConsumerStatefulWidget {
     this.plan,
     this.onPlanStop,
     this.onLongPress,
+    this.noteAt,
+    this.onNoteAt,
   });
+
+  /// A share link viewer's spot from their note (features/notes): a 💬 pin with their name; a tap calls [onNoteAt].
+  final ({Spot at, String who})? noteAt;
+  final VoidCallback? onNoteAt;
 
   /// The plan shown on the map (plan pins): its numbered flags and dashed lines.
   final Plan? plan;
@@ -320,6 +326,44 @@ class _MapViewState extends ConsumerState<MapView>
             ),
           if (replay != null && here != null)
             _furrTiger(LatLng(here.$2, here.$1), s.replay),
+          if (widget.noteAt case final n?)
+            Marker(
+              point: LatLng(n.at.lat, n.at.lon),
+              width: 140,
+              height: 64,
+              alignment: Alignment.topCenter, // the tip on the spot
+              child: GestureDetector(
+                onTap: widget.onNoteAt,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: Palette.panelDeep,
+                        border: Border.all(color: Palette.gold, width: 2),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        child: Text(
+                          n.who,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Palette.ink,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const Text('💬', style: TextStyle(fontSize: 26)),
+                  ],
+                ),
+              ),
+            ),
           if (widget.pickAt case final at?)
             Marker(
               point: LatLng(at.lat, at.lon),

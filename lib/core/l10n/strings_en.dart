@@ -636,6 +636,12 @@ class StringsEn implements Strings {
   @override
   String get photosCheck => 'Shared photos';
   @override
+  String get notesCheck => 'Get notes';
+  @override
+  String notesOnFor(String label) => '"$label" can send you notes.';
+  @override
+  String notesOffFor(String label) => 'Notes from "$label" are off.';
+  @override
   String get createLink => 'Create link';
   @override
   String get sharedLinks => 'Shared links';
@@ -743,6 +749,37 @@ class StringsEn implements Strings {
   String get lovelySpot => 'A lovely spot';
   @override
   String get newNotification => 'New notification';
+  @override
+  String get notesTitle => 'Notes';
+  @override
+  String noteFrom(String? name, String label) =>
+      name == null ? 'Someone with “$label”' : '$name · “$label”';
+  @override
+  String get notesEmpty =>
+      "No notes yet. Notes stay here only while the app is open and aren't saved anywhere.";
+  @override
+  String get replyHint => 'Reply…';
+  @override
+  String get reply => 'Reply';
+  @override
+  String get replyOnlyLive =>
+      'Your reply reaches them only while their page is open.';
+  @override
+  String get replySending => 'Sending…';
+  @override
+  String get replySent => 'Sent';
+  @override
+  String get replyFailed => "Didn't send, tap to try again";
+  @override
+  String replyTooLong(int max) => 'A reply is $max characters at most.';
+  @override
+  String get noReplyHere => "This note can't be answered.";
+  @override
+  String get notesYou => 'You';
+  @override
+  String get onTheMap => 'Show on map';
+  @override
+  String get spotSentWithNote => 'Sent their location';
   @override
   String get toYourLocation => 'Go to your location';
   @override
