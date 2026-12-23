@@ -1,9 +1,16 @@
 name: CI
 
+# A branch with a pull request is checked by the pull_request run, so pushes run CI only on main and spike/
+# branches; a newer run on the same branch or PR cancels the older one (guide 12).
 on:
   push:
+    branches: [main, "spike/**"]
   pull_request:
   workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   android:
@@ -50,95 +57,38 @@ jobs:
           name: app-dev-debug-apk
           path: build/app/outputs/flutter-apk/app-dev-debug.apk
 
-  play:
-    name: Signed AAB to Play internal testing
-    # Only after the checks pass, on main or when started by hand (guide 26). Without the upload key secrets the job
-    # skips its steps; without the service account it still leaves the .aab as an artifact for a hand upload.
-    needs: android
-    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+  ios-changes:
+    name: Did iOS files change
+    # On main, the macOS build (10x minutes) runs only when a merge touches ios/ or the packages (guide 12).
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
-    concurrency:
-      group: play-internal
-      cancel-in-progress: false
-    env:
-      TZ: Asia/Ho_Chi_Minh
+    outputs:
+      ios: ${{ steps.diff.outputs.ios }}
     steps:
-      - name: Which secrets are set
-        id: secrets
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: diff
         env:
-          KEYSTORE: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_PASSWORD }}
-          CFG: ${{ secrets.FINDME_DEV_CONFIG }}
-          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          BEFORE: ${{ github.event.before }}
         run: |
-          if [ -n "$KEYSTORE" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$CFG" ]; then
-            echo "sign=true" >> "$GITHUB_OUTPUT"
+          if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            echo "ios=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "$BEFORE" "$GITHUB_SHA" | grep -qE '^(ios/|pubspec\.(yaml|lock)$|\.github/workflows/ci\.yml$)'; then
+            echo "ios=true" >> "$GITHUB_OUTPUT"
           else
-            echo "sign=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::No Play build: needs ANDROID_UPLOAD_KEYSTORE_BASE64, ANDROID_UPLOAD_KEYSTORE_PASSWORD and FINDME_DEV_CONFIG (guide 26)."
+            echo "ios=false" >> "$GITHUB_OUTPUT"
           fi
-          if [ -n "$PLAY_JSON" ]; then
-            echo "upload=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "upload=false" >> "$GITHUB_OUTPUT"
-          fi
-      - if: steps.secrets.outputs.sign == 'true'
-        uses: actions/checkout@v7
-      - if: steps.secrets.outputs.sign == 'true'
-        uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: "17"
-      - if: steps.secrets.outputs.sign == 'true'
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: 3.47.9
-          channel: stable
-          cache: true
-      - if: steps.secrets.outputs.sign == 'true'
-        run: flutter pub get
-      - name: Config and upload key
-        if: steps.secrets.outputs.sign == 'true'
-        env:
-          CFG: ${{ secrets.FINDME_DEV_CONFIG }}
-          KEYSTORE: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
-        run: |
-          printf '%s' "$CFG" > config/dev.json
-          printf '%s' "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/upload.jks"
-          echo "ANDROID_UPLOAD_KEYSTORE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
-          # Play needs a higher version code for every upload: this run's number, plus an offset you can raise.
-          echo "VERSION_CODE=$(( ${{ vars.PLAY_VERSION_CODE_OFFSET || 0 }} + GITHUB_RUN_NUMBER * 10 + GITHUB_RUN_ATTEMPT ))" >> "$GITHUB_ENV"
-      - name: Build the release AAB (dev flavor)
-        if: steps.secrets.outputs.sign == 'true'
-        env:
-          ANDROID_UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_PASSWORD }}
-          ANDROID_UPLOAD_KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
-          ANDROID_UPLOAD_KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
-        run: >-
-          flutter build appbundle --flavor dev --release
-          --dart-define-from-file=config/dev.json
-          --dart-define="APP_VERSION=$(git rev-parse --short HEAD) $(date -u '+%Y-%m-%d %H:%M')"
-          --build-number=$VERSION_CODE
-      - if: steps.secrets.outputs.sign == 'true'
-        uses: actions/upload-artifact@v7
-        with:
-          name: app-dev-release-aab
-          path: build/app/outputs/bundle/devRelease/app-dev-release.aab
-      - name: Upload to the internal testing track
-        if: steps.secrets.outputs.sign == 'true' && steps.secrets.outputs.upload == 'true'
-        uses: r0adkll/upload-google-play@v1
-        with:
-          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: app.findme.mobile.dev
-          releaseFiles: build/app/outputs/bundle/devRelease/app-dev-release.aab
-          track: internal
-          # "draft" while Play still calls the app a draft (guide 26); then "completed" reaches testers at once.
-          status: ${{ vars.PLAY_RELEASE_STATUS || 'completed' }}
 
   ios:
     name: Build iOS (unsigned .ipa)
-    # macOS minutes cost 10x on private repos: only on main, spike/ branches, or when started by hand.
-    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/spike/') || github.event_name == 'workflow_dispatch'
+    # macOS minutes cost 10x on private repos: when started by hand, on spike/ branches, or on main when a merge
+    # changes iOS files or packages.
+    needs: ios-changes
+    if: >-
+      !cancelled() && (github.event_name == 'workflow_dispatch'
+      || (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/spike/'))
+      || needs.ios-changes.outputs.ios == 'true')
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7

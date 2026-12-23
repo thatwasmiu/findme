@@ -1,15 +1,20 @@
 # 26. Updates through Google Play (internal testing)
 
-Instead of downloading `app-dev-debug-apk` from CI and installing it by hand, CI can sign a release `.aab` of the
-**dev** flavor ("Find Me Dev", `app.findme.mobile.dev`) and send it to Play's **internal testing** track. Your phone
-then gets each new build as a normal Play Store update.
+Instead of downloading `app-dev-debug-apk` from CI and installing it by hand, GitHub can sign a release `.aab` of
+the **dev** flavor ("Find Me Dev", `app.findme.mobile.dev`) and send it to Play's **internal testing** track. Your
+phone then gets that build as a normal Play Store update.
 
-The job is **Signed AAB to Play internal testing** in `.github/workflows/ci.yml`. It runs after the checks pass, on
-every push to `main`, or when you start CI by hand (Actions → CI → **Run workflow**, any branch).
+The workflow is **Play release** (`.github/workflows/play.yml`). It runs only when you ask, so merges that only touch
+docs or are half tested stay off your phone:
 
-| Secrets set | What the job does |
+- **By hand:** Actions → **Play release** → **Run workflow** → pick the branch (usually `main`) → **Run workflow**.
+  Pick a commit whose CI run passed: this workflow builds, it does not run the tests.
+- **By tag:** push a tag like `v1.2.0` (`git tag v1.2.0` then `git push origin v1.2.0`). The version name becomes
+  `1.2.0`.
+
+| Secrets set | What a run does |
 |---|---|
-| none of the upload key ones | nothing (a notice in the run says what is missing) |
+| upload key or `FINDME_DEV_CONFIG` missing | stops at once and names what is missing |
 | upload key + `FINDME_DEV_CONFIG` | builds the signed `.aab` and keeps it as the artifact `app-dev-release-aab` |
 | … + `PLAY_SERVICE_ACCOUNT_JSON` | also uploads it to internal testing |
 
@@ -58,7 +63,7 @@ GitHub → findme → **Settings → Secrets and variables → Actions → New r
 
 Play's API can only upload to an app that already has one build, so the first one goes in by hand:
 
-1. Actions → CI → **Run workflow** on `main`. When it ends, open the run → **Artifacts** → `app-dev-release-aab`
+1. Actions → **Play release** → **Run workflow** on `main`. When it ends, open the run → **Artifacts** → `app-dev-release-aab`
    (a zip; unzip it to get `app-dev-release.aab`).
 2. Play Console → **Find Me Dev** → **Test and release → Testing → Internal testing** → **Create new release** →
    upload the `.aab`. Play App Signing is already on, so Play re-signs it with its own key.
@@ -86,23 +91,35 @@ Play's API can only upload to an app that already has one build, so the first on
 4. GitHub secret `PLAY_SERVICE_ACCOUNT_JSON` = the whole content of that `.json` file. Then delete the file from
    Downloads.
 
-From then on every push to `main` that passes the checks reaches your phone as a Play Store update.
+From then on, each **Play release** run reaches your phone as a Play Store update.
 
 ## Version codes
 
-Play refuses an upload whose version code is not higher than every earlier one. CI sets it to
-`run number × 10 + attempt` (the CI workflow's run number), so it rises by itself; `version:` in `pubspec.yaml` only
-gives the name (`1.0.0`). If you ever uploaded a build with a higher code by hand, set the repository **variable**
-(Settings → Secrets and variables → Actions → **Variables**) `PLAY_VERSION_CODE_OFFSET` to a number big enough.
+Play refuses an upload whose version code is not higher than every earlier one. Play release sets it to
+`10000 + run number × 10 + attempt` (its own run number), so it rises by itself. The 10000 keeps it above the builds
+the CI workflow made before Play release existed (the first upload was 2081). `version:` in `pubspec.yaml` gives the
+name (`1.0.0`) unless a `v…` tag names it. If you ever upload a build with a higher code by hand, set the repository
+**variable** (Settings → Secrets and variables → Actions → **Variables**) `PLAY_VERSION_CODE_OFFSET` to a number big
+enough (it replaces the 10000).
+
+## While Play calls the app a draft
+
+Until you finish Play Console's "Finish setting up your app" list and Play reviews the app, Play lists it as a
+**Draft app**, and its API only takes **draft** releases. Play release handles this by itself: it first sends the
+build straight to testers, and if Play refuses, it uploads it again as a draft. The run's summary then says
+"Uploaded as a draft": open Play Console → Internal testing → **Review release** → **Roll out**.
+
+To skip the first try, set the repository variable `PLAY_RELEASE_STATUS` to `draft`. Delete it once Play no longer
+calls the app a draft.
 
 ## When the upload fails
 
 | Error in the upload step | Fix |
 |---|---|
-| `Only releases with status draft may be created on draft app` | Play still sees the app as a draft. Set the variable `PLAY_RELEASE_STATUS` to `draft`; each upload then waits in Play Console for **Review release → Roll out**. Remove the variable once Play stops saying it. |
+| `Only releases with status draft may be created on draft app` | Expected while the app is a draft: the next step uploads it as a draft (see above). Only a failure in that second step needs fixing. |
 | `The caller does not have permission` / 403 | Step 5.3: the service account needs **Release to testing tracks** on Find Me Dev. A new invite can take a while before it works. |
 | `Package not found` | The first upload (step 3) has not been done, or it went to another app. |
-| `Version code N has already been used` | Re-run CI (a new attempt gives a new code) or raise `PLAY_VERSION_CODE_OFFSET`. |
+| `Version code N has already been used` | Re-run the workflow (a new attempt gives a new code) or raise `PLAY_VERSION_CODE_OFFSET`. |
 
 ## Release build, not debug
 

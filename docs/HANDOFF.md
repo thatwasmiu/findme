@@ -4,10 +4,16 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **Play release workflow** (2026-12-23, local branch `claude/play-release`, not pushed; chapters 12, 26). The signed
+  AAB and Play upload moved out of CI into `.github/workflows/play.yml`, started by hand or by a `v*` tag (tag names
+  the version). Version code `10000 + run number × 10 + attempt` (above 2081, the first hand upload). Without
+  `PLAY_RELEASE_STATUS`, a refused upload is retried as a draft, for while Play calls the app a draft. CI: pushes run
+  only on `main` and `spike/`, newer runs cancel older ones, and iOS on `main` only when a merge changes `ios/`,
+  `pubspec.*` or `ci.yml`. Not run yet.
 - **Play internal testing from CI** (2026-12-23, local branch `claude/play-internal`, not pushed; chapter 26).
   `build.gradle.kts` signs release builds with the upload key from `ANDROID_UPLOAD_*` variables or
   `android/key.properties`, else the debug key as before. CI's new job "Signed AAB to Play internal testing" (after
-  the Android job, on `main` or by hand) builds `flutter build appbundle --flavor dev --release` with version code
+  the Android job, on `main` or by hand; since moved to Play release, above) builds `flutter build appbundle --flavor dev --release` with version code
   `run number × 10 + attempt`, keeps `app-dev-release-aab`, and uploads it to the internal track of
   `app.findme.mobile.dev` with `r0adkll/upload-google-play` when `PLAY_SERVICE_ACCOUNT_JSON` is set. Skips itself
   without the key secrets. **Never run yet**: the first release AAB build is untested (code shrinking on), and the
