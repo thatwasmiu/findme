@@ -4,6 +4,13 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **Photos go to Look Back as they are** (2026-12-23, local branch `claude/server-photos`, not pushed; chapter 16
+  "Photos go as the phone has them"; Look Back branch `claude/findme-originals`). The phone no longer makes a photo's
+  thumb, display or blur: `client_files.dart`, its tests and `flutter_image_compress` are gone, uploads carry no
+  `clientFiles` flag and nothing is sent after the last chunk. Look Back's worker does all of it; the picture shows
+  `processing` for a few seconds. `.heic` / `.heif` now go as `image/heic` / `image/heif` (Look Back must be deployed
+  with its branch first, or those answer "type"). Still made on the phone: the avatar's square crop and the album's
+  map pictures. Older app builds keep working: Look Back still takes their client files.
 - **Hold rough fixes while still** (2026-12-23, branch `claude/hold-when-still`; chapter 15). Android only:
   `StillDetector.kt` (accelerometer, channel `findme/motion`) tells `GeolocatorSource` whether the phone has lain
   still since the last GPS fix; a fix rougher than 25 m then goes out as that GPS spot (`holdWhenStill`). Not tried on
@@ -360,7 +367,7 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   `"MQTT_URL": "wss://mqtt.daste.io.vn"` to turn it on. Dev builds show the live channel in 🐞 → **MQTT**
   (connect / refused / published / dropped / retry / cleared; no ids or positions) and its address under Env.
 
-- **Photos made ready on the phone** (2026-11-14, merged to `main` 2026-11-14, **not pushed**;
+- **Photos made ready on the phone** (2026-11-14, **removed 2026-12-23**, see "Photos go to Look Back as they are"; merged to `main` 2026-11-14, **not pushed**;
   follows Look Back's "client-made photo files", merged and deployed there the same day; guide chapter 16, section
   "Photos made ready on the phone"). While a photo uploads, the phone makes its thumb (400), display (2048) and blur
   as WebP (`lib/features/pins/data/client_files.dart`, new package `flutter_image_compress`) and hands them in when
