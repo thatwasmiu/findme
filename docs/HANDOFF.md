@@ -4,6 +4,14 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **Play internal testing from CI** (2026-12-23, local branch `claude/play-internal`, not pushed; chapter 26).
+  `build.gradle.kts` signs release builds with the upload key from `ANDROID_UPLOAD_*` variables or
+  `android/key.properties`, else the debug key as before. CI's new job "Signed AAB to Play internal testing" (after
+  the Android job, on `main` or by hand) builds `flutter build appbundle --flavor dev --release` with version code
+  `run number × 10 + attempt`, keeps `app-dev-release-aab`, and uploads it to the internal track of
+  `app.findme.mobile.dev` with `r0adkll/upload-google-play` when `PLAY_SERVICE_ACCOUNT_JSON` is set. Skips itself
+  without the key secrets. **Never run yet**: the first release AAB build is untested (code shrinking on), and the
+  first upload must be done by hand in Play Console.
 - **Notes and live replies on share links** (2026-12-23, local branch `claude/link-notes`, not pushed; travel-heatmap
   branch `claude/link-notes`, chapter 31). A link can take notes (🔗 Chia sẻ → "Nhận lời nhắn", on for a new link, a
   switch per link). A viewer's note arrives as a push (`kind: note`, with the link's name, their name, their page's
@@ -506,7 +514,7 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   report. Privacy policy link under the welcome card opens `<WEB_ORIGIN>/privacy.html` (page lives in travel-heatmap
   `web/public/`, live 2026-11-25; only on the signed-out screen). Manifest now also lists other user content
   (pin notes, bag items); Play Data safety answers in `docs/guide/play-store-location.md` §6 match it. Store release
-  still lacks: Android release signing (chapter 14), signed iOS CI upload, a reviewer demo account.
+  still lacks: the upload key in CI secrets (chapter 26), signed iOS CI upload, a reviewer demo account.
 - System font instead of the web's Nunito (chapter 13 says how to add it).
 - Taps on stops / prints / friends show a SnackBar, not a map popup.
 - In a widget test, the share sheet's ✕ was not found by its screen-reader label "Đóng" (found by text instead);

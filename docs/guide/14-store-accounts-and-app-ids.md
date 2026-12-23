@@ -208,32 +208,9 @@ keyAlias=upload
 storeFile=C:/Users/YOU/findme-upload.jks
 ```
 
-In `android/app/build.gradle.kts`, load it and sign release builds with it. At the top of the file:
-
-```kotlin
-import java.util.Properties
-
-val keyProps = Properties().apply {
-    val f = rootProject.file("key.properties")
-    if (f.exists()) f.inputStream().use { load(it) }
-}
-```
-
-Inside `android { … }`, before `buildTypes`:
-
-```kotlin
-signingConfigs {
-    create("release") {
-        keyAlias = keyProps["keyAlias"] as String?
-        keyPassword = keyProps["keyPassword"] as String?
-        storeFile = (keyProps["storeFile"] as String?)?.let { file(it) }
-        storePassword = keyProps["storePassword"] as String?
-    }
-}
-```
-
-and in `buildTypes { release { … } }` replace `signingConfigs.getByName("debug")` with
-`signingConfigs.getByName("release")`.
+`android/app/build.gradle.kts` already reads it (or the `ANDROID_UPLOAD_*` variables CI sets) and signs release
+builds with it; without it, release builds use the debug key. To have CI build and upload the dev flavor to Play's
+internal testing for you, see [26. Updates through Google Play](26-play-internal-testing.md).
 
 **4. Build the bundle** Play wants (`.aab`, not `.apk`):
 
