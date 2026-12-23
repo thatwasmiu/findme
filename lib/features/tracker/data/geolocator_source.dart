@@ -71,6 +71,13 @@ class GeolocatorSource implements LocationSource {
             });
     // The accelerometer watch runs exactly as long as someone listens to the fixes.
     StreamSubscription<Fix>? sub;
+    var stopped = false;
+    void stopMotion() {
+      if (stopped) return; // the end of the GPS stream also cancels it
+      stopped = true;
+      unawaited(motion.stop());
+    }
+
     late final StreamController<Fix> out;
     out = StreamController<Fix>(
       onListen: () {
@@ -79,7 +86,7 @@ class GeolocatorSource implements LocationSource {
           out.add,
           onError: out.addError,
           onDone: () {
-            unawaited(motion.stop());
+            stopMotion();
             unawaited(out.close());
           },
         );
@@ -88,7 +95,7 @@ class GeolocatorSource implements LocationSource {
       onResume: () => sub?.resume(),
       onCancel: () async {
         await sub?.cancel();
-        await motion.stop();
+        stopMotion();
       },
     );
     return out.stream;
