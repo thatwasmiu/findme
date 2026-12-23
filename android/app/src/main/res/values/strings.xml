@@ -28,4 +28,6 @@
 
     <string name="reminders_channel">Reminders</string>
     <string name="reminders_channel_description">Trips running out of time, share links expiring</string>
+    <string name="nearby_channel">Friends nearby</string>
+    <string name="nearby_channel_description">A friend you asked about came close</string>
 </resources>

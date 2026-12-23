@@ -248,3 +248,14 @@ another account signs in, never by an expired session.
 | `s = const StringsEn();` in a test | English for that test; put `s = const StringsVi()` back in `tearDown` |
 | `android/app/src/main/res/values(-vi)/strings.xml` | widget, Quick Settings tile and reminders channel texts; follow the phone's language |
 | `lang` in `POST /signup` and `PUT /me/push` | tells the server which language to write the code mail and pushes in |
+
+## Nearby buzz and together moments (chapter 27)
+
+```powershell
+flutter test test/features/nearby test/features/together   # the rule, the watch, the live connection, the moments
+```
+
+- Shared preference `findme.nearby`: the friends ticked for nearby buzz (`{id: name}`), forgotten at sign-out.
+- Android notification channel `nearby` ("Bạn bè ở gần"), separate from `reminders`.
+- Routes (server chapter 32): `POST /friends/{id}/together`, `GET /friends/together`; push `kind: together`.
+

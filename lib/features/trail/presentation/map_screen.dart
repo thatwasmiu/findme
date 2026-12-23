@@ -25,6 +25,7 @@ import 'package:findme/features/push/presentation/push_controller.dart';
 import 'package:findme/features/replay/presentation/replay_bar.dart';
 import 'package:findme/features/replay/presentation/replay_controller.dart';
 import 'package:findme/features/shares/presentation/shares_sheet.dart';
+import 'package:findme/features/together/presentation/together_controller.dart';
 import 'package:findme/features/tracker/data/trip_channel.dart';
 import 'package:findme/features/tracker/presentation/track_button.dart';
 import 'package:findme/features/tracker/presentation/tracker_controller.dart';
@@ -103,6 +104,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   void _openPush() {
     final n = ref.read(pushControllerProvider.notifier).take();
     if (n == null || !mounted) return;
+    if (n.kind == PushKind.together) {
+      unawaited(ref.read(togetherControllerProvider.notifier).refresh());
+    }
     final note = n.note;
     if (note != null) {
       final chat = ref.read(notesControllerProvider.notifier).received(note);
@@ -120,10 +124,16 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     // The evening reminder: the streak may have moved (a new day), and the button is right there.
     PushKind.checkin => ref.read(checkinControllerProvider.notifier).refresh(),
     PushKind.note => NotesSheet.open(context),
+    // A friend's together ask (or their answer): 👥, where their card shows it.
+    PushKind.together => FriendsSheet.open(context),
   });
 
   void _pushArrived(PushNote n) {
     if (!mounted) return;
+    // Together: the cards should show the new ask or moment as soon as 👥 opens.
+    if (n.kind == PushKind.together) {
+      unawaited(ref.read(togetherControllerProvider.notifier).refresh());
+    }
     // A viewer's note while the app is open: into its chat (an open chat shows it at once), and a nudge to reply.
     final note = n.note;
     if (note != null) {
