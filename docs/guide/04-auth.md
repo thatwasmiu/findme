@@ -45,6 +45,7 @@ chapter 17 §15.
 - **Signing in** asks `POST /me/phone` before the map opens. If the account is on another phone, the welcome card shows
   `PhoneSwitchCard`: it says what will happen, emails a code only when asked, and the right code moves the account here.
   No answer (offline): you are signed out again and can retry.
+  Closing the app at this step is fine (to read the email, say): `Prefs.phoneMove` brings the card back at the next start.
 - **The old phone** gets `401 other-phone` at its next call. `ApiClient` tells `AuthController.otherPhone()`: tracking
   stops, points not sent yet are dropped, the session ends, and the sign-in form and a notification say why. The
   notification needs the notification permission; the app never asks for it here.

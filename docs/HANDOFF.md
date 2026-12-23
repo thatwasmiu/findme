@@ -27,6 +27,15 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   `PLAY_RELEASE_STATUS`, a refused upload is retried as a draft, for while Play calls the app a draft. CI: pushes run
   only on `main` and `spike/`, newer runs cancel older ones, and iOS on `main` only when a merge changes `ios/`,
   `pubspec.*` or `ci.yml`. Not run yet.
+- **One phone per account** (2026-12-23, branch `feat/one-phone`, pushed). Part 1 of the Firebase sign-in
+  design (travel-heatmap `docs/superpowers/specs/2026-12-22-firebase-auth-one-phone-design.md`, its branch
+  `feat/one-phone`). Signing in on a second phone needs an emailed code; the old phone stops recording, signs out and
+  says why. Guide 04. **The server must be deployed before this app is installed**: without `POST /me/phone` nobody
+  can sign in. That means before this branch is **merged** too: CI sends every merge to Play internal testing. The iPhone part (`AppDelegate.swift` `notice`) is compiled only by the iOS CI job. Owed, on two phones:
+  1. A signed in and recording. Sign in on B: the card shows, A keeps recording. Send the code, enter it: map opens.
+  2. Move with A, app in the background: at its next upload it shows the notice, stops and is signed out.
+  3. The web stays signed in. Sign out and in on B: no code. Sign in on A: a code.
+  4. `/admin` → Gỡ điện thoại: B stops, A signs in without a code.
 - **Play internal testing from CI** (2026-12-23, local branch `claude/play-internal`, not pushed; chapter 26).
   `build.gradle.kts` signs release builds with the upload key from `ANDROID_UPLOAD_*` variables or
   `android/key.properties`, else the debug key as before. CI's new job "Signed AAB to Play internal testing" (after

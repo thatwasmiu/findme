@@ -94,12 +94,18 @@ class MemoryPrefs implements Prefs {
       today = (who: who, day: day, cache: (mine: mine, friends: friends));
   @override
   Future<void> clearToday() async => today = null;
+  PhoneMove? move;
+  @override
+  Future<PhoneMove?> phoneMove() async => move;
+  @override
+  Future<void> savePhoneMove(PhoneMove? move) async => this.move = move;
 
   @override
   Future<void> clear() async {
     start = null;
     shown = [];
     today = null;
+    move = null;
   }
 }
 

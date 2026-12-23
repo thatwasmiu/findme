@@ -3,7 +3,6 @@ import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/pill.dart';
 import 'package:findme/features/auth/data/auth_repository.dart';
-import 'package:findme/features/auth/data/phone_repository.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -20,7 +19,7 @@ class PhoneSwitchCard extends ConsumerStatefulWidget {
 
 class _PhoneSwitchCardState extends ConsumerState<PhoneSwitchCard> {
   final _code = TextEditingController();
-  bool _sent = false;
+  late bool _sent = _auth.codeSent;
   bool _busy = false;
   String _err = '';
   String _note = '';
@@ -51,7 +50,7 @@ class _PhoneSwitchCardState extends ConsumerState<PhoneSwitchCard> {
   }
 
   Future<void> _send() => _run(() async {
-    await ref.read(phoneRepositoryProvider).sendCode();
+    await _auth.sendCode();
     if (!mounted) return;
     setState(() {
       _note = _sent ? s.codeResent : s.codeSent;

@@ -25,6 +25,9 @@ class AuthController extends Notifier<AuthPhase> {
   /// In [AuthPhase.otherPhone]: where the code would go, masked by the server.
   String codeTo = '';
 
+  /// In [AuthPhase.otherPhone]: a code was emailed, so the card asks for it.
+  bool codeSent = false;
+
   /// Signed out because the account moved to another phone: the sign-in form says so.
   bool movedAway = false;
 
@@ -35,7 +38,19 @@ class AuthController extends Notifier<AuthPhase> {
         AuthPhase next;
         try {
           final t = await ref.read(authRepositoryProvider).getAccessToken();
-          next = t == null ? AuthPhase.signedOut : AuthPhase.signedIn;
+          // Closed at the code step (to read the email, say): back to it, not to a map this phone may not open yet.
+          final move = t == null
+              ? null
+              : await ref.read(prefsProvider).phoneMove();
+          if (move != null) {
+            codeTo = move.to;
+            codeSent = move.sent;
+          }
+          next = t == null
+              ? AuthPhase.signedOut
+              : move == null
+              ? AuthPhase.signedIn
+              : AuthPhase.otherPhone;
         } on NetworkError {
           next = AuthPhase.signedIn; // a session exists but cannot be renewed offline: show the map, retry later
         }
@@ -68,10 +83,19 @@ class AuthController extends Notifier<AuthPhase> {
     }
     if (to != null) {
       codeTo = to;
+      codeSent = false;
+      await ref.read(prefsProvider).savePhoneMove((to: to, sent: false));
       state = AuthPhase.otherPhone;
       return;
     }
     await _enter();
+  }
+
+  /// Emails the code. Rethrows for the card to show.
+  Future<void> sendCode() async {
+    await ref.read(phoneRepositoryProvider).sendCode();
+    codeSent = true;
+    await ref.read(prefsProvider).savePhoneMove((to: codeTo, sent: true));
   }
 
   /// The emailed code: the account moves to this phone, the other one stops. Rethrows for the card to show.
@@ -82,6 +106,7 @@ class AuthController extends Notifier<AuthPhase> {
 
   Future<void> _enter() async {
     await _endOthersTracking();
+    await ref.read(prefsProvider).savePhoneMove(null);
     state = AuthPhase.signedIn;
   }
 

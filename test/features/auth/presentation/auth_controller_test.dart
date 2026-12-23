@@ -246,6 +246,37 @@ void main() {
       expect(ctl.movedAway, isFalse);
     });
 
+    test('closed at the code step: the next start is there again, the code '
+        'already sent; done, it is forgotten', () async {
+      final prefs = MemoryPrefs();
+      final phone = FakePhone()..other = 'b•••@x.vn';
+      final (_, first) = await start(
+        fakeAuth(token: null),
+        phone: phone,
+        prefs: prefs,
+      );
+      await first.signIn('a', 'b');
+      await first.sendCode();
+      expect(phone.calls, ['claim', 'send']);
+      final (c, ctl) = await start(fakeAuth(), phone: phone, prefs: prefs);
+      expect(c.read(authControllerProvider), AuthPhase.otherPhone);
+      expect(ctl.codeTo, 'b•••@x.vn');
+      expect(ctl.codeSent, isTrue);
+      await ctl.switchPhone('123456');
+      expect(prefs.move, isNull);
+      final (after, _) = await start(fakeAuth(), prefs: prefs);
+      expect(after.read(authControllerProvider), AuthPhase.signedIn);
+    });
+
+    test('a code that was not sent does not count as sent', () async {
+      final phone = FakePhone()..other = 'x';
+      final (_, ctl) = await start(fakeAuth(token: null), phone: phone);
+      await ctl.signIn('a', 'b');
+      phone.fail = const NetworkError();
+      await expectLater(ctl.sendCode(), throwsA(isA<NetworkError>()));
+      expect(ctl.codeSent, isFalse);
+    });
+
     test(
       'while moving the account here, the refusal changes nothing',
       () async {
