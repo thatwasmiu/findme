@@ -9,8 +9,9 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   switch per link). A viewer's note arrives as a push (`kind: note`, with the link's name, their name, their page's
   room); on screen it shows as a bar with Trả lời, tapped in the tray it opens the chat (`features/notes`). Replies go
   over the live broker on `chat/<sub>/<room>` from their own connection (`ReplySender`, `<sub>/reply-…`, closed
-  after a quiet minute), only while the viewer's page is open. Chats live only in memory (`NotesController`, 30
-  chats, 100 lines), never on the phone or the server; the Share sheet shows "Lời nhắn" while there are any. 747
+  after a quiet minute), only while the viewer's page is open. A note may carry the viewer's location (their choice, one reading): the
+  chat shows "Xem trên bản đồ", which puts a 💬 pin with their name on the map (`noteSpotProvider`, a tap clears it). Chats live only in memory (`NotesController`, 30
+  chats, 100 lines), never on the phone or the server; the Share sheet shows "Lời nhắn" while there are any. 751
   tests pass. Needs the server deploy and the broker redeploy; notes that arrive while the app is in the background
   only reach the chat when tapped.
 - **Style templates in the app** (2026-12-22, local branch `claude/style-gallery`, not pushed). New optional config

@@ -6,6 +6,7 @@ import 'package:findme/core/widgets/pill.dart';
 import 'package:findme/core/widgets/sheet_header.dart';
 import 'package:findme/features/notes/data/reply_sender.dart';
 import 'package:findme/features/notes/presentation/notes_controller.dart';
+import 'package:findme/features/trail/presentation/trail_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -132,9 +133,22 @@ class _NotesSheetState extends ConsumerState<NotesSheet> {
     reverse: true, // newest at the bottom, kept in view
     children: [
       for (final l in chat.lines.reversed)
-        _Bubble(line: l, onRetry: () => unawaited(_notes.retry(chat.key, l))),
+        _Bubble(
+          line: l,
+          onRetry: () => unawaited(_notes.retry(chat.key, l)),
+          onMap: () => _showOnMap(l, chat),
+        ),
     ],
   );
+
+  /// The viewer's spot on the map: a 💬 pin with their name, the map flies there, the sheet closes.
+  void _showOnMap(ChatLine l, LinkChat chat) {
+    final at = l.spot;
+    if (at == null) return;
+    ref.read(noteSpotProvider.notifier).show(at, chat.name ?? chat.label);
+    ref.read(flyToProvider.notifier).go(at.lon, at.lat);
+    Navigator.of(context).maybePop();
+  }
 
   List<Widget> _replyBox(LinkChat chat) {
     if (chat.room == null) {
@@ -188,10 +202,15 @@ class _NotesSheetState extends ConsumerState<NotesSheet> {
 }
 
 class _Bubble extends StatelessWidget {
-  const _Bubble({required this.line, required this.onRetry});
+  const _Bubble({
+    required this.line,
+    required this.onRetry,
+    required this.onMap,
+  });
 
   final ChatLine line;
   final VoidCallback onRetry;
+  final VoidCallback onMap;
 
   @override
   Widget build(BuildContext context) {
@@ -227,6 +246,17 @@ class _Bubble extends StatelessWidget {
                 ),
               ),
             Text(line.text),
+            if (line.spot != null)
+              TextButton.icon(
+                onPressed: onMap,
+                style: TextButton.styleFrom(
+                  padding: EdgeInsets.zero,
+                  visualDensity: VisualDensity.compact,
+                  foregroundColor: Palette.accent,
+                ),
+                icon: const Icon(Icons.place_rounded, size: 16),
+                label: Text(s.onTheMap),
+              ),
             if (state == ReplyState.failed)
               GestureDetector(
                 onTap: onRetry,

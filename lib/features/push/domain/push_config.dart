@@ -71,6 +71,9 @@ class LinkNote {
     required this.label,
     this.name,
     this.room,
+    this.lat,
+    this.lon,
+    this.acc,
   });
 
   final String text;
@@ -79,6 +82,13 @@ class LinkNote {
 
   /// Null: the page can't take a reply.
   final String? room;
+
+  /// Where the viewer was when they sent it, only if they chose to send it (never stored); acc in metres.
+  final double? lat;
+  final double? lon;
+  final double? acc;
+
+  bool get hasSpot => lat != null && lon != null;
 
   static final _room = RegExp(r'^[A-Za-z0-9_-]{22}$');
 
@@ -90,11 +100,23 @@ class LinkNote {
     }
     final name = data['name'];
     final room = data['room'];
+    // FCM data values are strings; a spot counts only when both halves are real coordinates.
+    double? num(String k, double lo, double hi) {
+      final v = double.tryParse('${data[k] ?? ''}');
+      return v != null && v.isFinite && v >= lo && v <= hi ? v : null;
+    }
+
+    final lat = num('lat', -90, 90);
+    final lon = num('lon', -180, 180);
+    final spot = lat != null && lon != null;
     return LinkNote(
       text: text,
       label: label,
       name: name is String && name.trim().isNotEmpty ? name : null,
       room: room is String && _room.hasMatch(room) ? room : null,
+      lat: spot ? lat : null,
+      lon: spot ? lon : null,
+      acc: spot ? num('acc', 0, 100000) : null,
     );
   }
 }

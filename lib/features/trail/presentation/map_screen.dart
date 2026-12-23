@@ -130,7 +130,10 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       final chat = ref.read(notesControllerProvider.notifier).received(note);
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
         SnackBar(
-          content: Text('${s.noteFrom(note.name, note.label)}: ${note.text}'),
+          content: Text(
+            '${s.noteFrom(note.name, note.label)}: ${note.text}'
+            '${note.hasSpot ? ' 📍' : ''}',
+          ),
           action: SnackBarAction(
             label: note.room == null ? s.view : s.reply,
             onPressed: () => unawaited(NotesSheet.open(context, chat: chat)),
@@ -309,6 +312,11 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                       _openPinId = p.id;
                     }),
                     pickAt: _adding ? _spot : _planAt,
+                    noteAt: switch (ref.watch(noteSpotProvider)) {
+                      final n? => (at: n.at, who: n.who),
+                      null => null,
+                    },
+                    onNoteAt: () => ref.read(noteSpotProvider.notifier).clear(),
                     plan: plan,
                     onPlanStop: replay != null
                         ? null

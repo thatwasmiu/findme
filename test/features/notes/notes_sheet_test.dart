@@ -4,6 +4,7 @@ import 'package:findme/features/notes/data/reply_sender.dart';
 import 'package:findme/features/notes/presentation/notes_controller.dart';
 import 'package:findme/features/notes/presentation/notes_sheet.dart';
 import 'package:findme/features/push/domain/push_config.dart';
+import 'package:findme/features/trail/presentation/trail_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -92,5 +93,37 @@ void main() {
     await t.tap(find.text('Alo'));
     await t.pumpAndSettle();
     expect(find.byType(TextField), findsOneWidget);
+  });
+
+  testWidgets(
+    'a note with a spot: Xem trên bản đồ pins it and flies the map there',
+    (t) async {
+      final key = c
+          .read(notesControllerProvider.notifier)
+          .received(
+            LinkNote(
+              text: 'Mình ở cổng',
+              label: 'Mẹ',
+              name: 'Lan',
+              room: room,
+              lat: 10.7,
+              lon: 106.7,
+            ),
+          );
+      await pump(t, chat: key);
+      await t.tap(find.text('Xem trên bản đồ'));
+      await t.pumpAndSettle();
+      expect(c.read(noteSpotProvider)!.at, (lat: 10.7, lon: 106.7));
+      expect(c.read(noteSpotProvider)!.who, 'Lan');
+      expect(c.read(flyToProvider), (106.7, 10.7));
+    },
+  );
+
+  testWidgets('a note without a spot has no map button', (t) async {
+    final key = c
+        .read(notesControllerProvider.notifier)
+        .received(LinkNote(text: 'hi', label: 'Mẹ', room: room));
+    await pump(t, chat: key);
+    expect(find.text('Xem trên bản đồ'), findsNothing);
   });
 }

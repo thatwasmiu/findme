@@ -1,5 +1,6 @@
 import 'package:findme/features/auth/presentation/auth_controller.dart';
 import 'package:findme/features/notes/data/reply_sender.dart';
+import 'package:findme/features/pins/domain/pin.dart' show Spot;
 import 'package:findme/features/push/domain/push_config.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,6 +16,7 @@ class ChatLine {
     required this.text,
     required this.at,
     this.state,
+    this.spot,
   });
 
   final int id;
@@ -23,8 +25,11 @@ class ChatLine {
   final DateTime at;
   final ReplyState? state;
 
+  /// Where the viewer was when they sent this note, if they chose to send it.
+  final Spot? spot;
+
   ChatLine withState(ReplyState s) =>
-      ChatLine(id: id, mine: mine, text: text, at: at, state: s);
+      ChatLine(id: id, mine: mine, text: text, at: at, state: s, spot: spot);
 }
 
 /// The notes from one viewer's page (one room), or from a page that can't take replies (no room: one per note).
@@ -79,7 +84,13 @@ class NotesController extends Notifier<List<LinkChat>> {
   /// A note arrived (on screen, or tapped in the tray). Returns its chat's key.
   String received(LinkNote n) {
     final key = n.room ?? 'note-${_ids + 1}';
-    final line = ChatLine(id: ++_ids, mine: false, text: n.text, at: _now());
+    final line = ChatLine(
+      id: ++_ids,
+      mine: false,
+      text: n.text,
+      at: _now(),
+      spot: n.hasSpot ? (lat: n.lat!, lon: n.lon!) : null,
+    );
     final old = state.where((c) => c.key == key).firstOrNull;
     final chat = old == null
         ? LinkChat(
@@ -161,3 +172,29 @@ class NotesController extends Notifier<List<LinkChat>> {
 
 final notesControllerProvider =
     NotifierProvider<NotesController, List<LinkChat>>(NotesController.new);
+
+/// A viewer's spot shown on the map (💬 with their name), from "Xem trên bản đồ" in a chat; a tap on it clears it.
+/// Memory only, gone on sign-out.
+@immutable
+class NoteSpot {
+  const NoteSpot(this.at, this.who);
+
+  final Spot at;
+  final String who;
+}
+
+class NoteSpotController extends Notifier<NoteSpot?> {
+  @override
+  NoteSpot? build() {
+    ref.watch(signedInProvider);
+    return null;
+  }
+
+  void show(Spot at, String who) => state = NoteSpot(at, who);
+
+  void clear() => state = null;
+}
+
+final noteSpotProvider = NotifierProvider<NoteSpotController, NoteSpot?>(
+  NoteSpotController.new,
+);

@@ -385,6 +385,8 @@ abstract class Strings {
   String replyTooLong(int max);
   String get noReplyHere;
   String get notesYou;
+  String get onTheMap;
+  String get spotSentWithNote;
   String get toYourLocation;
   String get toYourLastPoint;
   String get noPawPrints;

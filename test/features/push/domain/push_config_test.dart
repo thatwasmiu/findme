@@ -89,4 +89,26 @@ void main() {
       expect(PushNote.fromData({'kind': 'note', 'text': 'hi'}), isNull);
     },
   );
+
+  test(
+    "a note with the viewer's spot: numbers from strings, both halves or none",
+    () {
+      LinkNote n(Map<String, dynamic> extra) => PushNote.fromData({
+        'kind': 'note',
+        'text': 'hi',
+        'label': 'Mẹ',
+        ...extra,
+      })!.note!;
+      final at = n({'lat': '10.77691', 'lon': '106.70099', 'acc': '13'});
+      expect(
+        [at.lat, at.lon, at.acc, at.hasSpot],
+        [10.77691, 106.70099, 13.0, true],
+      );
+      expect(n({'lat': '10.7'}).hasSpot, isFalse);
+      expect(n({'lat': '91', 'lon': '1'}).hasSpot, isFalse);
+      expect(n({'lat': 'x', 'lon': '1'}).hasSpot, isFalse);
+      expect(n({'lat': '1', 'lon': '2', 'acc': '-5'}).acc, isNull);
+      expect(n(const {}).hasSpot, isFalse);
+    },
+  );
 }

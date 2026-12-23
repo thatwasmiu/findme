@@ -777,6 +777,10 @@ class StringsEn implements Strings {
   @override
   String get notesYou => 'You';
   @override
+  String get onTheMap => 'Show on map';
+  @override
+  String get spotSentWithNote => 'Sent their location';
+  @override
   String get toYourLocation => 'Go to your location';
   @override
   String get toYourLastPoint => 'Go to your last point';

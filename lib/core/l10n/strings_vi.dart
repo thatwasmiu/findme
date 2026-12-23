@@ -772,6 +772,10 @@ class StringsVi implements Strings {
   @override
   String get notesYou => 'Bạn';
   @override
+  String get onTheMap => 'Xem trên bản đồ';
+  @override
+  String get spotSentWithNote => 'Đã gửi kèm vị trí';
+  @override
   String get toYourLocation => 'Về vị trí của bạn';
   @override
   String get toYourLastPoint => 'Về điểm cuối của bạn';

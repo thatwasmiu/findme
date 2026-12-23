@@ -109,4 +109,19 @@ void main() {
     expect(chats().first.lines, hasLength(NotesController.maxLines));
     expect(chats().first.lines.last.text, 'm119');
   });
+
+  test("a note's spot stays on its line, in memory; the map pin clears on tap or sign-out", () {
+    notes().received(
+      LinkNote(text: 'Ở đây', label: 'Mẹ', room: room, lat: 10.7, lon: 106.7),
+    );
+    notes().received(note('no spot', r: room));
+    final lines = chats().first.lines;
+    expect(lines.first.spot, (lat: 10.7, lon: 106.7));
+    expect(lines.last.spot, isNull);
+    final spot = c.read(noteSpotProvider.notifier)
+      ..show(lines.first.spot!, 'Lan');
+    expect(c.read(noteSpotProvider)!.who, 'Lan');
+    spot.clear();
+    expect(c.read(noteSpotProvider), isNull);
+  });
 }
