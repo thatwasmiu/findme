@@ -87,41 +87,24 @@ dropped connection. A package would be more code to trust than the 40 lines it r
 
 ## Packages
 
-`flutter_image_compress` (the phone's own codecs make a photo's thumb and display as WebP; on iOS through a bundled
-encoder that is slower than Android's), `image_picker` (the camera for pins, the gallery for the bag and avatar), `geolocator` (already there for the tracker) and `video_player` (HLS: ExoPlayer on Android, AVPlayer on iOS). iOS needs the three
+`image_picker` (the camera for pins, the gallery for the bag and avatar), `geolocator` (already there for the tracker) and `video_player` (HLS: ExoPlayer on Android, AVPlayer on iOS). iOS needs the three
 `NS…UsageDescription` strings in `Info.plist`. Android needs no new permission: the camera opens through an intent.
 
-## Photos made ready on the phone
+## Photos go as the phone has them
 
-Until now a photo was only a file to Look Back: it arrived, waited in a queue, and a worker made the small versions
-people actually look at (a 400 px thumb, a 2048 px display picture, a tiny blur). Now the phone makes those three
-itself **while the photo uploads**, and hands them in when the upload ends. Look Back checks them and the picture is
-ready at once, with no queue.
+The app does nothing to a photo before it uploads: no resizing, no converting, no thumbnail. The file from the camera
+or the gallery goes to Look Back as it is (JPEG, PNG, WebP, or HEIC/HEIF from a gallery), and Look Back's worker turns
+it upright, converts HEIC and makes the small versions people actually look at (a 400 px thumb, a 2048 px display
+picture, an AVIF copy, a tiny blur). Until then the media reads `processing` and the pin card shows a placeholder; the
+pins list asks again every few seconds while anything is processing (`pins_controller.dart`), so the picture appears
+by itself, usually a few seconds after the upload ends.
 
-The rule that keeps this safe: **it never delays or fails an upload**. Everything below is extra; whenever any of it
-does not work out, the app tells Look Back "make them yourself" (`skip`) and you get exactly the old behaviour.
+Why: the phone stays quick and cool, there is one place that decides the sizes (Look Back's `processing/image.ts`),
+and Look Back keeps the full original. The phone was already uploading the original anyway; the copies it used to make
+(`client_files.dart`, removed) only added to what it sent.
 
-1. `uploadTus` starts the encoder beside the upload (`client_files.dart`, `encodeClientFiles`) and marks the upload
-   `clientFiles=1`, so Look Back holds the photo for the phone instead of queueing it.
-2. Upload done and the files are ready: `PUT …/media/<id>/client-files/thumb`, `…/display`, then
-   `POST …/media/<id>/client-result` with the blur. Not ready yet, or anything failed: `POST …/client-result
-   {"skip": true}`.
-3. Two slow or failed photos in a row (more than 150 ms per megapixel) switch it off until the next sign-in: a phone
-   that cannot keep up should not keep trying.
-4. Look Back answers `quota` to a marked upload when the account has less than 4.3 MB left (it reserves room for
-   the small files): the app asks again without the mark.
-
-**Sizes are exact.** Look Back refuses a file that is more than a pixel off what it would have made (display = the
-photo fitted into 2048 on its long edge, thumb = that fitted into 400, never enlarged). The package's `minWidth` /
-`minHeight` do not mean "fit into": for a 4000×3000 photo, 2048/2048 gives 2731×2048. So `targetShort` computes the
-*short* edge to ask for, and the encoder measures what it got (`rightSize`) before sending anything. A file of the
-wrong size is never sent; the photo simply goes the old way.
-
-Videos are untouched. Avatar and bag pictures go through the same `uploadTus`, so they get this too.
-
-Check the real codecs (they decide the pixels, unit tests cannot):
-`flutter test integration_test/client_files_test.dart --flavor dev --dart-define-from-file=config/example.json`
-with an emulator or phone connected.
+Two pictures are still made on the phone, because they are not photos taken by the person: the avatar's square
+crop (the framing they choose, `avatar_crop.dart`) and the trip album's map pictures (a capture of the map on screen).
 
 ## Test on a phone
 
