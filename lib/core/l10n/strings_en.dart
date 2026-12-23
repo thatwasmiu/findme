@@ -120,6 +120,20 @@ class StringsEn implements Strings {
   @override
   String get backToSignIn => 'Back to sign in';
 
+  // One phone per account
+  @override
+  String get phoneSwitch =>
+      'This account is in use on another phone. If you move it here, the other phone will be signed out and stop recording.';
+  @override
+  String phoneSwitchSend(String email) => 'Send a code to $email';
+  @override
+  String get phoneSwitchConfirm => 'Move to this phone';
+  @override
+  String get phoneSwitchRetry => 'The account just changed, try again.';
+  @override
+  String get movedAway =>
+      'This account is in use on another phone, so this one was signed out and stopped recording.';
+
   // Account sheet
   @override
   String get deleteAccountWarning =>

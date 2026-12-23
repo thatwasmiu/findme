@@ -6,6 +6,7 @@ import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/pill.dart';
 import 'package:findme/features/auth/data/auth_repository.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
+import 'package:findme/features/auth/presentation/phone_switch_card.dart';
 import 'package:findme/features/bag/presentation/bag_sheet.dart'
     show linkOpenerProvider;
 import 'package:flutter/material.dart';
@@ -56,6 +57,7 @@ class WelcomeScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 16),
                   if (phase == AuthPhase.signedOut) const SignInForm(),
+                  if (phase == AuthPhase.otherPhone) const PhoneSwitchCard(),
                   if (phase == AuthPhase.noAccount) ...[
                     Notice(noAccountText, error: true),
                     const SizedBox(height: 12),
@@ -222,6 +224,10 @@ class _SignInFormState extends ConsumerState<SignInForm> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (ref.read(authControllerProvider.notifier).movedAway) ...[
+          Notice(s.movedAway),
+          const SizedBox(height: 10),
+        ],
         if (_mode == _Mode.register) ...[
           TextField(
             key: const Key('name'),

@@ -60,6 +60,13 @@ abstract class Strings {
   String get noAccountYet;
   String get backToSignIn;
 
+  // One phone per account
+  String get phoneSwitch;
+  String phoneSwitchSend(String email);
+  String get phoneSwitchConfirm;
+  String get phoneSwitchRetry;
+  String get movedAway;
+
   // Account sheet
   String get deleteAccountWarning;
   String typeNameToDelete(String name);

@@ -45,6 +45,15 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   chats, 100 lines), never on the phone or the server; the Share sheet shows "Lời nhắn" while there are any. 751
   tests pass. Needs the server deploy and the broker redeploy; notes that arrive while the app is in the background
   only reach the chat when tapped.
+- **One phone per account** (2026-12-23, local branch `feat/one-phone`, not pushed). Part 1 of the Firebase sign-in
+  design (travel-heatmap `docs/superpowers/specs/2026-12-22-firebase-auth-one-phone-design.md`, its branch
+  `feat/one-phone`). Signing in on a second phone needs an emailed code; the old phone stops recording, signs out and
+  says why. Guide 04. **The server must be deployed before this app is installed**: without `POST /me/phone` nobody
+  can sign in. The iPhone part (`AppDelegate.swift` `notice`) is compiled only by the iOS CI job. Owed, on two phones:
+  1. A signed in and recording. Sign in on B: the card shows, A keeps recording. Send the code, enter it: map opens.
+  2. Move with A, app in the background: at its next upload it shows the notice, stops and is signed out.
+  3. The web stays signed in. Sign out and in on B: no code. Sign in on A: a code.
+  4. `/admin` → Gỡ điện thoại: B stops, A signs in without a code.
 - **Style templates in the app** (2026-12-22, local branch `claude/style-gallery`, not pushed). New optional config
   `STYLES_URL` (the templates page from travel-heatmap PR 24, live at `https://find-me-styles.vercel.app`). With it,
   👤 Kiểu bản đồ shows 🛍️ Kho kiểu: the page in a WebView; a tap on a pack's Download makes the app fetch that pack

@@ -1,6 +1,8 @@
 import 'package:findme/core/config/app_config.dart';
+import 'package:findme/core/errors/app_errors.dart';
 import 'package:findme/core/storage/prefs.dart';
 import 'package:findme/features/auth/data/auth_repository.dart';
+import 'package:findme/features/auth/data/phone_repository.dart';
 import 'package:findme/features/friends/data/friends_repository.dart';
 import 'package:findme/features/friends/domain/friend_models.dart';
 import 'package:findme/features/pins/data/pins_repository.dart';
@@ -10,6 +12,7 @@ import 'package:findme/features/plans/domain/plan.dart';
 import 'package:findme/features/push/data/push_service.dart';
 import 'package:findme/features/shares/data/shares_repository.dart';
 import 'package:findme/features/tracker/data/charging.dart';
+import 'package:findme/features/tracker/data/notice_channel.dart';
 import 'package:findme/features/tracker/data/tracker_store.dart';
 import 'package:findme/features/tracker/data/trip_channel.dart';
 import 'package:findme/features/tracker/domain/fix.dart';
@@ -27,6 +30,33 @@ import 'package:mocktail/mocktail.dart';
 import 'tracker_fakes.dart';
 
 class MockAuth extends Mock implements AuthRepository;
+
+/// The account's phone: this one, unless [other] says where a code would go. [fail] answers every call.
+class FakePhone implements PhoneRepository {
+  String? other;
+  AppError? fail;
+  final calls = <String>[];
+
+  Future<T> _do<T>(String call, T value) async {
+    calls.add(call);
+    if (fail != null) throw fail!;
+    return value;
+  }
+
+  @override
+  Future<String?> claim() => _do('claim', other);
+  @override
+  Future<void> sendCode() => _do('send', null);
+  @override
+  Future<void> confirm(String code) => _do('confirm:$code', null);
+}
+
+/// Phone notifications, kept instead of shown.
+class FakeNotice implements NoticeChannel {
+  final shown = <String>[];
+  @override
+  Future<void> show(String title, String body) async => shown.add(body);
+}
 
 class MockTrack extends Mock implements TrackRepository;
 
@@ -177,7 +207,11 @@ List<Override> baseOverrides({
   bool Function()? powerSaving,
   Future<Fix?> Function()? phoneRead,
   PushService? push,
+  FakePhone? phone,
+  FakeNotice? notice,
 }) => [
+  phoneRepositoryProvider.overrideWithValue(phone ?? FakePhone()),
+  noticeChannelProvider.overrideWithValue(notice ?? FakeNotice()),
   // Push: never the real Firebase plugin.
   pushServiceProvider.overrideWithValue(push ?? const NoPushService()),
   // The map's own GPS: off unless a test gives one (never the real plugin).

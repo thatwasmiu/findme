@@ -33,6 +33,24 @@ Like the web, the app talks **directly** to Cognito's API. There is no redirect 
 
 The app has **no admin screen** on purpose: admin work stays on the web.
 
+## One phone per account
+
+An account records from one phone at a time (the web can be signed in anywhere). The server's side is travel-heatmap
+chapter 17 §15.
+
+- **The phone's id** (`lib/core/storage/phone_id.dart`): 32 random hex characters made at the first start, kept in the
+  secure storage, sent as `x-findme-phone` with every Find Me call (never to the check-in service). It is left out of
+  iPhone backups, so a second iPhone never gets the same id. Reinstalling on Android makes a new id: a new phone, which
+  needs a code.
+- **Signing in** asks `POST /me/phone` before the map opens. If the account is on another phone, the welcome card shows
+  `PhoneSwitchCard`: it says what will happen, emails a code only when asked, and the right code moves the account here.
+  No answer (offline): you are signed out again and can retry.
+- **The old phone** gets `401 other-phone` at its next call. `ApiClient` tells `AuthController.otherPhone()`: tracking
+  stops, points not sent yet are dropped, the session ends, and the sign-in form and a notification say why. The
+  notification needs the notification permission; the app never asks for it here.
+- **A locked iPhone** (not unlocked since it started) cannot read the id. The call goes without it, the server answers
+  `400 phone`, and the tracker tries again later: nobody is signed out.
+
 ## Password managers
 
 The form is wrapped in an `AutofillGroup` with `AutofillHints.username` / `password`, so Google Password Manager (and

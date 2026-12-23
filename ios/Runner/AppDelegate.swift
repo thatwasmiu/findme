@@ -1,6 +1,7 @@
 import CoreLocation
 import Flutter
 import UIKit
+import UserNotifications
 
 /// Besides the usual Flutter start-up: "significant location change" monitoring for the tracker
 /// (lib/features/tracker/data/wake_channel.dart). While it runs, iOS relaunches Find Me in the background after
@@ -50,6 +51,15 @@ import UIKit
         result(nil)
       case "stopSignificant":
         self?.significant.stopMonitoringSignificantLocationChanges()
+        result(nil)
+      case "notice":
+        // Shows only if notifications are allowed; never asks.
+        let args = call.arguments as? [String: String]
+        let content = UNMutableNotificationContent()
+        content.title = args?["title"] ?? ""
+        content.body = args?["body"] ?? ""
+        UNUserNotificationCenter.current().add(
+          UNNotificationRequest(identifier: "findme.notice", content: content, trigger: nil))
         result(nil)
       default:
         result(FlutterMethodNotImplemented)

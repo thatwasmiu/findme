@@ -1,23 +1,33 @@
 import 'dart:async';
 
 import 'package:findme/core/errors/app_errors.dart';
+import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/storage/prefs.dart';
 import 'package:findme/core/widgets/picture.dart';
 import 'package:findme/features/auth/data/auth_repository.dart';
+import 'package:findme/features/auth/data/phone_repository.dart';
 import 'package:findme/features/auth/data/session_store.dart';
 import 'package:findme/features/nearby/presentation/nearby_watch.dart';
 import 'package:findme/features/plans/data/plan_store.dart';
 import 'package:findme/features/push/presentation/push_controller.dart';
+import 'package:findme/features/tracker/data/notice_channel.dart';
 import 'package:findme/features/tracker/data/tracker_store.dart';
 import 'package:findme/features/tracker/presentation/tracker_controller.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// noAccount: signed in, but this login has no map (e.g. the admin).
-enum AuthPhase { loading, signedOut, signedIn, noAccount }
+/// noAccount: signed in, but this login has no map (e.g. the admin). otherPhone: signed in, but the account records
+/// from another phone; a code moves it here (`PhoneSwitchCard`).
+enum AuthPhase { loading, signedOut, signedIn, noAccount, otherPhone }
 
 /// Which screen the app shows. Starts by checking the stored session.
 class AuthController extends Notifier<AuthPhase> {
+  /// In [AuthPhase.otherPhone]: where the code would go, masked by the server.
+  String codeTo = '';
+
+  /// Signed out because the account moved to another phone: the sign-in form says so.
+  bool movedAway = false;
+
   @override
   AuthPhase build() {
     unawaited(
@@ -44,21 +54,65 @@ class AuthController extends Notifier<AuthPhase> {
   Future<void> signIn(String email, String password) async {
     final auth = ref.read(authRepositoryProvider);
     await auth.login(email, password);
+    movedAway = false;
+    final String? to;
+    try {
+      to = await ref.read(phoneRepositoryProvider).claim();
+    } on AccountMissing {
+      await _endOthersTracking();
+      noAccount();
+      return;
+    } on Object {
+      await auth.logout(); // not signed in until the server says this is the account's phone
+      rethrow;
+    }
+    if (to != null) {
+      codeTo = to;
+      state = AuthPhase.otherPhone;
+      return;
+    }
+    await _enter();
+  }
+
+  /// The emailed code: the account moves to this phone, the other one stops. Rethrows for the card to show.
+  Future<void> switchPhone(String code) async {
+    await ref.read(phoneRepositoryProvider).confirm(code);
+    await _enter();
+  }
+
+  Future<void> _enter() async {
+    await _endOthersTracking();
+    state = AuthPhase.signedIn;
+  }
+
+  Future<void> _endOthersTracking() async {
     // Another account on this phone: the previous one's tracking (its token, its unsent points) ends first, so
     // nobody's points go out under someone else's token.
+    final auth = ref.read(authRepositoryProvider);
     final owner = await ref.read(trackerStoreProvider).owner();
     if (owner != null && owner != subOf(await auth.getAccessToken() ?? '')) {
       await ref.read(trackerControllerProvider.notifier).forget();
     }
-    state = AuthPhase.signedIn;
   }
 
   /// A deliberate sign-out also ends tracking on this phone (a lapsed session, [expired], does not).
-  Future<void> signOut() async {
+  Future<void> signOut() => _leave(upload: true);
+
+  /// The server says the account records from another phone now: this one stops recording and signs out. Points not
+  /// sent yet are dropped (the server takes none from here). Several calls can hear it at once; only the first acts,
+  /// and while the account is being moved here it means nothing new.
+  Future<void> otherPhone() async {
+    if (state == AuthPhase.signedOut || state == AuthPhase.otherPhone) return;
+    movedAway = true;
+    unawaited(ref.read(noticeChannelProvider).show('Find Me', s.movedAway));
+    await _leave(upload: false);
+  }
+
+  Future<void> _leave({required bool upload}) async {
     final leavePush = ref.read(pushSignOutProvider);
     state = AuthPhase.signedOut;
     try {
-      await ref.read(trackerControllerProvider.notifier).forget();
+      await ref.read(trackerControllerProvider.notifier).forget(upload: upload);
     } on Object catch (e) {
       // Storage or file trouble must not keep the session alive.
       debugPrint('tracker forget failed: ${e.runtimeType}');

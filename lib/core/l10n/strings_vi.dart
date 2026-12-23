@@ -120,6 +120,20 @@ class StringsVi implements Strings {
   @override
   String get backToSignIn => 'Quay lại đăng nhập';
 
+  // One phone per account
+  @override
+  String get phoneSwitch =>
+      'Tài khoản này đang dùng trên một điện thoại khác. Chuyển sang máy này thì máy kia sẽ bị đăng xuất và ngừng ghi vị trí.';
+  @override
+  String phoneSwitchSend(String email) => 'Gửi mã tới $email';
+  @override
+  String get phoneSwitchConfirm => 'Chuyển sang máy này';
+  @override
+  String get phoneSwitchRetry => 'Tài khoản vừa thay đổi, thử lại nhé.';
+  @override
+  String get movedAway =>
+      'Tài khoản này đang dùng trên một điện thoại khác, nên máy này đã đăng xuất và ngừng ghi vị trí.';
+
   // Account sheet
   @override
   String get deleteAccountWarning =>

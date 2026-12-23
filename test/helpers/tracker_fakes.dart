@@ -161,14 +161,18 @@ class FakeTracker extends TrackerController {
   int resumes = 0;
   bool failForget = false;
 
+  /// Whether the last [forget] was to send what is left.
+  bool? lastUpload;
+
   /// Every other action, by name (`turnOn`, `sendNow`…).
   final calls = <String>[];
 
   @override
   TrackerState build() => initial;
   @override
-  Future<void> forget() async {
+  Future<void> forget({bool upload = true}) async {
     forgets++;
+    lastUpload = upload;
     if (failForget) throw StateError('storage broken');
   }
 

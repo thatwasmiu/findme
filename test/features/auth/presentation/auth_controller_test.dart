@@ -151,6 +151,118 @@ void main() {
     expect(push.forgets, 1);
   });
 
+  group('one phone per account', () {
+    Future<(ProviderContainer, AuthController)> start(
+      MockAuth auth, {
+      FakePhone? phone,
+      FakeNotice? notice,
+      MemoryPrefs? prefs,
+      MemoryTrackerStore? store,
+    }) async {
+      when(() => auth.login(any(), any())).thenAnswer((_) async {});
+      final c = ProviderContainer(
+        overrides: baseOverrides(
+          auth: auth,
+          phone: phone,
+          notice: notice,
+          prefs: prefs,
+          trackerStore: store,
+        ),
+      );
+      addTearDown(c.dispose);
+      c.read(authControllerProvider);
+      await settle(c);
+      return (c, c.read(authControllerProvider.notifier));
+    }
+
+    FakeTracker tracker(ProviderContainer c) =>
+        c.read(trackerControllerProvider.notifier) as FakeTracker;
+
+    test('on another phone: the switch step, then the code lets this one in; '
+        "only then does another account's tracking here end", () async {
+      final phone = FakePhone()..other = 'b•••@x.vn';
+      final (c, ctl) = await start(
+        fakeAuth(token: jwt('sub-2')),
+        phone: phone,
+        store: MemoryTrackerStore()..owned = 'sub-1',
+      );
+      await ctl.signIn('a', 'b');
+      expect(c.read(authControllerProvider), AuthPhase.otherPhone);
+      expect(ctl.codeTo, 'b•••@x.vn');
+      expect(c.read(signedInProvider), isFalse);
+      expect(tracker(c).forgets, 0);
+      phone.fail = const AuthError('code');
+      await expectLater(ctl.switchPhone('0'), throwsA(isA<AuthError>()));
+      expect(c.read(authControllerProvider), AuthPhase.otherPhone);
+      phone.fail = null;
+      await ctl.switchPhone('123456');
+      expect(c.read(authControllerProvider), AuthPhase.signedIn);
+      expect(phone.calls.last, 'confirm:123456');
+      expect(tracker(c).forgets, 1);
+    });
+
+    test(
+      'no answer about the phone: signed out again, the form says why',
+      () async {
+        final auth = fakeAuth(token: null);
+        final (c, ctl) = await start(
+          auth,
+          phone: FakePhone()..fail = const NetworkError(),
+        );
+        await expectLater(ctl.signIn('a', 'b'), throwsA(isA<NetworkError>()));
+        expect(c.read(authControllerProvider), AuthPhase.signedOut);
+        verify(auth.logout).called(1);
+      },
+    );
+
+    test('a login without a map: noAccount', () async {
+      final (c, ctl) = await start(
+        fakeAuth(token: null),
+        phone: FakePhone()..fail = const AccountMissing(),
+      );
+      await ctl.signIn('a', 'b');
+      expect(c.read(authControllerProvider), AuthPhase.noAccount);
+    });
+
+    test('the account moved away: tracking ends without a last upload, signed '
+        'out, told once', () async {
+      final auth = fakeAuth();
+      final notice = FakeNotice();
+      final prefs = MemoryPrefs()..shown = ['b'];
+      final (c, ctl) = await start(auth, notice: notice, prefs: prefs);
+      final first = ctl.otherPhone();
+      expect(c.read(authControllerProvider), AuthPhase.signedOut);
+      await Future.wait([
+        first,
+        ctl.otherPhone(),
+      ]); // several calls hear it at once
+      expect(tracker(c).forgets, 1);
+      expect(tracker(c).lastUpload, isFalse);
+      expect(prefs.shown, isEmpty);
+      expect(ctl.movedAway, isTrue);
+      expect(notice.shown, hasLength(1));
+      verify(auth.logout).called(1);
+      await ctl.signIn('a', 'b');
+      expect(ctl.movedAway, isFalse);
+    });
+
+    test(
+      'while moving the account here, the refusal changes nothing',
+      () async {
+        final notice = FakeNotice();
+        final (c, ctl) = await start(
+          fakeAuth(token: null),
+          phone: FakePhone()..other = 'x',
+          notice: notice,
+        );
+        await ctl.signIn('a', 'b');
+        await ctl.otherPhone();
+        expect(c.read(authControllerProvider), AuthPhase.otherPhone);
+        expect(notice.shown, isEmpty);
+      },
+    );
+  });
+
   group('tracking ends only on a deliberate sign-out', () {
     FakeTracker tracker(ProviderContainer c) =>
         c.read(trackerControllerProvider.notifier) as FakeTracker;

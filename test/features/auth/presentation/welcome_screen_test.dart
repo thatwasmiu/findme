@@ -13,8 +13,8 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fakes.dart';
 
-Widget app(MockAuth auth) => ProviderScope(
-  overrides: baseOverrides(auth: auth),
+Widget app(MockAuth auth, {FakePhone? phone}) => ProviderScope(
+  overrides: baseOverrides(auth: auth, phone: phone),
   child: MaterialApp(theme: buildTheme(), home: const WelcomeScreen()),
 );
 
@@ -79,6 +79,63 @@ void main() {
     await t.tap(find.text('Đăng xuất'));
     await t.pumpAndSettle();
     expect(c.read(authControllerProvider), AuthPhase.signedOut);
+  });
+
+  testWidgets('the account is on another phone: explains, emails a code only '
+      'when asked, then lets this phone in', (t) async {
+    final auth = fakeAuth(token: null);
+    when(() => auth.login(any(), any())).thenAnswer((_) async {});
+    final phone = FakePhone()..other = 'b•••@x.vn';
+    await t.pumpWidget(app(auth, phone: phone));
+    await t.pumpAndSettle();
+    await t.enterText(find.byKey(const Key('email')), 'bo@x.vn');
+    await t.enterText(find.byKey(const Key('password')), 'pw');
+    await t.tap(find.text('Đăng nhập'));
+    await t.pumpAndSettle();
+    expect(
+      find.text(
+        'Tài khoản này đang dùng trên một điện thoại khác. Chuyển sang máy này thì máy kia sẽ bị đăng xuất và ngừng ghi vị trí.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('phone-code')), findsNothing);
+    expect(phone.calls, ['claim']);
+    await t.tap(find.text('Gửi mã tới b•••@x.vn'));
+    await t.pumpAndSettle();
+    expect(phone.calls.last, 'send');
+    phone.fail = const AuthError('code');
+    await t.enterText(find.byKey(const Key('phone-code')), '000000');
+    await t.tap(find.text('Chuyển sang máy này'));
+    await t.pumpAndSettle();
+    expect(find.text('Mã không đúng hoặc đã hết hạn.'), findsOneWidget);
+    phone.fail = null;
+    await t.enterText(find.byKey(const Key('phone-code')), '123456');
+    await t.tap(find.text('Chuyển sang máy này'));
+    await t.pumpAndSettle();
+    final c = ProviderScope.containerOf(t.element(find.byType(WelcomeScreen)));
+    expect(c.read(authControllerProvider), AuthPhase.signedIn);
+  });
+
+  testWidgets('the account moved to another phone: the form says why; signing '
+      'out of the switch step goes back to the form', (t) async {
+    final auth = fakeAuth();
+    final phone = FakePhone()..other = 'x';
+    when(() => auth.login(any(), any())).thenAnswer((_) async {});
+    await t.pumpWidget(app(auth, phone: phone));
+    await t.pumpAndSettle();
+    final c = ProviderScope.containerOf(t.element(find.byType(WelcomeScreen)));
+    final ctl = c.read(authControllerProvider.notifier);
+    await ctl.otherPhone();
+    await t.pumpAndSettle();
+    const why =
+        'Tài khoản này đang dùng trên một điện thoại khác, nên máy này đã đăng xuất và ngừng ghi vị trí.';
+    expect(find.text(why), findsOneWidget);
+    await ctl.signIn('a', 'b');
+    await t.pumpAndSettle();
+    await t.tap(find.text('Đăng xuất'));
+    await t.pumpAndSettle();
+    expect(find.text('Đăng nhập'), findsOneWidget);
+    expect(find.text(why), findsNothing);
   });
 
   testWidgets('sign-up: register, then the emailed code, then signed in', (

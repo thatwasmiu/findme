@@ -118,6 +118,7 @@ String? _why(String code) => switch (code) {
   'too-many' => s.authTooManyEmails,
   'mail' => s.authMailFailed,
   'code' => s.authBadCode,
+  'retry' => s.phoneSwitchRetry, // POST /me/phone
   _ => null,
 };
 

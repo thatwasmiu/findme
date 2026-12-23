@@ -179,6 +179,7 @@ const _routeWords = {
   'ingest',
   'track',
   'me',
+  'phone',
   'friends',
   'requests',
   'accept',
