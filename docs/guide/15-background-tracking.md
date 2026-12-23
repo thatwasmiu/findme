@@ -54,6 +54,16 @@ location is on: paused, iOS only resumes after the ~500 m wake, so live keeps GP
 high accuracy every 5 s, only when you moved 10 m (so about every 7 s on foot, every 5 s on a bike, never when still). The server drops anything worse than 100 m and merges standing
 still into one point a minute, so the phone does not need to be clever.
 
+**Lying still, Wi-Fi guessing (Android).** Indoors, or with battery saver on (GPS off while the screen is off), the
+phone answers with Wi-Fi guesses (30-100 m) that can land a street away while it lies on the table. `StillDetector.kt`
+watches the accelerometer (5 Hz, batched by the sensor hub for 10 s: next to no battery, no permission): a 5 s slice
+whose acceleration swings more than 0.5 m/s² is movement. While the fixes stream is listened to, `GeolocatorSource`
+asks it ("findme/motion", `motion_channel.dart`) about every fix rougher than 25 m: if the phone has not moved since
+the last GPS fix, for at least a minute, the rough fix goes out as that GPS spot at the new time
+(`domain/still_hold.dart` `holdWhenStill`), to the queue, the live position and the widget alike. No sensor, or no
+reading for a minute (Android may stop sensors in the background): the fix goes out as it came. The server also drops
+Wi-Fi jumps when it draws the trail (travel-heatmap guide 14). iPhone: not yet (its motion API needs a permission).
+
 ### The queue: why "delete only after ok"
 
 Every fix (one GPS position) is appended to a file on the phone, `queue.jsonl`, one line each. Uploading reads the

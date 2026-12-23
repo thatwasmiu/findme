@@ -1,4 +1,5 @@
 import 'package:findme/features/tracker/data/geolocator_source.dart';
+import 'package:findme/features/tracker/data/motion_channel.dart';
 import 'package:findme/features/tracker/domain/location_source.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -76,5 +77,68 @@ void main() {
     await GeolocatorSource().fixes().drain<void>();
     final s = g.asked! as AndroidSettings;
     expect(s.foregroundNotificationConfig!.enableWakeLock, isTrue);
+  });
+
+  stillTests();
+}
+
+/// The motion watch, by hand: [since] is what "stillSince" answers.
+class FakeMotion extends MotionChannel {
+  DateTime? since;
+  int starts = 0;
+  int stops = 0;
+
+  @override
+  Future<void> start() async => starts++;
+  @override
+  Future<void> stop() async => stops++;
+  @override
+  Future<DateTime?> stillSince() async => since;
+}
+
+/// Hands out [positions] as the GPS stream.
+class ListGeolocator extends FakeGeolocator {
+  ListGeolocator(this.positions)
+    : super(LocationPermission.always, [LocationPermission.always]);
+  final List<Position> positions;
+
+  @override
+  Stream<Position> getPositionStream({LocationSettings? locationSettings}) =>
+      Stream.fromIterable(positions);
+}
+
+Position pos(int sec, double lat, double acc) => Position(
+  latitude: lat,
+  longitude: 105.78,
+  timestamp: DateTime.utc(2026, 12, 23, 10).add(Duration(seconds: sec)),
+  accuracy: acc,
+  altitude: 0,
+  altitudeAccuracy: 0,
+  heading: 0,
+  headingAccuracy: 0,
+  speed: 0,
+  speedAccuracy: 0,
+);
+
+void stillTests() {
+  test('lying still: a Wi-Fi guess goes out as the GPS spot', () async {
+    GeolocatorPlatform.instance = ListGeolocator([
+      pos(0, 21.03, 6),
+      pos(120, 21.033, 60),
+    ]);
+    final m = FakeMotion()..since = DateTime.utc(2026, 12, 23, 9, 55);
+    final got = await GeolocatorSource(motion: m).fixes().toList();
+    expect(got.map((f) => (f.lat, f.acc)), [(21.03, 6.0), (21.03, 6.0)]);
+    expect(got.last.at, DateTime.utc(2026, 12, 23, 10, 2));
+    expect([m.starts, m.stops], [1, 1]);
+  });
+
+  test('moving: the Wi-Fi guess goes out as it came', () async {
+    GeolocatorPlatform.instance = ListGeolocator([
+      pos(0, 21.03, 6),
+      pos(120, 21.033, 60),
+    ]);
+    final got = await GeolocatorSource(motion: FakeMotion()).fixes().toList();
+    expect(got.map((f) => (f.lat, f.acc)), [(21.03, 6.0), (21.033, 60.0)]);
   });
 }

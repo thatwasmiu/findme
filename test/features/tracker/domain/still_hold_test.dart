@@ -1,0 +1,35 @@
+import 'package:findme/features/tracker/domain/fix.dart';
+import 'package:findme/features/tracker/domain/still_hold.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+final t0 = DateTime.utc(2026, 12, 23, 10);
+Fix fix(int sec, double lat, double acc) =>
+    Fix(at: t0.add(Duration(seconds: sec)), lat: lat, lon: 105.78, acc: acc);
+
+void main() {
+  final good = fix(0, 21.03, 6);
+
+  test('a Wi-Fi guess while lying still since the GPS fix: the GPS spot', () {
+    final f = fix(120, 21.033, 60);
+    final still = t0.subtract(const Duration(seconds: 30));
+    expect(
+      holdWhenStill(f, good: good, stillSince: still),
+      Fix(at: f.at, lat: 21.03, lon: 105.78, acc: 6),
+    );
+  });
+
+  test('as it came: GPS, no GPS fix, no sensor, moved, still too briefly', () {
+    final rough = fix(120, 21.033, 60);
+    final still = t0.subtract(const Duration(minutes: 5));
+    final gps = fix(120, 21.031, 8);
+    expect(holdWhenStill(gps, good: good, stillSince: still), gps);
+    expect(holdWhenStill(rough, good: null, stillSince: still), rough);
+    expect(holdWhenStill(rough, good: good, stillSince: null), rough);
+    // Moved after the GPS fix: that spot may be behind us.
+    final moved = t0.add(const Duration(seconds: 10));
+    expect(holdWhenStill(rough, good: good, stillSince: moved), rough);
+    // Still since the GPS fix, but only 30 s before this one (a red light).
+    final soon = fix(30, 21.033, 60);
+    expect(holdWhenStill(soon, good: good, stillSince: t0), soon);
+  });
+}
