@@ -1,12 +1,22 @@
+import 'dart:async';
+
 import 'package:findme/core/l10n/l10n.dart';
+import 'package:findme/features/tracker/data/motion_channel.dart';
 import 'package:findme/features/tracker/domain/fix.dart';
 import 'package:findme/features/tracker/domain/location_source.dart';
+import 'package:findme/features/tracker/domain/still_hold.dart';
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 
 /// The phone's GPS, with Overland's recommended settings baked in: about 100 m wanted accuracy on iPhone (GPS
 /// still answers, mostly 5-30 m), pause when still (not while live), and keep running with the app in the background.
+/// On Android, a rough Wi-Fi fix while the phone lies still is taken back to the last GPS spot ([holdWhenStill]).
 class GeolocatorSource implements LocationSource {
+  GeolocatorSource({this.motion = const MotionChannel()});
+
+  /// Whether the phone has lain still (Android's accelerometer watch).
+  final MotionChannel motion;
+
   @override
   Future<LocationAccess> access() async =>
       _map(await Geolocator.checkPermission());
@@ -28,22 +38,68 @@ class GeolocatorSource implements LocationSource {
   }
 
   @override
-  Stream<Fix> fixes({bool indicator = false, bool keepWhenStill = false}) =>
-      Geolocator.getPositionStream(
-            locationSettings: _settings(indicator, keepWhenStill),
-          )
-          // Before a first fix some phones send 0,0 or a negative accuracy; the server would drop them anyway.
-          .where(
-            (p) => p.accuracy >= 0 && !(p.latitude == 0 && p.longitude == 0),
-          )
-          .map(
-            (p) => Fix(
-              at: p.timestamp.toUtc(),
-              lat: p.latitude,
-              lon: p.longitude,
-              acc: p.accuracy,
-            ),
-          );
+  Stream<Fix> fixes({bool indicator = false, bool keepWhenStill = false}) {
+    Fix? good; // the last GPS fix
+    final source =
+        Geolocator.getPositionStream(
+              locationSettings: _settings(indicator, keepWhenStill),
+            )
+            // Before a first fix some phones send 0,0 or a negative accuracy; the server would drop them anyway.
+            .where(
+              (p) => p.accuracy >= 0 && !(p.latitude == 0 && p.longitude == 0),
+            )
+            .map(
+              (p) => Fix(
+                at: p.timestamp.toUtc(),
+                lat: p.latitude,
+                lon: p.longitude,
+                acc: p.accuracy,
+              ),
+            )
+            // In order: asyncMap waits for each answer before the next fix.
+            .asyncMap((f) async {
+              if (f.acc <= roughM) {
+                good = f;
+                return f;
+              }
+              if (good == null) return f;
+              return holdWhenStill(
+                f,
+                good: good,
+                stillSince: await motion.stillSince(),
+              );
+            });
+    // The accelerometer watch runs exactly as long as someone listens to the fixes.
+    StreamSubscription<Fix>? sub;
+    var stopped = false;
+    void stopMotion() {
+      if (stopped) return; // the end of the GPS stream also cancels it
+      stopped = true;
+      unawaited(motion.stop());
+    }
+
+    late final StreamController<Fix> out;
+    out = StreamController<Fix>(
+      onListen: () {
+        unawaited(motion.start());
+        sub = source.listen(
+          out.add,
+          onError: out.addError,
+          onDone: () {
+            stopMotion();
+            unawaited(out.close());
+          },
+        );
+      },
+      onPause: () => sub?.pause(),
+      onResume: () => sub?.resume(),
+      onCancel: () async {
+        await sub?.cancel();
+        stopMotion();
+      },
+    );
+    return out.stream;
+  }
 
   @override
   Future<void> openSettings() => Geolocator.openAppSettings();

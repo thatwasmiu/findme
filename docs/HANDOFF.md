@@ -4,6 +4,10 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **Hold rough fixes while still** (2026-12-23, branch `claude/hold-when-still`; chapter 15). Android only:
+  `StillDetector.kt` (accelerometer, channel `findme/motion`) tells `GeolocatorSource` whether the phone has lain
+  still since the last GPS fix; a fix rougher than 25 m then goes out as that GPS spot (`holdWhenStill`). Not tried on
+  a phone yet: the 0.5 m/s² threshold may need tuning (a smooth car ride read as still would freeze the trail).
 - **Nearby buzz and together moments** (2026-12-23, local branch `claude/nearby-together`, not pushed; chapter 27;
   travel-heatmap branch `claude/together`, chapter 32). 👥 → "Báo khi ở gần" per friend who shares live: while your
   Live is on, `LiveSender` also subscribes to their `live/<id>` (`WatchLink`, `FriendWatch`), `NearbyRule` buzzes once

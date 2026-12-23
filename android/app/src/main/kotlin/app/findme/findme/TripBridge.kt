@@ -85,9 +85,10 @@ object TripBridge {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             .putExtra(EXTRA_PICKER, true)
 
-    /** Listens for Dart's calls on [engine]. Every engine this app makes gets it. */
+    /** Listens for Dart's calls on [engine] (and the motion watch's, [StillDetector]). Every engine this app makes gets it. */
     fun attach(context: Context, engine: FlutterEngine) {
         val app = context.applicationContext
+        StillDetector.attach(app, engine)
         NearbyBridge.attach(app, engine) // nearby buzz shows from whichever engine runs the tracker
         MethodChannel(engine.dartExecutor.binaryMessenger, CHANNEL).setMethodCallHandler { call, result ->
             when (call.method) {
