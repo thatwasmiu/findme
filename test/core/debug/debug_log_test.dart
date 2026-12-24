@@ -38,12 +38,15 @@ void main() {
         },
         'list': [
           {'password': 'p'},
+          {'verifier': 'v', 'code': 'c', 'email': 'e'},
         ],
       })!;
       expect(b, contains('"ExpiresIn": 3600'));
       expect(b, isNot(contains('"a"')));
       expect(b, isNot(contains('"r"')));
-      expect(b, isNot(contains('"p"')));
+      for (final x in ['p', 'v', 'c', 'e']) {
+        expect(b, isNot(contains('"$x"')));
+      }
       expect(showBody('not json'), 'not json');
       expect(showBody('x' * 50, maxChars: 10), startsWith('xxxxxxxxxx\n… (50'));
     },

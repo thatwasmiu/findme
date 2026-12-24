@@ -133,6 +133,15 @@ class FirebaseApi implements IdpApi {
     return _session(r['idToken'], r['refreshToken'], r['expiresIn']);
   }
 
+  /// The server's one-time token (GitHub, Facebook, Discord) for a session.
+  Future<Session> custom(String token) async {
+    final r = await _accounts('signInWithCustomToken', {
+      'token': token,
+      'returnSecureToken': true,
+    });
+    return _session(r['idToken'], r['refreshToken'], r['expiresIn']);
+  }
+
   /// Firebase's own reset email. The same answer whether or not the address has an account.
   Future<void> sendReset(String email) async {
     try {

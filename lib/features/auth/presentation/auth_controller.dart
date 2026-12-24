@@ -5,6 +5,7 @@ import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/storage/prefs.dart';
 import 'package:findme/core/widgets/picture.dart';
 import 'package:findme/features/auth/data/auth_repository.dart';
+import 'package:findme/features/auth/data/browser_login.dart';
 import 'package:findme/features/auth/data/google_login.dart';
 import 'package:findme/features/auth/data/phone_repository.dart';
 import 'package:findme/features/auth/data/session_store.dart';
@@ -78,6 +79,26 @@ class AuthController extends Notifier<AuthPhase> {
     if (token == null) return;
     await ref.read(authRepositoryProvider).googleSignIn(token);
     await _claimPhone();
+  }
+
+  /// With GitHub, Facebook or Discord. Null: signed in, or the page was closed (nothing changes). A [SocialProof]: the
+  /// server does not know this login yet, so an email must be proven first ([proveEmail]).
+  Future<SocialProof?> signInWithSocial(String provider) async {
+    final back = await ref.read(socialPageProvider).ask(provider);
+    return back == null ? null : await proveEmail(back);
+  }
+
+  /// With `email`: sends a code there. With `code`: the right one signs in. Rethrows for the card to show.
+  Future<SocialProof?> proveEmail(
+    SocialProof proof, {
+    String email = '',
+    String code = '',
+  }) async {
+    final next = await ref
+        .read(authRepositoryProvider)
+        .socialSignIn(proof, email: email, code: code);
+    if (next == null) await _claimPhone();
+    return next;
   }
 
   /// Signed in at the provider; now this must be the account's one phone.

@@ -94,6 +94,23 @@ void main() {
     expect(() => cfg('http://album.x.io'), throwsA(isA<StateError>()));
   });
 
+  test('social buttons: known names only, and only with Firebase', () {
+    const on = {
+      ...full,
+      'FIREBASE_AUTH_KEY': 'K',
+      'GOOGLE_IOS_CLIENT_ID': 'i',
+      'SOCIAL_LOGINS': 'github, discord',
+    };
+    AppConfig cfg(String key, String value) =>
+        AppConfig.fromMap({...on, key: value});
+    final c = AppConfig.fromMap(on);
+    expect(c.socialLogins, ['github', 'discord']);
+    expect(c.googleIosClientId, 'i');
+    final off = cfg('FIREBASE_AUTH_KEY', '');
+    expect((off.socialLogins.length, off.googleIosClientId), (0, null));
+    expect(() => cfg('SOCIAL_LOGINS', 'twitter'), throwsStateError);
+  });
+
   test(
     'Firebase sign-in: on with its key; the Google id only counts with it',
     () {

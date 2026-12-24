@@ -213,11 +213,11 @@ String maskUrl(Uri u) {
 }
 
 final _secret = RegExp(
-  r'password|token|secret|coordinates|ticket|sharecode|^lat$|^lon$',
+  r'password|token|secret|verifier|^code$|^email$|coordinates|ticket|sharecode|^lat$|^lon$',
   caseSensitive: false,
 );
 
-/// A body as the console shows it: JSON indented, any value under a key with password / token / secret / ticket / shareCode / lat / lon /
+/// A body as the console shows it: JSON indented, any value under a key with password / token / secret / verifier / code / email / ticket / shareCode / lat / lon /
 /// coordinates in its name replaced by •••, cut at [maxChars]. Null or empty: null.
 String? showBody(Object? data, {int maxChars = 20000}) {
   if (data == null || data == '') return null;

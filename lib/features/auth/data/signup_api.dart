@@ -14,7 +14,7 @@ class SignupApi {
   final Dio _dio;
 
   /// [token] only for `POST /me`, after a Google sign-in.
-  Future<void> post(
+  Future<Map<String, dynamic>> post(
     String path,
     Map<String, dynamic> body, {
     String? token,
@@ -34,8 +34,10 @@ class SignupApi {
       throw const NetworkError(); // the form says it could not connect
     }
     final status = res.statusCode ?? 0;
-    if (status >= 200 && status < 300) return;
     final data = res.data;
+    if (status >= 200 && status < 300) {
+      return data is Map<String, dynamic> ? data : const {};
+    }
     final error = data is Map && data['error'] is String
         ? data['error'] as String
         : '';

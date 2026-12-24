@@ -1,6 +1,7 @@
 import 'package:findme/core/config/app_config.dart';
 import 'package:findme/core/errors/app_errors.dart';
 import 'package:findme/core/l10n/l10n.dart';
+import 'package:findme/features/auth/data/browser_login.dart';
 import 'package:findme/features/auth/data/cognito_api.dart';
 import 'package:findme/features/auth/data/firebase_api.dart';
 import 'package:findme/features/auth/data/idp_api.dart';
@@ -62,6 +63,34 @@ class AuthRepository {
       if (e.code != 'HTTP 404') rethrow;
     }
     await _store.save(session);
+  }
+
+  /// GitHub, Facebook or Discord (`POST /auth/social`). A login the server knows: signed in, null. A new one: what to
+  /// ask the person; then again with their `email` (a code goes there) and at last with the `code`.
+  Future<SocialProof?> socialSignIn(
+    SocialProof p, {
+    String email = '',
+    String code = '',
+  }) async {
+    final r = await _signup.post('/auth/social', {
+      'ticket': p.ticket,
+      'verifier': p.verifier,
+      if (email.isNotEmpty) ...{
+        'email': email.trim(),
+        'lang': currentLang.name,
+      },
+      if (code.isNotEmpty) 'code': code.trim(),
+    });
+    if (r['token'] case final String token) {
+      await _store.save(await _firebase!.custom(token));
+      return null;
+    }
+    return SocialProof(
+      ticket: p.ticket,
+      verifier: p.verifier,
+      email: r['email'] as String? ?? '',
+      sent: r['sent'] == true,
+    );
   }
 
   /// A valid access token, or null (signed out). Throws [NetworkError] when renewal could not reach the provider. The access token lives 1 h; when it is (nearly) gone,

@@ -127,7 +127,14 @@ class StringsEn implements Strings {
   @override
   String get googleButton => 'Continue with Google';
   @override
-  String get authAgain => 'Not done yet: press Google once more.';
+  String socialButton(String name) => 'Continue with $name';
+  @override
+  String get proveWhy =>
+      'The first time you sign in this way, confirm your email with a 6-digit code. If the email already has an account, that account opens.';
+  @override
+  String get sendCode => 'Send the code';
+  @override
+  String get authAgain => 'Not done yet: sign in once more.';
   @override
   String get authDisabled =>
       "This account can't be used. Ask the admin for help.";

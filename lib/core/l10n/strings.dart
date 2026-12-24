@@ -62,6 +62,9 @@ abstract class Strings {
   String get forgotPassword;
   String get resetSent;
   String get googleButton;
+  String socialButton(String name);
+  String get proveWhy;
+  String get sendCode;
   String get authAgain;
   String get authDisabled;
   String get authProveEmail;

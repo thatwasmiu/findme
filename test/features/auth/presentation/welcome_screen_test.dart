@@ -1,7 +1,9 @@
 import 'dart:async';
 
+import 'package:findme/core/config/app_config.dart';
 import 'package:findme/core/errors/app_errors.dart';
 import 'package:findme/core/theme/app_theme.dart';
+import 'package:findme/features/auth/data/browser_login.dart';
 import 'package:findme/features/auth/data/google_login.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
 import 'package:findme/features/auth/presentation/welcome_screen.dart';
@@ -335,5 +337,72 @@ void main() {
     await t.tap(find.text('Đăng xuất'));
     await t.pumpAndSettle();
     expect(google.outs, 1);
+  });
+
+  testWidgets('GitHub, new here: email, code, then the one-phone check; '
+      'closing the page changes nothing', (t) async {
+    registerFallbackValue(const SocialProof(ticket: '', verifier: ''));
+    final auth = fakeAuth(token: null);
+    final phone = FakePhone()..other = 'b•••@x.vn';
+    Uri? back;
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...baseOverrides(
+            auth: auth,
+            phone: phone,
+            config: const AppConfig(
+              apiUrl: 'https://api.test',
+              authority: 'https://x',
+              clientId: 'c',
+              webOrigin: 'https://findme.test',
+              socialLogins: ['github', 'discord'],
+            ),
+          ),
+          socialPageProvider.overrideWithValue(
+            SocialPage(testConfig, (_, _) async => back, dev: false),
+          ),
+        ],
+        child: MaterialApp(theme: buildTheme(), home: const WelcomeScreen()),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.text('Tiếp tục với Discord'), findsOneWidget);
+    expect(find.text('Tiếp tục với Facebook'), findsNothing);
+    await t.tap(find.text('Tiếp tục với GitHub'));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('prove-email')), findsNothing);
+
+    back = Uri.parse('app.findme.mobile://auth?social=T');
+    var answers = <SocialProof?>[
+      const SocialProof(ticket: 'T', verifier: 'V', email: 'a@x.vn'),
+      const SocialProof(ticket: 'T', verifier: 'V', sent: true),
+      null,
+    ];
+    when(
+      () => auth.socialSignIn(
+        any(),
+        email: any(named: 'email'),
+        code: any(named: 'code'),
+      ),
+    ).thenAnswer((_) async {
+      final a = answers.first;
+      answers = answers.sublist(1);
+      return a;
+    });
+    await t.tap(find.text('Tiếp tục với GitHub'));
+    await t.pumpAndSettle();
+    expect(find.text('a@x.vn'), findsOneWidget);
+    expect(phone.calls, isEmpty);
+    await t.tap(find.text('Gửi mã'));
+    await t.pumpAndSettle();
+    await t.enterText(find.byKey(const Key('prove-code')), '123456');
+    await t.tap(find.text('Xác nhận'));
+    await t.pumpAndSettle();
+    verify(() => auth.socialSignIn(any(), email: 'a@x.vn')).called(1);
+    verify(() => auth.socialSignIn(any(), code: '123456')).called(1);
+    expect(phone.calls, ['claim']);
+    final c = ProviderScope.containerOf(t.element(find.byType(WelcomeScreen)));
+    expect(c.read(authControllerProvider), AuthPhase.otherPhone);
   });
 }

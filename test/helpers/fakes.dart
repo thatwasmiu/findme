@@ -233,6 +233,7 @@ List<Override> baseOverrides({
   PushService? push,
   FakePhone? phone,
   FakeNotice? notice,
+  AppConfig config = testConfig,
 }) => [
   phoneRepositoryProvider.overrideWithValue(phone ?? FakePhone()),
   noticeChannelProvider.overrideWithValue(notice ?? FakeNotice()),
@@ -245,7 +246,7 @@ List<Override> baseOverrides({
   ),
   tripChannelProvider.overrideWithValue(trip ?? FakeTripChannel()),
   chargingProvider.overrideWithValue(charging ?? const Stream.empty()),
-  appConfigProvider.overrideWithValue(testConfig),
+  appConfigProvider.overrideWithValue(config),
   authRepositoryProvider.overrideWithValue(auth),
   prefsProvider.overrideWithValue(prefs ?? MemoryPrefs()),
   if (track != null) trackRepositoryProvider.overrideWithValue(track),

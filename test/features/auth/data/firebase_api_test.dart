@@ -1,6 +1,7 @@
 import 'package:findme/core/config/app_config.dart';
 import 'package:findme/core/errors/app_errors.dart';
 import 'package:findme/features/auth/data/auth_repository.dart';
+import 'package:findme/features/auth/data/browser_login.dart';
 import 'package:findme/features/auth/data/firebase_api.dart';
 import 'package:findme/features/auth/data/session_store.dart';
 import 'package:findme/features/auth/data/signup_api.dart';
@@ -193,10 +194,43 @@ void main() {
     });
   });
 
+  group('GitHub, Facebook, Discord', () {
+    const proof = SocialProof(ticket: 'T', verifier: 'V');
+
+    test('a known login: the server token becomes the session', () async {
+      api.handler = (_) => (status: 200, body: {'token': 'CT'});
+      expect(await repo.socialSignIn(proof), isNull);
+      expect(api.calls, ['POST https://api.test/auth/social']);
+      expect(sentBody(api.requests.single), {'ticket': 'T', 'verifier': 'V'});
+      expect(google.calls.single, endsWith('accounts:signInWithCustomToken'));
+      expect((sentBody(google.requests.single)! as Map)['token'], 'CT');
+      expect(store.s?.access, 'ID');
+    });
+
+    test('a new one: email, then code; not signed in before', () async {
+      api.handler = (_) =>
+          (status: 200, body: {'email': 'a@x.vn', 'sent': false});
+      final p = (await repo.socialSignIn(proof))!;
+      expect((p.ticket, p.email, p.sent), ('T', 'a@x.vn', false));
+      api.handler = (_) =>
+          (status: 200, body: {'email': 'b@x.vn', 'sent': true});
+      expect((await repo.socialSignIn(p, email: ' b@x.vn '))!.sent, isTrue);
+      expect(sentBody(api.requests.last), {
+        'ticket': 'T',
+        'verifier': 'V',
+        'email': 'b@x.vn',
+        'lang': 'vi',
+      });
+      api.handler = (_) => (status: 400, body: {'error': 'code'});
+      await expectLater(repo.socialSignIn(p, code: '1'), auth('code'));
+      expect(store.s, isNull);
+    });
+  });
+
   test('every new code has words', () {
     expect(
       signInMessage(const AuthError('again')),
-      'Chưa xong, bấm Google thêm một lần nữa nhé.',
+      'Chưa xong, đăng nhập lại một lần nữa nhé.',
     );
     for (final c in ['disabled', 'account', 'prove-email', 'signup']) {
       expect(signInMessage(AuthError(c)), isNot(contains(c)));

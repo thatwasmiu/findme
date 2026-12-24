@@ -127,7 +127,14 @@ class StringsVi implements Strings {
   @override
   String get googleButton => 'Tiếp tục với Google';
   @override
-  String get authAgain => 'Chưa xong, bấm Google thêm một lần nữa nhé.';
+  String socialButton(String name) => 'Tiếp tục với $name';
+  @override
+  String get proveWhy =>
+      'Lần đầu đăng nhập cách này, bạn cần xác nhận email bằng mã 6 số. Email đã có tài khoản thì sẽ mở đúng tài khoản đó.';
+  @override
+  String get sendCode => 'Gửi mã';
+  @override
+  String get authAgain => 'Chưa xong, đăng nhập lại một lần nữa nhé.';
   @override
   String get authDisabled =>
       'Tài khoản này không dùng được. Nhờ admin giúp nhé.';
