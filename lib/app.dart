@@ -10,6 +10,7 @@ import 'package:findme/features/auth/presentation/auth_controller.dart';
 import 'package:findme/features/auth/presentation/welcome_screen.dart';
 import 'package:findme/features/tracker/presentation/tracker_controller.dart';
 import 'package:findme/features/trail/presentation/map_screen.dart';
+import 'package:findme/features/update/presentation/update_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -25,13 +26,56 @@ class FindMeApp extends ConsumerStatefulWidget {
 
 class _FindMeAppState extends ConsumerState<FindMeApp> {
   var _navigator = GlobalKey<NavigatorState>();
+  var _messenger = GlobalKey<ScaffoldMessengerState>();
   AppLang? _lang;
+  late final AppLifecycleListener _life;
 
   @override
   void initState() {
     super.initState();
     // Also runs when iOS relaunches the app in the background: tracking that was on carries on.
     unawaited(ref.read(trackerControllerProvider.notifier).resume());
+    // A newer build on Google Play: Play's own update box, signed in or not (guide 28). After the first frame, so
+    // Play's box opens over the app and not over the splash.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(ref.read(updateControllerProvider.notifier).check());
+    });
+    _life = AppLifecycleListener(
+      onShow: () {
+        if (ref.read(updateControllerProvider) == UpdateState.ready) {
+          _offerRestart(); // downloaded while away, or "Restart" was left alone
+        } else {
+          unawaited(
+            ref.read(updateControllerProvider.notifier).check(resumed: true),
+          );
+        }
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _life.dispose();
+    super.dispose();
+  }
+
+  /// The update is downloaded: a restart installs it.
+  void _offerRestart() {
+    _messenger.currentState
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(s.updateReady),
+          duration: const Duration(seconds: 20),
+          action: SnackBarAction(
+            label: s.updateRestart,
+            onPressed: () => unawaited(
+              ref.read(updateControllerProvider.notifier).install(),
+            ),
+          ),
+        ),
+      );
   }
 
   @override
@@ -41,6 +85,9 @@ class _FindMeAppState extends ConsumerState<FindMeApp> {
     ref.listen(signedInProvider, (_, signedIn) {
       if (!signedIn) _navigator.currentState?.popUntil((r) => r.isFirst);
     });
+    ref.listen(updateControllerProvider, (_, now) {
+      if (now == UpdateState.ready) _offerRestart();
+    });
     final lang = ref.watch(languageProvider.select((c) => c.lang));
     if (lang != _lang) {
       // ponytail: a language change rebuilds everything from here (the texts read the global `s`, nothing listens
@@ -48,10 +95,12 @@ class _FindMeAppState extends ConsumerState<FindMeApp> {
       // switching languages loses whatever was open (only done from the account sheet, which closes anyway).
       _lang = lang;
       _navigator = GlobalKey<NavigatorState>();
+      _messenger = GlobalKey<ScaffoldMessengerState>();
     }
     return MaterialApp(
       key: ValueKey(lang),
       navigatorKey: _navigator,
+      scaffoldMessengerKey: _messenger,
       // Material's own widgets have no Vietnamese without flutter_localizations, so they stay English either way.
       locale: Locale(lang.name),
       title: 'Find Me',

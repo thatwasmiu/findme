@@ -256,3 +256,12 @@ flutter test test/features/nearby test/features/together   # the rule, the watch
 - Android notification channel `nearby` ("Bạn bè ở gần"), separate from `reminders`.
 - Routes (server chapter 32): `POST /friends/{id}/together`, `GET /friends/together`; push `kind: together`.
 
+## Update prompt from Google Play (chapter 28)
+
+```powershell
+flutter test test/features/update   # when to ask, "No thanks", Restart
+```
+
+- Only on a copy Play installed; `flutter run` and hand-installed APKs never show it.
+- Shared preference `findme.updateDeclined`: the build declined and when (`<version code>:<ms>`), quiet for 2 days.
+- To see it: newer build through **Play release**, open the app's Play Store page once, then reopen the app.

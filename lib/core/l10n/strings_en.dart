@@ -992,4 +992,9 @@ class StringsEn implements Strings {
   @override
   String togetherAskFrom(String name) =>
       "$name says you're out together. Tap Together to keep it.";
+
+  @override
+  String get updateReady => 'A new version of Find Me is ready.';
+  @override
+  String get updateRestart => 'Restart';
 }

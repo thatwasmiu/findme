@@ -33,5 +33,6 @@ A step-by-step guide to the Find Me Flutter app (Android + iOS), written for som
 | 25 | [Check-ins](25-checkins.md): the ✅ button (a point in your trail, then today's count), pin pictures count, 🔥 streak, evening reminder; the service is on Google Cloud |
 | 26 | [Updates through Google Play](26-play-internal-testing.md): CI signs a release `.aab` of Find Me Dev and uploads it to internal testing; upload key, secrets, service account, testers |
 | 27 | [Nearby buzz and together moments](27-nearby-and-together.md): a notification when a ticked friend comes within 500 m (read on the live connection, all on the phone); 🐾 Đi cùng keeps a moment when both tap |
+| 28 | [Update prompt from Google Play](28-in-app-updates.md): Play's own "Update available" box when a newer Play build is out; download in the background, then Restart |
 
 Every command and config key in one place: [cheatsheet.md](cheatsheet.md).

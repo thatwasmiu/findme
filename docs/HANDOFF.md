@@ -4,6 +4,12 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **Update prompt from Google Play** (2026-12-24, branch `claude/update-prompt`; chapter 28). New
+  package `in_app_update` (Play's in-app updates). At start, and on coming back to the front at most every 6 h, the
+  app asks Play; a newer build opens Play's own "Update available" box (flexible: downloads in the background), then
+  a "Restart / Khởi động lại" bar installs it. Only full-screen allowed: Play's full-screen page. "No thanks" keeps
+  that build quiet 2 days (`findme.updateDeclined`). Does nothing on a copy Play did not install, or on iPhone. Not
+  tried on a phone yet; first needs a Play-installed build that has this code, then a newer Play build.
 - **Photos go to Look Back as they are** (2026-12-23, local branch `claude/server-photos`, not pushed; chapter 16
   "Photos go as the phone has them"; Look Back branch `claude/findme-originals`). The phone no longer makes a photo's
   thumb, display or blur: `client_files.dart`, its tests and `flutter_image_compress` are gone, uploads carry no

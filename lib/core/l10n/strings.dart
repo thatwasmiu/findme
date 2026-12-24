@@ -489,4 +489,8 @@ abstract class Strings {
   String togetherKept(String name);
   String togetherCount(int n, String when);
   String togetherAskFrom(String name);
+
+  // App updates from Google Play (features/update; guide 28)
+  String get updateReady;
+  String get updateRestart;
 }
