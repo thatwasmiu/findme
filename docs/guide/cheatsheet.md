@@ -51,6 +51,10 @@ Dev builds: the 🐞 button opens the debug console (HTTP calls with status and 
 | `CLIENT_ID` | Cognito app client id | `clientId` |
 | `WEB_ORIGIN` | Web app address; share links are `WEB_ORIGIN/s/<id>` | the site you open |
 | `MQTT_URL` | optional live broker, `wss://mqtt.daste.io.vn`; empty = no live channel | `mqttUrl` |
+| `FIREBASE_AUTH_KEY` | optional: Firebase signs people in instead of Cognito (guide 04); must match the server's `auth` | `firebase.apiKey` |
+| `GOOGLE_CLIENT_ID` | optional: the Google button on Android, only with the key above | `firebase.googleClientId` |
+| `GOOGLE_IOS_CLIENT_ID` | optional: the Google button on the iPhone (the iOS client id of the same Google project) | none |
+| `SOCIAL_LOGINS` | optional: `github,facebook,discord`, the ones the server has (`firebaseAuth.social`) | `firebase.social` |
 | `SENTRY_DSN` | optional Sentry project key (chapter 21 §12); empty = no crash reports | none |
 
 ## Flavors

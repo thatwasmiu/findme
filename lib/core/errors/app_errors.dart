@@ -8,6 +8,12 @@ class AuthExpired extends AppError {
   const AuthExpired();
 }
 
+/// 401 `other-phone`: the account records from another phone now. To every caller it is "signed out"; the API client
+/// also tells the auth controller, which ends tracking and says why.
+class OtherPhone extends AuthExpired {
+  const OtherPhone();
+}
+
 /// Signed in, but this login has no map account (e.g. the admin login): 403.
 class AccountMissing extends AppError {
   const AccountMissing();

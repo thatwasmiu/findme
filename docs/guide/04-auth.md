@@ -1,4 +1,4 @@
-# 04. Sign-in (Cognito) and secure storage
+# 04. Sign-in (Cognito or Firebase) and secure storage
 
 Files: `lib/features/auth/` — `data/cognito_api.dart`, `data/session_store.dart`, `data/auth_repository.dart`,
 `presentation/auth_controller.dart`, `presentation/welcome_screen.dart`. Web twin: `web/src/auth.ts`, `SignIn.tsx`.
@@ -20,6 +20,22 @@ Like the web, the app talks **directly** to Cognito's API. There is no redirect 
    - no internet → `null` but the session is **kept**, so the next try can still renew.
 5. `logout()` deletes the session here and revokes the refresh token at Cognito (best effort).
 
+## With Firebase instead
+
+`FIREBASE_AUTH_KEY` in the config swaps `CognitoApi` for `FirebaseApi` (both are an `IdpApi`: log in, renew, revoke);
+everything above stays the same. The server must use the same one (travel-heatmap chapter 33). It adds:
+
+- **Quên mật khẩu?**: Firebase emails a link. The form never says whether the address has an account.
+- **Tiếp tục với Google** (`google_login.dart`): Google's picker on Android (`GOOGLE_CLIENT_ID`), Google's page in the system's
+  sign-in sheet on the iPhone (`GOOGLE_IOS_CLIENT_ID`, OAuth with PKCE, nothing in Info.plist) gives an ID token, Firebase swaps it for a session, `POST /me` makes the account if it is the first time, then the one-phone check
+  runs as after a password. The session is kept only once `/me` agreed. Signing out signs out of Google too.
+- **GitHub, Facebook, Discord** (`SOCIAL_LOGINS`): `SocialPage` (`browser_login.dart`) opens the server's page in the
+  browser sheet (`flutter_web_auth_2`) with the hash of a random secret; the link back, `app.findme.mobile[.dev]://auth`,
+  carries a ticket that is worthless without that secret. `POST /auth/social` then gives a Firebase token, or, the first
+  time, asks for an email and its 6-digit code (`ProveEmailCard`). If Android ends the app meanwhile, press the button again.
+- Only a refused refresh token signs you out; a busy Firebase or no internet does not.
+- The debug console shows Firebase calls as `Firebase signInWithPassword` with the code, never a body.
+
 ## The four screens before the map
 
 `AuthController` holds an `AuthPhase`:
@@ -32,6 +48,25 @@ Like the web, the app talks **directly** to Cognito's API. There is no redirect 
 | `noAccount` | the login worked but has no map (the admin login): a message pointing to the web `/admin` page, and Đăng xuất |
 
 The app has **no admin screen** on purpose: admin work stays on the web.
+
+## One phone per account
+
+An account records from one phone at a time (the web can be signed in anywhere). The server's side is travel-heatmap
+chapter 17 §15.
+
+- **The phone's id** (`lib/core/storage/phone_id.dart`): 32 random hex characters made at the first start, kept in the
+  secure storage, sent as `x-findme-phone` with every Find Me call (never to the check-in service). It is left out of
+  iPhone backups, so a second iPhone never gets the same id. Reinstalling on Android makes a new id: a new phone, which
+  needs a code.
+- **Signing in** asks `POST /me/phone` before the map opens. If the account is on another phone, the welcome card shows
+  `PhoneSwitchCard`: it says what will happen, emails a code only when asked, and the right code moves the account here.
+  No answer (offline): you are signed out again and can retry.
+  Closing the app at this step is fine (to read the email, say): `Prefs.phoneMove` brings the card back at the next start.
+- **The old phone** gets `401 other-phone` at its next call. `ApiClient` tells `AuthController.otherPhone()`: tracking
+  stops, points not sent yet are dropped, the session ends, and the sign-in form and a notification say why. The
+  notification needs the notification permission; the app never asks for it here.
+- **A locked iPhone** (not unlocked since it started) cannot read the id. The call goes without it, the server answers
+  `400 phone`, and the tracker tries again later: nobody is signed out.
 
 ## Password managers
 

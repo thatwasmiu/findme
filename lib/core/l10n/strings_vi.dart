@@ -119,6 +119,42 @@ class StringsVi implements Strings {
   String get noAccountYet => 'Chưa có tài khoản? Đăng ký';
   @override
   String get backToSignIn => 'Quay lại đăng nhập';
+  @override
+  String get forgotPassword => 'Quên mật khẩu?';
+  @override
+  String get resetSent =>
+      'Nếu email này có tài khoản, thư đặt lại mật khẩu đang tới. Xem cả mục thư rác nhé.';
+  @override
+  String get googleButton => 'Tiếp tục với Google';
+  @override
+  String socialButton(String name) => 'Tiếp tục với $name';
+  @override
+  String get proveWhy =>
+      'Lần đầu đăng nhập cách này, bạn cần xác nhận email bằng mã 6 số. Email đã có tài khoản thì sẽ mở đúng tài khoản đó.';
+  @override
+  String get sendCode => 'Gửi mã';
+  @override
+  String get authAgain => 'Chưa xong, đăng nhập lại một lần nữa nhé.';
+  @override
+  String get authDisabled =>
+      'Tài khoản này không dùng được. Nhờ admin giúp nhé.';
+  @override
+  String get authProveEmail =>
+      'Email này chưa được xác nhận. Hãy đăng ký bằng email để nhận mã nhé.';
+
+  // One phone per account
+  @override
+  String get phoneSwitch =>
+      'Tài khoản này đang dùng trên một điện thoại khác. Chuyển sang máy này thì máy kia sẽ bị đăng xuất và ngừng ghi vị trí.';
+  @override
+  String phoneSwitchSend(String email) => 'Gửi mã tới $email';
+  @override
+  String get phoneSwitchConfirm => 'Chuyển sang máy này';
+  @override
+  String get phoneSwitchRetry => 'Tài khoản vừa thay đổi, thử lại nhé.';
+  @override
+  String get movedAway =>
+      'Tài khoản này đang dùng trên một điện thoại khác, nên máy này đã đăng xuất và ngừng ghi vị trí.';
 
   // Account sheet
   @override

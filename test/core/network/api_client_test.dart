@@ -50,6 +50,52 @@ void main() {
     );
   });
 
+  group('one phone per account', () {
+    ApiClient on(String? id, [void Function()? moved]) => ApiClient(
+      cfg,
+      () async => 't1',
+      dio: fakeDio(adapter),
+      phone: () async => id,
+      onOtherPhone: moved,
+    );
+
+    test("this phone's id goes along; an unreadable one is left out", () async {
+      adapter = FakeAdapter((_) => (status: 200, body: null));
+      await on('p1').send('GET', '/me');
+      await on(null).send('GET', '/me');
+      await client().send('GET', '/me');
+      expect(adapter.requests.map((r) => r.headers['x-findme-phone']), [
+        'p1',
+        null,
+        null,
+      ]);
+    });
+
+    test(
+      '401 other-phone: told once, and it is a kind of signed out',
+      () async {
+        var told = 0;
+        adapter = FakeAdapter(
+          (_) => (status: 401, body: {'error': 'other-phone'}),
+        );
+        await expectLater(
+          on('p1', () => told++).send('GET', '/me'),
+          throwsA(isA<OtherPhone>()),
+        );
+        expect(told, 1);
+        expect(const OtherPhone(), isA<AuthExpired>());
+        adapter = FakeAdapter(
+          (_) => (status: 401, body: {'message': 'Unauthorized'}),
+        );
+        await expectLater(
+          on('p1', () => told++).send('GET', '/me'),
+          throwsA(isNot(isA<OtherPhone>())),
+        );
+        expect(told, 1);
+      },
+    );
+  });
+
   test('other non-2xx -> ApiStatus with status and body', () async {
     adapter = FakeAdapter((_) => (status: 400, body: {'error': 'label'}));
     await expectLater(

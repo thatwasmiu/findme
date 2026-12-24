@@ -1,7 +1,10 @@
 import 'dart:async';
 
+import 'package:findme/core/config/app_config.dart';
 import 'package:findme/core/errors/app_errors.dart';
 import 'package:findme/core/theme/app_theme.dart';
+import 'package:findme/features/auth/data/browser_login.dart';
+import 'package:findme/features/auth/data/google_login.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
 import 'package:findme/features/auth/presentation/welcome_screen.dart';
 import 'package:findme/features/bag/presentation/bag_sheet.dart'
@@ -13,10 +16,24 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fakes.dart';
 
-Widget app(MockAuth auth) => ProviderScope(
-  overrides: baseOverrides(auth: auth),
-  child: MaterialApp(theme: buildTheme(), home: const WelcomeScreen()),
-);
+class FakeGoogle implements GoogleLogin {
+  FakeGoogle(this.token);
+  String? token;
+  int outs = 0;
+  @override
+  Future<String?> idToken() async => token;
+  @override
+  Future<void> signOut() async => outs++;
+}
+
+Widget app(MockAuth auth, {FakePhone? phone, FakeGoogle? google}) =>
+    ProviderScope(
+      overrides: [
+        ...baseOverrides(auth: auth, phone: phone),
+        if (google != null) googleLoginProvider.overrideWithValue(google),
+      ],
+      child: MaterialApp(theme: buildTheme(), home: const WelcomeScreen()),
+    );
 
 void main() {
   testWidgets('loading, then the welcome line and the form', (t) async {
@@ -79,6 +96,63 @@ void main() {
     await t.tap(find.text('Đăng xuất'));
     await t.pumpAndSettle();
     expect(c.read(authControllerProvider), AuthPhase.signedOut);
+  });
+
+  testWidgets('the account is on another phone: explains, emails a code only '
+      'when asked, then lets this phone in', (t) async {
+    final auth = fakeAuth(token: null);
+    when(() => auth.login(any(), any())).thenAnswer((_) async {});
+    final phone = FakePhone()..other = 'b•••@x.vn';
+    await t.pumpWidget(app(auth, phone: phone));
+    await t.pumpAndSettle();
+    await t.enterText(find.byKey(const Key('email')), 'bo@x.vn');
+    await t.enterText(find.byKey(const Key('password')), 'pw');
+    await t.tap(find.text('Đăng nhập'));
+    await t.pumpAndSettle();
+    expect(
+      find.text(
+        'Tài khoản này đang dùng trên một điện thoại khác. Chuyển sang máy này thì máy kia sẽ bị đăng xuất và ngừng ghi vị trí.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('phone-code')), findsNothing);
+    expect(phone.calls, ['claim']);
+    await t.tap(find.text('Gửi mã tới b•••@x.vn'));
+    await t.pumpAndSettle();
+    expect(phone.calls.last, 'send');
+    phone.fail = const AuthError('code');
+    await t.enterText(find.byKey(const Key('phone-code')), '000000');
+    await t.tap(find.text('Chuyển sang máy này'));
+    await t.pumpAndSettle();
+    expect(find.text('Mã không đúng hoặc đã hết hạn.'), findsOneWidget);
+    phone.fail = null;
+    await t.enterText(find.byKey(const Key('phone-code')), '123456');
+    await t.tap(find.text('Chuyển sang máy này'));
+    await t.pumpAndSettle();
+    final c = ProviderScope.containerOf(t.element(find.byType(WelcomeScreen)));
+    expect(c.read(authControllerProvider), AuthPhase.signedIn);
+  });
+
+  testWidgets('the account moved to another phone: the form says why; signing '
+      'out of the switch step goes back to the form', (t) async {
+    final auth = fakeAuth();
+    final phone = FakePhone()..other = 'x';
+    when(() => auth.login(any(), any())).thenAnswer((_) async {});
+    await t.pumpWidget(app(auth, phone: phone));
+    await t.pumpAndSettle();
+    final c = ProviderScope.containerOf(t.element(find.byType(WelcomeScreen)));
+    final ctl = c.read(authControllerProvider.notifier);
+    await ctl.otherPhone();
+    await t.pumpAndSettle();
+    const why =
+        'Tài khoản này đang dùng trên một điện thoại khác, nên máy này đã đăng xuất và ngừng ghi vị trí.';
+    expect(find.text(why), findsOneWidget);
+    await ctl.signIn('a', 'b');
+    await t.pumpAndSettle();
+    await t.tap(find.text('Đăng xuất'));
+    await t.pumpAndSettle();
+    expect(find.text('Đăng nhập'), findsOneWidget);
+    expect(find.text(why), findsNothing);
   });
 
   testWidgets('sign-up: register, then the emailed code, then signed in', (
@@ -212,5 +286,123 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text('Chính sách quyền riêng tư'));
     expect(opened, [Uri.parse('https://findme.test/privacy.html')]);
+  });
+
+  testWidgets('Cognito: no reset link and no Google button', (t) async {
+    await t.pumpWidget(app(fakeAuth(token: null)));
+    await t.pumpAndSettle();
+    expect(find.text('Quên mật khẩu?'), findsNothing);
+    expect(find.text('Tiếp tục với Google'), findsNothing);
+  });
+
+  testWidgets('forgot password: needs the email, then says a mail may come', (
+    t,
+  ) async {
+    final auth = fakeAuth(token: null);
+    when(() => auth.canReset).thenReturn(true);
+    when(() => auth.resetPassword(any())).thenAnswer((_) async {});
+    await t.pumpWidget(app(auth));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Quên mật khẩu?'));
+    await t.pumpAndSettle();
+    expect(find.text('Email chưa đúng, xem lại nhé.'), findsOneWidget);
+    verifyNever(() => auth.resetPassword(any()));
+    await t.enterText(find.byKey(const Key('email')), 'me@x.vn');
+    await t.tap(find.text('Quên mật khẩu?'));
+    await t.pumpAndSettle();
+    verify(() => auth.resetPassword('me@x.vn')).called(1);
+    expect(find.textContaining('Nếu email này có tài khoản'), findsOneWidget);
+  });
+
+  testWidgets('Google: closed = nothing; else the same one-phone check; '
+      'signing out leaves Google too', (t) async {
+    final auth = fakeAuth(token: null);
+    when(() => auth.googleSignIn(any())).thenAnswer((_) async {});
+    final google = FakeGoogle(null);
+    final phone = FakePhone();
+    await t.pumpWidget(app(auth, phone: phone, google: google));
+    await t.pumpAndSettle();
+    final c = ProviderScope.containerOf(t.element(find.byType(WelcomeScreen)));
+    await t.tap(find.text('Tiếp tục với Google'));
+    await t.pumpAndSettle();
+    expect(c.read(authControllerProvider), AuthPhase.signedOut);
+    expect(phone.calls, isEmpty);
+    google.token = 'G';
+    phone.other = 'b•••@x.vn';
+    await t.tap(find.text('Tiếp tục với Google'));
+    await t.pumpAndSettle();
+    verify(() => auth.googleSignIn('G')).called(1);
+    expect(phone.calls, ['claim']);
+    expect(c.read(authControllerProvider), AuthPhase.otherPhone);
+    await t.tap(find.text('Đăng xuất'));
+    await t.pumpAndSettle();
+    expect(google.outs, 1);
+  });
+
+  testWidgets('GitHub, new here: email, code, then the one-phone check; '
+      'closing the page changes nothing', (t) async {
+    registerFallbackValue(const SocialProof(ticket: '', verifier: ''));
+    final auth = fakeAuth(token: null);
+    final phone = FakePhone()..other = 'b•••@x.vn';
+    Uri? back;
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...baseOverrides(
+            auth: auth,
+            phone: phone,
+            config: const AppConfig(
+              apiUrl: 'https://api.test',
+              authority: 'https://x',
+              clientId: 'c',
+              webOrigin: 'https://findme.test',
+              socialLogins: ['github', 'discord'],
+            ),
+          ),
+          socialPageProvider.overrideWithValue(
+            SocialPage(testConfig, (_, _) async => back, dev: false),
+          ),
+        ],
+        child: MaterialApp(theme: buildTheme(), home: const WelcomeScreen()),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.text('Tiếp tục với Discord'), findsOneWidget);
+    expect(find.text('Tiếp tục với Facebook'), findsNothing);
+    await t.tap(find.text('Tiếp tục với GitHub'));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('prove-email')), findsNothing);
+
+    back = Uri.parse('app.findme.mobile://auth?social=T');
+    var answers = <SocialProof?>[
+      const SocialProof(ticket: 'T', verifier: 'V', email: 'a@x.vn'),
+      const SocialProof(ticket: 'T', verifier: 'V', sent: true),
+      null,
+    ];
+    when(
+      () => auth.socialSignIn(
+        any(),
+        email: any(named: 'email'),
+        code: any(named: 'code'),
+      ),
+    ).thenAnswer((_) async {
+      final a = answers.first;
+      answers = answers.sublist(1);
+      return a;
+    });
+    await t.tap(find.text('Tiếp tục với GitHub'));
+    await t.pumpAndSettle();
+    expect(find.text('a@x.vn'), findsOneWidget);
+    expect(phone.calls, isEmpty);
+    await t.tap(find.text('Gửi mã'));
+    await t.pumpAndSettle();
+    await t.enterText(find.byKey(const Key('prove-code')), '123456');
+    await t.tap(find.text('Xác nhận'));
+    await t.pumpAndSettle();
+    verify(() => auth.socialSignIn(any(), email: 'a@x.vn')).called(1);
+    verify(() => auth.socialSignIn(any(), code: '123456')).called(1);
+    expect(phone.calls, ['claim']);
+    final c = ProviderScope.containerOf(t.element(find.byType(WelcomeScreen)));
+    expect(c.read(authControllerProvider), AuthPhase.otherPhone);
   });
 }

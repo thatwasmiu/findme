@@ -5,7 +5,11 @@ import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/pill.dart';
 import 'package:findme/features/auth/data/auth_repository.dart';
+import 'package:findme/features/auth/data/browser_login.dart';
+import 'package:findme/features/auth/data/google_login.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
+import 'package:findme/features/auth/presentation/phone_switch_card.dart';
+import 'package:findme/features/auth/presentation/prove_email_card.dart';
 import 'package:findme/features/bag/presentation/bag_sheet.dart'
     show linkOpenerProvider;
 import 'package:flutter/material.dart';
@@ -56,6 +60,7 @@ class WelcomeScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 16),
                   if (phase == AuthPhase.signedOut) const SignInForm(),
+                  if (phase == AuthPhase.otherPhone) const PhoneSwitchCard(),
                   if (phase == AuthPhase.noAccount) ...[
                     Notice(noAccountText, error: true),
                     const SizedBox(height: 12),
@@ -117,9 +122,15 @@ class _LangSwitch extends ConsumerWidget {
   }
 }
 
+const _socialNames = {
+  'github': 'GitHub',
+  'facebook': 'Facebook',
+  'discord': 'Discord',
+};
+
 enum _Mode { signin, register, verify }
 
-/// Email + password, sent straight to Cognito. AutofillGroup lets password managers save and fill it. Also self
+/// Email + password, sent straight to the sign-in provider. AutofillGroup lets password managers save and fill it. Also self
 /// sign-up (the web's `SignIn register`): name, email and password, then the 6-digit code from the email, sent with
 /// the password (still in the form), then signed in at once.
 class SignInForm extends ConsumerStatefulWidget {
@@ -135,6 +146,9 @@ class _SignInFormState extends ConsumerState<SignInForm> {
   final _name = TextEditingController();
   final _code = TextEditingController();
   _Mode _mode = _Mode.signin;
+
+  /// A first GitHub, Facebook or Discord sign-in, waiting for a proven email.
+  SocialProof? _proof;
   bool _busy = false;
   String _err = '';
   String _note = '';
@@ -211,6 +225,22 @@ class _SignInFormState extends ConsumerState<SignInForm> {
     };
   }
 
+  Future<void> _forgot() => _run(() async {
+    if (_email.text.trim().isEmpty) throw const AuthError('bad-email');
+    await ref.read(authRepositoryProvider).resetPassword(_email.text);
+    setState(() => _note = s.resetSent);
+  });
+
+  Future<void> _google() =>
+      _run(ref.read(authControllerProvider.notifier).signInWithGoogle);
+
+  Future<void> _social(String provider) => _run(() async {
+    final proof = await ref
+        .read(authControllerProvider.notifier)
+        .signInWithSocial(provider);
+    if (mounted) setState(() => _proof = proof);
+  });
+
   /// A new code replaces the old: the same call as the first step.
   Future<void> _resend() => _run(() async {
     await ref.read(authRepositoryProvider).signUp(_email.text, _name.text);
@@ -218,10 +248,21 @@ class _SignInFormState extends ConsumerState<SignInForm> {
   });
 
   @override
-  Widget build(BuildContext context) => AutofillGroup(
+  Widget build(BuildContext context) => _proof == null
+      ? _form()
+      : ProveEmailCard(
+          proof: _proof!,
+          onCancel: () => setState(() => _proof = null),
+        );
+
+  Widget _form() => AutofillGroup(
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (ref.read(authControllerProvider.notifier).movedAway) ...[
+          Notice(s.movedAway),
+          const SizedBox(height: 10),
+        ],
         if (_mode == _Mode.register) ...[
           TextField(
             key: const Key('name'),
@@ -289,6 +330,24 @@ class _SignInFormState extends ConsumerState<SignInForm> {
           style: PillStyle.on,
           onTap: _busy ? null : _submit,
         ),
+        if (_mode == _Mode.signin &&
+            ref.read(authRepositoryProvider).canReset) ...[
+          const SizedBox(height: 8),
+          Pill(label: s.forgotPassword, onTap: _busy ? null : _forgot),
+        ],
+        if (_mode != _Mode.verify &&
+            ref.watch(googleLoginProvider) != null) ...[
+          const SizedBox(height: 8),
+          Pill(label: s.googleButton, onTap: _busy ? null : _google),
+        ],
+        if (_mode != _Mode.verify)
+          for (final p in ref.watch(appConfigProvider).socialLogins) ...[
+            const SizedBox(height: 8),
+            Pill(
+              label: s.socialButton(_socialNames[p]!),
+              onTap: _busy ? null : () => _social(p),
+            ),
+          ],
         if (_mode == _Mode.verify) ...[
           const SizedBox(height: 8),
           Pill(

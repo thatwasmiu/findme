@@ -251,6 +251,13 @@ Play reviews apps that read location in the background. What it needs, and where
 | **Điểm bị từ chối** above 0 | A bug in the app's batch format. Keep `rejected.jsonl` (in the app's files) for debugging; report it. |
 | Points on the map late | Uploads wait for 50 fixes or 5 minutes. **Gửi ngay** sends at once. |
 
+## 9. The account moves to another phone
+
+Only the account's one phone gets an upload token (chapter 04, "One phone per account"). When it moves, the old phone's
+upload gets 401, its request for a new token gets `401 other-phone`, and `forget(upload: false)` ends tracking without
+a last upload. It hears this at its next upload, so a phone that is still or offline finds out later; the server takes
+nothing from it meanwhile.
+
 ## Revision notes
 
 **Key concepts**

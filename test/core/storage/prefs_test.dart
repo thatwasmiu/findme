@@ -44,6 +44,18 @@ void main() {
     ); // a new day starts from scratch
   });
 
+  test('an unfinished phone move is kept until it ends or sign-out', () async {
+    final p = SharedPrefs();
+    expect(await p.phoneMove(), isNull);
+    await p.savePhoneMove((to: 'b•••@x.vn', sent: true));
+    expect(await SharedPrefs().phoneMove(), (to: 'b•••@x.vn', sent: true));
+    await p.savePhoneMove(null);
+    expect(await p.phoneMove(), isNull);
+    await p.savePhoneMove((to: 'x', sent: false));
+    await p.clear();
+    expect(await p.phoneMove(), isNull);
+  });
+
   test('sign-out forgets it; a broken entry is simply nothing', () async {
     final p = SharedPrefs();
     await p.writeToday('a', 'd', mine, friends);

@@ -598,7 +598,8 @@ class TrackerController extends Notifier<TrackerState> {
   }
 
   /// This account's tracking ends on this phone: one last upload (best effort), then queue and token are gone.
-  Future<void> forget() async {
+  /// [upload] false: the account records from another phone, the server would refuse it.
+  Future<void> forget({bool upload = true}) async {
     _stop();
     // First: the upload below can take 10 s, and the location must leave the home screen now.
     try {
@@ -611,7 +612,7 @@ class TrackerController extends Notifier<TrackerState> {
       await () async {
         await _work; // fixes already received are written first
         await _running; // an upload in flight is not forced: wait for it…
-        await _upload(force: true); // …then send whatever is left
+        if (upload) await _upload(force: true); // …then send whatever is left
       }().timeout(const Duration(seconds: 10));
     } on Object {
       // offline or slow: those fixes are lost with the account's queue, by design

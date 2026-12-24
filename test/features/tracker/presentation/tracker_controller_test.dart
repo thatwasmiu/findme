@@ -448,6 +448,38 @@ void main() {
     expect(st().on, isFalse);
   });
 
+  test('forget(upload: false): nothing more is sent, no token asked', () async {
+    answer(IngestResult.retry);
+    await ctl().turnOn();
+    await emit(3);
+    clearInteractions(ingest);
+    await ctl().forget(upload: false);
+    verifyNever(() => ingest.send(any(), any(), any()));
+    verifyNever(() => ingest.newToken());
+    expect(gps.listening, isFalse);
+    expect(await queue.count(), 0);
+    expect(store.saved, isNull);
+  });
+
+  test('the account moved to another phone: the upload ends quietly, no second '
+      'token, and leaving from inside it does not hang', () async {
+    answer(IngestResult.unauthorized);
+    Future<void>? left;
+    when(() => ingest.newToken()).thenAnswer((_) async {
+      left ??= ctl().forget(upload: false); // as the API client's callback does
+      throw const OtherPhone();
+    });
+    await ctl().turnOn();
+    gps.emit(fx());
+    await settle();
+    await ctl().idle();
+    await left!.timeout(const Duration(seconds: 5));
+    verify(() => ingest.newToken()).called(1);
+    verify(() => ingest.send(any(), any(), any())).called(1);
+    expect(st().problem, TrackerProblem.none);
+    expect(await queue.count(), 0);
+  });
+
   test('each fix goes to the widget after it is in the queue', () async {
     final counts = <Future<int>>[];
     trail.onFixHook = (_) => counts.add(queue.count());

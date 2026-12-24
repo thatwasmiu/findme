@@ -33,6 +33,21 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   `PLAY_RELEASE_STATUS`, a refused upload is retried as a draft, for while Play calls the app a draft. CI: pushes run
   only on `main` and `spike/`, newer runs cancel older ones, and iOS on `main` only when a merge changes `ios/`,
   `pubspec.*` or `ci.yml`. Not run yet.
+- **Firebase sign-in** (2026-12-24, merged to main 2026-12-24; travel-heatmap chapter 33, same branch name).
+  Off unless `FIREBASE_AUTH_KEY` is set; then password reset, and Google on Android with `GOOGLE_CLIENT_ID`
+  (`google_sign_in`). Guide 04. Tested only against fakes: never with real Firebase, nor on a phone. Set the keys only
+  once the server is switched. GitHub, Facebook and Discord (`SOCIAL_LOGINS`, `flutter_web_auth_2`) and Google on
+  the iPhone (`GOOGLE_IOS_CLIENT_ID`) are in too, also only against fakes. The link back into the app was never tried on a
+  phone. Open: Sign in with Apple before an App Store release.
+- **One phone per account** (2026-12-23, merged to main 2026-12-24). Part 1 of the Firebase sign-in
+  design (travel-heatmap `docs/superpowers/specs/2026-12-22-firebase-auth-one-phone-design.md`, its branch
+  `feat/one-phone`). Signing in on a second phone needs an emailed code; the old phone stops recording, signs out and
+  says why. Guide 04. **The server must be deployed before this app is installed**: without `POST /me/phone` nobody
+  can sign in. The iPhone part (`AppDelegate.swift` `notice`) is compiled only by the iOS CI job. Owed, on two phones:
+  1. A signed in and recording. Sign in on B: the card shows, A keeps recording. Send the code, enter it: map opens.
+  2. Move with A, app in the background: at its next upload it shows the notice, stops and is signed out.
+  3. The web stays signed in. Sign out and in on B: no code. Sign in on A: a code.
+  4. `/admin` → Gỡ điện thoại: B stops, A signs in without a code.
 - **Play internal testing from CI** (2026-12-23, local branch `claude/play-internal`, not pushed; chapter 26).
   `build.gradle.kts` signs release builds with the upload key from `ANDROID_UPLOAD_*` variables or
   `android/key.properties`, else the debug key as before. CI's new job "Signed AAB to Play internal testing" (after

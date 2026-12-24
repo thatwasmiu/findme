@@ -59,6 +59,22 @@ abstract class Strings {
   String get resendCode;
   String get noAccountYet;
   String get backToSignIn;
+  String get forgotPassword;
+  String get resetSent;
+  String get googleButton;
+  String socialButton(String name);
+  String get proveWhy;
+  String get sendCode;
+  String get authAgain;
+  String get authDisabled;
+  String get authProveEmail;
+
+  // One phone per account
+  String get phoneSwitch;
+  String phoneSwitchSend(String email);
+  String get phoneSwitchConfirm;
+  String get phoneSwitchRetry;
+  String get movedAway;
 
   // Account sheet
   String get deleteAccountWarning;

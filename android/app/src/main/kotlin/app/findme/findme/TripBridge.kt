@@ -2,6 +2,8 @@ package app.findme.findme
 
 import android.Manifest
 import android.app.AlarmManager
+import android.app.Notification
+import android.app.NotificationManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
@@ -101,9 +103,40 @@ object TripBridge {
                     result.success(pickerAsked)
                     pickerAsked = false
                 }
+                "notice" -> {
+                    notice(app, call.argument<String>("title"), call.argument<String>("body"))
+                    result.success(null)
+                }
                 else -> result.notImplemented()
             }
         }
+    }
+
+    /** A notification from Dart, on the push channel. Without the permission Android shows nothing. */
+    private fun notice(c: Context, title: String?, body: String?) {
+        MainActivity.remindersChannel(c) // a start after a reboot has no MainActivity
+        val b = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Notification.Builder(c, MainActivity.REMINDERS)
+        } else {
+            @Suppress("DEPRECATION")
+            Notification.Builder(c)
+        }
+        val open = PendingIntent.getActivity(
+            c,
+            2,
+            Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE,
+        )
+        c.getSystemService(NotificationManager::class.java)?.notify(
+            1,
+            b.setSmallIcon(R.drawable.ic_trip)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setStyle(Notification.BigTextStyle().bigText(body))
+                .setContentIntent(open)
+                .setAutoCancel(true)
+                .build(),
+        )
     }
 
     fun command(engine: FlutterEngine, cmd: String) =

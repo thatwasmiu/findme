@@ -15,6 +15,10 @@ class AppConfig {
     this.checkinUrl,
     this.mapUrl,
     this.stylesUrl,
+    this.firebaseAuthKey,
+    this.googleClientId,
+    this.googleIosClientId,
+    this.socialLogins = const [],
   });
 
   factory AppConfig.fromEnvironment() => AppConfig.fromMap(const {
@@ -27,6 +31,10 @@ class AppConfig {
     'CHECKIN_URL': String.fromEnvironment('CHECKIN_URL'),
     'MAP_URL': String.fromEnvironment('MAP_URL'),
     'STYLES_URL': String.fromEnvironment('STYLES_URL'),
+    'FIREBASE_AUTH_KEY': String.fromEnvironment('FIREBASE_AUTH_KEY'),
+    'GOOGLE_CLIENT_ID': String.fromEnvironment('GOOGLE_CLIENT_ID'),
+    'GOOGLE_IOS_CLIENT_ID': String.fromEnvironment('GOOGLE_IOS_CLIENT_ID'),
+    'SOCIAL_LOGINS': String.fromEnvironment('SOCIAL_LOGINS'),
   });
 
   factory AppConfig.fromMap(Map<String, String?> m) {
@@ -64,6 +72,17 @@ class AppConfig {
     if (styles != null && !styles.startsWith('https://')) {
       throw StateError(bad);
     }
+    final fk = m['FIREBASE_AUTH_KEY'];
+    final firebase = fk == null || fk.isEmpty ? null : fk;
+    // The Google and social buttons need Firebase.
+    String? extra(String k) =>
+        firebase == null || (m[k] ?? '').isEmpty ? null : m[k];
+    const names = {'github', 'facebook', 'discord'};
+    final social = [
+      for (final n in (extra('SOCIAL_LOGINS') ?? '').split(','))
+        if (n.trim().isNotEmpty) n.trim(),
+    ];
+    if (!names.containsAll(social)) throw StateError(bad);
     return AppConfig(
       apiUrl: api,
       authority: need('AUTHORITY'),
@@ -74,6 +93,10 @@ class AppConfig {
       checkinUrl: checkin,
       mapUrl: map,
       stylesUrl: styles,
+      firebaseAuthKey: firebase,
+      googleClientId: extra('GOOGLE_CLIENT_ID'),
+      googleIosClientId: extra('GOOGLE_IOS_CLIENT_ID'),
+      socialLogins: social,
     );
   }
 
@@ -92,6 +115,20 @@ class AppConfig {
 
   /// [apiUrl] without trailing slashes.
   String get api => apiUrl.replaceFirst(RegExp(r'/+$'), '');
+
+  /// The Firebase web app's API key (public, it only names the project). Set = Firebase signs people in
+  /// (travel-heatmap chapter 33); null = Cognito. Must match the server's `auth`: it takes one kind of token.
+  final String? firebaseAuthKey;
+
+  /// The Google provider's web client id; null = no Google button on Android. Only with [firebaseAuthKey].
+  final String? googleClientId;
+
+  /// The iOS client id of the same Google project; null = no Google button on the iPhone. Only with [firebaseAuthKey].
+  final String? googleIosClientId;
+
+  /// Which of github, facebook and discord get a button (`SOCIAL_LOGINS`, separated by commas): the ones the server has
+  /// (`firebaseAuth.social`). Only with [firebaseAuthKey].
+  final List<String> socialLogins;
 
   /// The user pool's API lives on the issuer's host.
   String get cognitoHost => Uri.parse(authority).host;

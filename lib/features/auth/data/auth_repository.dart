@@ -1,30 +1,23 @@
 import 'package:findme/core/config/app_config.dart';
 import 'package:findme/core/errors/app_errors.dart';
 import 'package:findme/core/l10n/l10n.dart';
+import 'package:findme/features/auth/data/browser_login.dart';
 import 'package:findme/features/auth/data/cognito_api.dart';
+import 'package:findme/features/auth/data/firebase_api.dart';
+import 'package:findme/features/auth/data/idp_api.dart';
 import 'package:findme/features/auth/data/session_store.dart';
 import 'package:findme/features/auth/data/signup_api.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Sign-in with email + password straight against Cognito, quiet renewal, sign-out, and sign-up through the API's own
+/// Sign-in with email + password straight against the sign-in provider (Cognito or Firebase), quiet renewal, sign-out, and sign-up through the API's own
 /// routes (port of the web's `auth.ts`).
 class AuthRepository {
   AuthRepository(this._api, this._store, this._signup);
 
-  final CognitoApi _api;
+  final IdpApi _api;
   final SessionStore _store;
   final SignupApi _signup;
   Future<String?>? _renewing;
-
-  String get _cid => _api.clientId;
-
-  Session _fromResult(Map<String, dynamic> a, String refresh) => Session(
-    access: a['AccessToken'] as String,
-    refresh: (a['RefreshToken'] as String?) ?? refresh,
-    expiresAt:
-        DateTime.now().millisecondsSinceEpoch +
-        (a['ExpiresIn'] as num).toInt() * 1000,
-  );
 
   /// Self sign-up, step 1 (`POST /signup`): the server keeps the name and email for 15 minutes and emails a 6-digit
   /// code. The password stays in the form (memory only) until [confirmSignUp]. Again with the same email is
@@ -45,20 +38,62 @@ class AuthRepository {
       });
 
   Future<void> login(String email, String password) async {
-    final r = await _api.call('InitiateAuth', {
-      'AuthFlow': 'USER_PASSWORD_AUTH',
-      'ClientId': _cid,
-      'AuthParameters': {'USERNAME': email.trim(), 'PASSWORD': password},
-    });
-    // A challenge (e.g. NEW_PASSWORD_REQUIRED) is not handled here: the admin sets permanent passwords.
-    final result = r['AuthenticationResult'] as Map<String, dynamic>?;
-    if (result == null) {
-      throw AuthError((r['ChallengeName'] as String?) ?? 'Challenge');
-    }
-    await _store.save(_fromResult(result, ''));
+    await _store.save(await _api.login(email.trim(), password));
   }
 
-  /// A valid access token, or null (signed out). Throws [NetworkError] when renewal could not reach Cognito. The access token lives 1 h; when it is (nearly) gone,
+  FirebaseApi? get _firebase => switch (_api) {
+    final FirebaseApi f => f,
+    _ => null,
+  };
+
+  /// Only Firebase emails a link to set a new password.
+  bool get canReset => _firebase != null;
+
+  Future<void> resetPassword(String email) =>
+      _firebase!.sendReset(email.trim());
+
+  /// With Google's ID token. The API makes the account if this is the first time (`POST /me`), and nothing is kept
+  /// unless it agreed.
+  Future<void> googleSignIn(String idToken) async {
+    final session = await _firebase!.google(idToken);
+    try {
+      await _signup.post('/me', const {}, token: session.access);
+    } on AuthError catch (e) {
+      // Sign-up is off, so no account is made; a person who has one goes on.
+      if (e.code != 'HTTP 404') rethrow;
+    }
+    await _store.save(session);
+  }
+
+  /// GitHub, Facebook or Discord (`POST /auth/social`). A login the server knows: signed in, null. A new one: what to
+  /// ask the person; then again with their `email` (a code goes there) and at last with the `code`.
+  Future<SocialProof?> socialSignIn(
+    SocialProof p, {
+    String email = '',
+    String code = '',
+  }) async {
+    final r = await _signup.post('/auth/social', {
+      'ticket': p.ticket,
+      'verifier': p.verifier,
+      if (email.isNotEmpty) ...{
+        'email': email.trim(),
+        'lang': currentLang.name,
+      },
+      if (code.isNotEmpty) 'code': code.trim(),
+    });
+    if (r['token'] case final String token) {
+      await _store.save(await _firebase!.custom(token));
+      return null;
+    }
+    return SocialProof(
+      ticket: p.ticket,
+      verifier: p.verifier,
+      email: r['email'] as String? ?? '',
+      sent: r['sent'] == true,
+    );
+  }
+
+  /// A valid access token, or null (signed out). Throws [NetworkError] when renewal could not reach the provider. The access token lives 1 h; when it is (nearly) gone,
   /// trade the refresh token (30 days) for a new one quietly. Concurrent callers share one renewal.
   Future<String?> getAccessToken() async {
     final s = await _store.load();
@@ -71,19 +106,11 @@ class AuthRepository {
 
   Future<String?> _renew(Session s) async {
     try {
-      final r = await _api.call('InitiateAuth', {
-        'AuthFlow': 'REFRESH_TOKEN_AUTH',
-        'ClientId': _cid,
-        'AuthParameters': {'REFRESH_TOKEN': s.refresh},
-      });
-      final n = _fromResult(
-        r['AuthenticationResult'] as Map<String, dynamic>,
-        s.refresh,
-      );
+      final n = await _api.renew(s.refresh);
       await _store.save(n);
       return n.access;
     } on AuthError catch (e) {
-      // Only a refused refresh token means "sign in again"; throttling or a Cognito outage is temporary.
+      // Only a refused refresh token means "sign in again"; throttling or an outage is temporary.
       if (e.code != 'NotAuthorizedException') throw const NetworkError();
       await _store.save(null); // refresh token expired or revoked
       return null;
@@ -91,13 +118,13 @@ class AuthRepository {
     // NetworkError (offline) goes to the caller: the session is kept for the next try.
   }
 
-  /// Ends the session here and at Cognito (the refresh token stops working). Best effort.
+  /// Ends the session here and, where it can, at the provider (the refresh token stops working). Best effort.
   Future<void> logout() async {
     final s = await _store.load();
     await _store.save(null);
     if (s == null) return;
     try {
-      await _api.call('RevokeToken', {'Token': s.refresh, 'ClientId': _cid});
+      await _api.revoke(s.refresh);
     } on AppError {
       // signed out here anyway
     }
@@ -118,6 +145,11 @@ String? _why(String code) => switch (code) {
   'too-many' => s.authTooManyEmails,
   'mail' => s.authMailFailed,
   'code' => s.authBadCode,
+  'retry' => s.phoneSwitchRetry, // POST /me/phone
+  // Google (POST /me) and Firebase:
+  'again' => s.authAgain,
+  'disabled' || 'account' => s.authDisabled,
+  'prove-email' || 'signup' => s.authProveEmail,
   _ => null,
 };
 
@@ -136,7 +168,7 @@ final sessionStoreProvider = Provider<SessionStore>(
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
   final cfg = ref.watch(appConfigProvider);
   return AuthRepository(
-    CognitoApi(cfg),
+    cfg.firebaseAuthKey == null ? CognitoApi(cfg) : FirebaseApi(cfg),
     ref.watch(sessionStoreProvider),
     SignupApi(cfg),
   );

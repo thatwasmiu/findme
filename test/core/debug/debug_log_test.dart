@@ -38,12 +38,15 @@ void main() {
         },
         'list': [
           {'password': 'p'},
+          {'verifier': 'v', 'code': 'c', 'email': 'e'},
         ],
       })!;
       expect(b, contains('"ExpiresIn": 3600'));
       expect(b, isNot(contains('"a"')));
       expect(b, isNot(contains('"r"')));
-      expect(b, isNot(contains('"p"')));
+      for (final x in ['p', 'v', 'c', 'e']) {
+        expect(b, isNot(contains('"$x"')));
+      }
       expect(showBody('not json'), 'not json');
       expect(showBody('x' * 50, maxChars: 10), startsWith('xxxxxxxxxx\n… (50'));
     },
@@ -140,6 +143,25 @@ void main() {
         expect(e.response, contains('UserNotFoundException'));
       },
     );
+
+    test('Firebase: the action and the code; no key, email or token', () async {
+      adapter.handler = (_) => (
+        status: 400,
+        body: {
+          'error': {'code': 400, 'message': 'USER_DISABLED : me@x.vn'},
+        },
+      );
+      await dio.post<dynamic>(
+        'https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=K123',
+        data: {'postBody': 'id_token=G123', 'email': 'me@x.vn'},
+        options: Options(validateStatus: (_) => true),
+      );
+      final e = log.http.single;
+      expect(e.what, 'Firebase signInWithIdp');
+      expect(e.error, 'USER_DISABLED');
+      expect((e.request, e.response), (null, null));
+      expect(e.url, isNot(contains('K123')));
+    });
 
     test(
       'no answer: status empty, the reason kept; at most 200 entries',

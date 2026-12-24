@@ -119,6 +119,42 @@ class StringsEn implements Strings {
   String get noAccountYet => 'No account yet? Sign up';
   @override
   String get backToSignIn => 'Back to sign in';
+  @override
+  String get forgotPassword => 'Forgot password?';
+  @override
+  String get resetSent =>
+      'If this email has an account, a reset email is on its way. Check spam too.';
+  @override
+  String get googleButton => 'Continue with Google';
+  @override
+  String socialButton(String name) => 'Continue with $name';
+  @override
+  String get proveWhy =>
+      'The first time you sign in this way, confirm your email with a 6-digit code. If the email already has an account, that account opens.';
+  @override
+  String get sendCode => 'Send the code';
+  @override
+  String get authAgain => 'Not done yet: sign in once more.';
+  @override
+  String get authDisabled =>
+      "This account can't be used. Ask the admin for help.";
+  @override
+  String get authProveEmail =>
+      'This email is not confirmed yet. Register with email to get a code.';
+
+  // One phone per account
+  @override
+  String get phoneSwitch =>
+      'This account is in use on another phone. If you move it here, the other phone will be signed out and stop recording.';
+  @override
+  String phoneSwitchSend(String email) => 'Send a code to $email';
+  @override
+  String get phoneSwitchConfirm => 'Move to this phone';
+  @override
+  String get phoneSwitchRetry => 'The account just changed, try again.';
+  @override
+  String get movedAway =>
+      'This account is in use on another phone, so this one was signed out and stopped recording.';
 
   // Account sheet
   @override

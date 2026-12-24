@@ -26,16 +26,24 @@ abstract interface class Prefs {
   );
   Future<void> clearToday();
 
+  /// An unfinished move of the account to this phone (the code card): where its code goes and whether one was sent.
+  Future<PhoneMove?> phoneMove();
+  Future<void> savePhoneMove(PhoneMove? move);
+
   /// Forget all of it (another account may sign in next).
   Future<void> clear();
 }
 
 typedef TodayCache = ({Track mine, Map<String, FriendTrail> friends});
 
+typedef PhoneMove = ({String to, bool sent});
+
 class SharedPrefs implements Prefs {
   static const _start = 'findme:start';
   static const _shown = 'findme.shownFriends';
   static const _today = 'findme.today';
+  static const _moveTo = 'findme.phoneMove.to';
+  static const _moveSent = 'findme.phoneMove.sent';
 
   Future<SharedPreferences> get _p => SharedPreferences.getInstance();
 
@@ -130,11 +138,31 @@ class SharedPrefs implements Prefs {
   }
 
   @override
+  Future<PhoneMove?> phoneMove() async {
+    final p = await _p;
+    final to = p.getString(_moveTo);
+    return to == null ? null : (to: to, sent: p.getBool(_moveSent) ?? false);
+  }
+
+  @override
+  Future<void> savePhoneMove(PhoneMove? move) async {
+    final p = await _p;
+    if (move == null) {
+      await p.remove(_moveTo);
+      await p.remove(_moveSent);
+      return;
+    }
+    await p.setBool(_moveSent, move.sent);
+    await p.setString(_moveTo, move.to);
+  }
+
+  @override
   Future<void> clear() async {
     final p = await _p;
     await p.remove(_start);
     await p.remove(_shown);
     await p.remove(_today);
+    await savePhoneMove(null);
   }
 }
 

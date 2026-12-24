@@ -1,8 +1,11 @@
 import 'package:findme/core/config/app_config.dart';
+import 'package:findme/core/errors/app_errors.dart';
 import 'package:findme/core/storage/prefs.dart';
 import 'package:findme/features/auth/data/auth_repository.dart';
+import 'package:findme/features/auth/data/phone_repository.dart';
 import 'package:findme/features/friends/data/friends_repository.dart';
 import 'package:findme/features/friends/domain/friend_models.dart';
+import 'package:findme/features/nearby/data/nearby_store.dart';
 import 'package:findme/features/pins/data/pins_repository.dart';
 import 'package:findme/features/plans/data/plan_store.dart';
 import 'package:findme/features/plans/data/plans_repository.dart';
@@ -10,6 +13,7 @@ import 'package:findme/features/plans/domain/plan.dart';
 import 'package:findme/features/push/data/push_service.dart';
 import 'package:findme/features/shares/data/shares_repository.dart';
 import 'package:findme/features/tracker/data/charging.dart';
+import 'package:findme/features/tracker/data/notice_channel.dart';
 import 'package:findme/features/tracker/data/tracker_store.dart';
 import 'package:findme/features/tracker/data/trip_channel.dart';
 import 'package:findme/features/tracker/domain/fix.dart';
@@ -29,6 +33,33 @@ import 'package:mocktail/mocktail.dart';
 import 'tracker_fakes.dart';
 
 class MockAuth extends Mock implements AuthRepository;
+
+/// The account's phone: this one, unless [other] says where a code would go. [fail] answers every call.
+class FakePhone implements PhoneRepository {
+  String? other;
+  AppError? fail;
+  final calls = <String>[];
+
+  Future<T> _do<T>(String call, T value) async {
+    calls.add(call);
+    if (fail != null) throw fail!;
+    return value;
+  }
+
+  @override
+  Future<String?> claim() => _do('claim', other);
+  @override
+  Future<void> sendCode() => _do('send', null);
+  @override
+  Future<void> confirm(String code) => _do('confirm:$code', null);
+}
+
+/// Phone notifications, kept instead of shown.
+class FakeNotice implements NoticeChannel {
+  final shown = <String>[];
+  @override
+  Future<void> show(String title, String body) async => shown.add(body);
+}
 
 class MockTrack extends Mock implements TrackRepository;
 
@@ -66,12 +97,18 @@ class MemoryPrefs implements Prefs {
       today = (who: who, day: day, cache: (mine: mine, friends: friends));
   @override
   Future<void> clearToday() async => today = null;
+  PhoneMove? move;
+  @override
+  Future<PhoneMove?> phoneMove() async => move;
+  @override
+  Future<void> savePhoneMove(PhoneMove? move) async => this.move = move;
 
   @override
   Future<void> clear() async {
     start = null;
     shown = [];
     today = null;
+    move = null;
   }
 }
 
@@ -110,6 +147,22 @@ MockPlans quietPlans() {
   final p = MockPlans();
   when(p.list).thenAnswer((_) async => (plans: <Plan>[], maxPlans: 5));
   return p;
+}
+
+/// The 👥 nearby switches kept in memory.
+class MemoryNearbyStore implements NearbyStore {
+  MemoryNearbyStore([Map<String, String>? start]) : saved = {...?start};
+  Map<String, String> saved;
+  int clears = 0;
+  @override
+  Future<Map<String, String>> read() async => {...saved};
+  @override
+  Future<void> write(Map<String, String> friends) async => saved = {...friends};
+  @override
+  Future<void> clear() async {
+    clears++;
+    saved = {};
+  }
 }
 
 /// Plans kept in memory, for one account at a time.
@@ -159,6 +212,7 @@ MockAuth fakeAuth({String? token = 't'}) {
   final a = MockAuth();
   when(a.getAccessToken).thenAnswer((_) async => token);
   when(a.logout).thenAnswer((_) async {});
+  when(() => a.canReset).thenReturn(false);
   return a;
 }
 
@@ -179,8 +233,13 @@ List<Override> baseOverrides({
   bool Function()? powerSaving,
   Future<Fix?> Function()? phoneRead,
   PushService? push,
+  FakePhone? phone,
+  FakeNotice? notice,
+  AppConfig config = testConfig,
   PlayUpdates? playUpdates,
 }) => [
+  phoneRepositoryProvider.overrideWithValue(phone ?? FakePhone()),
+  noticeChannelProvider.overrideWithValue(notice ?? FakeNotice()),
   // Play updates: never the real plugin; no update offered.
   playUpdatesProvider.overrideWithValue(playUpdates ?? FakePlayUpdates()),
   updateStoreProvider.overrideWithValue(MemoryUpdateStore()),
@@ -193,7 +252,7 @@ List<Override> baseOverrides({
   ),
   tripChannelProvider.overrideWithValue(trip ?? FakeTripChannel()),
   chargingProvider.overrideWithValue(charging ?? const Stream.empty()),
-  appConfigProvider.overrideWithValue(testConfig),
+  appConfigProvider.overrideWithValue(config),
   authRepositoryProvider.overrideWithValue(auth),
   prefsProvider.overrideWithValue(prefs ?? MemoryPrefs()),
   if (track != null) trackRepositoryProvider.overrideWithValue(track),
@@ -203,6 +262,7 @@ List<Override> baseOverrides({
   pinsRepositoryProvider.overrideWithValue(pins ?? quietPins()),
   plansRepositoryProvider.overrideWithValue(plans ?? quietPlans()),
   planStoreProvider.overrideWithValue(planStore ?? MemoryPlanStore()),
+  nearbyStoreProvider.overrideWithValue(MemoryNearbyStore()),
   trackerStoreProvider.overrideWithValue(trackerStore ?? MemoryTrackerStore()),
   if (fakeTracker) trackerControllerProvider.overrideWith(FakeTracker.new),
 ];

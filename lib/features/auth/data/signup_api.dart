@@ -13,7 +13,12 @@ class SignupApi {
   final AppConfig _cfg;
   final Dio _dio;
 
-  Future<void> post(String path, Map<String, dynamic> body) async {
+  /// [token] only for `POST /me`, after a Google sign-in.
+  Future<Map<String, dynamic>> post(
+    String path,
+    Map<String, dynamic> body, {
+    String? token,
+  }) async {
     final Response<dynamic> res;
     try {
       res = await _dio.post<dynamic>(
@@ -21,6 +26,7 @@ class SignupApi {
         data: body,
         options: Options(
           contentType: Headers.jsonContentType,
+          headers: {if (token != null) 'Authorization': 'Bearer $token'},
           validateStatus: (_) => true, // statuses are mapped below
         ),
       );
@@ -28,8 +34,10 @@ class SignupApi {
       throw const NetworkError(); // the form says it could not connect
     }
     final status = res.statusCode ?? 0;
-    if (status >= 200 && status < 300) return;
     final data = res.data;
+    if (status >= 200 && status < 300) {
+      return data is Map<String, dynamic> ? data : const {};
+    }
     final error = data is Map && data['error'] is String
         ? data['error'] as String
         : '';
