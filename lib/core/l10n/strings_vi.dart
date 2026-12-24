@@ -1022,4 +1022,9 @@ class StringsVi implements Strings {
   @override
   String togetherAskFrom(String name) =>
       '$name nói hai bạn đang đi cùng. Bấm "Đi cùng" để lưu.';
+
+  @override
+  String get updateReady => 'Đã tải xong bản mới của Find Me.';
+  @override
+  String get updateRestart => 'Khởi động lại';
 }

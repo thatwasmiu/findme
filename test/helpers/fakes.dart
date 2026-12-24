@@ -23,6 +23,8 @@ import 'package:findme/features/trail/domain/date_range.dart';
 import 'package:findme/features/trail/domain/models.dart';
 import 'package:findme/features/trail/presentation/furr_spot.dart';
 import 'package:findme/features/trips/data/trips_repository.dart';
+import 'package:findme/features/update/data/play_updates.dart';
+import 'package:findme/features/update/data/update_store.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -234,9 +236,13 @@ List<Override> baseOverrides({
   FakePhone? phone,
   FakeNotice? notice,
   AppConfig config = testConfig,
+  PlayUpdates? playUpdates,
 }) => [
   phoneRepositoryProvider.overrideWithValue(phone ?? FakePhone()),
   noticeChannelProvider.overrideWithValue(notice ?? FakeNotice()),
+  // Play updates: never the real plugin; no update offered.
+  playUpdatesProvider.overrideWithValue(playUpdates ?? FakePlayUpdates()),
+  updateStoreProvider.overrideWithValue(MemoryUpdateStore()),
   // Push: never the real Firebase plugin.
   pushServiceProvider.overrideWithValue(push ?? const NoPushService()),
   // The map's own GPS: off unless a test gives one (never the real plugin).
@@ -267,4 +273,49 @@ void tallView(WidgetTester t) {
     ..physicalSize = const Size(1080, 6000)
     ..devicePixelRatio = 1;
   addTearDown(t.view.reset);
+}
+
+/// Google Play's in-app updates without the plugin: [update] is what Play offers (null: none), [answer] how its box
+/// ends. Counts the calls.
+class FakePlayUpdates implements PlayUpdates {
+  FakePlayUpdates({this.update, this.answer = UpdateAnswer.done});
+
+  PlayUpdate? update;
+  UpdateAnswer answer;
+  int checks = 0;
+  int flexibles = 0;
+  int immediates = 0;
+  int installs = 0;
+
+  @override
+  Future<PlayUpdate?> check() async {
+    checks++;
+    return update;
+  }
+
+  @override
+  Future<UpdateAnswer> startFlexible() async {
+    flexibles++;
+    return answer;
+  }
+
+  @override
+  Future<UpdateAnswer> startImmediate() async {
+    immediates++;
+    return answer;
+  }
+
+  @override
+  Future<void> install() async => installs++;
+}
+
+class MemoryUpdateStore implements UpdateStore {
+  ({int versionCode, DateTime at})? value;
+
+  @override
+  Future<({int versionCode, DateTime at})?> declined() async => value;
+
+  @override
+  Future<void> saveDeclined(int versionCode, DateTime at) async =>
+      value = (versionCode: versionCode, at: at);
 }

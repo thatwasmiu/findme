@@ -4,6 +4,12 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **Update prompt from Google Play** (2026-12-24, branch `claude/update-prompt`; chapter 28). New
+  package `in_app_update` (Play's in-app updates). At start, and on coming back to the front at most every 6 h, the
+  app asks Play; a newer build opens Play's own "Update available" box (flexible: downloads in the background), then
+  a "Restart / Khởi động lại" bar installs it. Only full-screen allowed: Play's full-screen page. "No thanks" keeps
+  that build quiet 2 days (`findme.updateDeclined`). Does nothing on a copy Play did not install, or on iPhone. Not
+  tried on a phone yet; first needs a Play-installed build that has this code, then a newer Play build.
 - **Photos go to Look Back as they are** (2026-12-23, local branch `claude/server-photos`, not pushed; chapter 16
   "Photos go as the phone has them"; Look Back branch `claude/findme-originals`). The phone no longer makes a photo's
   thumb, display or blur: `client_files.dart`, its tests and `flutter_image_compress` are gone, uploads carry no
@@ -27,13 +33,13 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   `PLAY_RELEASE_STATUS`, a refused upload is retried as a draft, for while Play calls the app a draft. CI: pushes run
   only on `main` and `spike/`, newer runs cancel older ones, and iOS on `main` only when a merge changes `ios/`,
   `pubspec.*` or `ci.yml`. Not run yet.
-- **Firebase sign-in** (2026-12-24, branch `feat/one-phone`, not pushed; travel-heatmap chapter 33, same branch name).
+- **Firebase sign-in** (2026-12-24, branch `feat/one-phone`, pushed; travel-heatmap chapter 33, same branch name).
   Off unless `FIREBASE_AUTH_KEY` is set; then password reset, and Google on Android with `GOOGLE_CLIENT_ID`
   (`google_sign_in`). Guide 04. Tested only against fakes: never with real Firebase, nor on a phone. Set the keys only
   once the server is switched. GitHub, Facebook and Discord (`SOCIAL_LOGINS`, `flutter_web_auth_2`) and Google on
   the iPhone (`GOOGLE_IOS_CLIENT_ID`) are in too, also only against fakes. The link back into the app was never tried on a
   phone. Open: Sign in with Apple before an App Store release.
-- **One phone per account** (2026-12-23, branch `feat/one-phone`, pushed, since rebased locally). Part 1 of the Firebase sign-in
+- **One phone per account** (2026-12-23, branch `feat/one-phone`, pushed). Part 1 of the Firebase sign-in
   design (travel-heatmap `docs/superpowers/specs/2026-12-22-firebase-auth-one-phone-design.md`, its branch
   `feat/one-phone`). Signing in on a second phone needs an emailed code; the old phone stops recording, signs out and
   says why. Guide 04. **The server must be deployed before this app is installed**: without `POST /me/phone` nobody
