@@ -24,6 +24,17 @@ while the link works, gold **Sao chép** and a red-rimmed **Thu hồi**.
 The link is `WEB_ORIGIN/s/<id>` and opens the **web** share page: the person you send it to does not need the app.
 That is why `WEB_ORIGIN` is in the config ([chapter 02](02-running-the-app.md)).
 
+### PIN and the 24-hour cap (2026-12-24)
+
+Every link has a 6-digit PIN the server makes (`Share.pin`). The link's panel shows "Mã PIN: 042917" under its
+times; **Sao chép** and **Gửi** put that line under the link, so whoever you send it to gets both. The web page asks
+for the PIN before it shows anything (travel-heatmap chapter 12 §9). Ten wrong PINs lock the link for good
+(`Share.locked`): the panel says so and offers only **Thu hồi**.
+
+A link now ends 24 hours after it was **made**, renewals included (`Share.lastEnd`). Under Sửa, Hết hạn sau shows
+only the choices that still add time, else "Link này đã dùng hết 24 giờ…". Links made before PINs stopped working
+when the server was deployed; make a new one.
+
 ### Limits (2026-11-30)
 
 A link lives at most 24 hours (1 giờ / 1 ngày, or a time within a day); an expired link is gone on the server, so the

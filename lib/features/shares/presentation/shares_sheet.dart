@@ -28,6 +28,12 @@ import 'package:share_plus/share_plus.dart' show ShareParams, SharePlus;
 /// The link the recipient opens: the web share page.
 String shareLink(AppConfig cfg, String id) => '${cfg.web}/s/$id';
 
+/// What is copied or sent: the link, then its PIN on the next line (the page asks for it; travel-heatmap chapter 12 §9).
+String linkWithPin(AppConfig cfg, Share link) {
+  final url = shareLink(cfg, link.id);
+  return link.pin.isEmpty ? url : '$url\n${s.linkPin(link.pin)}';
+}
+
 /// Opens the system share sheet; replaceable in tests.
 final shareLauncherProvider =
     Provider<Future<void> Function(String text, String url)>(
@@ -175,15 +181,27 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
 
   Future<void> _copy(Share link) async {
     await Clipboard.setData(
-      ClipboardData(text: shareLink(ref.read(appConfigProvider), link.id)),
+      ClipboardData(text: linkWithPin(ref.read(appConfigProvider), link)),
     );
     _say(note: s.linkCopied(link.label));
   }
 
   Future<void> _send(Share link) => ref.read(shareLauncherProvider)(
     s.myLocation(link.label),
-    shareLink(ref.read(appConfigProvider), link.id),
+    linkWithPin(ref.read(appConfigProvider), link),
   );
+
+  /// A renewal: now + [d], but never past 24 h after the link was made. null = it would add no time.
+  DateTime? _renewTo(Share link, Duration d) {
+    final now = _now();
+    final cap = capExpiry(now.add(d), now);
+    final to = cap.isAfter(link.lastEnd) ? link.lastEnd : cap;
+    return to.isAfter(
+          DateTime.parse(link.expiresAt).add(const Duration(minutes: 1)),
+        )
+        ? to
+        : null;
+  }
 
   Future<void> _edit(
     Share link, {
@@ -538,7 +556,12 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
   }
 
   Widget _shareRow(Share link) {
-    final expired = link.expiredAt(_now());
+    // A locked link (too many wrong PINs) can only be revoked, like an expired one.
+    final expired = link.expiredAt(_now()) || link.locked;
+    final renewals = [
+      for (final (text, d) in _presets.values)
+        if (_renewTo(link, d) case final to?) (text, to),
+    ];
     final editing = _extending == link.id;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -618,6 +641,41 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                   ),
                 ),
               ),
+              if (link.locked)
+                Padding(
+                  padding: const EdgeInsets.only(left: 18, top: 2),
+                  child: Text(
+                    s.linkLocked,
+                    style: const TextStyle(
+                      color: Palette.error,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                )
+              else if (link.pin.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(left: 18, top: 2),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.lock_rounded,
+                        size: 14,
+                        color: Palette.muted,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        s.linkPin(link.pin),
+                        style: const TextStyle(
+                          color: Palette.ink,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               const SizedBox(height: 10),
               // One row of four, icon over word, so Revoke doesn't drop to a
               // line of its own on a narrow phone.
@@ -686,16 +744,22 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                             spacing: 6,
                             runSpacing: 6,
                             children: [
-                              for (final (text, d) in _presets.values)
+                              for (final (text, to) in renewals)
                                 Pill(
                                   label: text,
                                   style: PillStyle.lav,
                                   onTap: () => _edit(
                                     link,
-                                    expiresAt: isoMs(
-                                      capExpiry(_now().add(d), _now()),
-                                    ),
+                                    expiresAt: isoMs(to),
                                     done: s.linkRenewed(link.label, text),
+                                  ),
+                                ),
+                              if (renewals.isEmpty)
+                                Text(
+                                  s.linkFullDay,
+                                  style: const TextStyle(
+                                    color: Palette.muted,
+                                    fontSize: 12,
                                   ),
                                 ),
                             ],

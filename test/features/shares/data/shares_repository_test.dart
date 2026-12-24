@@ -93,6 +93,28 @@ void main() {
     expect(sentBody(adapter.requests.single), {'pins': true});
   });
 
+  test(
+    'the PIN and locked are read back; a link without them has none',
+    () async {
+      adapter = FakeAdapter(
+        (_) => (
+          status: 200,
+          body: {...shareJson, 'pin': '042917', 'locked': true},
+        ),
+      );
+      final s = await repo().create(label: 'Mẹ', expiresAt: 'x');
+      expect((s.pin, s.locked), ('042917', true));
+      expect(
+        (sentBody(adapter.requests.single)! as Map).containsKey('pin'),
+        isFalse,
+      ); // the server makes it
+      adapter = FakeAdapter((_) => (status: 200, body: shareJson));
+      final none = await repo().create(label: 'Mẹ', expiresAt: 'x');
+      expect((none.pin, none.locked), ('', false));
+      expect(none.lastEnd, DateTime.utc(2026, 10, 28));
+    },
+  );
+
   test('the bag: sent only when on, read back from the link', () async {
     adapter = FakeAdapter(
       (_) => (status: 200, body: {...shareJson, 'bag': true}),

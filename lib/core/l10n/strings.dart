@@ -308,6 +308,11 @@ abstract class Strings {
   String get linkNotCreated;
   String get linkCreated;
   String linkCopied(String label);
+
+  /// The line that goes under the link when copied or sent, and on the link's card.
+  String linkPin(String pin);
+  String get linkLocked;
+  String get linkFullDay;
   String myLocation(String label);
   String get notChanged;
   String bagClosedFor(String label);

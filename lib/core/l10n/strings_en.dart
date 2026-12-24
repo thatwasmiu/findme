@@ -622,7 +622,15 @@ class StringsEn implements Strings {
   @override
   String get linkCreated => 'Link made. Tap Copy to send it.';
   @override
-  String linkCopied(String label) => 'Copied the link for "$label".';
+  String linkCopied(String label) => 'Copied the link and PIN for "$label".';
+  @override
+  String linkPin(String pin) => 'PIN: $pin';
+  @override
+  String get linkLocked =>
+      'Locked: someone typed a wrong PIN too many times. Revoke this link and make a new one.';
+  @override
+  String get linkFullDay =>
+      "This link already lasts its full 24 hours, so it can't be extended.";
   @override
   String myLocation(String label) => 'My location ($label)';
   @override
