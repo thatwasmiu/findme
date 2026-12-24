@@ -30,7 +30,9 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 - **Firebase sign-in** (2026-12-24, branch `feat/one-phone`, not pushed; travel-heatmap chapter 33, same branch name).
   Off unless `FIREBASE_AUTH_KEY` is set; then password reset, and Google on Android with `GOOGLE_CLIENT_ID`
   (`google_sign_in`). Guide 04. Tested only against fakes: never with real Firebase, nor on a phone. Set the keys only
-  once the server is switched. Left: the Google button on iPhone, GitHub, Facebook, Discord.
+  once the server is switched. GitHub, Facebook and Discord (`SOCIAL_LOGINS`, `flutter_web_auth_2`) and Google on
+  the iPhone (`GOOGLE_IOS_CLIENT_ID`) are in too, also only against fakes. The link back into the app was never tried on a
+  phone. Open: Sign in with Apple before an App Store release.
 - **One phone per account** (2026-12-23, branch `feat/one-phone`, pushed, since rebased locally). Part 1 of the Firebase sign-in
   design (travel-heatmap `docs/superpowers/specs/2026-12-22-firebase-auth-one-phone-design.md`, its branch
   `feat/one-phone`). Signing in on a second phone needs an emailed code; the old phone stops recording, signs out and

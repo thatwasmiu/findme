@@ -26,9 +26,13 @@ Like the web, the app talks **directly** to Cognito's API. There is no redirect 
 everything above stays the same. The server must use the same one (travel-heatmap chapter 33). It adds:
 
 - **Quên mật khẩu?**: Firebase emails a link. The form never says whether the address has an account.
-- **Tiếp tục với Google** (`GOOGLE_CLIENT_ID`, Android only for now): Google's picker (`google_login.dart`) gives an ID
-  token, Firebase swaps it for a session, `POST /me` makes the account if it is the first time, then the one-phone check
+- **Tiếp tục với Google** (`google_login.dart`): Google's picker on Android (`GOOGLE_CLIENT_ID`), Google's page in the system's
+  sign-in sheet on the iPhone (`GOOGLE_IOS_CLIENT_ID`, OAuth with PKCE, nothing in Info.plist) gives an ID token, Firebase swaps it for a session, `POST /me` makes the account if it is the first time, then the one-phone check
   runs as after a password. The session is kept only once `/me` agreed. Signing out signs out of Google too.
+- **GitHub, Facebook, Discord** (`SOCIAL_LOGINS`): `SocialPage` (`browser_login.dart`) opens the server's page in the
+  browser sheet (`flutter_web_auth_2`) with the hash of a random secret; the link back, `app.findme.mobile[.dev]://auth`,
+  carries a ticket that is worthless without that secret. `POST /auth/social` then gives a Firebase token, or, the first
+  time, asks for an email and its 6-digit code (`ProveEmailCard`). If Android ends the app meanwhile, press the button again.
 - Only a refused refresh token signs you out; a busy Firebase or no internet does not.
 - The debug console shows Firebase calls as `Firebase signInWithPassword` with the code, never a body.
 
