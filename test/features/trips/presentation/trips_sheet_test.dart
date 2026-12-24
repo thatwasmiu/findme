@@ -1,8 +1,11 @@
+import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/theme/app_theme.dart';
 import 'package:findme/features/friends/domain/friend_models.dart';
 import 'package:findme/features/shares/domain/share.dart';
+import 'package:findme/features/tracker/domain/trip_meter.dart';
 import 'package:findme/features/tracker/presentation/tracker_controller.dart';
 import 'package:findme/features/trail/domain/date_range.dart';
+import 'package:findme/features/trail/domain/models.dart';
 import 'package:findme/features/trail/presentation/trail_controller.dart';
 import 'package:findme/features/trips/domain/trip.dart';
 import 'package:findme/features/trips/presentation/trips_sheet.dart';
@@ -46,22 +49,28 @@ void main() {
   late MemoryTrackerStore store;
   late FakeTracker tracker;
   late MockFriends friends;
+  late MockTrack track;
 
-  setUpAll(() => registerFallbackValue(DateTime.utc(2026)));
+  setUpAll(() {
+    registerFallbackValue(DateTime.utc(2026));
+    registerFallbackValue(range);
+  });
 
   Future<void> pump(
     WidgetTester t,
     List<TripView> list, {
     String? tripId,
+    TripMeter? meter,
     List<String> remembered = const [],
   }) async {
     trips = MockTrips();
     shares = MockShares();
     store = MemoryTrackerStore()..friendIds = remembered;
-    tracker = FakeTracker(TrackerState(tripId: tripId));
+    tracker = FakeTracker(TrackerState(tripId: tripId, meter: meter));
     when(trips.list).thenAnswer((_) async => list);
     when(shares.list).thenAnswer((_) async => [link]);
     friends = MockFriends();
+    track = MockTrack();
     when(friends.relations).thenAnswer(
       (_) async => const Relations(
         friends: [Friend(id: 'b', name: 'Bơ', since: 'S')],
@@ -74,6 +83,7 @@ void main() {
           ...baseOverrides(
             auth: fakeAuth(),
             trips: trips,
+            track: track,
             shares: shares,
             friends: friends,
             trackerStore: store,
@@ -109,6 +119,66 @@ void main() {
       expect(tracker.calls, ['endTrip']);
     },
   );
+
+  testWidgets("this phone's running trip shows its numbers by itself", (
+    t,
+  ) async {
+    await pump(
+      t,
+      [running],
+      tripId: 't1',
+      meter: TripMeter(
+        startedAt: now.subtract(const Duration(minutes: 10)),
+        metres: 3210,
+        moving: const Duration(minutes: 6),
+      ),
+    );
+    expect(find.text('3,21 km'), findsOneWidget);
+    expect(find.text('10:00'), findsOneWidget);
+    expect(find.text('Thống kê'), findsNothing);
+  });
+
+  testWidgets('Thống kê: the numbers of a finished trip, a second tap hides', (
+    t,
+  ) async {
+    await pump(t, [done]);
+    final s0 = done.from.millisecondsSinceEpoch ~/ 1000;
+    when(() => track.fetch(any())).thenAnswer(
+      (_) async => TrackAnswer(
+        Track(
+          points: [
+            // 10 m/s for 1000 s
+            for (var i = 0; i <= 200; i++)
+              TrackPoint(107.6, 16.46 + i * 50 / 111195, s0 + i * 5, 8),
+          ],
+        ),
+      ),
+    );
+    await t.tap(find.text('Thống kê'));
+    await t.pumpAndSettle();
+    expect(find.text('10,0 km'), findsOneWidget);
+    expect(find.text('8:00:00'), findsOneWidget);
+    expect(find.text('36 km/h'), findsNWidgets(2)); // average and top
+    final asked = verify(() => track.fetch(captureAny())).captured.single;
+    expect((asked as DateRange).from, isoMs(done.from));
+    expect(asked.to, isoMs(done.until!));
+    await t.tap(find.text('Thống kê'));
+    await t.pumpAndSettle();
+    expect(find.text('10,0 km'), findsNothing);
+  });
+
+  testWidgets('Thống kê: no points, or no connection, says so', (t) async {
+    await pump(t, [done]);
+    when(() => track.fetch(any()))
+        .thenAnswer((_) async => const TrackAnswer(Track.empty));
+    await t.tap(find.text('Thống kê'));
+    await t.pumpAndSettle();
+    expect(find.text('Chuyến đi này chưa có điểm nào.'), findsOneWidget);
+    when(() => track.fetch(any())).thenThrow(Exception('offline'));
+    await t.tap(find.text('Thống kê'));
+    await t.pumpAndSettle();
+    expect(find.text(s.cantConnect), findsOneWidget);
+  });
 
   testWidgets('Xoá asks with the trip name first', (t) async {
     await pump(t, [done]);

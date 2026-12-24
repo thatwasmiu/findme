@@ -17,6 +17,7 @@ import 'package:findme/features/tracker/data/wake_channel.dart';
 import 'package:findme/features/tracker/domain/fix.dart';
 import 'package:findme/features/tracker/domain/location_source.dart';
 import 'package:findme/features/tracker/domain/trip.dart';
+import 'package:findme/features/tracker/domain/trip_meter.dart';
 import 'package:findme/features/tracker/domain/upload_policy.dart';
 import 'package:findme/features/trail/domain/colors.dart';
 import 'package:findme/features/trips/data/trips_repository.dart';
@@ -47,6 +48,7 @@ class TrackerState {
     this.tripUntil,
     this.picker = 0,
     this.saving = false,
+    this.meter,
   });
 
   /// The running trip (`POST /trips`); null = none. `'pending'`: started offline, not on the server yet.
@@ -54,6 +56,9 @@ class TrackerState {
 
   /// When the running trip stops by itself; null = an open trip, or no trip.
   final DateTime? tripUntil;
+
+  /// The running trip's distance and speeds; null = no trip (or one whose start this phone has not learned yet).
+  final TripMeter? meter;
 
   /// Counts the tile's long-presses while the app runs: each one opens the preset picker.
   final int picker;
@@ -100,6 +105,7 @@ class TrackerState {
     Object? tripUntil = _keep,
     int? picker,
     bool? saving,
+    Object? meter = _keep,
   }) => TrackerState(
     tripId: identical(tripId, _keep) ? this.tripId : tripId as String?,
     live: live ?? this.live,
@@ -109,6 +115,7 @@ class TrackerState {
         : tripUntil as DateTime?,
     picker: picker ?? this.picker,
     saving: saving ?? this.saving,
+    meter: identical(meter, _keep) ? this.meter : meter as TripMeter?,
     on: on ?? this.on,
     problem: problem ?? this.problem,
     queued: queued ?? this.queued,
@@ -208,12 +215,14 @@ class TrackerController extends Notifier<TrackerState> {
     final indicator = await _store.indicator();
     final tripId = await _store.tripId();
     final tripUntil = await _store.tripUntil();
+    final meter = TripMeter.decode(await _store.tripMeter());
     final live = await _store.live() ?? enabled;
     final record = await _store.record() ?? enabled;
     state = state.copyWith(
       indicator: indicator,
       tripId: tripId,
       tripUntil: tripUntil,
+      meter: tripId == null ? null : meter,
       live: live,
       record: record,
     );
@@ -237,7 +246,27 @@ class TrackerController extends Notifier<TrackerState> {
       return;
     }
     final t = all.where((x) => x.running && x.id == state.tripId).firstOrNull;
-    t == null ? await _tripEnded() : await _setUntil(t.until);
+    if (t == null) return await _tripEnded();
+    // A trip from before the app counted (an update mid-trip): its numbers start here, its clock where it began.
+    if (state.meter == null) await _setMeter(TripMeter(startedAt: t.from));
+    await _setUntil(t.until);
+  }
+
+  Future<void> _setMeter(TripMeter? m) async {
+    state = state.copyWith(meter: m);
+    await _store.setTripMeter(m?.encode());
+  }
+
+  /// A fix of the running trip, into its numbers. Saved only when it moved the trip on.
+  void _measure(Fix f) {
+    final before = state.meter;
+    if (before == null) return;
+    final m = before.add(f, _now());
+    if (identical(m, before)) return;
+    state = state.copyWith(meter: m);
+    if (!identical(m.at, before.at)) {
+      unawaited(_store.setTripMeter(m.encode()));
+    }
   }
 
   Future<void> _setUntil(DateTime? at) async {
@@ -255,6 +284,7 @@ class TrackerController extends Notifier<TrackerState> {
   Future<void> _clearTrip() async {
     await _store.setTripId(null);
     state = state.copyWith(tripId: null);
+    await _setMeter(null);
     await _setUntil(null);
   }
 
@@ -452,6 +482,7 @@ class TrackerController extends Notifier<TrackerState> {
     }
     await _store.setTripId(id);
     state = state.copyWith(tripId: id);
+    await _setMeter(TripMeter(startedAt: at));
     await _store.setTripUntil(until);
     state = state.copyWith(tripUntil: until);
     await _own();
@@ -734,6 +765,7 @@ class TrackerController extends Notifier<TrackerState> {
       unawaited(_expired()); // after the trip's end: dropped, GPS off
       return;
     }
+    if (state.onTrip) _measure(f);
     final p = _prev;
     _prev = f;
     if (p != null &&

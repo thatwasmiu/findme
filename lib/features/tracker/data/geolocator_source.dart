@@ -57,6 +57,8 @@ class GeolocatorSource implements LocationSource {
                 lat: p.latitude,
                 lon: p.longitude,
                 acc: p.accuracy,
+                // 0 (Android) or below (iPhone) is also "unknown".
+                speed: p.speed > 0 ? p.speed : null,
               ),
             )
             // In order: asyncMap waits for each answer before the next fix.

@@ -8,6 +8,7 @@ class Fix {
     required this.lat,
     required this.lon,
     required this.acc,
+    this.speed,
   });
 
   factory Fix.fromJson(Map<String, dynamic> j) => Fix(
@@ -23,6 +24,10 @@ class Fix {
 
   /// Horizontal accuracy in metres.
   final double acc;
+
+  /// Metres per second as the GPS measured it; null when it did not say. Only for the running trip's numbers
+  /// (`TripMeter`): neither queued nor sent.
+  final double? speed;
 
   /// One queue line.
   Map<String, dynamic> toJson() => {

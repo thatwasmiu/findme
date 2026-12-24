@@ -11,6 +11,7 @@ import 'package:findme/features/tracker/data/wake_channel.dart';
 import 'package:findme/features/tracker/domain/fix.dart';
 import 'package:findme/features/tracker/domain/location_source.dart';
 import 'package:findme/features/tracker/domain/trip.dart';
+import 'package:findme/features/tracker/domain/trip_meter.dart';
 import 'package:findme/features/tracker/presentation/tracker_controller.dart';
 import 'package:findme/features/trips/domain/trip.dart';
 import 'package:findme/features/widget/domain/trail_widget.dart';
@@ -1023,6 +1024,63 @@ void main() {
       expect(gps.listening, isFalse);
       expect(store.until, isNull);
       expect(trip.synced.last, isNull);
+    });
+
+    test('a trip counts its distance, keeps it on the phone, and forgets it '
+        'at its end', () async {
+      await ctl().resume();
+      await ctl().setRecord(on: true);
+      gps.emit(fx()); // before the trip: not part of it
+      await settle();
+      expect(st().meter, isNull);
+      await ctl().startTrip(TripPreset.open);
+      expect(st().meter!.startedAt, now);
+      for (final n in [0.0, 20.0, 40.0, 60.0]) {
+        gps.emit(fx(north: n));
+        await settle();
+      }
+      await ctl().idle();
+      expect(st().meter!.metres, closeTo(60, 1));
+      expect(TripMeter.decode(store.meter)!.metres, closeTo(60, 1));
+      await ctl().endTrip();
+      expect(st().meter, isNull);
+      expect(store.meter, isNull);
+      gps.emit(fx(north: 90)); // still recording, no trip
+      await settle();
+      await ctl().idle();
+      expect(st().meter, isNull);
+    });
+
+    test('the app restarted mid-trip: the numbers go on', () async {
+      final from = now.subtract(const Duration(minutes: 30));
+      store
+        ..on = true
+        ..tripIdSaved = 't1'
+        ..meter = TripMeter(startedAt: from, metres: 5000).encode();
+      when(trips.list).thenAnswer(
+        (_) async => [
+          TripView(id: 't1', name: 'x', from: from, until: null, running: true),
+        ],
+      );
+      await ctl().resume();
+      expect(st().meter!.metres, 5000);
+      expect(st().meter!.startedAt, from);
+    });
+
+    test('a trip from before the app counted: starts at 0, its clock where '
+        'the trip began', () async {
+      final from = now.subtract(const Duration(minutes: 30));
+      store
+        ..on = true
+        ..tripIdSaved = 't1';
+      when(trips.list).thenAnswer(
+        (_) async => [
+          TripView(id: 't1', name: 'x', from: from, until: null, running: true),
+        ],
+      );
+      await ctl().resume();
+      expect(st().meter!.metres, 0);
+      expect(st().meter!.startedAt, from);
     });
 
     test('a trip started while already recording: its end keeps recording '

@@ -15,7 +15,10 @@ import 'package:findme/features/shares/data/shares_repository.dart';
 import 'package:findme/features/shares/domain/share.dart';
 import 'package:findme/features/tracker/data/tracker_store.dart';
 import 'package:findme/features/tracker/domain/trip.dart';
+import 'package:findme/features/tracker/domain/trip_meter.dart';
 import 'package:findme/features/tracker/presentation/tracker_controller.dart';
+import 'package:findme/features/tracker/presentation/trip_status.dart';
+import 'package:findme/features/trail/data/track_repository.dart';
 import 'package:findme/features/trail/domain/date_range.dart';
 import 'package:findme/features/trail/presentation/trail_controller.dart';
 import 'package:findme/features/trip_albums/data/trip_albums_repository.dart';
@@ -71,6 +74,9 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
 
   /// Your Look Back trip albums; null = unknown (Look Back away or not set up): no 📖, nothing else changes.
   List<TripAlbum>? _albums;
+
+  /// The numbers of the trips whose "Thống kê" was tapped, by trip id; kept while the sheet is open.
+  final _stats = <String, TripMeter>{};
 
   DateTime _now() => ref.read(nowProvider)();
   TripsRepository get _repo => ref.read(tripsRepositoryProvider);
@@ -242,6 +248,36 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
     await _loadAlbums();
   }
 
+  /// "Thống kê": the trip's own part of your trail, read once and counted here; a second tap hides it.
+  Future<void> _toggleStats(TripView t) async {
+    if (_stats.containsKey(t.id)) {
+      setState(() => _stats.remove(t.id));
+      return;
+    }
+    setState(() {
+      _err = '';
+      _busy = true;
+    });
+    try {
+      final got = await ref
+          .read(trackRepositoryProvider)
+          .fetch(DateRange(from: isoMs(t.from), to: isoMs(t.until ?? _now())));
+      if (!mounted) return;
+      final m = TripMeter.ofPoints(got.track.points, t.from);
+      setState(() {
+        got.track.points.length < 2 ? _err = s.tripNoPoints : _stats[t.id] = m;
+      });
+    } on Object {
+      if (mounted) setState(() => _err = s.cantConnect);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// This phone's running trip shows its numbers by itself, as counted so far.
+  TripMeter? _meterOf(TripView t, TrackerState tracker) =>
+      t.running && tracker.tripId == t.id ? tracker.meter : _stats[t.id];
+
   /// The range being viewed, its end cut at now (the web's `historyWindow`).
   Future<void> _fromHistory() => _act(() async {
     final to = DateTime.parse(widget.range.to);
@@ -264,56 +300,64 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
   @override
   Widget build(BuildContext context) {
     final pins = ref.watch(pinsControllerProvider);
-    return _body(context, pins);
+    return _body(context, pins, ref.watch(trackerControllerProvider));
   }
 
-  Widget _body(BuildContext context, List<Pin> pins) => Padding(
-    padding: EdgeInsets.fromLTRB(
-      16,
-      12,
-      16,
-      16 + MediaQuery.viewInsetsOf(context).bottom,
-    ),
-    // Two tabs: your trips, and your plans (plan pins).
-    child: DefaultTabController(
-      length: 2,
-      child: Column(
-        children: [
-          Row(
+  Widget _body(BuildContext context, List<Pin> pins, TrackerState tracker) =>
+      Padding(
+        padding: EdgeInsets.fromLTRB(
+          16,
+          12,
+          16,
+          16 + MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        // Two tabs: your trips, and your plans (plan pins).
+        child: DefaultTabController(
+          length: 2,
+          child: Column(
             children: [
-              Expanded(
-                child: TabBar(
-                  isScrollable: true,
-                  tabAlignment: TabAlignment.start,
-                  labelStyle: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 16,
+              Row(
+                children: [
+                  Expanded(
+                    child: TabBar(
+                      isScrollable: true,
+                      tabAlignment: TabAlignment.start,
+                      labelStyle: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 16,
+                      ),
+                      tabs: [
+                        Tab(text: s.tripsTitle),
+                        Tab(text: s.plansTitle),
+                      ],
+                    ),
                   ),
-                  tabs: [
-                    Tab(text: s.tripsTitle),
-                    Tab(text: s.plansTitle),
+                  Pill(
+                    label: '✕',
+                    style: PillStyle.ghost,
+                    semanticLabel: s.close,
+                    onTap: () => Navigator.pop(context),
+                  ),
+                ],
+              ),
+              Expanded(
+                child: TabBarView(
+                  children: [
+                    _tripsList(context, pins, tracker),
+                    const PlansTab(),
                   ],
                 ),
               ),
-              Pill(
-                label: '✕',
-                style: PillStyle.ghost,
-                semanticLabel: s.close,
-                onTap: () => Navigator.pop(context),
-              ),
             ],
           ),
-          Expanded(
-            child: TabBarView(
-              children: [_tripsList(context, pins), const PlansTab()],
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
+        ),
+      );
 
-  Widget _tripsList(BuildContext context, List<Pin> pins) => ListView(
+  Widget _tripsList(
+    BuildContext context,
+    List<Pin> pins,
+    TrackerState tracker,
+  ) => ListView(
     padding: const EdgeInsets.only(top: 8),
     children: [
       for (final t in _trips)
@@ -329,6 +373,14 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 Text(_when(t), style: const TextStyle(color: Palette.muted)),
+                if (_meterOf(t, tracker) case final m?) ...[
+                  const SizedBox(height: 6),
+                  TripNumbers(
+                    meter: m,
+                    elapsed: m.elapsed(t.running ? _now() : t.until ?? _now()),
+                    columns: 4,
+                  ),
+                ],
                 const SizedBox(height: 8),
                 // One row, icon over word, so nothing wraps on its own line.
                 Row(
@@ -349,6 +401,17 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
                           compact: true,
                           style: PillStyle.lav,
                           onTap: _busy ? null : () => unawaited(_openAlbum(t)),
+                        ),
+                      if (!t.running || tracker.tripId != t.id)
+                        Pill(
+                          label: s.tripStats,
+                          icon: Icons.speed_rounded,
+                          compact: true,
+                          selected: _stats.containsKey(t.id),
+                          style: PillStyle.lav,
+                          onTap: _busy
+                              ? null
+                              : () => unawaited(_toggleStats(t)),
                         ),
                       Pill(
                         label: s.rename,

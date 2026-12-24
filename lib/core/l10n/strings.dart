@@ -514,4 +514,14 @@ abstract class Strings {
   // App updates from Google Play (features/update; guide 28)
   String get updateReady;
   String get updateRestart;
+
+  // A trip's numbers (tracker/domain/trip_meter.dart; guide 19)
+  String get tripStats;
+  String get tripSpeed;
+  String get tripDistance;
+  String get tripTime;
+  String get tripAverage;
+  String get tripTop;
+  String get tripNoPoints;
+  String tripDone(String km, String time, String average);
 }

@@ -35,6 +35,28 @@
   dropped if the trip's own end has passed meanwhile. Offline end: retried the same way.
 - Android's tile and widget always offer trips (`TripBridge.tripMode` is always true).
 
+## Speed and distance (2026-12-24)
+
+While a trip runs, a panel under the top bar shows the speed now (gold plate), how far, how long, the average and the
+top speed. Ending the trip on the map says the totals once in the bar at the bottom. In "🗂️ Các chuyến đi" this
+phone's running trip shows the same numbers by itself; any other trip has a **Thống kê** button (a second tap hides
+them).
+
+- **Counted on the phone** (`tracker/domain/trip_meter.dart`): `TrackerController._onFix` adds each fix of the running
+  trip to `TrackerState.meter`. Nothing new is sent, and friends and links do not see it. `Fix.speed` is the GPS's
+  own speed: used here only, neither queued nor uploaded.
+- **What counts as a move**: at least 5 m and further than the fix's accuracy from the last counted spot, so standing
+  still adds nothing. A rough fix (over 25 m, Wi-Fi) has to be twice its accuracy away, and one that would need over
+  250 km/h is ignored; the next GPS fix then measures from the last good spot, so no distance is lost.
+- **Speed now** is the GPS's, else distance over time. The GPS sends nothing while you stand still (10 m filter), so
+  after 15 to 30 s with no fix it shows 0.
+- **Average** is over the time on the move (1.8 km/h and up): a coffee stop does not pull it down. **Top** needs two
+  fixes in a row at that speed, so one stray reading never makes it.
+- **Kept** in `findme.tripMeter` after every move, so the numbers survive the app closing or the phone restarting. A
+  trip that was already running when this version is installed starts counting at 0 km, with its clock right.
+- **A finished trip** is worked out from `GET /track` for its window, with the same rules, when you tap Thống kê. The
+  server's trail is smoothed and thinned, so it can come out a little shorter than what the phone showed on the way.
+
 ## Trip albums (📖, 2026-12-19)
 
 A trip with photos or videos of yours gets **📖 Làm album** (or **📖 Album** once it has one) in "🗂️ Các chuyến

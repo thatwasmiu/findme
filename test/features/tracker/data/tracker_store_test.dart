@@ -109,11 +109,13 @@ void main() {
       await s.setTripUntil(at);
       await s.setLastPreset(TripPreset.m15);
       await s.setTripPending('end');
+      await s.setTripMeter('{}');
       expect(await s.tripId(), 't1');
       expect(await s.live(), isTrue);
       expect(await s.record(), isFalse);
       expect(await s.tripUntil(), at);
       expect(await s.tripPending(), 'end');
+      expect(await s.tripMeter(), '{}');
       final p = await SharedPreferences.getInstance();
       expect(p.getInt('findme.tripUntil'), at.millisecondsSinceEpoch);
       expect(p.getString('findme.tripId'), 't1');
@@ -123,6 +125,7 @@ void main() {
       expect(await s.lastLinks(), ['l1']); // a phone setting, like the preset
       expect(await s.tripUntil(), isNull);
       expect(await s.tripPending(), isNull);
+      expect(await s.tripMeter(), isNull);
       expect(await s.lastPreset(), TripPreset.m15);
     },
   );

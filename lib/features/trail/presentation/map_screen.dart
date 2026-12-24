@@ -30,6 +30,7 @@ import 'package:findme/features/tracker/data/trip_channel.dart';
 import 'package:findme/features/tracker/presentation/track_button.dart';
 import 'package:findme/features/tracker/presentation/tracker_controller.dart';
 import 'package:findme/features/tracker/presentation/tracker_sheet.dart';
+import 'package:findme/features/tracker/presentation/trip_status.dart';
 import 'package:findme/features/trail/domain/date_range.dart';
 import 'package:findme/features/trail/presentation/furr_spot.dart';
 import 'package:findme/features/trail/presentation/map_view.dart';
@@ -380,11 +381,22 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                     padding: const EdgeInsets.all(10),
                     child: replay != null
                         ? const ReplayBar()
-                        : TopBar(
-                            incomingCount: incoming,
-                            onShare: () => SharesSheet.open(context),
-                            onFriends: () => FriendsSheet.open(context),
-                            onAccount: () => AccountSheet.open(context),
+                        : Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              TopBar(
+                                incomingCount: incoming,
+                                onShare: () => SharesSheet.open(context),
+                                onFriends: () => FriendsSheet.open(context),
+                                onAccount: () => AccountSheet.open(context),
+                              ),
+                              // The running trip's speed and distance; clear of the 🧳 column on a short phone.
+                              if (sheet == null)
+                                const Padding(
+                                  padding: EdgeInsets.fromLTRB(0, 10, 72, 0),
+                                  child: TripStatus(),
+                                ),
+                            ],
                           ),
                   ),
                 ),
