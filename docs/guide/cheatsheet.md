@@ -84,6 +84,7 @@ Privacy policy URL: `<WEB_ORIGIN>/privacy.html` (welcome card link).
 | `findme.sharing` | shared_preferences | trip mode: `always` / `trip` as `GET /me` last said; the tile and widget read it natively (chapter 19) |
 | `findme.tripUntil` | shared_preferences | trip mode: when the running trip ends, epoch ms (absent = no end) |
 | `findme.tripPreset` | shared_preferences | trip mode: the last preset, used by the tile and widget (`1h` the first time; kept on sign-out) |
+| `findme.tripMeter` | shared_preferences | the running trip's distance, time on the move, top speed and last spot, JSON (chapter 19); gone at its end and on sign-out |
 | `findme.tripPending` | shared_preferences | trip mode: a start (preset key) or `end` not sent to the server yet |
 | `tracker/queue.jsonl`, `tracker/rejected.jsonl` | app documents folder | fixes waiting for `/ingest`; batches the server refused |
 | `lang` | shared_preferences | the language picked in 👤 Tài khoản: `vi` / `en`; absent = follow the phone (chapter 23; kept on sign-out) |
@@ -228,6 +229,7 @@ another account signs in, never by an expired session.
 | Google Play Console | 25 USD once; new personal accounts: 12 testers × 14 days before production |
 | Plan limits | links ≤ 24 h, 3 live links, 10 friends incl. pending (server 409 `limit`); see travel-heatmap guide ch. 25 §8 |
 | Map location controls | 📍 (share-location pin) live on/off (off also stops recording); red ⏺ / ■ recording, shown while live; 🧳 with its name beside it starts or ends a trip; chip or long press opens the 📍 sheet (`track_button.dart`) |
+| Trip numbers | while a trip runs, a panel under the top bar: speed now, distance, time, average, top (`trip_status.dart`, counted in `trip_meter.dart`); **Chuyến đi** → **Thống kê** for a finished trip |
 | Trips | map 🧳 / tile / widget start a trip; top bar **Chuyến đi** (folder) sheet: end, rename, delete, from history, links for new trips; see chapter 19 |
 
 ## Trip albums (chapter 19)

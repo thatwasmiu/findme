@@ -1035,4 +1035,23 @@ class StringsVi implements Strings {
   String get updateReady => 'Đã tải xong bản mới của Find Me.';
   @override
   String get updateRestart => 'Khởi động lại';
+
+  // A trip's numbers
+  @override
+  String get tripStats => 'Thống kê';
+  @override
+  String get tripSpeed => 'Tốc độ';
+  @override
+  String get tripDistance => 'Quãng đường';
+  @override
+  String get tripTime => 'Thời gian';
+  @override
+  String get tripAverage => 'Trung bình';
+  @override
+  String get tripTop => 'Cao nhất';
+  @override
+  String get tripNoPoints => 'Chuyến đi này chưa có điểm nào.';
+  @override
+  String tripDone(String km, String time, String average) =>
+      'Xong chuyến đi: $km trong $time, trung bình $average';
 }

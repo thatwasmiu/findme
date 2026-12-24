@@ -2,12 +2,14 @@ import 'dart:async';
 
 import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/theme/palette.dart';
+import 'package:findme/core/time/format.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/pill.dart';
 import 'package:findme/core/widgets/shapes.dart';
 import 'package:findme/features/tracker/domain/trip.dart';
 import 'package:findme/features/tracker/presentation/tracker_controller.dart';
 import 'package:findme/features/tracker/presentation/tracker_sheet.dart';
+import 'package:findme/features/tracker/presentation/trip_status.dart';
 import 'package:findme/features/trail/presentation/trail_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -100,7 +102,25 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
 
   Future<void> _trip(TrackerState st) async {
     unawaited(HapticFeedback.selectionClick());
-    if (st.onTrip) return await _run(_ctl.endTrip);
+    if (st.onTrip) {
+      final m = st.meter;
+      final took = m?.elapsed(ref.read(trackerClockProvider)());
+      await _run(_ctl.endTrip);
+      // What the trip came to, for a moment. Nothing for one that never moved.
+      if (!mounted || m == null || took == null || m.metres == 0) return;
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(
+          content: Text(
+            s.tripDone(
+              kmText(m.metres),
+              duration(took.inSeconds),
+              kmh(m.averageMs),
+            ),
+          ),
+        ),
+      );
+      return;
+    }
     final p = await _pickPreset();
     if (p == null) return;
     if (!mounted || !await trackerDisclosed(context)) return;

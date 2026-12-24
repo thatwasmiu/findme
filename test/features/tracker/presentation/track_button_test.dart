@@ -1,6 +1,7 @@
 import 'package:findme/core/theme/app_theme.dart';
 import 'package:findme/core/theme/palette.dart';
 import 'package:findme/features/tracker/domain/location_source.dart';
+import 'package:findme/features/tracker/domain/trip_meter.dart';
 import 'package:findme/features/tracker/presentation/track_button.dart';
 import 'package:findme/features/tracker/presentation/tracker_controller.dart';
 import 'package:findme/features/trail/presentation/trail_controller.dart';
@@ -173,6 +174,30 @@ void main() {
     await t.tap(find.bySemanticsLabel('Kết thúc chuyến đi'));
     await t.pumpAndSettle();
     expect(tracker.calls, ['endTrip']);
+  });
+
+  testWidgets('ending a trip that moved says what it came to', (t) async {
+    await pump(
+      t,
+      TrackerState(
+        tripId: 't1',
+        on: true,
+        meter: TripMeter(
+          startedAt: DateTime.now().subtract(const Duration(minutes: 80)),
+          metres: 12400,
+          moving: const Duration(minutes: 30),
+        ),
+      ),
+    );
+    await t.tap(find.bySemanticsLabel('Kết thúc chuyến đi'));
+    await t.pumpAndSettle();
+    expect(tracker.calls, ['endTrip']);
+    expect(
+      find.text(
+        'Xong chuyến đi: 12,4 km trong 1 giờ 20 phút, trung bình 25 km/h',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a problem shows in red; the chip opens the sheet', (t) async {

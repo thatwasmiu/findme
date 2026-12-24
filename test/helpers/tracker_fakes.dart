@@ -101,6 +101,12 @@ class MemoryTrackerStore implements TrackerStore {
   @override
   Future<void> setTripPending(String? p) async => pending = p;
 
+  String? meter;
+  @override
+  Future<String?> tripMeter() async => meter;
+  @override
+  Future<void> setTripMeter(String? m) async => meter = m;
+
   @override
   Future<bool> enabled() async => on;
   @override
@@ -116,6 +122,7 @@ class MemoryTrackerStore implements TrackerStore {
     recordSaved = null;
     until = null;
     pending = null;
+    meter = null;
   }
 }
 

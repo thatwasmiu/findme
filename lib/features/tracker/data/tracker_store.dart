@@ -65,6 +65,10 @@ abstract interface class TrackerStore {
   /// A trip start (`{"start": key, "at": ms, "name", "links"}`) or end (`{"end": id}`) not on the server yet, as JSON.
   Future<String?> tripPending();
   Future<void> setTripPending(String? p);
+
+  /// The running trip's numbers so far (`TripMeter.encode`); null = no trip.
+  Future<String?> tripMeter();
+  Future<void> setTripMeter(String? m);
 }
 
 class SecureTrackerStore implements TrackerStore {
@@ -95,6 +99,7 @@ class SecureTrackerStore implements TrackerStore {
   static const _untilKey = 'findme.tripUntil';
   static const _presetKey = 'findme.tripPreset';
   static const _pendingKey = 'findme.tripPending';
+  static const _meterKey = 'findme.tripMeter';
 
   final FlutterSecureStorage _secure;
 
@@ -149,6 +154,7 @@ class SecureTrackerStore implements TrackerStore {
     await p.remove(_oldStartedKey);
     await p.remove(_untilKey);
     await p.remove(_pendingKey);
+    await p.remove(_meterKey);
   }
 
   static Future<void> _put(String key, String? v) async {
@@ -239,6 +245,13 @@ class SecureTrackerStore implements TrackerStore {
 
   @override
   Future<void> setTripPending(String? p) => _put(_pendingKey, p);
+
+  @override
+  Future<String?> tripMeter() async =>
+      (await SharedPreferences.getInstance()).getString(_meterKey);
+
+  @override
+  Future<void> setTripMeter(String? m) => _put(_meterKey, m);
 
   @override
   Future<String?> owner() async =>

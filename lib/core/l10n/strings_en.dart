@@ -1041,4 +1041,23 @@ class StringsEn implements Strings {
   String get updateReady => 'A new version of Find Me is ready.';
   @override
   String get updateRestart => 'Restart';
+
+  // A trip's numbers
+  @override
+  String get tripStats => 'Stats';
+  @override
+  String get tripSpeed => 'Speed';
+  @override
+  String get tripDistance => 'Distance';
+  @override
+  String get tripTime => 'Time';
+  @override
+  String get tripAverage => 'Average';
+  @override
+  String get tripTop => 'Top';
+  @override
+  String get tripNoPoints => 'No points in this trip yet.';
+  @override
+  String tripDone(String km, String time, String average) =>
+      'Trip done: $km in $time, average $average';
 }

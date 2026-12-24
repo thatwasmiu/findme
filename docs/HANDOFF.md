@@ -4,6 +4,11 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **Trip speed and distance** (2026-12-24, branch `claude/trip-status`; chapter 19 "Speed and
+  distance"). A panel under the top bar while a trip runs (speed now, distance, time, average on the move, top), the
+  totals once when it ends, and **Thống kê** on finished trips in the trips list (one `GET /track` for the trip's
+  window). Counted on the phone in `TripMeter`, kept in `findme.tripMeter`; no server change, nothing new is sent.
+  **Not yet seen** on a phone: check the speed against a vehicle's on a real ride.
 - **Three live (MQTT) gaps closed** (2026-12-24, branch `feat/one-phone`; chapter 20 §3, §5). (1) GPS
   dying (location off) stops live and clears the position instead of repeating it as "now"; `recover()` starts GPS and
   live again when location is back. (2) A ping unanswered for 20 s counts as a drop (`disconnectOnNoResponsePeriod`).
