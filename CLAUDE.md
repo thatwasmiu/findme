@@ -3,7 +3,7 @@
 Guidance for Claude Code in this repository.
 
 "Find Me" mobile: a Flutter app (Android now, iOS-ready) that does what the `travel-heatmap/web` viewer does for
-normal users, against the same AWS API and Cognito pool, same pastel look, Vietnamese UI. The backend and the web app
+normal users, against the same AWS API and sign-in (Cognito, or Firebase by config), same pastel look, Vietnamese UI. The backend and the web app
 live in `C:\Users\DatNT4\Desktop\works\travel-heatmap` (read its `CLAUDE.md`); the web source (`web/src`) is the
 behaviour spec. Design: `docs/superpowers/specs/2026-11-02-findme-flutter-app-design.md`; plan:
 `docs/superpowers/plans/2026-11-02-findme-flutter-app.md`. Learning guide for the owner (new to mobile):

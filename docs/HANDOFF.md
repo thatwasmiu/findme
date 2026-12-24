@@ -27,7 +27,11 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   `PLAY_RELEASE_STATUS`, a refused upload is retried as a draft, for while Play calls the app a draft. CI: pushes run
   only on `main` and `spike/`, newer runs cancel older ones, and iOS on `main` only when a merge changes `ios/`,
   `pubspec.*` or `ci.yml`. Not run yet.
-- **One phone per account** (2026-12-23, branch `feat/one-phone`, pushed). Part 1 of the Firebase sign-in
+- **Firebase sign-in** (2026-12-24, branch `feat/one-phone`, not pushed; travel-heatmap chapter 33, same branch name).
+  Off unless `FIREBASE_AUTH_KEY` is set; then password reset, and Google on Android with `GOOGLE_CLIENT_ID`
+  (`google_sign_in`). Guide 04. Tested only against fakes: never with real Firebase, nor on a phone. Set the keys only
+  once the server is switched. Left: the Google button on iPhone, GitHub, Facebook, Discord.
+- **One phone per account** (2026-12-23, branch `feat/one-phone`, pushed, since rebased locally). Part 1 of the Firebase sign-in
   design (travel-heatmap `docs/superpowers/specs/2026-12-22-firebase-auth-one-phone-design.md`, its branch
   `feat/one-phone`). Signing in on a second phone needs an emailed code; the old phone stops recording, signs out and
   says why. Guide 04. **The server must be deployed before this app is installed**: without `POST /me/phone` nobody

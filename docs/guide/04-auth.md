@@ -1,4 +1,4 @@
-# 04. Sign-in (Cognito) and secure storage
+# 04. Sign-in (Cognito or Firebase) and secure storage
 
 Files: `lib/features/auth/` — `data/cognito_api.dart`, `data/session_store.dart`, `data/auth_repository.dart`,
 `presentation/auth_controller.dart`, `presentation/welcome_screen.dart`. Web twin: `web/src/auth.ts`, `SignIn.tsx`.
@@ -19,6 +19,18 @@ Like the web, the app talks **directly** to Cognito's API. There is no redirect 
    - Cognito refuses the refresh token → session deleted → you see the sign-in form;
    - no internet → `null` but the session is **kept**, so the next try can still renew.
 5. `logout()` deletes the session here and revokes the refresh token at Cognito (best effort).
+
+## With Firebase instead
+
+`FIREBASE_AUTH_KEY` in the config swaps `CognitoApi` for `FirebaseApi` (both are an `IdpApi`: log in, renew, revoke);
+everything above stays the same. The server must use the same one (travel-heatmap chapter 33). It adds:
+
+- **Quên mật khẩu?**: Firebase emails a link. The form never says whether the address has an account.
+- **Tiếp tục với Google** (`GOOGLE_CLIENT_ID`, Android only for now): Google's picker (`google_login.dart`) gives an ID
+  token, Firebase swaps it for a session, `POST /me` makes the account if it is the first time, then the one-phone check
+  runs as after a password. The session is kept only once `/me` agreed. Signing out signs out of Google too.
+- Only a refused refresh token signs you out; a busy Firebase or no internet does not.
+- The debug console shows Firebase calls as `Firebase signInWithPassword` with the code, never a body.
 
 ## The four screens before the map
 
