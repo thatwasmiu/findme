@@ -617,7 +617,15 @@ class StringsVi implements Strings {
   @override
   String get linkCreated => 'Đã tạo link. Bấm Sao chép để gửi.';
   @override
-  String linkCopied(String label) => 'Đã sao chép link cho "$label".';
+  String linkCopied(String label) => 'Đã sao chép link và mã PIN cho "$label".';
+  @override
+  String linkPin(String pin) => 'Mã PIN: $pin';
+  @override
+  String get linkLocked =>
+      'Đã khoá: có người nhập sai mã PIN quá nhiều lần. Thu hồi link này rồi tạo link mới nhé.';
+  @override
+  String get linkFullDay =>
+      'Link này đã dùng hết 24 giờ, không gia hạn thêm được.';
   @override
   String myLocation(String label) => 'Vị trí của mình ($label)';
   @override

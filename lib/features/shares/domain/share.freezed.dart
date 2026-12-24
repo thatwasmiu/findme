@@ -20,7 +20,9 @@ mixin _$Share {
  bool get pins;/// Anyone holding the link can open the bag.
  bool get bag;/// "Nhận lời nhắn": anyone holding the link can send you a note (a push, never stored), and you can reply live
 /// while their page is open (travel-heatmap chapter 31).
- bool get notes;
+ bool get notes;/// The 6-digit PIN anyone opening the link must type (only the owner is told it); sent along with the link.
+ String get pin;/// Stopped for good after too many wrong PINs: it can only be revoked.
+ bool get locked;
 /// Create a copy of Share
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -34,20 +36,20 @@ $ShareCopyWith<Share> get copyWith => _$ShareCopyWithImpl<Share>(this as Share, 
 @override
 bool operator ==(Object other) {
   final _this = this as Share;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Share&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.label, _this.label) || other.label == _this.label)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.expiresAt, _this.expiresAt) || other.expiresAt == _this.expiresAt)&&const DeepCollectionEquality().equals(other.trips, _this.trips)&&(identical(other.pins, _this.pins) || other.pins == _this.pins)&&(identical(other.bag, _this.bag) || other.bag == _this.bag)&&(identical(other.notes, _this.notes) || other.notes == _this.notes));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Share&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.label, _this.label) || other.label == _this.label)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.expiresAt, _this.expiresAt) || other.expiresAt == _this.expiresAt)&&const DeepCollectionEquality().equals(other.trips, _this.trips)&&(identical(other.pins, _this.pins) || other.pins == _this.pins)&&(identical(other.bag, _this.bag) || other.bag == _this.bag)&&(identical(other.notes, _this.notes) || other.notes == _this.notes)&&(identical(other.pin, _this.pin) || other.pin == _this.pin)&&(identical(other.locked, _this.locked) || other.locked == _this.locked));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Share;
-  return Object.hash(runtimeType,_this.id,_this.label,_this.createdAt,_this.expiresAt,const DeepCollectionEquality().hash(_this.trips),_this.pins,_this.bag,_this.notes);
+  return Object.hash(runtimeType,_this.id,_this.label,_this.createdAt,_this.expiresAt,const DeepCollectionEquality().hash(_this.trips),_this.pins,_this.bag,_this.notes,_this.pin,_this.locked);
 }
 
 @override
 String toString() {
   final _this = this as Share;
-  return 'Share(id: ${_this.id}, label: ${_this.label}, createdAt: ${_this.createdAt}, expiresAt: ${_this.expiresAt}, trips: ${_this.trips}, pins: ${_this.pins}, bag: ${_this.bag}, notes: ${_this.notes})';
+  return 'Share(id: ${_this.id}, label: ${_this.label}, createdAt: ${_this.createdAt}, expiresAt: ${_this.expiresAt}, trips: ${_this.trips}, pins: ${_this.pins}, bag: ${_this.bag}, notes: ${_this.notes}, pin: ${_this.pin}, locked: ${_this.locked})';
 }
 
 
@@ -58,7 +60,7 @@ abstract mixin class $ShareCopyWith<$Res>  {
   factory $ShareCopyWith(Share value, $Res Function(Share) _then) = _$ShareCopyWithImpl;
 @useResult
 $Res call({
- String id, String label, String createdAt, String expiresAt, List<String> trips, bool pins, bool bag, bool notes
+ String id, String label, String createdAt, String expiresAt, List<String> trips, bool pins, bool bag, bool notes, String pin, bool locked
 });
 
 
@@ -75,7 +77,7 @@ class _$ShareCopyWithImpl<$Res>
 
 /// Create a copy of Share
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? label = null,Object? createdAt = null,Object? expiresAt = null,Object? trips = null,Object? pins = null,Object? bag = null,Object? notes = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? label = null,Object? createdAt = null,Object? expiresAt = null,Object? trips = null,Object? pins = null,Object? bag = null,Object? notes = null,Object? pin = null,Object? locked = null,}) {
   return _then(Share(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,label: null == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
@@ -85,6 +87,8 @@ as String,trips: null == trips ? _self.trips : trips // ignore: cast_nullable_to
 as List<String>,pins: null == pins ? _self.pins : pins // ignore: cast_nullable_to_non_nullable
 as bool,bag: null == bag ? _self.bag : bag // ignore: cast_nullable_to_non_nullable
 as bool,notes: null == notes ? _self.notes : notes // ignore: cast_nullable_to_non_nullable
+as bool,pin: null == pin ? _self.pin : pin // ignore: cast_nullable_to_non_nullable
+as String,locked: null == locked ? _self.locked : locked // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -170,10 +174,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String label,  String createdAt,  String expiresAt,  List<String> trips,  bool pins,  bool bag,  bool notes)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String label,  String createdAt,  String expiresAt,  List<String> trips,  bool pins,  bool bag,  bool notes,  String pin,  bool locked)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Share() when $default != null:
-return $default(_that.id,_that.label,_that.createdAt,_that.expiresAt,_that.trips,_that.pins,_that.bag,_that.notes);case _:
+return $default(_that.id,_that.label,_that.createdAt,_that.expiresAt,_that.trips,_that.pins,_that.bag,_that.notes,_that.pin,_that.locked);case _:
   return orElse();
 
 }
@@ -191,10 +195,10 @@ return $default(_that.id,_that.label,_that.createdAt,_that.expiresAt,_that.trips
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String label,  String createdAt,  String expiresAt,  List<String> trips,  bool pins,  bool bag,  bool notes)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String label,  String createdAt,  String expiresAt,  List<String> trips,  bool pins,  bool bag,  bool notes,  String pin,  bool locked)  $default,) {final _that = this;
 switch (_that) {
 case _Share():
-return $default(_that.id,_that.label,_that.createdAt,_that.expiresAt,_that.trips,_that.pins,_that.bag,_that.notes);case _:
+return $default(_that.id,_that.label,_that.createdAt,_that.expiresAt,_that.trips,_that.pins,_that.bag,_that.notes,_that.pin,_that.locked);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -211,10 +215,10 @@ return $default(_that.id,_that.label,_that.createdAt,_that.expiresAt,_that.trips
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String label,  String createdAt,  String expiresAt,  List<String> trips,  bool pins,  bool bag,  bool notes)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String label,  String createdAt,  String expiresAt,  List<String> trips,  bool pins,  bool bag,  bool notes,  String pin,  bool locked)?  $default,) {final _that = this;
 switch (_that) {
 case _Share() when $default != null:
-return $default(_that.id,_that.label,_that.createdAt,_that.expiresAt,_that.trips,_that.pins,_that.bag,_that.notes);case _:
+return $default(_that.id,_that.label,_that.createdAt,_that.expiresAt,_that.trips,_that.pins,_that.bag,_that.notes,_that.pin,_that.locked);case _:
   return null;
 
 }
@@ -226,7 +230,7 @@ return $default(_that.id,_that.label,_that.createdAt,_that.expiresAt,_that.trips
 @JsonSerializable()
 
 class _Share extends Share {
-  const _Share({required this.id, required this.label, required this.createdAt, required this.expiresAt,  List<String> trips = const <String>[], this.pins = false, this.bag = false, this.notes = false}): _trips = trips,super._();
+  const _Share({required this.id, required this.label, required this.createdAt, required this.expiresAt,  List<String> trips = const <String>[], this.pins = false, this.bag = false, this.notes = false, this.pin = '', this.locked = false}): _trips = trips,super._();
   factory _Share.fromJson(Map<String, dynamic> json) => _$ShareFromJson(json);
 
 @override final  String id;
@@ -247,6 +251,10 @@ class _Share extends Share {
 /// "Nhận lời nhắn": anyone holding the link can send you a note (a push, never stored), and you can reply live
 /// while their page is open (travel-heatmap chapter 31).
 @override@JsonKey() final  bool notes;
+/// The 6-digit PIN anyone opening the link must type (only the owner is told it); sent along with the link.
+@override@JsonKey() final  String pin;
+/// Stopped for good after too many wrong PINs: it can only be revoked.
+@override@JsonKey() final  bool locked;
 
 /// Create a copy of Share
 /// with the given fields replaced by the non-null parameter values.
@@ -261,18 +269,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Share&&(identical(other.id, id) || other.id == id)&&(identical(other.label, label) || other.label == label)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&const DeepCollectionEquality().equals(other.trips, _trips)&&(identical(other.pins, pins) || other.pins == pins)&&(identical(other.bag, bag) || other.bag == bag)&&(identical(other.notes, notes) || other.notes == notes));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Share&&(identical(other.id, id) || other.id == id)&&(identical(other.label, label) || other.label == label)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&const DeepCollectionEquality().equals(other.trips, _trips)&&(identical(other.pins, pins) || other.pins == pins)&&(identical(other.bag, bag) || other.bag == bag)&&(identical(other.notes, notes) || other.notes == notes)&&(identical(other.pin, pin) || other.pin == pin)&&(identical(other.locked, locked) || other.locked == locked));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,label,createdAt,expiresAt,const DeepCollectionEquality().hash(_trips),pins,bag,notes);
+    return Object.hash(runtimeType,id,label,createdAt,expiresAt,const DeepCollectionEquality().hash(_trips),pins,bag,notes,pin,locked);
 }
 
 @override
 String toString() {
-    return 'Share(id: $id, label: $label, createdAt: $createdAt, expiresAt: $expiresAt, trips: $trips, pins: $pins, bag: $bag, notes: $notes)';
+    return 'Share(id: $id, label: $label, createdAt: $createdAt, expiresAt: $expiresAt, trips: $trips, pins: $pins, bag: $bag, notes: $notes, pin: $pin, locked: $locked)';
 }
 
 
@@ -283,7 +291,7 @@ abstract mixin class _$ShareCopyWith<$Res> implements $ShareCopyWith<$Res> {
   factory _$ShareCopyWith(_Share value, $Res Function(_Share) _then) = __$ShareCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String label, String createdAt, String expiresAt, List<String> trips, bool pins, bool bag, bool notes
+ String id, String label, String createdAt, String expiresAt, List<String> trips, bool pins, bool bag, bool notes, String pin, bool locked
 });
 
 
@@ -300,7 +308,7 @@ class __$ShareCopyWithImpl<$Res>
 
 /// Create a copy of Share
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? label = null,Object? createdAt = null,Object? expiresAt = null,Object? trips = null,Object? pins = null,Object? bag = null,Object? notes = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? label = null,Object? createdAt = null,Object? expiresAt = null,Object? trips = null,Object? pins = null,Object? bag = null,Object? notes = null,Object? pin = null,Object? locked = null,}) {
   return _then(_Share(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,label: null == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
@@ -310,6 +318,8 @@ as String,trips: null == trips ? _self._trips : trips // ignore: cast_nullable_t
 as List<String>,pins: null == pins ? _self.pins : pins // ignore: cast_nullable_to_non_nullable
 as bool,bag: null == bag ? _self.bag : bag // ignore: cast_nullable_to_non_nullable
 as bool,notes: null == notes ? _self.notes : notes // ignore: cast_nullable_to_non_nullable
+as bool,pin: null == pin ? _self.pin : pin // ignore: cast_nullable_to_non_nullable
+as String,locked: null == locked ? _self.locked : locked // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

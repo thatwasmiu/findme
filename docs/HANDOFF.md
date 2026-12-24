@@ -61,6 +61,10 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   `app.findme.mobile.dev` with `r0adkll/upload-google-play` when `PLAY_SERVICE_ACCOUNT_JSON` is set. Skips itself
   without the key secrets. **Never run yet**: the first release AAB build is untested (code shrinking on), and the
   first upload must be done by hand in Play Console.
+- **Share link PIN and 24-hour cap** (2026-12-24, local branch `claude/link-pin`, not pushed; travel-heatmap branch
+  `claude/link-pin`, chapter 12 §9). `Share` gains `pin` and `locked`; the shares panel shows the PIN, and Sao chép /
+  Gửi send `<link>\nMã PIN: …` (`linkWithPin`); a locked link offers only Thu hồi; renewals stop at 24 h after the
+  link was made (`Share.lastEnd`, `_renewTo`). Needs the server deployed first (older links stop there).
 - **Notes and live replies on share links** (2026-12-23, local branch `claude/link-notes`, not pushed; travel-heatmap
   branch `claude/link-notes`, chapter 31). A link can take notes (🔗 Chia sẻ → "Nhận lời nhắn", on for a new link, a
   switch per link). A viewer's note arrives as a push (`kind: note`, with the link's name, their name, their page's

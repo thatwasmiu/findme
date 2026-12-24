@@ -22,10 +22,20 @@ abstract class Share with _$Share {
     /// "Nhận lời nhắn": anyone holding the link can send you a note (a push, never stored), and you can reply live
     /// while their page is open (travel-heatmap chapter 31).
     @Default(false) bool notes,
+
+    /// The 6-digit PIN anyone opening the link must type (only the owner is told it); sent along with the link.
+    @Default('') String pin,
+
+    /// Stopped for good after too many wrong PINs: it can only be revoked.
+    @Default(false) bool locked,
   }) = _Share;
   const Share._();
 
   factory Share.fromJson(Map<String, dynamic> json) => _$ShareFromJson(json);
 
   bool expiredAt(DateTime now) => !DateTime.parse(expiresAt).isAfter(now);
+
+  /// The latest it can be renewed to: 24 h after it was made (the server caps it there too).
+  DateTime get lastEnd =>
+      DateTime.parse(createdAt).add(const Duration(hours: 24));
 }

@@ -21,6 +21,7 @@ final live = Share(
   label: 'Mẹ',
   createdAt: isoMs(now.subtract(const Duration(hours: 1))),
   expiresAt: isoMs(now.add(const Duration(minutes: 25))),
+  pin: '042917',
 );
 final dalat = TripView(
   id: 't1',
@@ -338,12 +339,13 @@ void main() {
     expect(find.text('còn 25 phút · tạo 28/10 14:00'), findsOneWidget);
     await t.tap(find.text('Sao chép'));
     await t.pumpAndSettle();
-    expect(clipboard, 'https://findme.test/s/${'a' * 22}');
-    expect(find.text('Đã sao chép link cho "Mẹ".'), findsOneWidget);
+    expect(find.text('Mã PIN: 042917'), findsOneWidget); // on the card
+    expect(clipboard, 'https://findme.test/s/${'a' * 22}\nMã PIN: 042917');
+    expect(find.text('Đã sao chép link và mã PIN cho "Mẹ".'), findsOneWidget);
     await t.tap(find.text('Gửi'));
     expect(shared.single, (
       'Vị trí của mình (Mẹ)',
-      'https://findme.test/s/${'a' * 22}',
+      'https://findme.test/s/${'a' * 22}\nMã PIN: 042917',
     ));
   });
 
@@ -381,7 +383,7 @@ void main() {
         ),
       ).thenAnswer(
         (_) async =>
-            live.copyWith(expiresAt: isoMs(now.add(const Duration(days: 1)))),
+            live.copyWith(expiresAt: isoMs(now.add(const Duration(hours: 23)))),
       );
       await t.tap(find.text('Sửa'));
       await t.pumpAndSettle();
@@ -390,12 +392,47 @@ void main() {
       verify(
         () => repo.edit(
           live.id,
-          expiresAt: isoMs(now.add(const Duration(days: 1))),
+          // made an hour ago: 24 h after it was made, not now + 24 h
+          expiresAt: isoMs(now.add(const Duration(hours: 23))),
         ),
       ).called(1);
       expect(find.text('Đã gia hạn "Mẹ" thêm 1 ngày.'), findsOneWidget);
     },
   );
+
+  testWidgets(
+    'a link at its full 24 hours offers no renewal; a locked one only Thu hồi',
+    (t) async {
+      final full = live.copyWith(
+        expiresAt: isoMs(now.add(const Duration(hours: 23))),
+      );
+      await pump(t, [full]);
+      await t.tap(find.text('Sửa'));
+      await t.pumpAndSettle();
+      expect(
+        find.text('Link này đã dùng hết 24 giờ, không gia hạn thêm được.'),
+        findsOneWidget,
+      );
+      expect(find.text('1 ngày'), findsOneWidget); // only the new-link choice
+      await t.pumpWidget(const SizedBox());
+      await pump(t, [live.copyWith(locked: true)]);
+      expect(
+        find.textContaining('nhập sai mã PIN quá nhiều lần'),
+        findsOneWidget,
+      );
+      expect(find.text('Mã PIN: 042917'), findsNothing);
+      expect(find.text('Sao chép'), findsNothing);
+      expect(find.text('Gửi'), findsNothing);
+      expect(find.text('Sửa'), findsNothing);
+    },
+  );
+
+  test('a link without a PIN is copied and sent alone', () {
+    expect(
+      linkWithPin(testConfig, live.copyWith(pin: '')),
+      'https://findme.test/s/${'a' * 22}',
+    );
+  });
 
   test('shareLink drops a trailing slash', () {
     expect(shareLink(testConfig, 'x'), 'https://findme.test/s/x');
