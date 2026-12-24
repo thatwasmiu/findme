@@ -1,25 +1,11 @@
 import 'dart:convert';
 
 import 'package:findme/features/nearby/data/nearby_notifier.dart';
-import 'package:findme/features/nearby/data/nearby_store.dart';
 import 'package:findme/features/nearby/presentation/nearby_watch.dart';
 import 'package:findme/features/tracker/domain/fix.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class MemoryNearbyStore implements NearbyStore {
-  MemoryNearbyStore([Map<String, String>? start]) : saved = {...?start};
-  Map<String, String> saved;
-  int clears = 0;
-  @override
-  Future<Map<String, String>> read() async => {...saved};
-  @override
-  Future<void> write(Map<String, String> friends) async => saved = {...friends};
-  @override
-  Future<void> clear() async {
-    clears++;
-    saved = {};
-  }
-}
+import '../../helpers/fakes.dart';
 
 class FakeNotifier implements NearbyNotifier {
   final shown = <({String id, String title, String body})>[];

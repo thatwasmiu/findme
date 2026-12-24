@@ -5,6 +5,7 @@ import 'package:findme/features/auth/data/auth_repository.dart';
 import 'package:findme/features/auth/data/phone_repository.dart';
 import 'package:findme/features/friends/data/friends_repository.dart';
 import 'package:findme/features/friends/domain/friend_models.dart';
+import 'package:findme/features/nearby/data/nearby_store.dart';
 import 'package:findme/features/pins/data/pins_repository.dart';
 import 'package:findme/features/plans/data/plan_store.dart';
 import 'package:findme/features/plans/data/plans_repository.dart';
@@ -146,6 +147,22 @@ MockPlans quietPlans() {
   return p;
 }
 
+/// The 👥 nearby switches kept in memory.
+class MemoryNearbyStore implements NearbyStore {
+  MemoryNearbyStore([Map<String, String>? start]) : saved = {...?start};
+  Map<String, String> saved;
+  int clears = 0;
+  @override
+  Future<Map<String, String>> read() async => {...saved};
+  @override
+  Future<void> write(Map<String, String> friends) async => saved = {...friends};
+  @override
+  Future<void> clear() async {
+    clears++;
+    saved = {};
+  }
+}
+
 /// Plans kept in memory, for one account at a time.
 class MemoryPlanStore implements PlanStore {
   String? who;
@@ -237,6 +254,7 @@ List<Override> baseOverrides({
   pinsRepositoryProvider.overrideWithValue(pins ?? quietPins()),
   plansRepositoryProvider.overrideWithValue(plans ?? quietPlans()),
   planStoreProvider.overrideWithValue(planStore ?? MemoryPlanStore()),
+  nearbyStoreProvider.overrideWithValue(MemoryNearbyStore()),
   trackerStoreProvider.overrideWithValue(trackerStore ?? MemoryTrackerStore()),
   if (fakeTracker) trackerControllerProvider.overrideWith(FakeTracker.new),
 ];
