@@ -210,6 +210,7 @@ MockAuth fakeAuth({String? token = 't'}) {
   final a = MockAuth();
   when(a.getAccessToken).thenAnswer((_) async => token);
   when(a.logout).thenAnswer((_) async {});
+  when(() => a.canReset).thenReturn(false);
   return a;
 }
 

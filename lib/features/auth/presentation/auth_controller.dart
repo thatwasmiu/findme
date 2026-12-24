@@ -5,6 +5,7 @@ import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/storage/prefs.dart';
 import 'package:findme/core/widgets/picture.dart';
 import 'package:findme/features/auth/data/auth_repository.dart';
+import 'package:findme/features/auth/data/google_login.dart';
 import 'package:findme/features/auth/data/phone_repository.dart';
 import 'package:findme/features/auth/data/session_store.dart';
 import 'package:findme/features/nearby/presentation/nearby_watch.dart';
@@ -67,8 +68,21 @@ class AuthController extends Notifier<AuthPhase> {
 
   /// Rethrows the login error so the form can show it.
   Future<void> signIn(String email, String password) async {
+    await ref.read(authRepositoryProvider).login(email, password);
+    await _claimPhone();
+  }
+
+  /// With Google. Closing Google's picker changes nothing; anything else that fails is rethrown.
+  Future<void> signInWithGoogle() async {
+    final token = await ref.read(googleLoginProvider)!.idToken();
+    if (token == null) return;
+    await ref.read(authRepositoryProvider).googleSignIn(token);
+    await _claimPhone();
+  }
+
+  /// Signed in at the provider; now this must be the account's one phone.
+  Future<void> _claimPhone() async {
     final auth = ref.read(authRepositoryProvider);
-    await auth.login(email, password);
     movedAway = false;
     final String? to;
     try {
@@ -150,7 +164,17 @@ class AuthController extends Notifier<AuthPhase> {
       ref.read(planStoreProvider).clear(),
       ref.read(nearbyWatchProvider).clear(),
       forgetPictures(ref.read(pictureCacheProvider)),
+      _leaveGoogle(),
     ]);
+  }
+
+  /// So the next person picks their own Google account. Best effort.
+  Future<void> _leaveGoogle() async {
+    try {
+      await ref.read(googleLoginProvider)?.signOut();
+    } on Object catch (e) {
+      debugPrint('google sign-out failed: ${e.runtimeType}');
+    }
   }
 
   /// The server said 401 (or the session is gone). Tracking carries on: its token is not the session's.

@@ -5,6 +5,7 @@ import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/pill.dart';
 import 'package:findme/features/auth/data/auth_repository.dart';
+import 'package:findme/features/auth/data/google_login.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
 import 'package:findme/features/auth/presentation/phone_switch_card.dart';
 import 'package:findme/features/bag/presentation/bag_sheet.dart'
@@ -121,7 +122,7 @@ class _LangSwitch extends ConsumerWidget {
 
 enum _Mode { signin, register, verify }
 
-/// Email + password, sent straight to Cognito. AutofillGroup lets password managers save and fill it. Also self
+/// Email + password, sent straight to the sign-in provider. AutofillGroup lets password managers save and fill it. Also self
 /// sign-up (the web's `SignIn register`): name, email and password, then the 6-digit code from the email, sent with
 /// the password (still in the form), then signed in at once.
 class SignInForm extends ConsumerStatefulWidget {
@@ -213,6 +214,15 @@ class _SignInFormState extends ConsumerState<SignInForm> {
     };
   }
 
+  Future<void> _forgot() => _run(() async {
+    if (_email.text.trim().isEmpty) throw const AuthError('bad-email');
+    await ref.read(authRepositoryProvider).resetPassword(_email.text);
+    setState(() => _note = s.resetSent);
+  });
+
+  Future<void> _google() =>
+      _run(ref.read(authControllerProvider.notifier).signInWithGoogle);
+
   /// A new code replaces the old: the same call as the first step.
   Future<void> _resend() => _run(() async {
     await ref.read(authRepositoryProvider).signUp(_email.text, _name.text);
@@ -295,6 +305,16 @@ class _SignInFormState extends ConsumerState<SignInForm> {
           style: PillStyle.on,
           onTap: _busy ? null : _submit,
         ),
+        if (_mode == _Mode.signin &&
+            ref.read(authRepositoryProvider).canReset) ...[
+          const SizedBox(height: 8),
+          Pill(label: s.forgotPassword, onTap: _busy ? null : _forgot),
+        ],
+        if (_mode != _Mode.verify &&
+            ref.watch(googleLoginProvider) != null) ...[
+          const SizedBox(height: 8),
+          Pill(label: s.googleButton, onTap: _busy ? null : _google),
+        ],
         if (_mode == _Mode.verify) ...[
           const SizedBox(height: 8),
           Pill(

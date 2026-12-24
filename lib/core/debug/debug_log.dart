@@ -281,23 +281,27 @@ class DebugHttpLog extends Interceptor {
   void _write(RequestOptions o, int? status, Object? body, String? why) {
     final start = o.extra['debugStart'] as DateTime?;
     final target = o.headers['X-Amz-Target'] as String?;
+    // Google's sign-in: emails and tokens inside strings no key name gives away, so no bodies at all.
+    final google = o.uri.host.endsWith('.googleapis.com');
     _log.add(
       HttpEntry(
         method: o.method,
         what: target != null
             ? 'Cognito ${target.split('.').last}'
+            : google
+            ? 'Firebase ${o.uri.path.split(RegExp('[:/]')).last}'
             : maskUrl(o.uri),
         status: status,
         ms: start == null ? 0 : DateTime.now().difference(start).inMilliseconds,
         error: why ?? (status != null && status >= 400 ? _code(body) : null),
-        url: o.uri.toString(),
-        request: showBody(o.data),
-        response: showBody(body),
+        url: google ? '${o.uri.origin}${o.uri.path}' : o.uri.toString(),
+        request: google ? null : showBody(o.data),
+        response: google ? null : showBody(body),
       ),
     );
   }
 
-  /// Cognito's `__type` or the API's `error`: short codes, never user data.
+  /// Cognito's `__type`, or the `error` of the API or Firebase: short codes, never user data.
   static String? _code(Object? body) {
     var b = body;
     if (b is String) {
@@ -308,7 +312,11 @@ class DebugHttpLog extends Interceptor {
       }
     }
     if (b is! Map) return null;
-    final c = b['__type'] ?? b['error'];
+    var c = b['__type'] ?? b['error'];
+    if (c is Map) {
+      // Firebase: {error: {message: 'CODE : text'}}
+      c = '${c['message']}'.split(' ').first;
+    }
     return c is String && c.length <= 60 ? c.split('#').last : null;
   }
 }

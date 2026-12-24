@@ -119,6 +119,21 @@ class StringsVi implements Strings {
   String get noAccountYet => 'Chưa có tài khoản? Đăng ký';
   @override
   String get backToSignIn => 'Quay lại đăng nhập';
+  @override
+  String get forgotPassword => 'Quên mật khẩu?';
+  @override
+  String get resetSent =>
+      'Nếu email này có tài khoản, thư đặt lại mật khẩu đang tới. Xem cả mục thư rác nhé.';
+  @override
+  String get googleButton => 'Tiếp tục với Google';
+  @override
+  String get authAgain => 'Chưa xong, bấm Google thêm một lần nữa nhé.';
+  @override
+  String get authDisabled =>
+      'Tài khoản này không dùng được. Nhờ admin giúp nhé.';
+  @override
+  String get authProveEmail =>
+      'Email này chưa được xác nhận. Hãy đăng ký bằng email để nhận mã nhé.';
 
   // One phone per account
   @override

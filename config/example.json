@@ -8,6 +8,8 @@
   "CHECKIN_URL": "",
   "MAP_URL": "",
   "STYLES_URL": "",
+  "FIREBASE_AUTH_KEY": "",
+  "GOOGLE_CLIENT_ID": "",
   "SENTRY_DSN": "",
   "FIREBASE_PROJECT_ID": "",
   "FIREBASE_SENDER_ID": "",

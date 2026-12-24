@@ -13,7 +13,12 @@ class SignupApi {
   final AppConfig _cfg;
   final Dio _dio;
 
-  Future<void> post(String path, Map<String, dynamic> body) async {
+  /// [token] only for `POST /me`, after a Google sign-in.
+  Future<void> post(
+    String path,
+    Map<String, dynamic> body, {
+    String? token,
+  }) async {
     final Response<dynamic> res;
     try {
       res = await _dio.post<dynamic>(
@@ -21,6 +26,7 @@ class SignupApi {
         data: body,
         options: Options(
           contentType: Headers.jsonContentType,
+          headers: {if (token != null) 'Authorization': 'Bearer $token'},
           validateStatus: (_) => true, // statuses are mapped below
         ),
       );

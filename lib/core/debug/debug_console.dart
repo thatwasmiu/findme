@@ -272,7 +272,7 @@ class _Env extends ConsumerWidget {
       ('Flavor', appFlavor ?? '(none)'),
       ('Version', appVersion),
       ('API', cfg.api),
-      ('Cognito', cfg.cognitoHost),
+      ('Sign-in', cfg.firebaseAuthKey == null ? cfg.cognitoHost : 'Firebase'),
       ('Web', cfg.web),
       ('MQTT', cfg.mqttUrl ?? '(off)'),
       ('Auth', phase.name),

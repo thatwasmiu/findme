@@ -4,15 +4,52 @@ import 'package:dio/dio.dart';
 import 'package:findme/core/config/app_config.dart';
 import 'package:findme/core/debug/debug_log.dart';
 import 'package:findme/core/errors/app_errors.dart';
+import 'package:findme/features/auth/data/idp_api.dart';
+import 'package:findme/features/auth/data/session_store.dart';
 
 /// Cognito's user pool API, called directly (no hosted login page), like the web's `auth.ts`.
-class CognitoApi {
+class CognitoApi implements IdpApi {
   CognitoApi(this._cfg, {Dio? dio}) : _dio = dio ?? appDio();
 
   final AppConfig _cfg;
   final Dio _dio;
 
-  String get clientId => _cfg.clientId;
+  Session _session(Map<String, dynamic> a, String refresh) => Session(
+    access: a['AccessToken'] as String,
+    refresh: (a['RefreshToken'] as String?) ?? refresh,
+    expiresAt:
+        DateTime.now().millisecondsSinceEpoch +
+        (a['ExpiresIn'] as num).toInt() * 1000,
+  );
+
+  @override
+  Future<Session> login(String email, String password) async {
+    final r = await call('InitiateAuth', {
+      'AuthFlow': 'USER_PASSWORD_AUTH',
+      'ClientId': _cfg.clientId,
+      'AuthParameters': {'USERNAME': email, 'PASSWORD': password},
+    });
+    // A challenge (e.g. NEW_PASSWORD_REQUIRED) is not handled here: the admin sets permanent passwords.
+    final result = r['AuthenticationResult'] as Map<String, dynamic>?;
+    if (result == null) {
+      throw AuthError((r['ChallengeName'] as String?) ?? 'Challenge');
+    }
+    return _session(result, '');
+  }
+
+  @override
+  Future<Session> renew(String refresh) async {
+    final r = await call('InitiateAuth', {
+      'AuthFlow': 'REFRESH_TOKEN_AUTH',
+      'ClientId': _cfg.clientId,
+      'AuthParameters': {'REFRESH_TOKEN': refresh},
+    });
+    return _session(r['AuthenticationResult'] as Map<String, dynamic>, refresh);
+  }
+
+  @override
+  Future<void> revoke(String refresh) =>
+      call('RevokeToken', {'Token': refresh, 'ClientId': _cfg.clientId});
 
   Future<Map<String, dynamic>> call(
     String action,

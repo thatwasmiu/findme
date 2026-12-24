@@ -93,4 +93,22 @@ void main() {
     expect(cfg('https://album.x.io/').lookBack, 'https://album.x.io');
     expect(() => cfg('http://album.x.io'), throwsA(isA<StateError>()));
   });
+
+  test(
+    'Firebase sign-in: on with its key; the Google id only counts with it',
+    () {
+      expect(AppConfig.fromMap(full).firebaseAuthKey, isNull);
+      final c = AppConfig.fromMap(const {
+        ...full,
+        'FIREBASE_AUTH_KEY': 'K',
+        'GOOGLE_CLIENT_ID': 'g',
+      });
+      expect((c.firebaseAuthKey, c.googleClientId), ('K', 'g'));
+      expect(
+        AppConfig.fromMap(const {...full, 'GOOGLE_CLIENT_ID': 'g'})
+            .googleClientId,
+        isNull,
+      );
+    },
+  );
 }

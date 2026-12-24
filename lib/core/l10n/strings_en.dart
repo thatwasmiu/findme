@@ -119,6 +119,21 @@ class StringsEn implements Strings {
   String get noAccountYet => 'No account yet? Sign up';
   @override
   String get backToSignIn => 'Back to sign in';
+  @override
+  String get forgotPassword => 'Forgot password?';
+  @override
+  String get resetSent =>
+      'If this email has an account, a reset email is on its way. Check spam too.';
+  @override
+  String get googleButton => 'Continue with Google';
+  @override
+  String get authAgain => 'Not done yet: press Google once more.';
+  @override
+  String get authDisabled =>
+      "This account can't be used. Ask the admin for help.";
+  @override
+  String get authProveEmail =>
+      'This email is not confirmed yet. Register with email to get a code.';
 
   // One phone per account
   @override
