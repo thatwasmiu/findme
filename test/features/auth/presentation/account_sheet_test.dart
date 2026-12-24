@@ -1,9 +1,14 @@
+import 'package:findme/core/config/app_config.dart';
 import 'package:findme/core/errors/app_errors.dart';
 import 'package:findme/core/theme/app_theme.dart';
 import 'package:findme/features/auth/presentation/account_sheet.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
+import 'package:findme/features/checkin/domain/streak.dart';
+import 'package:findme/features/checkin/presentation/checkin_controller.dart';
 import 'package:findme/features/friends/domain/friend_models.dart';
 import 'package:findme/features/tracker/presentation/tracker_controller.dart';
+import 'package:findme/features/trail/data/map_styles.dart';
+import 'package:findme/features/trail/data/offline_map.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,7 +21,11 @@ void main() {
   late MockFriends repo;
   late FakeTracker tracker;
 
-  Future<ProviderContainer> pump(WidgetTester t, {bool owner = false}) async {
+  Future<ProviderContainer> pump(
+    WidgetTester t, {
+    bool owner = false,
+    AppConfig config = testConfig,
+  }) async {
     tracker = FakeTracker();
     tallView(t);
     repo = MockFriends();
@@ -28,7 +37,15 @@ void main() {
     await t.pumpWidget(
       ProviderScope(
         overrides: [
-          ...baseOverrides(auth: fakeAuth(), friends: repo, fakeTracker: false),
+          ...baseOverrides(
+            auth: fakeAuth(),
+            friends: repo,
+            fakeTracker: false,
+            config: config,
+          ),
+          offlineMapProvider.overrideWith(_FakeOfflineMap.new),
+          savedStylesProvider.overrideWith((_) async => const []),
+          checkinControllerProvider.overrideWith(_FakeCheckin.new),
           trackerControllerProvider.overrideWith(() => tracker),
         ],
         child: MaterialApp(
@@ -110,4 +127,68 @@ void main() {
     expect(c.read(authControllerProvider), isNot(AuthPhase.signedOut));
     await t.pumpWidget(const SizedBox());
   });
+
+  testWidgets('a small phone with large text: the page scrolls to delete', (
+    t,
+  ) async {
+    await pump(t, config: _everything);
+    t.view.physicalSize = const Size(320, 640);
+    t.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    await t.pump();
+    expect(t.takeException(), isNull);
+    await t.scrollUntilVisible(
+      find.text('Xoá tài khoản'),
+      120,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await t.ensureVisible(find.text('Xoá tài khoản'));
+    await t.pump();
+    expect(t.takeException(), isNull);
+    expect(find.text('Xoá tài khoản').hitTestable(), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('settings say how they are set and unfold one at a time', (
+    t,
+  ) async {
+    await pump(t, config: _everything);
+    expect(find.text('Chưa tải'), findsOneWidget);
+    expect(find.text('20:00'), findsOneWidget);
+    expect(find.text('English'), findsNothing);
+    await t.tap(find.text('Ngôn ngữ'));
+    await t.pump();
+    expect(find.text('English'), findsOneWidget);
+    await t.tap(find.text('Nhắc check-in'));
+    await t.pump();
+    expect(find.text('English'), findsNothing);
+    expect(find.text('21:00'), findsOneWidget);
+    await t.tap(find.text('Nhắc check-in'));
+    await t.pump();
+    expect(find.text('21:00'), findsNothing);
+    await t.pumpWidget(const SizedBox());
+  });
+}
+
+/// Every optional setting on: the longest account page.
+const _everything = AppConfig(
+  apiUrl: 'https://api.test',
+  authority: 'https://cognito-idp.x.amazonaws.com/p',
+  clientId: 'c',
+  webOrigin: 'https://findme.test',
+  mapUrl: 'https://maps.test',
+  stylesUrl: 'https://styles.test',
+  checkinUrl: 'https://checkin.test',
+);
+
+class _FakeOfflineMap extends OfflineMapController {
+  @override
+  Future<OfflineMapState> build() async => const OfflineMapState(
+    latest: (file: 'vietnam-20261221.pmtiles', bytes: 285578526),
+  );
+}
+
+class _FakeCheckin extends CheckinController {
+  @override
+  CheckinState build() => const CheckinState(streak: Streak(streak: 4));
 }

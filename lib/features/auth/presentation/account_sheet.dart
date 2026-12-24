@@ -4,21 +4,30 @@ import 'package:findme/core/config/app_config.dart';
 import 'package:findme/core/errors/app_errors.dart';
 import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/widgets/card_box.dart';
+import 'package:findme/core/widgets/menu_row.dart';
 import 'package:findme/core/widgets/pill.dart';
 import 'package:findme/core/widgets/sheet_header.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
 import 'package:findme/features/bag/presentation/bag_editor.dart';
 import 'package:findme/features/checkin/data/checkin_repository.dart';
+import 'package:findme/features/checkin/domain/streak.dart';
+import 'package:findme/features/checkin/presentation/checkin_controller.dart';
 import 'package:findme/features/checkin/presentation/reminder_setting.dart';
 import 'package:findme/features/friends/data/friends_repository.dart';
 import 'package:findme/features/friends/presentation/friends_controller.dart';
+import 'package:findme/features/trail/data/map_styles.dart';
+import 'package:findme/features/trail/data/offline_map.dart';
 import 'package:findme/features/trail/presentation/map_style_setting.dart';
 import 'package:findme/features/trail/presentation/offline_map_setting.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// 👤 Tài khoản (the web's AccountPanel.tsx): your bag and avatar, sign out, and delete the account for good
-/// (App Store 5.1.1(v)).
+/// The account page's rows that unfold.
+enum _Setting { offlineMap, mapStyle, reminder, language }
+
+/// 👤 Tài khoản (the web's AccountPanel.tsx): your bag and avatar, the app's settings as rows that say how each is set
+/// and unfold one at a time, then sign out, and delete the account for good (App Store 5.1.1(v)). Everything under the
+/// name scrolls, so the last button is always in reach.
 class AccountSheet extends ConsumerStatefulWidget {
   const AccountSheet({super.key});
 
@@ -26,7 +35,8 @@ class AccountSheet extends ConsumerStatefulWidget {
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (_) => const AccountSheet(),
+    builder: (_) =>
+        const FractionallySizedBox(heightFactor: 0.92, child: AccountSheet()),
   );
 
   @override
@@ -36,6 +46,9 @@ class AccountSheet extends ConsumerStatefulWidget {
 class _AccountSheetState extends ConsumerState<AccountSheet> {
   bool _busy = false;
   String _err = '';
+  _Setting? _open;
+
+  void _toggle(_Setting x) => setState(() => _open = _open == x ? null : x);
 
   /// The typed name, or null when cancelled.
   Future<String?> _askName(String name) {
@@ -108,64 +121,141 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
     }
   }
 
-  /// "Luôn bật" / "Chỉ khi đi".
+  Widget _setting(
+    _Setting which,
+    IconData icon,
+    String title,
+    String value,
+    Widget child,
+  ) => MenuRow(
+    icon: icon,
+    title: title,
+    value: value,
+    open: _open == which,
+    onTap: () => _toggle(which),
+    child: child,
+  );
+
+  /// "Chưa tải", "40%" while it downloads, "Đã lưu".
+  String _offlineMap(OfflineMapState? st) => st == null
+      ? ''
+      : st.downloading
+      ? '${((st.progress ?? 0) * 100).floor()}%'
+      : st.saved == null
+      ? s.offlineMapNone
+      : s.offlineMapHave;
+
+  String _mapStyle() {
+    final id = ref.watch(mapStyleChoiceProvider).value;
+    final saved = ref.watch(savedStylesProvider).value ?? const [];
+    return saved.where((x) => x.id == id).firstOrNull?.name ??
+        s.mapStyleDefault;
+  }
+
+  String _reminder(Streak? streak) => streak == null
+      ? ''
+      : streak.remindHour == null
+      ? s.reminderOff
+      : '${streak.remindHour}:00';
+
   @override
   Widget build(BuildContext context) {
     final me = ref.watch(friendsControllerProvider.select((s) => s.me));
+    final language = ref.watch(languageProvider);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SheetHeader(
             icon: Icons.account_circle_rounded,
             title: me?.name ?? s.account,
           ),
-          const SizedBox(height: 8),
-          if (me != null)
-            Pill(
-              label: s.myBagAndAvatar,
-              icon: Icons.backpack_rounded,
-              style: PillStyle.lav,
-              onTap: () => BagEditor.open(context),
+          const SizedBox(height: 6),
+          Expanded(
+            child: ListView(
+              // Room for the panels' and buttons' drop on the right.
+              padding: const EdgeInsets.fromLTRB(0, 6, 5, 24),
+              children: [
+                if (me != null) ...[
+                  MenuPanel(
+                    children: [
+                      MenuRow(
+                        icon: Icons.backpack_rounded,
+                        title: s.myBagAndAvatar,
+                        onTap: () => BagEditor.open(context),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                ],
+                MenuPanel(
+                  children: [
+                    if (ref.watch(appConfigProvider).map != null) ...[
+                      _setting(
+                        _Setting.offlineMap,
+                        Icons.download_for_offline_rounded,
+                        s.offlineMapTitle,
+                        _offlineMap(ref.watch(offlineMapProvider).value),
+                        const OfflineMapSetting(),
+                      ),
+                      _setting(
+                        _Setting.mapStyle,
+                        Icons.palette_rounded,
+                        s.mapStyleTitle,
+                        _mapStyle(),
+                        const MapStyleSetting(),
+                      ),
+                    ],
+                    if (ref.watch(checkinRepositoryProvider) != null)
+                      _setting(
+                        _Setting.reminder,
+                        Icons.notifications_rounded,
+                        s.checkinReminder,
+                        _reminder(ref.watch(checkinControllerProvider).streak),
+                        const ReminderSetting(),
+                      ),
+                    _setting(
+                      _Setting.language,
+                      Icons.translate_rounded,
+                      s.language,
+                      language.followPhone
+                          ? s.followPhone
+                          : language.lang == AppLang.vi
+                          ? s.langVi
+                          : s.langEn,
+                      const _LanguageSwitch(),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                Pill(
+                  label: s.signOutButton,
+                  icon: Icons.logout_rounded,
+                  onTap: () =>
+                      ref.read(authControllerProvider.notifier).signOut(),
+                ),
+                const SizedBox(height: 24),
+                if (me != null && me.owner)
+                  Notice(s.ownerCantDelete)
+                else if (me != null) ...[
+                  Pill(
+                    label: _busy ? s.deleting : s.deleteAccountButton,
+                    icon: Icons.delete_outline_rounded,
+                    style: PillStyle.danger,
+                    onTap: _busy ? null : () => _delete(me.name),
+                  ),
+                  const SizedBox(height: 10),
+                  Notice(s.deleteAccountNote),
+                ],
+                if (_err.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Notice(_err, error: true),
+                  ),
+              ],
             ),
-          const SizedBox(height: 8),
-          Pill(
-            label: s.signOutButton,
-            icon: Icons.logout_rounded,
-            onTap: () => ref.read(authControllerProvider.notifier).signOut(),
           ),
-          const SizedBox(height: 12),
-          const _LanguageSwitch(),
-          if (ref.watch(appConfigProvider).map != null) ...[
-            const SizedBox(height: 12),
-            const OfflineMapSetting(),
-            const SizedBox(height: 12),
-            const MapStyleSetting(),
-          ],
-          if (ref.watch(checkinRepositoryProvider) != null) ...[
-            const SizedBox(height: 12),
-            const ReminderSetting(),
-          ],
-          const Divider(height: 24),
-          if (me != null && me.owner)
-            Notice(s.ownerCantDelete)
-          else if (me != null) ...[
-            Pill(
-              label: _busy ? s.deleting : s.deleteAccountButton,
-              icon: Icons.delete_outline_rounded,
-              style: PillStyle.danger,
-              onTap: _busy ? null : () => _delete(me.name),
-            ),
-            const SizedBox(height: 4),
-            Notice(s.deleteAccountNote),
-          ],
-          if (_err.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Notice(_err, error: true),
-            ),
         ],
       ),
     );
@@ -182,31 +272,24 @@ class _LanguageSwitch extends ConsumerWidget {
     final choice = ref.watch(languageProvider);
     final lang = ref.read(languageProvider.notifier);
     bool picked(AppLang l) => !choice.followPhone && choice.lang == l;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Wrap(
+      spacing: 6,
+      runSpacing: 8,
       children: [
-        Text(s.language, style: const TextStyle(fontWeight: FontWeight.w700)),
-        const SizedBox(height: 6),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            Pill(
-              label: s.followPhone,
-              selected: choice.followPhone,
-              onTap: () => lang.set(null),
-            ),
-            Pill(
-              label: s.langVi,
-              selected: picked(AppLang.vi),
-              onTap: () => lang.set(AppLang.vi),
-            ),
-            Pill(
-              label: s.langEn,
-              selected: picked(AppLang.en),
-              onTap: () => lang.set(AppLang.en),
-            ),
-          ],
+        Pill(
+          label: s.followPhone,
+          selected: choice.followPhone,
+          onTap: () => lang.set(null),
+        ),
+        Pill(
+          label: s.langVi,
+          selected: picked(AppLang.vi),
+          onTap: () => lang.set(AppLang.vi),
+        ),
+        Pill(
+          label: s.langEn,
+          selected: picked(AppLang.en),
+          onTap: () => lang.set(AppLang.en),
         ),
       ],
     );

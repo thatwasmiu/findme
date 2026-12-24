@@ -165,7 +165,7 @@ another account signs in, never by an expired session.
 | `python3 tool/map/game_sprite.py assets/map/sprite` | Redraw the map's sprite (needs Pillow) |
 | `python3 tool/map/game_style.py assets/map/style.json` | Re-apply the game look to the style (safe to run again) |
 | `python3 tool/map/make_style_pack.py --name "Đêm" --style assets/map/style.json --out night.json` | Pack a style for 👤 Kiểu bản đồ (`--sprite`, `--widget`, `--recolour`) |
-| `"STYLES_URL": "https://find-me-styles.vercel.app"` in `config/dev.json` | Shows 🛍️ Kho kiểu in 👤 Kiểu bản đồ: the templates page in the app, Download installs the style (empty = hidden) |
+| `"STYLES_URL": "https://find-me-styles.vercel.app"` in `config/dev.json` | Shows Kho kiểu in 👤 Kiểu bản đồ: the templates page in the app, Download installs the style (empty = hidden) |
 | `adb shell run-as app.findme.mobile.dev ls -l files/map-styles` | Imported map styles (`packs/<id>/`) and the widget's colours |
 | `flutter test test/features/widget` | Widget unit tests |
 
@@ -230,7 +230,7 @@ another account signs in, never by an expired session.
 | Plan limits | links ≤ 24 h, 3 live links, 10 friends incl. pending (server 409 `limit`); see travel-heatmap guide ch. 25 §8 |
 | Map location controls | 📍 (share-location pin) live on/off (off also stops recording); red ⏺ / ■ recording, shown while live; 🧳 with its name beside it starts or ends a trip; chip or long press opens the 📍 sheet (`track_button.dart`) |
 | Trip numbers | while a trip runs, a panel under the top bar: speed now, distance, time, average, top (`trip_status.dart`, counted in `trip_meter.dart`); **Chuyến đi** → **Thống kê** for a finished trip |
-| Trips | map 🧳 / tile / widget start a trip; top bar **Chuyến đi** (folder) sheet: end, rename, delete, from history, links for new trips; see chapter 19 |
+| Trips | map 🧳 / tile / widget start a trip; top bar **Chuyến đi** sheet: end, rename, delete, from history, links for new trips; see chapter 19 |
 
 ## Trip albums (chapter 19)
 

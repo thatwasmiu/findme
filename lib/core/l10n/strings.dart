@@ -466,13 +466,15 @@ abstract class Strings {
   String get locationNeededForCheckin;
   String get checkinOtherAccount;
   String get checkinNotSent;
-  String get checkinTitle;
+  String get checkinReminder;
   String streakSummary(int streak, int best, int total);
   String get reminderLabel;
   String get reminderOff;
   String get reminderNotSaved;
 
   // Offline map (trail/presentation/offline_map_setting.dart)
+  String get offlineMapNone;
+  String get offlineMapHave;
   String get offlineMapTitle;
   String get offlineMapNote;
   String offlineMapDownload(String size);

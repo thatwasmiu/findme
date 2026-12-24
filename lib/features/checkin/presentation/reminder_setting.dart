@@ -6,7 +6,7 @@ import 'package:findme/features/checkin/presentation/checkin_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// In 👤: the streak, and the evening reminder (Tắt / 19:00 / 20:00 / 21:00 / 22:00), saved on the check-in service.
+/// In 👤, under the row Nhắc check-in: the streak, and the evening reminder (Tắt / 19:00 / 20:00 / 21:00 / 22:00), saved on the check-in service.
 class ReminderSetting extends ConsumerStatefulWidget {
   const ReminderSetting({super.key});
 
@@ -38,17 +38,12 @@ class _ReminderSettingState extends ConsumerState<ReminderSetting> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          s.checkinTitle,
-          style: const TextStyle(fontWeight: FontWeight.w700),
-        ),
         if (st != null)
           Padding(
-            padding: const EdgeInsets.only(top: 4),
+            padding: const EdgeInsets.only(bottom: 6),
             child: Text(s.streakSummary(st.streak, st.best, st.total)),
           ),
-        const SizedBox(height: 6),
-        Text(s.reminderLabel),
+        Notice(s.reminderLabel),
         const SizedBox(height: 6),
         Wrap(
           spacing: 6,

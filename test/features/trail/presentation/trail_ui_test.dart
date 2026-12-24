@@ -7,6 +7,7 @@ import 'package:findme/features/trail/presentation/top_bar.dart';
 import 'package:findme/features/trail/presentation/trail_controller.dart';
 import 'package:findme/features/trail/presentation/trail_sheet.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -194,6 +195,23 @@ void main() {
       expect(find.text('🧭'), findsNothing); // moved to the map's track button
       await t.tap(find.bySemanticsLabel('Tài khoản'));
       expect(account, 1);
+    });
+
+    testWidgets('a small phone with large text: nothing cut or overflowing', (
+      t,
+    ) async {
+      t.view
+        ..physicalSize = const Size(320, 640)
+        ..devicePixelRatio = 1;
+      t.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(t.view.reset);
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      await pump(t, incoming: 2);
+      expect(t.takeException(), isNull);
+      for (final b in ['Bạn bè', 'Chuyến đi', 'Tài khoản', 'Hôm qua']) {
+        final words = t.renderObject<RenderParagraph>(find.text(b));
+        expect(words.didExceedMaxLines, isFalse, reason: b);
+      }
     });
 
     testWidgets('loading line and the 31-day error', (t) async {

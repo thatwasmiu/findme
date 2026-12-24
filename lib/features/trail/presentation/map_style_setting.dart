@@ -26,7 +26,7 @@ Future<Uint8List?> pickPackFile() async {
 
 final packPickerProvider = Provider<PackPicker>((_) => pickPackFile);
 
-/// In 👤: Kiểu bản đồ. The app's own style or an imported one; import a pack file, delete an imported one. Hidden
+/// In 👤, under the row Kiểu bản đồ (the row has the title): the app's own style or an imported one; import a pack file, delete an imported one. Hidden
 /// when no map address (MAP_URL) is set.
 class MapStyleSetting extends ConsumerStatefulWidget {
   const MapStyleSetting({super.key});
@@ -69,13 +69,8 @@ class _MapStyleSettingState extends ConsumerState<MapStyleSetting> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          s.mapStyleTitle,
-          style: const TextStyle(fontWeight: FontWeight.w700),
-        ),
-        const SizedBox(height: 4),
         Notice(s.mapStyleNote),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
         Wrap(
           spacing: 6,
           runSpacing: 6,
@@ -83,14 +78,12 @@ class _MapStyleSettingState extends ConsumerState<MapStyleSetting> {
             Pill(
               label: s.mapStyleDefault,
               selected: picked == null,
-              style: picked == null ? PillStyle.on : PillStyle.plain,
               onTap: () => choice.pick(null),
             ),
             for (final style in saved) ...[
               Pill(
                 label: style.name,
                 selected: picked == style.id,
-                style: picked == style.id ? PillStyle.on : PillStyle.plain,
                 onTap: () => choice.pick(style.id),
               ),
               Pill(
@@ -103,12 +96,14 @@ class _MapStyleSettingState extends ConsumerState<MapStyleSetting> {
             if (styles != null)
               Pill(
                 label: s.mapStyleGallery,
+                icon: Icons.storefront_rounded,
                 style: PillStyle.lav,
                 onTap: () =>
                     StyleGalleryScreen.open(context, Uri.parse(styles)),
               ),
             Pill(
               label: s.mapStyleImport,
+              icon: Icons.file_open_rounded,
               style: PillStyle.lav,
               onTap: _busy ? null : _import,
             ),
