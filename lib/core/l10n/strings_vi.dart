@@ -939,7 +939,7 @@ class StringsVi implements Strings {
   @override
   String get checkinNotSent => 'Chưa check-in được, thử lại sau chút nhé.';
   @override
-  String get checkinTitle => 'Chuỗi check-in';
+  String get checkinReminder => 'Nhắc check-in';
   @override
   String streakSummary(int streak, int best, int total) =>
       'Đang có $streak ngày liền · dài nhất $best · tổng $total ngày';
@@ -952,12 +952,16 @@ class StringsVi implements Strings {
 
   // Offline map
   @override
+  String get offlineMapNone => 'Chưa tải';
+  @override
+  String get offlineMapHave => 'Đã lưu';
+  @override
   String get offlineMapTitle => 'Bản đồ ngoại tuyến';
   @override
   String get offlineMapNote =>
       'Lưu bản đồ Việt Nam vào máy để xem khi không có mạng. Nên dùng Wi‑Fi và để app mở đến khi tải xong.';
   @override
-  String offlineMapDownload(String size) => '⬇️ Tải về ($size)';
+  String offlineMapDownload(String size) => 'Tải về ($size)';
   @override
   String offlineMapUpdate(String size) => 'Cập nhật ($size)';
   @override
@@ -966,7 +970,7 @@ class StringsVi implements Strings {
   @override
   String offlineMapDownloading(int percent) => 'Đang tải… $percent%';
   @override
-  String get offlineMapStop => '⏸️ Dừng';
+  String get offlineMapStop => 'Dừng';
   @override
   String get offlineMapFailed =>
       'Tải chưa xong. Bấm tải để tải tiếp phần còn lại.';
@@ -979,7 +983,7 @@ class StringsVi implements Strings {
   @override
   String get mapStyleDefault => 'Mặc định';
   @override
-  String get mapStyleImport => '📥 Nhập từ tệp';
+  String get mapStyleImport => 'Nhập từ tệp';
   @override
   String mapStyleError(String reason) => 'Không nhập được: $reason';
   @override
@@ -997,7 +1001,7 @@ class StringsVi implements Strings {
   @override
   String get mapStyleBadImage => 'hình biểu tượng trong tệp bị lỗi.';
   @override
-  String get mapStyleGallery => '🛍️ Kho kiểu';
+  String get mapStyleGallery => 'Kho kiểu';
   @override
   String get mapStyleGalleryTitle => 'Kho kiểu bản đồ';
   @override

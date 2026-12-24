@@ -4,6 +4,11 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **Clearer menu** (2026-12-24, branch `claude/menu-redesign`; chapters 03, 04, 06). Top bar: Furr with
+  "12 phút trước" under the name, a big gold Chia sẻ, three wide tiles for the pages, and the days in one track that
+  also shows picked dates. Words are upright and never cut (checked at 320 px with 1.5× text). Tài khoản: rows that say
+  how each setting is set and unfold one at a time (`menu_row.dart`), and the page scrolls: before, with the offline
+  map and check-ins on, Xoá tài khoản ran off the bottom of a 360 × 760 phone. **Not yet seen** on a phone.
 - **Trip speed and distance** (2026-12-24, branch `claude/trip-status`; chapter 19 "Speed and
   distance"). A panel under the top bar while a trip runs (speed now, distance, time, average on the move, top), the
   totals once when it ends, and **Thống kê** on finished trips in the trips list (one `GET /track` for the trip's

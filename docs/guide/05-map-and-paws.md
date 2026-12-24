@@ -130,7 +130,7 @@ once online; bundling them in the app is the next step.
 ### Map styles (import)
 
 👤 Tài khoản → **Kiểu bản đồ** (shown only when `MAP_URL` is set) switches between the app's own style
-(**Mặc định**) and styles imported from a file (**📥 Nhập từ tệp**, the phone's file picker through `file_picker`).
+(**Mặc định**) and styles imported from a file (**Nhập từ tệp**, the phone's file picker through `file_picker`).
 `lib/features/trail/data/map_styles.dart` reads and checks the file, saves it to
 `<app support>/map-styles/packs/<id>/` and remembers the pick (SharedPreferences `findme.mapStyle`);
 `vectorMapStyleProvider` then swaps the layers of `assets/map/style.json` for the pack's, so the map and the album
@@ -159,7 +159,7 @@ picked: MapLibre's style errors aren't reported back to the app yet.
 ### Style templates in the app (Kho kiểu)
 
 With `STYLES_URL` set in `config/dev.json` (the templates page, `https://find-me-styles.vercel.app`, built from
-travel-heatmap `styles/`), Kiểu bản đồ also shows **🛍️ Kho kiểu**. It opens that page in a WebView
+travel-heatmap `styles/`), Kiểu bản đồ also shows **Kho kiểu**. It opens that page in a WebView
 (`style_gallery_screen.dart`, JavaScript off: the page has none). The WebView never downloads anything itself:
 `galleryLink` sorts each link the page opens. A pack file on the same site (`/packs/<id>.json`) is fetched by the
 app (`fetchPack`: no redirects, stops past 3 MB), goes through the same `parseStylePack` checks as a file import,

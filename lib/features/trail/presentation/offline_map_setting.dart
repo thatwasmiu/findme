@@ -7,7 +7,7 @@ import 'package:findme/features/trail/data/vector_map.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// In 👤: Bản đồ ngoại tuyến. Download, pause, update or delete the Vietnam map saved on this phone. Hidden when no
+/// In 👤, under the row Bản đồ ngoại tuyến (the row has the title): download, pause, update or delete the Vietnam map saved on this phone. Hidden when no
 /// map address (MAP_URL) is set.
 class OfflineMapSetting extends ConsumerWidget {
   const OfflineMapSetting({super.key});
@@ -24,11 +24,6 @@ class OfflineMapSetting extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          s.offlineMapTitle,
-          style: const TextStyle(fontWeight: FontWeight.w700),
-        ),
-        const SizedBox(height: 4),
         if (saved != null)
           Text(s.offlineMapSaved(mapDate(saved.file), megabytes(saved.bytes)))
         else
@@ -44,7 +39,11 @@ class OfflineMapSetting extends ConsumerWidget {
                   s.offlineMapDownloading(((st.progress ?? 0) * 100).floor()),
                 ),
               ),
-              Pill(label: s.offlineMapStop, onTap: ctl.stop),
+              Pill(
+                label: s.offlineMapStop,
+                icon: Icons.pause_rounded,
+                onTap: ctl.stop,
+              ),
             ],
           ),
         ] else
@@ -57,6 +56,7 @@ class OfflineMapSetting extends ConsumerWidget {
                   label: s.offlineMapDownload(
                     latest == null ? '…' : megabytes(latest.bytes),
                   ),
+                  icon: Icons.download_rounded,
                   style: PillStyle.lav,
                   onTap: st == null ? null : ctl.download,
                 )

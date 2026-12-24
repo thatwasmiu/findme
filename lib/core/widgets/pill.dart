@@ -112,7 +112,11 @@ class Pill extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           glyph,
-          if (label.isNotEmpty) ...[const SizedBox(width: 6), words],
+          if (label.isNotEmpty) ...[
+            const SizedBox(width: 6),
+            // Large phone text wraps instead of running off the tile.
+            Flexible(child: words),
+          ],
         ],
       );
     }

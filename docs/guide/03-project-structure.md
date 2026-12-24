@@ -62,8 +62,11 @@ live, 📷) stay round on purpose: the owner wanted them kept as circles.
 `card_box.dart` holds the pieces: `CardBox` (the panel, with a short gold tab on its left edge), `panelShape`,
 `softOutline` (the 2 px outline), `softShadow` (the straight-down drop the round buttons keep), `slantShadow` and
 `panelShadows`. The top bar (`top_bar.dart`) shows the look in one place: Furr's face in a gold frame, tipped a
-little, beside the name, your last point as a chip, then four slanted tiles with a Material icon over a word (Chia sẻ
-in gold); `Pill` takes an optional `icon` for the same reason. `PillStyle.danger` is the dark pill with a red rim and
+little, beside the name and your last point (a tap takes the map there), a big gold Chia sẻ, three slanted tiles that
+open a page (Bạn bè, Chuyến đi, Tài khoản; the icon beside the word, or over it with large phone text), and the days
+in one sunken track (`date_filter.dart`), so choosing days never looks like a button that opens something. `Pill`
+takes an optional `icon`. A page of settings uses `MenuPanel` and `MenuRow` (`menu_row.dart`): icon, name, how it is
+set now, and an arrow that opens a page or unfolds the choices. `PillStyle.danger` is the dark pill with a red rim and
 red words, for Thu hồi and Xoá. The Chia sẻ sheet (`shares_sheet.dart`) shows the look on a sheet: a tipped gold link
 badge by the title, slanted gold name plates over its parts ("Link mới", "Link đang chia sẻ" with the count of live
 links), the new-link form in one panel, and each link as a panel with a green diamond while it works. Use `Pill` and `CardBox` rather

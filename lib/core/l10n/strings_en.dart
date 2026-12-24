@@ -851,7 +851,7 @@ class StringsEn implements Strings {
   @override
   String get friends => 'Friends';
   @override
-  String get trip => 'Trip';
+  String get trip => 'Trips';
   @override
   String get trips => 'Trips';
   @override
@@ -944,7 +944,7 @@ class StringsEn implements Strings {
   @override
   String get checkinNotSent => "Couldn't check in, try again in a bit.";
   @override
-  String get checkinTitle => 'Check-in streak';
+  String get checkinReminder => 'Check-in reminder';
   @override
   String streakSummary(int streak, int best, int total) =>
       '$streak days in a row · best $best · $total days in all';
@@ -957,12 +957,16 @@ class StringsEn implements Strings {
 
   // Offline map
   @override
+  String get offlineMapNone => 'Not saved';
+  @override
+  String get offlineMapHave => 'Saved';
+  @override
   String get offlineMapTitle => 'Offline map';
   @override
   String get offlineMapNote =>
       'Save the Vietnam map on this phone to use it with no signal. Use Wi‑Fi, and keep the app open until it finishes.';
   @override
-  String offlineMapDownload(String size) => '⬇️ Download ($size)';
+  String offlineMapDownload(String size) => 'Download ($size)';
   @override
   String offlineMapUpdate(String size) => 'Update ($size)';
   @override
@@ -971,7 +975,7 @@ class StringsEn implements Strings {
   @override
   String offlineMapDownloading(int percent) => 'Downloading… $percent%';
   @override
-  String get offlineMapStop => '⏸️ Pause';
+  String get offlineMapStop => 'Pause';
   @override
   String get offlineMapFailed =>
       "The download didn't finish. Tap download to get the rest.";
@@ -984,7 +988,7 @@ class StringsEn implements Strings {
   @override
   String get mapStyleDefault => 'Default';
   @override
-  String get mapStyleImport => '📥 Import a file';
+  String get mapStyleImport => 'Import a file';
   @override
   String mapStyleError(String reason) => "Couldn't import: $reason";
   @override
@@ -1003,7 +1007,7 @@ class StringsEn implements Strings {
   @override
   String get mapStyleBadImage => 'the icon pictures in the file are broken.';
   @override
-  String get mapStyleGallery => '🛍️ Get styles';
+  String get mapStyleGallery => 'Get styles';
   @override
   String get mapStyleGalleryTitle => 'Map style templates';
   @override
