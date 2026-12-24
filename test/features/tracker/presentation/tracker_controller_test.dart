@@ -713,8 +713,10 @@ void main() {
 
   group('live (MQTT)', () {
     late FakeLink link;
+    late Set<String> refused; // ingest tokens /mqtt-pass answers 401 to
     setUp(() {
       link = FakeLink();
+      refused = {};
       c.dispose();
       c = ProviderContainer(
         overrides: [
@@ -723,7 +725,9 @@ void main() {
             LiveSender(
               link,
               store.token,
-              (t) async => 'pass-for-$t',
+              (t) async => refused.contains(t)
+                  ? throw const TokenRefused()
+                  : 'pass-for-$t',
               now: () => now,
             ),
           ),
@@ -739,6 +743,73 @@ void main() {
       await settle();
       expect(link.connects, hasLength(1));
       expect(link.connects.single.password, 'pass-for-fresh');
+    });
+
+    test(
+      'live only, token refused for the pass: a new one is asked for, once',
+      () async {
+        refused = {'tok'};
+        issues(() async => 'fresh');
+        await ctl().resume();
+        await ctl().setLive(on: true);
+        await settle();
+        await ctl().idle();
+        verify(() => ingest.newToken()).called(1);
+        expect(store.saved, (token: 'fresh', sub: 'sub-1'));
+        expect(st().problem, TrackerProblem.none);
+        // Connects at once, or at the sender's first retry (2 s) if the token came before that was set.
+        await Future<void>.delayed(const Duration(milliseconds: 2100));
+        expect(link.connects.last.password, 'pass-for-fresh');
+      },
+    );
+
+    test('live only, the new token is refused too: asks again only after the backoff', () async {
+      refused = {'tok', 'fresh'};
+      issues(() async => 'fresh');
+      await ctl().resume();
+      await ctl().setLive(on: true);
+      await Future<void>.delayed(const Duration(milliseconds: 2100));
+      await ctl().idle();
+      verify(() => ingest.newToken()).called(1);
+      expect(st().problem, TrackerProblem.badToken);
+      expect(link.connects, isEmpty);
+    });
+
+    test(
+      'GPS dies: the live position is cleared; location back: both start again',
+      () async {
+        await ctl().resume();
+        await ctl().setLive(on: true);
+        await settle();
+        await emit(1);
+        gps.serviceOn = false;
+        gps.ctl.addError(StateError('location off'));
+        await Future<void>.delayed(const Duration(milliseconds: 1100));
+        expect(link.sent.last.payload, ''); // no old spot sent on as "now"
+        expect(link.up, isFalse);
+        expect(st().live, isTrue); // the switch stays on
+        await ctl().recover();
+        expect(gps.listens, 1); // still off: not even tried
+        gps.serviceOn = true;
+        await ctl().recover();
+        await settle();
+        expect(gps.listens, 2);
+        expect(st().on, isTrue);
+        expect(st().problem, TrackerProblem.none);
+        expect(link.up, isTrue);
+        now = now.add(const Duration(seconds: 5));
+        await emit(1);
+        expect(link.sent.last.payload, isNotEmpty);
+      },
+    );
+
+    test('recover: nothing on, or GPS running: does nothing', () async {
+      await ctl().resume();
+      await ctl().recover();
+      expect(gps.listens, 0);
+      await ctl().setLive(on: true);
+      await ctl().recover();
+      expect(gps.listens, 1);
     });
 
     test('recording: each new spot goes live; off: cleared', () async {

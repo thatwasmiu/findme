@@ -123,6 +123,9 @@ class MemoryTrackerStore implements TrackerStore {
 class FakeLocation implements LocationSource {
   LocationAccess granted = LocationAccess.always;
   LocationAccess afterRequest = LocationAccess.always;
+
+  /// The phone's own location switch.
+  bool serviceOn = true;
   final ctl = StreamController<Fix>.broadcast();
   int listens = 0;
   int settingsOpened = 0;
@@ -133,6 +136,8 @@ class FakeLocation implements LocationSource {
 
   @override
   Future<LocationAccess> access() async => granted;
+  @override
+  Future<bool> enabled() async => serviceOn;
   @override
   Future<LocationAccess> request() async => granted = afterRequest;
   @override
@@ -196,6 +201,8 @@ class FakeTracker extends TrackerController {
   Future<void> flush() async => calls.add('flush');
   @override
   Future<void> syncTrip() async => calls.add('syncTrip');
+  @override
+  Future<void> recover() async => calls.add('recover');
   @override
   Future<void> startTrip(TripPreset p) async => calls.add('startTrip:${p.key}');
   @override

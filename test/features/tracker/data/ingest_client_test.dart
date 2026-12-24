@@ -133,8 +133,15 @@ void main() {
     expect(a.requests.single.headers['Authorization'], 'Bearer tok');
   });
 
-  test('mqttPass: 401, odd body or offline -> null', () async {
-    expect((await pass((_) => (status: 401, body: null))).$1, isNull);
+  test('mqttPass: 401 -> TokenRefused, not "try later"', () async {
+    await expectLater(
+      pass((_) => (status: 401, body: null)),
+      throwsA(isA<TokenRefused>()),
+    );
+  });
+
+  test('mqttPass: 500, odd body or offline -> null', () async {
+    expect((await pass((_) => (status: 500, body: null))).$1, isNull);
     expect((await pass((_) => (status: 200, body: {'x': 1}))).$1, isNull);
     expect((await pass((req) => throw offline(req))).$1, isNull);
   });

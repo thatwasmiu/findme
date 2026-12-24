@@ -7,6 +7,9 @@ enum LocationAccess { denied, whileInUse, always }
 abstract interface class LocationSource {
   Future<LocationAccess> access();
 
+  /// Whether the phone's own location switch is on.
+  Future<bool> enabled();
+
   /// Asks the user; may return less than [LocationAccess.always] (Android 11+ only grants that in settings).
   Future<LocationAccess> request();
 

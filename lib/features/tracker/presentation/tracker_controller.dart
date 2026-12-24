@@ -158,7 +158,7 @@ class TrackerController extends Notifier<TrackerState> {
   @override
   TrackerState build() {
     _widget = ref.read(trailWidgetProvider);
-    _live = ref.read(liveSenderProvider);
+    _live = ref.read(liveSenderProvider)?..onTokenRefused = _passRefused;
     ref
       ..onDispose(_stop)
       ..read(wakeChannelProvider).onWake(() => unawaited(wake()))
@@ -184,7 +184,7 @@ class TrackerController extends Notifier<TrackerState> {
   /// iOS woke the app (significant location change, possibly a background relaunch): start GPS again, since iOS
   /// may have paused it while you stood still.
   Future<void> wake() async {
-    if (_fixes == null) return;
+    if (_fixes == null) return await recover();
     if (await _expired()) return;
     unawaited(_fixes!.cancel());
     _fixes = null;
@@ -267,7 +267,25 @@ class TrackerController extends Notifier<TrackerState> {
 
   Future<void> _onTick() async {
     await _checkSaving();
-    if (!await _expired()) await _upload();
+    if (await _expired()) return;
+    await recover();
+    await _upload();
+  }
+
+  /// GPS is wanted but died (location was switched off) or could not start: starts it, and live, again once the
+  /// phone's location is on. Asked every minute, on an iOS wake and when the app is opened.
+  // ponytail: polled; listen to Geolocator.getServiceStatusStream if a minute's wait matters.
+  Future<void> recover() async {
+    if (_fixes != null || !_wanted) return;
+    try {
+      if (!await _gps.enabled()) return;
+      if (_fixes != null || !_wanted) return; // changed meanwhile
+      await _apply();
+    } on Object catch (e) {
+      debugPrint(
+        'gps recover failed: ${e.runtimeType}',
+      ); // next time; the tick's upload still runs
+    }
   }
 
   Future<void> _checkSaving() async {
@@ -527,7 +545,7 @@ class TrackerController extends Notifier<TrackerState> {
       return;
     }
     // Nothing wanted: also when GPS never started (no "Always"), so the red chip and the tile's ⏹ go too.
-    final running = _fixes != null || state.on;
+    final running = _fixes != null || _tick != null || state.on;
     if (running) {
       _stop();
       await ref.read(wakeChannelProvider).stop();
@@ -620,6 +638,7 @@ class TrackerController extends Notifier<TrackerState> {
     await _work; // nothing lands in the queue after it is cleared
     await (await _queue).clear();
     await _store.forget();
+    _refused = _issued = null;
     _failures = 0;
     _notBefore = null;
     state = const TrackerState();
@@ -635,9 +654,15 @@ class TrackerController extends Notifier<TrackerState> {
         .listen(
           _onFix,
           onError: (Object _) {
-            // The stream is dead (location off, permission taken): drop it, so the next switch-on starts a new one.
+            // The stream is dead (location off, permission taken): drop it, so [recover] or the next switch-on starts
+            // a new one.
             unawaited(_fixes?.cancel());
             _fixes = null;
+            // Live goes too (clears the position): its heartbeat would keep sending the old spot as if it were now.
+            if (_liveOn) {
+              _liveOn = false;
+              unawaited(_live?.stop());
+            }
             state = state.copyWith(
               on: false,
               problem: TrackerProblem.needAlways,
@@ -789,6 +814,25 @@ class TrackerController extends Notifier<TrackerState> {
     }
   }
 
+  /// The last token the server refused for a live pass, and the last one it gave us.
+  String? _refused;
+  String? _issued;
+
+  /// `/mqtt-pass` refused [token]. Live alone never uploads, so no 401 from `/ingest` would replace it: the next
+  /// upload run does. One we were just given refused as well: that waits for the backoff, never a loop.
+  void _passRefused(String token) {
+    if (token != _refused) {
+      _refused = token;
+      if (token == _issued) {
+        if (state.problem != TrackerProblem.needAlways) {
+          state = state.copyWith(problem: TrackerProblem.badToken);
+        }
+        _failed();
+      }
+    }
+    unawaited(_upload());
+  }
+
   /// Asks the server for this account's ingest token and keeps it (the old one stops working). null: none now,
   /// [TrackerState.problem] says why.
   Future<String?> _issue() async {
@@ -806,6 +850,7 @@ class TrackerController extends Notifier<TrackerState> {
       }
       final t = await ref.read(ingestClientProvider).newToken();
       await _store.saveToken(t, sub);
+      _issued = t;
       // Live was waiting for it: connect now, not at its next retry.
       if (_liveOn) _live?.retryNow();
       if (!keep) state = state.copyWith(problem: TrackerProblem.none);
@@ -840,7 +885,9 @@ class TrackerController extends Notifier<TrackerState> {
       var token = (await _readToken())?.token;
       if (_locked) return; // Keychain locked: the token is there, just not readable yet; next tick tries again
       var fresh = false;
-      if (token == null || state.problem == TrackerProblem.badToken) {
+      if (token == null ||
+          token == _refused ||
+          state.problem == TrackerProblem.badToken) {
         if (!state.record && !state.onTrip && !state.live) {
           return; // nothing on needs a token
         }

@@ -22,6 +22,9 @@ class GeolocatorSource implements LocationSource {
       _map(await Geolocator.checkPermission());
 
   @override
+  Future<bool> enabled() => Geolocator.isLocationServiceEnabled();
+
+  @override
   Future<LocationAccess> request() async {
     // Already "all the time": asking again is pointless, and geolocator_android 5.2.1 would answer whileInUse
     // (it re-asks only FINE/COARSE, and reads "no background in the answer" as no background).

@@ -11,6 +11,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// tripOver: stored like ok, but the server has no running trip (ended on the web, or on its timer).
 enum IngestResult { ok, tripOver, unauthorized, rejected, retry }
 
+/// `/mqtt-pass` answered 401: the ingest token was replaced or cleared, or the account is off. Asking again with the
+/// same token never helps.
+class TokenRefused implements Exception {
+  const TokenRefused();
+}
+
 /// Uploads a batch to `/ingest` like Overland does. Not `ApiClient`: that one sends the sign-in token and treats a
 /// 401 as "signed out", while a bad ingest token must only stop uploads.
 class IngestClient {
@@ -29,7 +35,7 @@ class IngestClient {
           as String;
 
   /// `POST /mqtt-pass` with the ingest token: the live broker's 15-minute pass (travel-heatmap chapter 23), or null
-  /// (refused, offline, anything else). Never logged.
+  /// (offline, server error: try later). Throws [TokenRefused] on 401. Never logged.
   Future<String?> mqttPass(String token) async {
     try {
       final res = await _dio.post<dynamic>(
@@ -41,6 +47,7 @@ class IngestClient {
           validateStatus: (_) => true,
         ),
       );
+      if (res.statusCode == 401) throw const TokenRefused();
       final data = res.data;
       return res.statusCode == 200 && data is Map && data['pass'] is String
           ? data['pass'] as String

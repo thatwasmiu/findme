@@ -42,9 +42,17 @@ The pass needs the ingest token, so turning live on fetches one when the phone h
 in again), just as recording does. Until it arrives the 🐞 MQTT tab says "no ingest token yet"; once it is saved the
 tracker calls `LiveSender.retryNow()`, so live connects at once instead of at its next retry.
 
+If the server refuses the token for a pass (401: replaced or cleared there), retrying with it never helps. Live alone
+never uploads, so no 401 from `/ingest` would replace it either: `LiveSender.onTokenRefused` tells the tracker, which
+asks for a new token. One just issued and refused as well waits for the upload backoff (chapter 15).
+
 The connection is open only while the tracker records. If it drops or is refused, the phone tries again after 2 s,
 4, 8 … up to 60 s. A connection that lasted a minute resets the wait to 2 s; one the broker closes at once (a
 trip-mode account whose trip the server does not know about yet) keeps the long wait.
+
+A network that goes away silently (Wi-Fi lost, a router's timeout) closes nothing: publishes seem to work and go
+nowhere. So every ping (60 s) must be answered within 20 s (`disconnectOnNoResponsePeriod`), or the connection counts
+as dropped and the phone reconnects: about 80 s at worst.
 
 ## 4. What gets published
 
@@ -72,6 +80,11 @@ Every stop goes through `TrackerController.turnOff` or `forget`: the switch, a t
 web, `/ingest`'s `trip: false`), switching to "Chỉ khi đi", signing out. `LiveSender.stop()` publishes an **empty
 retained** message (the broker always allows that on your own topic, even after the trip ended), waits a second for
 it to leave, then disconnects. If the connection was down, it connects once just for that.
+
+GPS dying (location switched off, permission taken) also stops the sender: its heartbeat would otherwise keep sending
+the old spot as "now". The switch stays on; `TrackerController.recover` starts GPS and live again once the phone's
+location is on (asked every minute, when the app is opened, and on an iOS wake). With no GPS there is no foreground
+service, so Android may freeze the app in the background: then it recovers when you open it.
 
 ## 6. `/ingest` now waits longer
 

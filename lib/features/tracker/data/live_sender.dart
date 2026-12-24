@@ -70,9 +70,16 @@ abstract interface class FriendWatch {
 /// MQTT 3.1.1 over WebSockets (travel-heatmap guide chapter 23). Username `findme` (ignored by the broker, but 3.1.1
 /// refuses a password without one). No logging: the client would print the token and the topic.
 class MqttLiveLink implements LiveLink, ReplyLink, WatchLink {
-  MqttLiveLink(this.url);
+  MqttLiveLink(this.url, {this.keepAliveS = 60, this.pongWithinS = 20});
 
   final String url;
+
+  /// Seconds between pings (nginx keeps an idle socket 300 s).
+  final int keepAliveS;
+
+  /// No answer to a ping within this many seconds: the connection is dead (the network went away without closing it),
+  /// so it counts as dropped. The client's own default never checks, and positions would go nowhere for minutes.
+  final int pongWithinS;
   MqttServerClient? _c;
   StreamSubscription<List<MqttReceivedMessage<MqttMessage>>>? _updates;
 
@@ -97,8 +104,8 @@ class MqttLiveLink implements LiveLink, ReplyLink, WatchLink {
           )
           ..useWebSocket = true
           ..websocketProtocols = MqttClientConstants.protocolsSingleDefault
-          ..keepAlivePeriod =
-              60 // nginx keeps an idle socket 300 s
+          ..keepAlivePeriod = keepAliveS
+          ..disconnectOnNoResponsePeriod = pongWithinS
           ..connectTimeoutPeriod = 10000
           ..autoReconnect = false
           ..setProtocolV311()
@@ -233,7 +240,10 @@ class LiveSender {
   final LiveLink _link;
   final Future<IngestToken?> Function() _token;
 
-  /// null: no pass now (offline, token refused); try again later.
+  /// The server refused this ingest token for a pass: whoever owns the token gets a new one, then [retryNow].
+  void Function(String ingestToken)? onTokenRefused;
+
+  /// null: no pass now (offline); try again later. Throws [TokenRefused].
   final Future<String?> Function(String ingestToken) _pass;
   final DateTime Function() _now;
 
@@ -477,6 +487,10 @@ class LiveSender {
   Future<String?> _passOrNull(String token) async {
     try {
       return await _pass(token).timeout(_limit);
+    } on TokenRefused {
+      _log?.call('no pass: ingest token refused');
+      if (_running) onTokenRefused?.call(token);
+      return null;
     } on Object {
       return null;
     }
