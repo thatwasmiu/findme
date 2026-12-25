@@ -1,4 +1,5 @@
 import 'package:findme/core/l10n/l10n.dart';
+import 'package:findme/core/perf/screen_watch.dart';
 import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/time/format.dart';
 import 'package:findme/core/widgets/card_box.dart';
@@ -30,6 +31,7 @@ class TripPicker extends StatefulWidget {
   }) => showModalBottomSheet<List<String>>(
     context: context,
     isScrollControlled: true,
+    routeSettings: Screen.tripPicker.route,
     useSafeArea: true,
     builder: (_) => FractionallySizedBox(
       heightFactor: 0.85,

@@ -1,3 +1,4 @@
+import 'package:findme/core/crash/quiet_failures.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,8 +17,8 @@ class TripChannel {
     if (!_android) return;
     try {
       await _ch.invokeMethod<void>('sync', until?.millisecondsSinceEpoch);
-    } on Object catch (e) {
-      debugPrint('trip sync failed: ${e.runtimeType}');
+    } on Object catch (e, st) {
+      reportQuiet('trip: sync with Android failed', e, st);
     }
   }
 

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:findme/core/l10n/l10n.dart';
+import 'package:findme/core/perf/screen_watch.dart';
 import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/widgets/pill.dart';
 import 'package:findme/core/widgets/sheet_header.dart';
@@ -21,6 +22,7 @@ class NotesSheet extends ConsumerStatefulWidget {
       showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
+        routeSettings: Screen.notes.route,
         useSafeArea: true,
         builder: (_) => FractionallySizedBox(
           heightFactor: 0.92,

@@ -3,13 +3,13 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:findme/core/config/app_config.dart';
+import 'package:findme/core/crash/quiet_failures.dart';
 import 'package:findme/core/debug/debug_log.dart';
 import 'package:findme/features/nearby/presentation/nearby_watch.dart';
 import 'package:findme/features/tracker/data/ingest_client.dart';
 import 'package:findme/features/tracker/data/tracker_store.dart';
 import 'package:findme/features/tracker/domain/fix.dart';
 import 'package:findme/features/tracker/domain/live_policy.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mqtt_client/mqtt_client.dart';
 import 'package:mqtt_client/mqtt_server_client.dart';
@@ -199,6 +199,11 @@ class MqttLiveLink implements LiveLink, ReplyLink, WatchLink {
   }
 }
 
+/// The live broker refuses the connection or does not answer.
+class BrokerUnreachable implements Exception {
+  const BrokerUnreachable();
+}
+
 /// Live positions while the tracker records: each fix that says something new goes to `live/<account id>` at once
 /// (at most one a second), the newest again after every reconnect. [stop] clears the retained position. A side
 /// channel: nothing here throws into the tracker, and `/ingest` never waits on it.
@@ -214,6 +219,7 @@ class LiveSender {
     DateTime Function()? now,
     Random? random,
     this._log,
+    this._trouble = reportQuiet,
     FriendWatch? watch,
   }) : _watch = watch,
        _now = now ?? DateTime.now,
@@ -249,6 +255,13 @@ class LiveSender {
 
   /// The 🐞 console in dev builds: what happened, never the token, the id, the topic or a position.
   final void Function(String event)? _log;
+
+  /// Where a broker that keeps saying no is reported.
+  final void Function(String what, Object error) _trouble;
+
+  /// Connects that failed in a row right after our API gave a pass: the network is fine, so it is the broker.
+  int _refusals = 0;
+  static const _troubleAfter = 5;
   final String _suffix;
 
   static const _first = Duration(seconds: 2);
@@ -403,9 +416,16 @@ class LiveSender {
     }
     if (!ok) {
       _log?.call('refused or unreachable');
+      if (++_refusals == _troubleAfter) {
+        _trouble(
+          'live: the broker did not take $_troubleAfter connects in a row',
+          const BrokerUnreachable(),
+        );
+      }
       return _later();
     }
     _log?.call('connected');
+    _refusals = 0;
     _who = who;
     _up = true;
     _upSince = _now();
@@ -572,8 +592,8 @@ class LiveSender {
         _gap,
       ); // let the clear leave before the socket closes
       _log?.call('cleared, disconnected');
-    } on Object catch (e) {
-      debugPrint('live clear failed: ${e.runtimeType}');
+    } on Object catch (e, st) {
+      reportQuiet('live: clear failed', e, st);
       _log?.call('clear failed: ${e.runtimeType}');
     } finally {
       _link.disconnect();

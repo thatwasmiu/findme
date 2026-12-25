@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:findme/core/config/app_config.dart';
 import 'package:findme/core/l10n/l10n.dart';
+import 'package:findme/core/perf/screen_watch.dart';
 import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/widgets/picture.dart';
 import 'package:findme/features/bag/data/bag_repository.dart';
@@ -40,7 +41,11 @@ class BagSheet extends ConsumerStatefulWidget {
     required String title,
     required Future<Slots> Function() load,
     Widget? lead,
-  }) => showBagSheet(context, BagSheet(title: title, load: load, lead: lead));
+  }) => showBagSheet(
+    context,
+    Screen.bag,
+    BagSheet(title: title, load: load, lead: lead),
+  );
 
   @override
   ConsumerState<BagSheet> createState() => _BagSheetState();
@@ -71,6 +76,7 @@ class _BagSheetState extends ConsumerState<BagSheet> {
       case ShowInPlace():
         await Navigator.of(context).push(
           PageRouteBuilder<void>(
+            settings: Screen.bagItem.route,
             opaque: false,
             pageBuilder: (_, _, _) => BagFull(it),
           ),

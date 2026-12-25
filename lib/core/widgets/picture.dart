@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:findme/core/crash/quiet_failures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,8 +29,8 @@ Future<void> forgetPictures(BaseCacheManager? cache) async {
   if (cache == null) return;
   try {
     await cache.emptyCache();
-  } on Object catch (e) {
-    debugPrint('picture cache not emptied: ${e.runtimeType}');
+  } on Object catch (e, st) {
+    reportQuiet('pictures: cache not emptied', e, st);
   }
 }
 

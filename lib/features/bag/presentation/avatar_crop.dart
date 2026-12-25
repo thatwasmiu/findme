@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:findme/core/errors/app_errors.dart';
 import 'package:findme/core/l10n/l10n.dart';
+import 'package:findme/core/perf/screen_watch.dart';
 import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/pill.dart';
@@ -27,7 +28,7 @@ class AvatarCrop extends ConsumerStatefulWidget {
   const AvatarCrop({super.key});
 
   static Future<void> open(BuildContext context) =>
-      showBagSheet(context, const AvatarCrop());
+      showBagSheet(context, Screen.avatarCrop, const AvatarCrop());
 
   @override
   ConsumerState<AvatarCrop> createState() => _AvatarCropState();

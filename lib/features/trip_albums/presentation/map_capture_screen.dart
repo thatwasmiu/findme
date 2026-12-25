@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:findme/core/l10n/l10n.dart';
+import 'package:findme/core/perf/screen_watch.dart';
 import 'package:findme/features/trail/data/vector_map.dart';
 import 'package:findme/features/trail/presentation/trail_painting.dart';
 import 'package:findme/features/trip_albums/domain/trip_album.dart';
@@ -64,6 +65,7 @@ class MapCaptureScreen extends StatefulWidget {
       listen: false,
     ).read(vectorMapStyleProvider.future);
     final route = MaterialPageRoute<Map<String, Uint8List>>(
+      settings: Screen.mapCapture.route,
       builder: (_) => MapCaptureScreen(
         shots: shots,
         style: style,

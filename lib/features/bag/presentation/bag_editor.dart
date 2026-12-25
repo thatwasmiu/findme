@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:findme/core/config/app_config.dart';
 import 'package:findme/core/errors/app_errors.dart';
 import 'package:findme/core/l10n/l10n.dart';
+import 'package:findme/core/perf/screen_watch.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/picture.dart';
 import 'package:findme/core/widgets/pill.dart';
@@ -55,7 +56,7 @@ class BagEditor extends ConsumerStatefulWidget {
   const BagEditor({super.key});
 
   static Future<void> open(BuildContext context) =>
-      showBagSheet(context, const BagEditor());
+      showBagSheet(context, Screen.bagEditor, const BagEditor());
 
   @override
   ConsumerState<BagEditor> createState() => _BagEditorState();

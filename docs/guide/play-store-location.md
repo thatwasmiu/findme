@@ -61,11 +61,11 @@ When the app starts sending a new kind of data, update the page, `ios/Runner/Pri
 | Question | Answer |
 |---|---|
 | Does the app collect or share user data? | Yes, collects |
-| Data types | **Location → Precise location**; **Personal info → Email address, Name, User IDs**; **Photos and videos → Photos, Videos**; **App activity → Other user-generated content** (pin notes, bag items) |
-| Shared with third parties? | No (AWS and Look Back are service providers, which Play does not count as sharing; friends and link holders the user picks are the app's function, not sharing) |
+| Data types | **Location → Precise location**; **Personal info → Email address, Name, User IDs**; **Photos and videos → Photos, Videos**; **App activity → Other user-generated content** (pin notes, bag items); **App info and performance → Crash logs, Diagnostics** (Sentry, chapter 21 §12, §13; only in builds with `SENTRY_DSN`) |
+| Shared with third parties? | No (AWS, Look Back and Sentry are service providers, which Play does not count as sharing; friends and link holders the user picks are the app's function, not sharing) |
 | Processed ephemerally? | No (stored) |
-| Required or optional? | Email, name, user ID: required (account). Location, photos/videos, user content: optional (only when the user turns on live location, recording or a trip, pins, or fills the bag) |
-| Purpose | App functionality (all); Account management (email, name, user ID) |
+| Required or optional? | Email, name, user ID: required (account). Crash logs, diagnostics: required (no switch in the app). Location, photos/videos, user content: optional (only when the user turns on live location, recording or a trip, pins, or fills the bag) |
+| Purpose | App functionality (all); Analytics (crash logs, diagnostics); Account management (email, name, user ID) |
 | Encrypted in transit? | Yes (HTTPS) |
 | Can users request deletion? | Yes: in the app (👤 → 🗑️ Xoá tài khoản) or by email |
 | Delete account URL (Data deletion section) | `<WEB_ORIGIN>/privacy.html` (its "Bạn có thể" list gives the in-app steps and the email) |

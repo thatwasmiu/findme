@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:findme/core/crash/quiet_failures.dart';
 import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
 import 'package:findme/features/checkin/data/checkin_repository.dart';
@@ -23,9 +24,9 @@ class PushController extends Notifier<PushNote?> {
         push.taps.listen((n) => state = n),
         push.tokenRefresh.listen((t) => unawaited(_register(t))),
       ];
-    } on Object catch (e) {
+    } on Object catch (e, st) {
       // Push must never stop the map from opening: no push this session.
-      debugPrint('push: off (${e.runtimeType})');
+      reportQuiet('push: off', e, st);
       return null;
     }
     ref.onDispose(() {
@@ -52,17 +53,17 @@ class PushController extends Notifier<PushNote?> {
       await ref
           .read(pushRepositoryProvider)
           .register(token, defaultTargetPlatform);
-    } on Object catch (e) {
+    } on Object catch (e, st) {
       // Offline or the server said no: the next start registers again. The token is never logged.
-      debugPrint('push: register failed (${e.runtimeType})');
+      reportQuiet('push: register failed', e, st);
     }
     // The check-in service on Google Cloud sends the evening streak reminder to the same phone.
     final checkin = ref.mounted ? ref.read(checkinRepositoryProvider) : null;
     if (checkin == null) return;
     try {
       await checkin.settings(token: token, platform: defaultTargetPlatform);
-    } on Object catch (e) {
-      debugPrint('push: check-in register failed (${e.runtimeType})');
+    } on Object catch (e, st) {
+      reportQuiet('push: check-in register failed', e, st);
     }
   }
 
@@ -100,10 +101,10 @@ final pushSignOutProvider = Provider<Future<void> Function()>(
                 .catchError((Object _) {}),
         ]);
       }
-    } on Object catch (e) {
+    } on Object catch (e, st) {
       // Offline, or the account is already gone (deleted): the server forgets the phone with the account, or when
       // FCM reports the dropped token.
-      debugPrint('push: unregister failed (${e.runtimeType})');
+      reportQuiet('push: unregister failed', e, st);
     }
     await push.forget().timeout(const Duration(seconds: 5), onTimeout: () {});
   },

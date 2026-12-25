@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:findme/core/config/version.dart';
 import 'package:findme/core/errors/app_errors.dart';
 import 'package:findme/core/l10n/l10n.dart';
+import 'package:findme/core/perf/screen_watch.dart';
 import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/time/format.dart';
 import 'package:findme/core/widgets/card_box.dart';
@@ -42,6 +43,7 @@ class FriendsSheet extends ConsumerStatefulWidget {
   static Future<void> open(BuildContext context) => showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
+    routeSettings: Screen.friends.route,
     useSafeArea: true,
     builder: (_) =>
         const FractionallySizedBox(heightFactor: 0.92, child: FriendsSheet()),

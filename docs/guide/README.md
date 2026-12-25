@@ -26,7 +26,7 @@ A step-by-step guide to the Find Me Flutter app (Android + iOS), written for som
 | 18 | [The bag and your avatar](18-bag-and-avatar.md): 8 pockets friends open, pictures with Look Back receipts, cropping in `dart:ui` |
 | 19 | [Trips](19-trip-mode.md): named, timed trips beside recording; the 🧳 sheet; a Quick Settings tile, a widget button and an alarm talking to Dart |
 | 20 | [Live positions over MQTT](20-live-mqtt.md): publish each new fix to the owner's broker; `/ingest` every 1 min moving, 5 min still |
-| 21 | [Debugging a real phone](21-debugging-a-real-phone.md): adb over Wi-Fi, logs, crash vs freeze, memory, the Dart stack of a frozen app, GPS and permissions |
+| 21 | [Debugging a real phone](21-debugging-a-real-phone.md): adb over Wi-Fi, logs, crash vs freeze, memory, the Dart stack of a frozen app, GPS and permissions, Sentry: crashes, slow screens, hidden failures |
 | 22 | [Push notifications](22-push-notifications.md): trip ended and link expired notices through FCM; config without google-services.json; sign-out order |
 | 23 | [Languages](23-languages.md): Vietnamese and English; `Strings` in `lib/core/l10n`, the global `s`, the account sheet's switch, Android's `strings.xml` |
 | 24 | [Plan pins](24-plan-pins.md): long-press the map to plan stops by day; gold flags, the Kế hoạch tab, offline edits sent later |

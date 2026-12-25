@@ -1,11 +1,14 @@
 import 'dart:async';
 
+import 'package:findme/core/crash/crash_reports.dart';
 import 'package:findme/core/debug/debug_console.dart';
 import 'package:findme/core/debug/debug_log.dart';
 import 'package:findme/core/l10n/l10n.dart';
+import 'package:findme/core/perf/screen_watch.dart';
 import 'package:findme/core/theme/app_theme.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/map_backdrop.dart';
+import 'package:findme/crash_labels.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
 import 'package:findme/features/auth/presentation/welcome_screen.dart';
 import 'package:findme/features/tracker/presentation/tracker_controller.dart';
@@ -13,6 +16,7 @@ import 'package:findme/features/trail/presentation/map_screen.dart';
 import 'package:findme/features/update/presentation/update_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 
 /// Signed in: the map. Otherwise: the welcome card (starting up, sign-in, or "this login has no map").
 class FindMeApp extends ConsumerStatefulWidget {
@@ -30,9 +34,23 @@ class _FindMeAppState extends ConsumerState<FindMeApp> {
   AppLang? _lang;
   late final AppLifecycleListener _life;
 
+  /// Null in a build without Sentry.
+  final ScreenWatch? _screens = crashReportsOn ? ScreenWatch() : null;
+  late List<NavigatorObserver> _observers = _watchRoutes();
+
+  /// A navigator takes its own observers: a new one (another language) gets new ones.
+  List<NavigatorObserver> _watchRoutes() => [
+    if (_screens case final screens?) ...[
+      SentryNavigatorObserver(), // times how long each named route takes to open
+      screens.observer(),
+    ],
+  ];
+
   @override
   void initState() {
     super.initState();
+    _screens?.start();
+    watchLabels(ProviderScope.containerOf(context, listen: false));
     // Also runs when iOS relaunches the app in the background: tracking that was on carries on.
     unawaited(ref.read(trackerControllerProvider.notifier).resume());
     // A newer build on Google Play: Play's own update box, signed in or not (guide 28). After the first frame, so
@@ -57,6 +75,7 @@ class _FindMeAppState extends ConsumerState<FindMeApp> {
   @override
   void dispose() {
     _life.dispose();
+    _screens?.stop();
     super.dispose();
   }
 
@@ -96,10 +115,17 @@ class _FindMeAppState extends ConsumerState<FindMeApp> {
       _lang = lang;
       _navigator = GlobalKey<NavigatorState>();
       _messenger = GlobalKey<ScaffoldMessengerState>();
+      _observers = _watchRoutes();
     }
+    _screens?.home(switch (ref.watch(authControllerProvider)) {
+      AuthPhase.loading => Screen.start,
+      AuthPhase.signedIn => Screen.map,
+      _ => Screen.signIn,
+    });
     return MaterialApp(
       key: ValueKey(lang),
       navigatorKey: _navigator,
+      navigatorObservers: _observers,
       scaffoldMessengerKey: _messenger,
       // Material's own widgets have no Vietnamese without flutter_localizations, so they stay English either way.
       locale: Locale(lang.name),

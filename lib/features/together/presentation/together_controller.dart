@@ -1,9 +1,9 @@
 import 'dart:async';
 
+import 'package:findme/core/crash/quiet_failures.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
 import 'package:findme/features/together/data/together_repository.dart';
 import 'package:findme/features/together/domain/together.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 
@@ -36,9 +36,9 @@ class TogetherController extends Notifier<TogetherState> {
     try {
       final next = await ref.read(togetherRepositoryProvider).load();
       if (ref.mounted) state = next;
-    } on Object catch (e) {
+    } on Object catch (e, st) {
       // Offline, or an older server without the route: the cards just show no moments.
-      debugPrint('together: load failed (${e.runtimeType})');
+      reportQuiet('together: load failed', e, st);
     }
   }
 

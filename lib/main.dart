@@ -4,6 +4,7 @@ import 'package:findme/core/config/version.dart';
 import 'package:findme/core/crash/crash_reports.dart';
 import 'package:findme/core/debug/debug_log.dart';
 import 'package:findme/core/l10n/l10n.dart';
+import 'package:findme/crash_labels.dart';
 import 'package:findme/features/tracker/boot.dart';
 import 'package:findme/features/tracker/data/geolocator_source.dart';
 import 'package:findme/features/tracker/domain/location_source.dart';
@@ -16,11 +17,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  ensureScreenBinding();
   debugPrint('Find Me $appVersion');
   if (debugConsoleEnabled) DebugLog.instance.hookErrors();
   await loadLang(); // the saved choice, else the phone's language
-  await withCrashReports(_runApp);
+  await withCrashReports(_runApp, screen: true);
 }
 
 void _runApp() {
@@ -56,7 +57,10 @@ List<Override> _headless() => [
 Future<void> trackerBoot() async {
   WidgetsFlutterBinding.ensureInitialized();
   await loadLang(); // the tracker's notification speaks it too
-  await withCrashReports(() => startTrackerHeadless(_headless()));
+  await withCrashReports(
+    () async =>
+        watchLabels(await startTrackerHeadless(_headless()), map: false),
+  );
 }
 
 /// Run by Android's `TripBridge` when the Quick Settings tile or the widget button is tapped and no engine runs:
@@ -67,6 +71,7 @@ Future<void> tripCommand(List<String> args) async {
   await loadLang();
   await withCrashReports(() async {
     final c = await startTrackerHeadless(_headless());
+    watchLabels(c, map: false);
     if (args.isNotEmpty && args.first == 'toggle') {
       await c.read(trackerControllerProvider.notifier).toggleTrip();
     }

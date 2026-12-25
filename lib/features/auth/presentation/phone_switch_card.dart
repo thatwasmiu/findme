@@ -42,7 +42,8 @@ class _PhoneSwitchCardState extends ConsumerState<PhoneSwitchCard> {
       await f();
     } on AuthExpired {
       _auth.expired(); // the session ended meanwhile: sign in again
-    } on Object catch (e) {
+    } on Object catch (e, st) {
+      reportSignIn(e, st);
       if (mounted) setState(() => _err = signInMessage(e));
     } finally {
       if (mounted) setState(() => _busy = false);

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:findme/core/l10n/l10n.dart';
+import 'package:findme/core/perf/screen_watch.dart';
 import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/time/format.dart';
 import 'package:findme/core/widgets/card_box.dart';
@@ -139,6 +140,7 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
 
   Future<TripPreset?> _pickPreset() => showModalBottomSheet<TripPreset>(
     context: context,
+    routeSettings: Screen.tripStart.route,
     builder: (c) => SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),

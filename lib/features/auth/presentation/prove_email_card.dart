@@ -50,7 +50,8 @@ class _ProveEmailCardState extends ConsumerState<ProveEmailCard> {
           .read(authControllerProvider.notifier)
           .proveEmail(widget.proof, email: email, code: code);
       if (mounted) setState(() => _sent = true);
-    } on Object catch (e) {
+    } on Object catch (e, st) {
+      reportSignIn(e, st);
       if (mounted) setState(() => _err = signInMessage(e));
     } finally {
       if (mounted) setState(() => _busy = false);

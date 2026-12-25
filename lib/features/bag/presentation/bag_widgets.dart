@@ -1,5 +1,6 @@
 import 'package:findme/core/config/app_config.dart';
 import 'package:findme/core/l10n/l10n.dart';
+import 'package:findme/core/perf/screen_watch.dart';
 import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/widgets/picture.dart';
 import 'package:findme/features/bag/domain/bag.dart';
@@ -19,9 +20,10 @@ const bagInk = Color(0xFF2E2A28);
 const _avatarBg = Color(0xFFFFD9D2);
 
 /// Opens [child] as the bag's cream bottom sheet (`.bag-backdrop` + `.bag-sheet`).
-Future<T?> showBagSheet<T>(BuildContext context, Widget child) =>
+Future<T?> showBagSheet<T>(BuildContext context, Screen screen, Widget child) =>
     showModalBottomSheet<T>(
       context: context,
+      routeSettings: screen.route,
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: bagCream,

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:findme/core/crash/quiet_failures.dart';
 import 'package:findme/features/tracker/domain/fix.dart';
 import 'package:findme/features/trail/domain/models.dart';
 import 'package:findme/features/widget/domain/day_log.dart';
@@ -38,8 +39,8 @@ class WidgetUpdater implements TrailWidget {
       if (generation != _generation) return;
       try {
         await (await _parts).days.append(f);
-      } on Object catch (e) {
-        _log(e);
+      } on Object catch (e, st) {
+        _log(e, st);
       }
     });
   }
@@ -79,8 +80,8 @@ class WidgetUpdater implements TrailWidget {
   Future<void> _quietly(Future<void> Function(WidgetParts) op) async {
     try {
       await op(await _parts);
-    } on Object catch (e) {
-      _log(e);
+    } on Object catch (e, st) {
+      _log(e, st);
     }
   }
 
@@ -122,9 +123,9 @@ class WidgetUpdater implements TrailWidget {
       _publishing = publish.then<void>((_) {}, onError: (_) {}); // never fails
       await publish;
       _drawnAt = _now();
-    } on Object catch (e) {
+    } on Object catch (e, st) {
       _dirty = true; // the next minute tries again
-      _log(e);
+      _log(e, st);
     } finally {
       _drawing = false;
     }
@@ -133,5 +134,6 @@ class WidgetUpdater implements TrailWidget {
   static TrackPoint _point(Fix f) =>
       TrackPoint(f.lon, f.lat, f.at.millisecondsSinceEpoch ~/ 1000, f.acc);
 
-  static void _log(Object e) => debugPrint('widget: ${e.runtimeType}');
+  static void _log(Object e, StackTrace st) =>
+      reportQuiet('widget: not drawn', e, st);
 }

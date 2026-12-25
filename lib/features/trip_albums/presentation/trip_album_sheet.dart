@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:findme/core/l10n/l10n.dart';
+import 'package:findme/core/perf/screen_watch.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/picture.dart';
 import 'package:findme/core/widgets/pill.dart';
@@ -48,6 +49,7 @@ class TripAlbumSheet extends ConsumerStatefulWidget {
   ) => showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
+    routeSettings: Screen.tripAlbumSetup.route,
     useSafeArea: true,
     builder: (_) => FractionallySizedBox(
       heightFactor: 0.9,

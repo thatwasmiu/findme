@@ -1,3 +1,4 @@
+import 'package:findme/core/crash/quiet_failures.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,9 +29,9 @@ class ChannelNearbyNotifier implements NearbyNotifier {
         'title': title,
         'body': body,
       });
-    } on Object catch (e) {
+    } on Object catch (e, st) {
       // No permission, or an old engine without the bridge: no buzz, nothing else changes.
-      debugPrint('nearby: notify failed (${e.runtimeType})');
+      reportQuiet('nearby: notify failed', e, st);
     }
   }
 }

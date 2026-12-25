@@ -1,3 +1,4 @@
+import 'package:findme/core/crash/quiet_failures.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
@@ -32,8 +33,8 @@ class MotionChannel {
     if (!_android) return;
     try {
       await _ch.invokeMethod<void>(method);
-    } on Object catch (e) {
-      debugPrint('motion $method failed: ${e.runtimeType}');
+    } on Object catch (e, st) {
+      reportQuiet('motion: $method failed', e, st);
     }
   }
 }

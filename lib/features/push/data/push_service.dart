@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:findme/core/crash/quiet_failures.dart';
 import 'package:findme/features/push/domain/push_config.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -86,8 +87,8 @@ class FirebasePushService implements PushService {
       final first = await _fcm.getInitialMessage();
       if (first != null) _tapped(first);
       return true;
-    } on Object catch (e) {
-      debugPrint('push: off (${e.runtimeType})');
+    } on Object catch (e, st) {
+      reportQuiet('push: off', e, st);
       _started = null; // try again on the next sign-in
       return false;
     }
@@ -114,9 +115,9 @@ class FirebasePushService implements PushService {
       // register()/onRegistered need FCM registration by FID, which isn't on; the token API still works.
       // ignore: deprecated_member_use
       return await _fcm.getToken();
-    } on Object catch (e) {
+    } on Object catch (e, st) {
       // iOS without the push capability (a sideloaded build) has no APNs token: no push, nothing else breaks.
-      debugPrint('push: no token (${e.runtimeType})');
+      reportQuiet('push: no token', e, st);
       return null;
     }
   }
@@ -136,8 +137,8 @@ class FirebasePushService implements PushService {
       // The token API, as in token() above.
       // ignore: deprecated_member_use
       await _fcm.deleteToken();
-    } on Object catch (e) {
-      debugPrint('push: forget failed (${e.runtimeType})');
+    } on Object catch (e, st) {
+      reportQuiet('push: forget failed', e, st);
     }
   }
 }

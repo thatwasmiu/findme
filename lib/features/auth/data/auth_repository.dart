@@ -1,4 +1,5 @@
 import 'package:findme/core/config/app_config.dart';
+import 'package:findme/core/crash/quiet_failures.dart';
 import 'package:findme/core/errors/app_errors.dart';
 import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/features/auth/data/browser_login.dart';
@@ -7,6 +8,7 @@ import 'package:findme/features/auth/data/firebase_api.dart';
 import 'package:findme/features/auth/data/idp_api.dart';
 import 'package:findme/features/auth/data/session_store.dart';
 import 'package:findme/features/auth/data/signup_api.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Sign-in with email + password straight against the sign-in provider (Cognito or Firebase), quiet renewal, sign-out, and sign-up through the API's own
@@ -121,9 +123,12 @@ class AuthRepository {
       final n = await _api.renew(s.refresh);
       if (before == _changes) await _store.save(n);
       return n.access;
-    } on AuthError catch (e) {
+    } on AuthError catch (e, st) {
       // Only a refused refresh token means "sign in again"; throttling or an outage is temporary.
-      if (e.code != 'NotAuthorizedException') throw const NetworkError();
+      if (e.code != 'NotAuthorizedException') {
+        reportQuiet('sign-in: renewal failed', e, st);
+        throw const NetworkError();
+      }
       // refresh token expired or revoked
       if (before == _changes) await _store.save(null);
       return null;
@@ -173,6 +178,19 @@ String signInMessage(Object error) => error is AuthError
           ? error.detail
           : _why(error.code) ?? s.authFailed(error.code))
     : s.cantConnect;
+
+/// Tells Sentry about a sign-in or sign-up failure nobody has words for yet: the form shows a raw code, or "could not
+/// connect" for what was no network trouble. A wrong password and the like are the person's to fix, and stay here.
+void reportSignIn(Object error, StackTrace stack) {
+  if (signInExplained(error)) return;
+  reportQuiet('sign-in: failed', error, stack);
+}
+
+@visibleForTesting
+bool signInExplained(Object error) =>
+    error is AuthError &&
+    error.code != 'mail' && // the server could not send its code mail
+    (error.detail.isNotEmpty || _why(error.code) != null);
 
 final sessionStoreProvider = Provider<SessionStore>(
   (_) => SecureSessionStore(),

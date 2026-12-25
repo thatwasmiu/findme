@@ -175,7 +175,8 @@ class _SignInFormState extends ConsumerState<SignInForm> {
     });
     try {
       await f();
-    } on Object catch (e) {
+    } on Object catch (e, st) {
+      reportSignIn(e, st);
       if (!mounted) return;
       setState(() {
         // Left unconfirmed by the old sign-up: a new code comes from signing up again.
