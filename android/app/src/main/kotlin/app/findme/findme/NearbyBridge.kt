@@ -63,7 +63,8 @@ object NearbyBridge {
             Notification.Builder(c)
         }
         val n = builder
-            .setSmallIcon(R.drawable.ic_trip)
+            .setSmallIcon(R.drawable.ic_notify)
+            .setColor(c.getColor(R.color.notify))
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(Notification.BigTextStyle().bigText(body))
