@@ -69,6 +69,26 @@ abstract class Strings {
   String get authDisabled;
   String get authProveEmail;
 
+  // Setting or changing the password (Account page)
+  String get passwordNone;
+  String get passwordHave;
+  String passwordWhy(String email);
+  String get passwordGoogleAsks;
+  String get passwordSocial;
+  String get currentPassword;
+  String get newPassword;
+  String get savePassword;
+  String get showPassword;
+  String get hidePassword;
+  String get passwordSaved;
+  String get passwordSavedElsewhere;
+  String get wrongCurrentPassword;
+  String get passwordLink;
+  String passwordLinkSent(String email);
+  String get otherGoogle;
+  String get passwordTooOld;
+  String get passwordUnsure;
+
   // One phone per account
   String get phoneSwitch;
   String phoneSwitchSend(String email);

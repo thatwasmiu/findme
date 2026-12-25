@@ -31,16 +31,22 @@ class Session {
   };
 }
 
-/// The account id (Cognito `sub`) inside an access token; null if it cannot be read.
-String? subOf(String token) {
+/// What a token says, unchecked; null if it cannot be read.
+Map<String, dynamic>? claimsOf(String token) {
   try {
     final body = base64Url.normalize(token.split('.')[1]);
-    final sub = (jsonDecode(utf8.decode(base64Url.decode(body))) as Map)['sub'];
-    return sub is String ? sub : null;
+    return jsonDecode(utf8.decode(base64Url.decode(body)))
+        as Map<String, dynamic>;
   } on Object {
     return null;
   }
 }
+
+/// The account id (Cognito `sub`) inside an access token; null if it cannot be read.
+String? subOf(String token) => switch (claimsOf(token)?['sub']) {
+  final String sub => sub,
+  _ => null,
+};
 
 /// Where the session is kept. An interface so tests can use an in-memory store.
 abstract interface class SessionStore {

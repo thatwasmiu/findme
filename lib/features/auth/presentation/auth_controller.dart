@@ -8,6 +8,7 @@ import 'package:findme/core/widgets/picture.dart';
 import 'package:findme/features/auth/data/auth_repository.dart';
 import 'package:findme/features/auth/data/browser_login.dart';
 import 'package:findme/features/auth/data/google_login.dart';
+import 'package:findme/features/auth/data/idp_api.dart';
 import 'package:findme/features/auth/data/phone_repository.dart';
 import 'package:findme/features/auth/data/session_store.dart';
 import 'package:findme/features/nearby/presentation/nearby_watch.dart';
@@ -93,6 +94,24 @@ class AuthController extends Notifier<AuthPhase> {
     if (token == null) return;
     await ref.read(authRepositoryProvider).googleSignIn(token);
     await _claimPhone();
+  }
+
+  /// A first password for an account that has only Google. When the sign-in is too old for that, Google's picker
+  /// proves it is still the same person. False: they closed the picker, and nothing changed. Rethrows for the form.
+  Future<bool> setPassword(PasswordInfo info, String password) async {
+    final auth = ref.read(authRepositoryProvider);
+    final google = ref.read(googleLoginProvider);
+    try {
+      await auth.setPassword(info, password);
+    } on AuthError catch (e) {
+      if (e.code != 'too-old' || google == null || info.googleId == null) {
+        rethrow;
+      }
+      final token = await google.idToken();
+      if (token == null) return false;
+      await auth.setPassword(info, password, googleToken: token);
+    }
+    return true;
   }
 
   /// With GitHub, Facebook or Discord. Null: signed in, or the page was closed (nothing changes). A [SocialProof]: the

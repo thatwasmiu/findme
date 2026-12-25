@@ -51,6 +51,38 @@ class CognitoApi implements IdpApi {
   Future<void> revoke(String refresh) =>
       call('RevokeToken', {'Token': refresh, 'ClientId': _cfg.clientId});
 
+  /// Everyone here has one: Cognito makes no other kind of login for us.
+  @override
+  Future<PasswordInfo> passwordInfo(String access) async =>
+      const PasswordInfo(has: true);
+
+  /// Cognito leaves the sessions as they are, this one included.
+  @override
+  Future<Session?> changePassword(
+    String access,
+    PasswordInfo info,
+    String current,
+    String next,
+  ) async {
+    try {
+      await call('ChangePassword', {
+        'AccessToken': access,
+        'PreviousPassword': current,
+        'ProposedPassword': next,
+      });
+    } on NetworkError {
+      throw const AuthError('password-unsure');
+    } on AuthError catch (e) {
+      throw AuthError(switch (e.code) {
+        'NotAuthorizedException' => 'current-password',
+        // Its pattern for a password (no spaces) is checked before its rules.
+        'InvalidParameterException' => 'InvalidPasswordException',
+        _ => e.code,
+      });
+    }
+    return null;
+  }
+
   Future<Map<String, dynamic>> call(
     String action,
     Map<String, dynamic> body,

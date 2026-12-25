@@ -33,6 +33,16 @@ class _Idp implements IdpApi {
       Session(access: jwt('a'), refresh: refresh, expiresAt: _inAnHour());
   @override
   Future<void> revoke(String refresh) async {}
+  @override
+  Future<PasswordInfo> passwordInfo(String access) async =>
+      const PasswordInfo(has: true);
+  @override
+  Future<Session?> changePassword(
+    String access,
+    PasswordInfo info,
+    String current,
+    String next,
+  ) async => null;
 }
 
 Future<void> _settle() async {

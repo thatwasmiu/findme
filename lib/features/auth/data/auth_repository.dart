@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:findme/core/config/app_config.dart';
 import 'package:findme/core/crash/quiet_failures.dart';
 import 'package:findme/core/errors/app_errors.dart';
@@ -20,6 +22,10 @@ class AuthRepository {
   final SessionStore _store;
   final SignupApi _signup;
   Future<String?>? _renewing;
+
+  /// A password change under way: it may have ended the refresh token already, so no renewal starts before the new
+  /// session is kept. Never fails.
+  Future<void>? _changing;
 
   /// Counts sign-ins and sign-outs, so a renewal still on its way when one happens does not undo it.
   int _changes = 0;
@@ -61,6 +67,53 @@ class AuthRepository {
 
   Future<void> resetPassword(String email) =>
       _firebase!.sendReset(email.trim());
+
+  /// Null: signed out.
+  Future<PasswordInfo?> passwordInfo() async {
+    final access = await getAccessToken();
+    return access == null ? null : await _api.passwordInfo(access);
+  }
+
+  /// From [current] to [next]; this phone stays signed in. Throws [AuthExpired] when it no longer was.
+  Future<void> changePassword(PasswordInfo info, String current, String next) =>
+      _swap((access) => _api.changePassword(access, info, current, next));
+
+  /// The first password of an account that has only Google (Firebase). `AuthError('too-old')`: the sign-in is not from
+  /// just now; then again with Google's ID token from a new one.
+  Future<void> setPassword(
+    PasswordInfo info,
+    String next, {
+    String? googleToken,
+  }) => _swap((access) async {
+    var proof = access;
+    if (googleToken != null) {
+      // Looked at before Firebase sees it: another Google account would make a new user there.
+      if (subOf(googleToken) != info.googleId) {
+        throw const AuthError('other-google');
+      }
+      proof = (await _firebase!.google(googleToken)).access;
+      if (subOf(proof) != subOf(access)) {
+        throw const AuthError('other-google');
+      }
+    }
+    return await _firebase!.setPassword(proof, info.email, next);
+  });
+
+  Future<void> _swap(Future<Session?> Function(String access) change) async {
+    final access = await getAccessToken();
+    if (access == null) throw const AuthExpired();
+    final before = _changes;
+    final done = Completer<void>();
+    _changing = done.future;
+    try {
+      final next = await change(access);
+      // Signed out meanwhile: stay so.
+      if (next != null && before == _changes) await _set(next);
+    } finally {
+      _changing = null;
+      done.complete();
+    }
+  }
 
   /// With Google's ID token. The API makes the account if this is the first time (`POST /me`), and nothing is kept
   /// unless it agreed.
@@ -111,6 +164,10 @@ class AuthRepository {
     if (s.expiresAt - DateTime.now().millisecondsSinceEpoch > 60000) {
       return s.access;
     }
+    if (_changing case final change?) {
+      await change;
+      return await getAccessToken();
+    }
     return await (_renewing ??= _renew(s).whenComplete(() => _renewing = null));
   }
 
@@ -128,6 +185,11 @@ class AuthRepository {
       if (e.code != 'NotAuthorizedException') {
         reportQuiet('sign-in: renewal failed', e, st);
         throw const NetworkError();
+      }
+      // Another session took its place meanwhile (a new password, saved here or by the app's other half).
+      final now = await _store.load();
+      if (now != null && now.refresh != s.refresh) {
+        return await getAccessToken();
       }
       // refresh token expired or revoked
       if (before == _changes) await _store.save(null);
@@ -168,6 +230,11 @@ String? _why(String code) => switch (code) {
   'again' => s.authAgain,
   'disabled' || 'account' => s.authDisabled,
   'prove-email' || 'signup' => s.authProveEmail,
+  // Setting or changing the password:
+  'current-password' => s.wrongCurrentPassword,
+  'other-google' => s.otherGoogle,
+  'too-old' => s.passwordTooOld,
+  'password-unsure' => s.passwordUnsure,
   _ => null,
 };
 

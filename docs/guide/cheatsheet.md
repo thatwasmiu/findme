@@ -177,6 +177,7 @@ another account signs in, never by an expired session.
 
 ## Bag and avatar (chapter 18)
 
+- 👤 → Mật khẩu: set a first password (Google accounts) or change it; no server call, straight to Firebase or Cognito (chapter 04).
 - 👤 → 🗑️ Xoá tài khoản: type your name → `DELETE /me` → signed out (owner account: no button). Server side: `travel-heatmap` f17b5ea.
 - 👤 → "🎒 Túi của tôi & ảnh đại diện": edit your bag; the round picture on top changes your avatar.
 - A friend's bag: tap their marker, or "🎒 Túi" in 👥. A share link opens it only with 🎒 on.

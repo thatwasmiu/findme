@@ -95,10 +95,38 @@ There is no invite code any more. A sign-in with an email the old sign-up left u
 form, which sends a new code. The calls are `signUp` and `confirmSignUp` in `AuthRepository` (through `SignupApi`);
 the modes live in `SignInForm`.
 
+## Setting or changing your password
+
+**Tài khoản → Mật khẩu** (`password_setting.dart`). The row says whether the account has a password
+(`IdpApi.passwordInfo`, asked each time the page opens) and unfolds into the form. The app talks to Cognito or Firebase
+directly; the Find Me server has no part in it.
+
+| Account | What the form asks | What happens |
+|---|---|---|
+| Google only (Firebase) | a new password | `accounts:update`. Signing in with the email works from then on, Google still does |
+| has a password (Firebase) | the current and a new one | `accounts:signInWithPassword` proves the current one, then `accounts:update` |
+| Cognito (always has one) | the current and a new one | `ChangePassword` |
+| joined with GitHub, Facebook or Discord | the same, plus a line that points to the email link | the server gave the account a password nobody knows, and Firebase cannot tell that from a chosen one |
+| address not proven, or none | no row | a password would open nothing |
+
+- **Recent sign-in.** Firebase takes a first password only shortly after a sign-in (`CREDENTIAL_TOO_OLD_LOGIN_AGAIN`, our
+  `too-old`). Then Google's picker opens once more. The Google id in its token must be the one linked to the account; this
+  is checked before Firebase sees the token, because another Google account would make a new user there.
+- **This phone stays signed in.** Firebase ends every refresh token of the account on a password change and answers with a
+  new session, which takes the old one's place. A renewal that comes up meanwhile waits for it (`AuthRepository._changing`),
+  and a refused renewal never ends a session that was replaced. Other places (the web) are signed out when their token
+  runs out, within an hour. Cognito leaves all sessions alone.
+- **A lost answer.** The app tries the new password: if it signs in, the change is done; if it is refused, nothing changed; if
+  there is still no network, the form says it cannot tell.
+- **Email me a link** (Firebase): the same mail as "Quên mật khẩu?". Choosing a password there signs this phone out within
+  the hour.
+- The rules (8 characters, upper, lower, number, symbol) are checked on the phone first, then by the provider.
+- What is typed stays in the two fields: not logged, not in Sentry, not saved, and gone once it worked.
+
 ## Account sheet and deleting your account
 
 The App Store requires in-app account deletion for an app that has sign-up (guideline 5.1.1(v)). **Tài khoản** on the top bar
-opens `AccountSheet` (the web's `AccountPanel.tsx`): bag & avatar (moved out of 👥), the app's settings (offline map,
+opens `AccountSheet` (the web's `AccountPanel.tsx`): bag & avatar (moved out of 👥), the password (above), the app's settings (offline map,
 map style, check-in reminder, language) as rows that show how each is set and unfold one at a time, Đăng xuất, and
 Xoá tài khoản. The page scrolls under its title, so the last button is in reach on any phone. Delete asks you to type your own name, calls `DELETE /me` (`FriendsRepository.deleteMe`), then runs
 the deliberate `signOut()`, so the tracker stops and forgets its token too. The server removes everything the admin

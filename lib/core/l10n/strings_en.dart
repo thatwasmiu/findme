@@ -142,6 +142,52 @@ class StringsEn implements Strings {
   String get authProveEmail =>
       'This email is not confirmed yet. Register with email to get a code.';
 
+  // Setting or changing the password (Account page)
+  @override
+  String get passwordNone => 'Not set';
+  @override
+  String get passwordHave => 'Already set';
+  @override
+  String passwordWhy(String email) =>
+      'Set a password to also sign in with $email, without Google.';
+  @override
+  String get passwordGoogleAsks =>
+      "Google may ask you to pick your account again, to make sure it's you.";
+  @override
+  String get passwordSocial =>
+      'If you joined with GitHub, Facebook or Discord and never chose a password, use the email link below.';
+  @override
+  String get currentPassword => 'Current password';
+  @override
+  String get newPassword => 'New password';
+  @override
+  String get savePassword => 'Save password';
+  @override
+  String get showPassword => 'Show password';
+  @override
+  String get hidePassword => 'Hide password';
+  @override
+  String get passwordSaved => 'Your new password is saved.';
+  @override
+  String get passwordSavedElsewhere =>
+      "Your new password is saved. Anywhere else you're signed in gets signed out within about an hour.";
+  @override
+  String get wrongCurrentPassword => 'The current password is wrong.';
+  @override
+  String get passwordLink => 'Email me a link instead';
+  @override
+  String passwordLinkSent(String email) =>
+      'We sent a link to $email. Check spam too. Choose a new password there, then sign in here again if the app asks.';
+  @override
+  String get otherGoogle =>
+      "That's a different Google account. Pick the one you use for Find Me.";
+  @override
+  String get passwordTooOld =>
+      'You signed in a while ago. Sign out, sign in again and set the password right after.';
+  @override
+  String get passwordUnsure =>
+      "The connection dropped, so it may or may not be saved. Try again once you're online: if the old password is refused, the new one is in place.";
+
   // One phone per account
   @override
   String get phoneSwitch =>
