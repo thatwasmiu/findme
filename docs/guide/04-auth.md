@@ -49,6 +49,11 @@ everything above stays the same. The server must use the same one (travel-heatma
 
 The app has **no admin screen** on purpose: admin work stays on the web.
 
+**Signing out** shows the form at once and finishes behind it: the last upload (chapter 15), the push token, the login at
+the provider, each with a time limit. The next sign-in waits for it, so it can never delete the new login. The app
+closed meanwhile finishes it at its next start (`findme.leaving`). A login renewal still on its way when you sign out
+does not bring the old login back (`AuthRepository`; the web's `getAccessToken` does the same).
+
 ## One phone per account
 
 An account records from one phone at a time (the web can be signed in anywhere). The server's side is travel-heatmap

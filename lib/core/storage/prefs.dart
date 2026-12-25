@@ -30,6 +30,11 @@ abstract interface class Prefs {
   Future<PhoneMove?> phoneMove();
   Future<void> savePhoneMove(PhoneMove? move);
 
+  /// A sign-out that has not ended yet: closed in the middle of it, the app finishes it at its next start. [clear] is
+  /// its last step.
+  Future<bool> leaving();
+  Future<void> saveLeaving();
+
   /// Forget all of it (another account may sign in next).
   Future<void> clear();
 }
@@ -44,6 +49,7 @@ class SharedPrefs implements Prefs {
   static const _today = 'findme.today';
   static const _moveTo = 'findme.phoneMove.to';
   static const _moveSent = 'findme.phoneMove.sent';
+  static const _leaving = 'findme.leaving';
 
   Future<SharedPreferences> get _p => SharedPreferences.getInstance();
 
@@ -157,12 +163,21 @@ class SharedPrefs implements Prefs {
   }
 
   @override
+  Future<bool> leaving() async => (await _p).getBool(_leaving) ?? false;
+
+  @override
+  Future<void> saveLeaving() async {
+    await (await _p).setBool(_leaving, true);
+  }
+
+  @override
   Future<void> clear() async {
     final p = await _p;
     await p.remove(_start);
     await p.remove(_shown);
     await p.remove(_today);
     await savePhoneMove(null);
+    await p.remove(_leaving);
   }
 }
 

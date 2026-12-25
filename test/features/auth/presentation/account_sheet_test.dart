@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:findme/core/config/app_config.dart';
 import 'package:findme/core/errors/app_errors.dart';
 import 'package:findme/core/theme/app_theme.dart';
 import 'package:findme/features/auth/presentation/account_sheet.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
+import 'package:findme/features/checkin/data/checkin_repository.dart';
 import 'package:findme/features/checkin/domain/streak.dart';
 import 'package:findme/features/checkin/presentation/checkin_controller.dart';
 import 'package:findme/features/friends/domain/friend_models.dart';
@@ -17,6 +20,8 @@ import 'package:mocktail/mocktail.dart';
 import '../../../helpers/fakes.dart';
 import '../../../helpers/tracker_fakes.dart';
 
+class _MockCheckin extends Mock implements CheckinRepository;
+
 void main() {
   late MockFriends repo;
   late FakeTracker tracker;
@@ -25,6 +30,7 @@ void main() {
     WidgetTester t, {
     bool owner = false,
     AppConfig config = testConfig,
+    CheckinRepository? checkin,
   }) async {
     tracker = FakeTracker();
     tallView(t);
@@ -46,6 +52,8 @@ void main() {
           offlineMapProvider.overrideWith(_FakeOfflineMap.new),
           savedStylesProvider.overrideWith((_) async => const []),
           checkinControllerProvider.overrideWith(_FakeCheckin.new),
+          if (checkin != null)
+            checkinRepositoryProvider.overrideWithValue(checkin),
           trackerControllerProvider.overrideWith(() => tracker),
         ],
         child: MaterialApp(
@@ -109,6 +117,22 @@ void main() {
   testWidgets('the right name deletes the account, then signs out', (t) async {
     final c = await pump(t);
     await confirmWith(t, ' Đạt ');
+    verify(repo.deleteMe).called(1);
+    expect(c.read(authControllerProvider), AuthPhase.signedOut);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the page closed while deleting: the account goes all the same', (
+    t,
+  ) async {
+    final checkin = _MockCheckin();
+    final forgotten = Completer<void>();
+    when(checkin.forget).thenAnswer((_) => forgotten.future);
+    final c = await pump(t, checkin: checkin);
+    await confirmWith(t, 'Đạt');
+    await closeSheet<AccountSheet>(t);
+    forgotten.complete();
+    await t.pumpAndSettle();
     verify(repo.deleteMe).called(1);
     expect(c.read(authControllerProvider), AuthPhase.signedOut);
     await t.pumpWidget(const SizedBox());

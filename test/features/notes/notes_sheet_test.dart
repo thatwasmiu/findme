@@ -95,6 +95,28 @@ void main() {
     expect(find.byType(TextField), findsOneWidget);
   });
 
+  testWidgets('a reply typed for one viewer waits in their chat, not in the '
+      'next one', (t) async {
+    c.read(notesControllerProvider.notifier)
+      ..received(LinkNote(text: 'A asks', label: 'A', room: 'a' * 22))
+      ..received(LinkNote(text: 'B asks', label: 'B', room: 'b' * 22));
+    await pump(t);
+    Future<void> tap(String text) async {
+      await t.tap(find.text(text));
+      await t.pumpAndSettle();
+    }
+
+    await tap('A asks');
+    await t.enterText(find.byType(TextField), 'only for A');
+    await tap('✕');
+    await tap('B asks');
+    expect(find.text('only for A'), findsNothing);
+    await tap('✕');
+    await tap('A asks');
+    await tap('Trả lời');
+    verify(() => sender.send('a' * 22, 'only for A')).called(1);
+  });
+
   testWidgets(
     'a note with a spot: Xem trên bản đồ pins it and flies the map there',
     (t) async {

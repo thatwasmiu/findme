@@ -11,6 +11,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../helpers/fakes.dart';
+
 const _config = AppConfig(
   apiUrl: 'https://api.test',
   authority: 'https://cognito-idp.x.amazonaws.com/p',
@@ -67,14 +69,6 @@ void main() {
     ),
   );
 
-  Future<void> tapImport(WidgetTester t) async {
-    await t.runAsync(() async {
-      await t.tap(find.text(s.mapStyleImport));
-      await Future<void>.delayed(const Duration(milliseconds: 200));
-    });
-    await t.pumpAndSettle();
-  }
-
   testWidgets('an imported style is listed and picked; delete goes back', (
     t,
   ) async {
@@ -82,18 +76,14 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text(s.mapStyleDefault), findsOneWidget);
     next = _pack('Đêm');
-    await tapImport(t);
-    expect(find.text('Đêm'), findsOneWidget);
+    await t.tap(find.text(s.mapStyleImport));
+    await pumpUntil(t, find.text('Đêm'));
     expect(container.read(mapStyleChoiceProvider).value, isNotNull);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString(mapStyleKey), isNotNull);
 
-    await t.runAsync(() async {
-      await t.tap(find.text('✕'));
-      await Future<void>.delayed(const Duration(milliseconds: 200));
-    });
-    await t.pumpAndSettle();
-    expect(find.text('Đêm'), findsNothing);
+    await t.tap(find.text('✕'));
+    await pumpUntil(t, find.text('Đêm'), findsNothing);
     expect(container.read(mapStyleChoiceProvider).value, isNull);
   });
 
@@ -101,8 +91,8 @@ void main() {
     await pump(t);
     await t.pumpAndSettle();
     next = _pack('3D', type: 'fill-extrusion');
-    await tapImport(t);
-    expect(find.text(s.mapStyleError(s.mapStyleTooHeavy)), findsOneWidget);
+    await t.tap(find.text(s.mapStyleImport));
+    await pumpUntil(t, find.text(s.mapStyleError(s.mapStyleTooHeavy)));
     expect(container.read(mapStyleChoiceProvider).value, isNull);
   });
 

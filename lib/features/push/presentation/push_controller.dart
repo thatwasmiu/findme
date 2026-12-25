@@ -105,6 +105,6 @@ final pushSignOutProvider = Provider<Future<void> Function()>(
       // FCM reports the dropped token.
       debugPrint('push: unregister failed (${e.runtimeType})');
     }
-    await push.forget();
+    await push.forget().timeout(const Duration(seconds: 5), onTimeout: () {});
   },
 );

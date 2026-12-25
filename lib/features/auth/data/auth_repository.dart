@@ -19,6 +19,14 @@ class AuthRepository {
   final SignupApi _signup;
   Future<String?>? _renewing;
 
+  /// Counts sign-ins and sign-outs, so a renewal still on its way when one happens does not undo it.
+  int _changes = 0;
+
+  Future<void> _set(Session? s) {
+    _changes++;
+    return _store.save(s);
+  }
+
   /// Self sign-up, step 1 (`POST /signup`): the server keeps the name and email for 15 minutes and emails a 6-digit
   /// code. The password stays in the form (memory only) until [confirmSignUp]. Again with the same email is
   /// "Gửi lại mã": a new code replaces the old (4 emails a day per address). `lang`: the language of the code mail.
@@ -38,7 +46,7 @@ class AuthRepository {
       });
 
   Future<void> login(String email, String password) async {
-    await _store.save(await _api.login(email.trim(), password));
+    await _set(await _api.login(email.trim(), password));
   }
 
   FirebaseApi? get _firebase => switch (_api) {
@@ -62,7 +70,7 @@ class AuthRepository {
       // Sign-up is off, so no account is made; a person who has one goes on.
       if (e.code != 'HTTP 404') rethrow;
     }
-    await _store.save(session);
+    await _set(session);
   }
 
   /// GitHub, Facebook or Discord (`POST /auth/social`). A login the server knows: signed in, null. A new one: what to
@@ -82,7 +90,7 @@ class AuthRepository {
       if (code.isNotEmpty) 'code': code.trim(),
     });
     if (r['token'] case final String token) {
-      await _store.save(await _firebase!.custom(token));
+      await _set(await _firebase!.custom(token));
       return null;
     }
     return SocialProof(
@@ -104,15 +112,20 @@ class AuthRepository {
     return await (_renewing ??= _renew(s).whenComplete(() => _renewing = null));
   }
 
+  /// The signed-in account's id, also offline with an access token that has run out; null = signed out.
+  Future<String?> account() async => subOf((await _store.load())?.access ?? '');
+
   Future<String?> _renew(Session s) async {
+    final before = _changes;
     try {
       final n = await _api.renew(s.refresh);
-      await _store.save(n);
+      if (before == _changes) await _store.save(n);
       return n.access;
     } on AuthError catch (e) {
       // Only a refused refresh token means "sign in again"; throttling or an outage is temporary.
       if (e.code != 'NotAuthorizedException') throw const NetworkError();
-      await _store.save(null); // refresh token expired or revoked
+      // refresh token expired or revoked
+      if (before == _changes) await _store.save(null);
       return null;
     }
     // NetworkError (offline) goes to the caller: the session is kept for the next try.
@@ -121,11 +134,11 @@ class AuthRepository {
   /// Ends the session here and, where it can, at the provider (the refresh token stops working). Best effort.
   Future<void> logout() async {
     final s = await _store.load();
-    await _store.save(null);
+    await _set(null);
     if (s == null) return;
     try {
-      await _api.revoke(s.refresh);
-    } on AppError {
+      await _api.revoke(s.refresh).timeout(const Duration(seconds: 5));
+    } on Object {
       // signed out here anyway
     }
   }

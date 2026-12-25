@@ -238,23 +238,31 @@ class TrackerController extends Notifier<TrackerState> {
   /// or signed out: keeps what it has.
   Future<void> syncTrip() async {
     if (!await _flushPending()) return;
-    if (state.tripId == null || state.tripId == _pendingId) return;
+    final id = state.tripId;
+    if (id == null || id == _pendingId) return;
     final List<TripView> all;
     try {
       all = await _trips.list();
     } on Object {
       return;
     }
-    final t = all.where((x) => x.running && x.id == state.tripId).firstOrNull;
+    if (state.tripId != id) return; // the list is from before this trip
+    final t = all.where((x) => x.running && x.id == id).firstOrNull;
     if (t == null) return await _tripEnded();
-    // A trip from before the app counted (an update mid-trip): its numbers start here, its clock where it began.
-    if (state.meter == null) await _setMeter(TripMeter(startedAt: t.from));
-    await _setUntil(t.until);
+    state = state.copyWith(
+      tripUntil: t.until,
+      // A trip from before the app counted (an update mid-trip): its numbers start here, its clock where it began.
+      meter: state.meter ?? TripMeter(startedAt: t.from),
+    );
+    await _saveTrip();
   }
 
-  Future<void> _setMeter(TripMeter? m) async {
-    state = state.copyWith(meter: m);
-    await _store.setTripMeter(m?.encode());
+  /// Saves the trip as the state has it at each step: it may end, or reach the server, during an await.
+  Future<void> _saveTrip() async {
+    await _store.setTripId(state.tripId);
+    await _store.setTripMeter(state.meter?.encode());
+    await _store.setTripUntil(state.tripUntil);
+    await _trip.sync(state.tripUntil); // the tile, the widget, the end alarm
   }
 
   /// A fix of the running trip, into its numbers. Saved only when it moved the trip on.
@@ -269,12 +277,6 @@ class TrackerController extends Notifier<TrackerState> {
     }
   }
 
-  Future<void> _setUntil(DateTime? at) async {
-    await _store.setTripUntil(at);
-    state = state.copyWith(tripUntil: at);
-    await _trip.sync(at);
-  }
-
   /// The trip is over (its end passed, or the server says so): GPS and uploads go on only for live or record.
   Future<void> _tripEnded() async {
     await _clearTrip();
@@ -282,10 +284,13 @@ class TrackerController extends Notifier<TrackerState> {
   }
 
   Future<void> _clearTrip() async {
-    await _store.setTripId(null);
-    state = state.copyWith(tripId: null);
-    await _setMeter(null);
-    await _setUntil(null);
+    state = state.copyWith(tripId: null, tripUntil: null, meter: null);
+    await _saveTrip();
+    // A start not sent yet goes with it.
+    await _savePending([
+      for (final op in await _pending())
+        if (op['end'] is String) op,
+    ]);
   }
 
   /// Past the trip's own end: the trip is over. True when it ended (or was already over).
@@ -348,179 +353,155 @@ class TrackerController extends Notifier<TrackerState> {
   Future<void> _savePending(List<Map<String, dynamic>> ops) =>
       _store.setTripPending(ops.isEmpty ? null : jsonEncode(ops));
 
-  /// The queued starts and ends, sent now in order. False: still offline (nothing else should go). A start whose
-  /// own end has passed meanwhile is dropped, never made late; a start dropped or refused ends the local trip.
-  Future<bool> _flushPending() async {
-    final ops = await _pending();
-    while (ops.isNotEmpty) {
-      final op = ops.first;
+  Future<bool>? _flushing;
+
+  /// The queued starts and ends, sent now in order; one run at a time, else a start goes twice. False: still offline,
+  /// or this account is not signed in.
+  Future<bool> _flushPending() =>
+      _flushing ??= _flushRun().whenComplete(() => _flushing = null);
+
+  Future<bool> _flushRun() async {
+    await _expired(); // a start whose own end has passed is dropped, never made late
+    while (true) {
+      final op = (await _pending()).firstOrNull;
+      if (op == null) return true;
+      // A start is dropped when its trip ends here, also while it is on its way.
+      Future<bool> queued() async =>
+          jsonEncode((await _pending()).firstOrNull) == jsonEncode(op);
       try {
-        if (op['end'] is String) {
-          await _trips.end(op['end'] as String);
-        } else {
-          final preset = presetOf(op['start'] as String?) ?? TripPreset.h1;
-          final at = DateTime.fromMillisecondsSinceEpoch(
-            op['at'] as int,
-            isUtc: true,
-          );
-          if (tripOver(localEnd(preset, at), _now())) {
-            await _pendingStartFailed();
-          } else {
-            final t = await _startOnServer(
-              preset,
-              name: op['name'] as String,
-              links: [
-                for (final l in op['links'] as List<dynamic>) l as String,
-              ],
-              at: at,
-              friends: [
-                for (final f in (op['friends'] as List<dynamic>?) ?? const [])
-                  f as String,
-              ],
-            );
-            if (state.tripId == _pendingId) {
-              await _store.setTripId(t.id);
-              state = state.copyWith(tripId: t.id);
-              await _setUntil(t.until);
-            }
+        if (!await _mine()) return false;
+        if (op['end'] == null) {
+          final t = await _startOnServer(op);
+          if (await queued() && state.tripId == _pendingId) {
+            state = state.copyWith(tripId: t.id, tripUntil: t.until);
+            await _saveTrip();
           }
+        } else if (op['end'] == _pendingId) {
+          final t = await _onServer();
+          if (t != null && t.name == op['name']) await _trips.end(t.id);
+        } else {
+          await _trips.end(op['end'] as String);
         }
       } on TripError {
-        // refused (another trip runs, already ended): nothing to retry; a refused start ends the local trip
-        if (op['end'] is! String) await _pendingStartFailed();
+        // Refused, nothing to retry. An end: already over. A start: the trip ends here too.
+        if (op['end'] == null && await queued()) await _tripEnded();
       } on Object {
-        await _savePending(ops);
         return false;
       }
-      ops.removeAt(0);
-      await _savePending(ops);
+      if (await queued()) await _savePending((await _pending()).sublist(1));
     }
-    return true;
   }
 
-  /// POST /trips; a remembered link that expired or a friend who is no longer one (400 `links` / `friends`) is
-  /// dropped from what the phone remembers and the trip starts without them, rather than not at all.
-  Future<TripView> _startOnServer(
-    TripPreset p, {
-    required String name,
-    required List<String> links,
-    required List<String> friends,
-    DateTime? at,
-  }) async {
-    var ls = links;
-    var fs = friends;
+  /// The trip the server runs, if any.
+  Future<TripView?> _onServer() async =>
+      (await _trips.list()).where((t) => t.running).firstOrNull;
+
+  /// POST /trips for a queued start. What the server refuses about it is put right and tried again, rather than no
+  /// trip at all.
+  Future<TripView> _startOnServer(Map<String, dynamic> op) async {
+    final name = op['name'] as String;
+    var links = [...op['links'] as List<dynamic>].cast<String>();
+    var friends = [...?op['friends'] as List<dynamic>?].cast<String>();
+    DateTime? at = DateTime.fromMillisecondsSinceEpoch(
+      op['at'] as int,
+      isUtc: true,
+    );
+    // Just started: the server's own clock. This phone's may run ahead, and a start in the future is refused.
+    if (_now().difference(at) < const Duration(seconds: 15)) at = null;
     for (var attempt = 0; ; attempt++) {
       try {
         return await _trips.start(
-          p,
+          presetOf(op['start'] as String?) ?? TripPreset.h1,
           name: name,
-          links: ls,
-          friends: fs,
+          links: links,
+          friends: friends,
           at: at,
         );
       } on TripError catch (e) {
-        if (attempt < 2 && e.code == 'links' && ls.isNotEmpty) {
-          ls = const [];
-          await _store.setLastLinks(const []);
-        } else if (attempt < 2 && e.code == 'friends' && fs.isNotEmpty) {
-          fs = const [];
-          await _store.setLastFriends(const []);
-        } else {
-          rethrow;
+        if (attempt == 4) rethrow;
+        switch (e.code) {
+          // A remembered link that expired, a friend who is no longer one: forgotten.
+          case 'links' when links.isNotEmpty:
+            links = const [];
+            await _store.setLastLinks(const []);
+          case 'friends' when friends.isNotEmpty:
+            friends = const [];
+            await _store.setLastFriends(const []);
+          // This phone's clock runs ahead, or it was offline for over a day: the trip starts there now.
+          case 'window' when at != null:
+            at = null;
+          // Only this phone starts trips. This very one, its answer lost: taken. One from before (signed out,
+          // reinstalled): it ends.
+          case 'running':
+            final t = await _onServer();
+            if (t?.name == name) return t!;
+            if (t != null) await _trips.end(t.id);
+          default:
+            rethrow;
         }
       }
     }
   }
 
-  Future<void> _pendingStartFailed() async {
-    if (state.tripId == _pendingId) await _tripEnded();
-  }
-
-  /// "Bắt đầu chuyến đi": what is queued goes first, then the server makes the trip (auto name, the last links),
-  /// then GPS. Offline: GPS starts with the end worked out here and the start is sent before the next upload.
+  /// "Bắt đầu chuyến đi": GPS runs at once, with the end worked out here. The server makes the trip (auto name, the
+  /// last links) now, or before a later upload when it cannot be reached; its own end then counts.
   Future<void> startTrip(TripPreset p) async {
     await _store.setLastPreset(p);
     if (await _gps.request() != LocationAccess.always) {
       state = state.copyWith(on: false, problem: TrackerProblem.needAlways);
       return;
     }
-    try {
-      await sendNow().timeout(const Duration(seconds: 10));
-    } on Object {
-      // best effort
-    }
-    final at = _now();
-    final name = autoName(at);
     final links = await _store.lastLinks();
     final friends = await _store.lastFriends();
-    String id;
-    DateTime? until;
-    try {
-      final t = await _startOnServer(
-        p,
-        name: name,
-        links: links,
-        friends: friends,
-      );
-      id = t.id;
-      until = t.until;
-    } on TripError {
-      return; // another trip runs (from another phone), or a link went away: nothing started
-    } on Object {
-      id = _pendingId;
-      until = localEnd(p, at);
-      await _savePending([
-        ...await _pending(), // an earlier offline end goes first
-        {
-          'start': p.key,
-          'at': at.millisecondsSinceEpoch,
-          'name': name,
-          'links': links,
-          'friends': friends,
-        },
-      ]);
-    }
-    await _store.setTripId(id);
-    state = state.copyWith(tripId: id);
-    await _setMeter(TripMeter(startedAt: at));
-    await _store.setTripUntil(until);
-    state = state.copyWith(tripUntil: until);
+    if (state.onTrip) return; // one at a time; a running trip's end cannot move
+    final at = _now();
+    state = state.copyWith(
+      tripId: _pendingId,
+      tripUntil: localEnd(p, at),
+      meter: TripMeter(startedAt: at),
+    );
+    await _savePending([
+      ...await _pending(), // an earlier offline end goes first
+      {
+        'start': p.key,
+        'at': at.millisecondsSinceEpoch,
+        'name': autoName(at),
+        'links': links,
+        'friends': friends,
+      },
+    ]);
+    await _saveTrip();
     await _own();
     await _apply();
-    await _upload(); // fetches the ingest token now, not at the first fix
-    await _trip.sync(
-      state.tripUntil,
-    ); // the tile and the widget read the trip from the prefs
+    await _tell(); // also fetches the ingest token now, not at the first fix
   }
 
-  /// "Kết thúc": the trip ends now (GPS too, unless live or record is on), what is queued goes, then the server
-  /// closes it (retried before the next upload when offline).
+  /// "Kết thúc": the trip ends now (GPS too, unless live or record is on), then on the server (retried before the next
+  /// upload when offline).
   Future<void> endTrip() async {
-    final id = state.tripId;
-    if (id == null) return;
+    if (!state.onTrip) return;
+    await _queueEnd();
     await _tripEnded();
+    await _tell();
+  }
+
+  /// The running trip's end, for the server. One that never had an answer may run there all the same, so it is looked
+  /// for by its name.
+  Future<void> _queueEnd() async {
+    final ops = await _pending();
+    final start = ops.where((op) => op['end'] == null).firstOrNull;
+    await _savePending([
+      ...ops,
+      {'end': state.tripId, 'name': ?start?['name']},
+    ]);
+  }
+
+  /// [sendNow], for at most 10 s: what is left goes with a later upload.
+  Future<void> _tell() async {
     try {
       await sendNow().timeout(const Duration(seconds: 10));
     } on Object {
       // best effort
-    }
-    if (id == _pendingId) {
-      // never reached the server: its queued start goes, nothing to end there (an earlier queued end stays)
-      await _savePending([
-        for (final op in await _pending())
-          if (op['end'] is String) op,
-      ]);
-      return;
-    }
-    try {
-      await _trips.end(id);
-    } on TripError {
-      // already over there
-    } on Object {
-      await _savePending([
-        ...await _pending(),
-        {'end': id},
-      ]);
     }
   }
 
@@ -532,10 +513,15 @@ class TrackerController extends Notifier<TrackerState> {
   /// GPS is wanted: for live, record or a running trip.
   bool get _wanted => state.live || state.record || state.onTrip;
 
+  /// The session is the account's this phone records for: not signed out, nor someone else who just signed in.
+  Future<bool> _mine() async {
+    final sub = await ref.read(authRepositoryProvider).account();
+    return sub != null && (await _store.owner() ?? sub) == sub;
+  }
+
   /// Whose points these are, even before a token is pasted: another account signing in ends them (AuthController).
   Future<void> _own() async {
-    final access = await ref.read(authRepositoryProvider).getAccessToken();
-    final sub = subOf(access ?? '');
+    final sub = await ref.read(authRepositoryProvider).account();
     if (sub != null) await _store.setOwner(sub);
     if (state.problem == TrackerProblem.noAccount) {
       state = state.copyWith(problem: TrackerProblem.none);
@@ -628,9 +614,11 @@ class TrackerController extends Notifier<TrackerState> {
     await _set(live: false, record: false);
   }
 
-  Future<void> sendNow() {
+  /// "Gửi ngay": trip starts and ends that wait, then every point.
+  Future<void> sendNow() async {
     _notBefore = null;
-    return _upload(force: true);
+    await _flushPending();
+    await _upload(force: true);
   }
 
   /// Everything queued goes now, unless a failure's backoff is still running: the app went to the background, a
@@ -646,11 +634,16 @@ class TrackerController extends Notifier<TrackerState> {
     return await (await _queue).count() > 0;
   }
 
-  /// This account's tracking ends on this phone: one last upload (best effort), then queue and token are gone.
-  /// [upload] false: the account records from another phone, the server would refuse it.
+  /// This account's tracking ends on this phone, a running trip on the server too: one last upload (best effort), then
+  /// queue and token are gone. [upload] false: the account records from another phone, the server would refuse it.
   Future<void> forget({bool upload = true}) async {
     _stop();
-    // First: the upload below can take 10 s, and the location must leave the home screen now.
+    // All off first, on the phone too: the upload below can take 10 s, and neither coming back to the app nor its next
+    // start may record again meanwhile.
+    state = state.copyWith(on: false, live: false, record: false);
+    if (upload && state.onTrip) await _queueEnd();
+    await _tripEnded();
+    // The location must leave the home screen now too.
     try {
       await _widget.clear();
     } on Object catch (e) {
@@ -661,7 +654,7 @@ class TrackerController extends Notifier<TrackerState> {
       await () async {
         await _work; // fixes already received are written first
         await _running; // an upload in flight is not forced: wait for it…
-        if (upload) await _upload(force: true); // …then send whatever is left
+        if (upload) await sendNow(); // …then send whatever is left
       }().timeout(const Duration(seconds: 10));
     } on Object {
       // offline or slow: those fixes are lost with the account's queue, by design
@@ -672,12 +665,13 @@ class TrackerController extends Notifier<TrackerState> {
     _refused = _issued = null;
     _failures = 0;
     _notBefore = null;
-    state = const TrackerState();
+    state = TrackerState(indicator: state.indicator);
     await _trip.sync(null);
   }
 
   Future<void> _start() async {
     final indicator = await _store.indicator();
+    if (!_wanted) return; // switched off meanwhile
     // Checked again after the await, so two starts at once never subscribe twice.
     if (_fixes == null) _gpsLive = state.live;
     _fixes ??= _gps
@@ -920,8 +914,8 @@ class TrackerController extends Notifier<TrackerState> {
       if (token == null ||
           token == _refused ||
           state.problem == TrackerProblem.badToken) {
-        if (!state.record && !state.onTrip && !state.live) {
-          return; // nothing on needs a token
+        if (!_wanted && await (await _queue).count() == 0) {
+          return; // nothing on, nothing waiting: no token needed
         }
         if (!force && _notBefore != null && _now().isBefore(_notBefore!)) {
           return;
@@ -943,14 +937,12 @@ class TrackerController extends Notifier<TrackerState> {
           )) {
         final batch = await q.peek(maxBatch);
         if (batch.isEmpty) break;
-        // A trip start still unknown to the server first: until it lands, every point would be dropped.
+        // Trip starts and ends that wait go first. The points do not wait for them: the server keeps them, trip or not.
         if (!flushed) {
-          if (!await _flushPending()) {
-            _failed();
-            break;
-          }
           flushed = true;
+          await _flushPending();
         }
+        final trip = state.tripId;
         final r = await ref
             .read(ingestClientProvider)
             .send(token!, batch, deviceIdForPlatform);
@@ -960,9 +952,11 @@ class TrackerController extends Notifier<TrackerState> {
           _notBefore = null;
           state = state.copyWith(lastOk: _now());
           if (r == IngestResult.tripOver &&
-              state.tripId != null &&
-              state.tripId != _pendingId) {
-            // The server has no running trip (ended on the web, or by its timer): it ends here too.
+              trip != null &&
+              trip != _pendingId &&
+              trip == state.tripId) {
+            // The server has no running trip (ended on the web, or by its timer): it ends here too. Not one started
+            // while the batch was on its way.
             await _tripEnded(); // the rest of the queue still goes: it may be from inside the trip
           }
         } else if (r == IngestResult.rejected) {

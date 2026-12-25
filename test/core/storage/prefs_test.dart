@@ -56,6 +56,14 @@ void main() {
     expect(await p.phoneMove(), isNull);
   });
 
+  test('a sign-out under way is remembered until all else is gone', () async {
+    expect(await SharedPrefs().leaving(), isFalse);
+    await SharedPrefs().saveLeaving();
+    expect(await SharedPrefs().leaving(), isTrue); // the next start sees it
+    await SharedPrefs().clear();
+    expect(await SharedPrefs().leaving(), isFalse);
+  });
+
   test('sign-out forgets it; a broken entry is simply nothing', () async {
     final p = SharedPrefs();
     await p.writeToday('a', 'd', mine, friends);

@@ -30,9 +30,19 @@
   `autoName`, and the 🧳 sheet.
 - The tracker (`tracker_controller.dart`) keeps `tripId` and `tripUntil` beside the `live` / `record` switches;
   `_apply()` turns GPS, the live sender and the queue on or off after every change. The trip ends on its own end (alarm, each fix, upload tick), on `/ingest` answering
-  `runningTrip: null`, on app open when `GET /trips` no longer lists it as running, or on Kết thúc.
-- Offline start: GPS starts with the end worked out on the phone; the `POST` is sent before the next upload, and
-  dropped if the trip's own end has passed meanwhile. Offline end: retried the same way.
+  `runningTrip: null` to points sent during it, on app open when `GET /trips` no longer lists it as running, on Kết thúc,
+  or on signing out (on the server too).
+- **GPS first, then the server.** A start or an end, online or not, goes into one queue (`findme.tripPending`), sent in
+  order, one at a time: at once, else before a later upload or when the app opens. The trip is `pending` until the
+  server gives its id; a start whose own end has passed meanwhile is dropped. Points do not wait for the queue: the
+  server keeps them, trip or not.
+- **A start whose answer was lost** may run on the server all the same. Sent again it is told `running`, and the phone
+  takes that trip when the name is its own. Ended before that, the queued end finds it by its name. A running trip this
+  phone knows nothing of (signed out, reinstalled) is ended, so the new one can start.
+- **A running trip's end cannot move** (the server has no call for it): the 📍 sheet offers the presets only while no
+  trip runs.
+- **Tạo từ hành trình đang xem** takes a range that reaches today up to a minute ago: the server refuses an end in its
+  future, and the phone's clock may run ahead.
 - Android's tile and widget always offer trips (`TripBridge.tripMode` is always true).
 
 ## Speed and distance (2026-12-24)

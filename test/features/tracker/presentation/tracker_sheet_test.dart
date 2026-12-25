@@ -1,5 +1,6 @@
 import 'package:findme/core/theme/app_theme.dart';
 import 'package:findme/features/tracker/domain/location_source.dart';
+import 'package:findme/features/tracker/domain/trip.dart';
 import 'package:findme/features/tracker/presentation/tracker_controller.dart';
 import 'package:findme/features/tracker/presentation/tracker_sheet.dart';
 import 'package:findme/features/trail/presentation/trail_controller.dart';
@@ -223,7 +224,8 @@ void main() {
     },
   );
 
-  testWidgets('on a trip: time left and Kết thúc', (t) async {
+  testWidgets('on a trip: time left and Kết thúc, no presets (one trip at a '
+      'time)', (t) async {
     await pump(
       t,
       TrackerState(
@@ -233,6 +235,9 @@ void main() {
       ),
     );
     expect(find.text('Đang đi · còn 42 phút'), findsOneWidget);
+    for (final p in TripPreset.values) {
+      expect(find.text(p.label), findsNothing);
+    }
     await t.tap(find.text('Kết thúc'));
     await t.pump();
     expect(tracker.calls, ['endTrip']);

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -151,6 +152,25 @@ void main() {
     expect(find.text('Album'), findsOneWidget);
   });
 
+  testWidgets(
+    'trips closed before a delete ends: the album goes with its trip',
+    (t) async {
+      final deleted = Completer<void>();
+      when(albums.list).thenAnswer((_) async => [saved]);
+      when(() => albums.delete('a1')).thenAnswer((_) async {});
+      when(() => trips.delete('t1')).thenAnswer((_) => deleted.future);
+      await pump(t, const TripsSheet(range: range));
+      await t.tap(find.text('Xoá').first);
+      await t.pumpAndSettle();
+      await t.tap(find.widgetWithText(TextButton, 'Xoá'));
+      await t.pumpAndSettle();
+      await closeSheet<TripsSheet>(t);
+      deleted.complete();
+      await t.pump();
+      verify(() => albums.delete('a1')).called(1);
+    },
+  );
+
   testWidgets('sheet: leave one out, make the album, see it', (t) async {
     when(save).thenAnswer((_) async => saved);
     when(() => albums.viewer('a1'))
@@ -194,11 +214,8 @@ void main() {
     when(() => albums.viewer('a1'))
         .thenAnswer((_) async => Uri.parse('https://album.test/fm/a1#t=x'));
     await pump(t, TripAlbumSheet(trip: trip));
-    await t.runAsync(() async {
-      await t.tap(find.text('Tạo album'));
-      await Future<void>.delayed(const Duration(milliseconds: 200));
-    });
-    await t.pumpAndSettle();
+    await t.tap(find.text('Tạo album'));
+    await pumpUntil(t, find.text('web https://album.test/fm/a1#t=x'));
     expect(shotsAsked.map((s) => s.key), ['p1']); // one place: no route map
     final call = verify(
       () => albums.save(

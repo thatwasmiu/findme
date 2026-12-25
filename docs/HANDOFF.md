@@ -4,6 +4,22 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **Bugs fixed: sign-out, trips, open sheets, midnight** (2026-12-24, merged to main 2026-12-25; chapters
+  04, 06, 15, 19). Found by reading the code, each with a test that failed before its fix. App only, no server change;
+  the web's half (login renewal, midnight, trip from the map) is on travel-heatmap's main, waiting for a web deploy.
+  **Not yet seen** on a phone.
+  - Sign-out: GPS and the running trip stop at once, the rest finishes behind the form or at the next start
+    (`findme.leaving`); the next sign-in waits for it; a renewal still on its way no longer brings the login back.
+  - Trips: GPS starts before the server answers; starts and ends go through one queue, so phone and server agree after a
+    lost answer, an offline start or a reinstall. No presets in the 📍 sheet while a trip runs (its end cannot move).
+  - Sheets closed or switched too early: account deletion, avatar, bag pictures, new and deleted pins, a trip's album and
+    the reply box now finish what was asked, for the right person.
+  - "Hôm nay" left open overnight becomes the new day; "Tạo từ hành trình đang xem" reaches now, not when it was picked.
+  - Every request gives up after 15 s without a connection or 60 s without an answer (`appDio`).
+  - Open: replying to a link's note fails on a phone that never had an upload token (`reply_sender.dart` only reads the
+    saved one; `CheckinPoint` asks for one).
+  - Check on two phones or a slow network: sign out in flight mode, close the app, open it: the sign-in form. Start a trip
+    in flight mode, turn it off, end: 🗂️ shows it ended.
 - **Clearer menu** (2026-12-24, branch `claude/menu-redesign`; chapters 03, 04, 06). Top bar: Furr with
   "12 phút trước" under the name, a big gold Chia sẻ, three wide tiles for the pages, and the days in one track that
   also shows picked dates. Words are upright and never cut (checked at 320 px with 1.5× text). Tài khoản: rows that say

@@ -197,7 +197,9 @@ class TrailController extends Notifier<TrailState> {
 
   void _tick() {
     if (_paused || !ref.mounted) return;
-    if (isLive(state.range, now: _now)) {
+    final range = rolled(state.range, _now);
+    if (range != state.range) return setRange(range); // past midnight
+    if (isLive(range, now: _now)) {
       unawaited(load(quiet: true));
     } else {
       // A past range has nothing new to fetch, but "👀 x phút trước" must still move on.

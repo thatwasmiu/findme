@@ -12,6 +12,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../helpers/fakes.dart';
+
 final Uri _home = Uri.parse('https://styles.test');
 
 const _config = AppConfig(
@@ -138,12 +140,10 @@ void main() {
       await t.pumpAndSettle();
     }
 
-    Future<void> install(WidgetTester t, String id) async {
-      await t.runAsync(() async {
-        tapPack!(Uri.parse('https://styles.test/packs/$id.json'));
-        await Future<void>.delayed(const Duration(milliseconds: 200));
-      });
-      await t.pumpAndSettle();
+    /// Taps a pack's Download, until the page says [says].
+    Future<void> install(WidgetTester t, String id, String says) {
+      tapPack!(Uri.parse('https://styles.test/packs/$id.json'));
+      return pumpUntil(t, find.text(says));
     }
 
     testWidgets('Get styles opens the page; Download installs and picks', (
@@ -156,9 +156,8 @@ void main() {
       expect(find.text('page styles.test'), findsOneWidget);
 
       fetch = (_) async => _pack('Đêm');
-      await install(t, 'dem');
+      await install(t, 'dem', s.mapStyleInstalled('Đêm'));
       expect(fetched.single.path, '/packs/dem.json');
-      expect(find.text(s.mapStyleInstalled('Đêm')), findsOneWidget);
       expect(container.read(mapStyleChoiceProvider).value, isNotNull);
 
       await t.pageBack();
@@ -171,8 +170,7 @@ void main() {
       await t.tap(find.text(s.mapStyleGallery));
       await t.pumpAndSettle();
       fetch = (_) async => _pack('3D', type: 'fill-extrusion');
-      await install(t, 'x');
-      expect(find.text(s.mapStyleError(s.mapStyleTooHeavy)), findsOneWidget);
+      await install(t, 'x', s.mapStyleError(s.mapStyleTooHeavy));
       expect(container.read(mapStyleChoiceProvider).value, isNull);
     });
 
@@ -181,8 +179,7 @@ void main() {
       await t.tap(find.text(s.mapStyleGallery));
       await t.pumpAndSettle();
       fetch = (_) async => throw const SocketException('offline');
-      await install(t, 'dem');
-      expect(find.text(s.mapStyleGalleryFailed), findsOneWidget);
+      await install(t, 'dem', s.mapStyleGalleryFailed);
       expect(container.read(mapStyleChoiceProvider).value, isNull);
     });
 

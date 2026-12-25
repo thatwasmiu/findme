@@ -162,19 +162,19 @@ class _TrackerSheetState extends ConsumerState<TrackerSheet> {
           _row('live', s.liveLocation, value: st.live, set: ctl.setLive),
           _row('record', s.recordJourney, value: st.record, set: ctl.setRecord),
           // A trip: a named window that ends by itself; its route is uploaded while it runs, whatever the switches.
-          ...[
-            const SizedBox(height: 8),
-            if (st.onTrip)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Pill(
-                  label: s.endTrip,
-                  style: PillStyle.on,
-                  onTap: () => unawaited(ctl.endTrip()),
-                ),
+          const SizedBox(height: 8),
+          if (st.onTrip)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Pill(
+                label: s.endTrip,
+                style: PillStyle.on,
+                onTap: () => unawaited(ctl.endTrip()),
               ),
+            )
+          else ...[
             Text(
-              st.onTrip ? s.keepGoing : s.startTrip,
+              s.startTrip,
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 4),

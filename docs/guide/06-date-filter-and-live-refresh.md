@@ -6,8 +6,9 @@ Files: `lib/features/trail/presentation/trail_controller.dart`, `date_filter.dar
 ## The date filter
 
 Presets **Hôm nay / Hôm qua / 7 ngày** (the web also has 30 ngày; the app leaves it out), and 📅 opens a range
-picker; picked dates are then written on it ("12/12 – 15/12"). The marked choice is read off the range, so it is still
-right when the bar comes back after a replay. Ranges are in the phone's local time,
+picker; picked dates are then written on it ("12/12 – 15/12"), today's too. The range remembers its preset
+(`DateRange.preset`), so the marked choice is still right when the bar comes back after a replay, and a preset left open
+past midnight moves on with the day at the next refresh (`rolled`): **Hôm nay** is the new day. Picked dates stay. Ranges are in the phone's local time,
 sent to the API as JS-style ISO strings (`2026-10-26T17:00:00.000Z`, always with milliseconds: `isoMs()`). The API
 serves at most ~31 days; more → "Chọn tối đa 31 ngày một lần nhé 📅".
 

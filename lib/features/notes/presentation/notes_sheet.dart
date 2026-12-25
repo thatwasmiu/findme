@@ -34,26 +34,27 @@ class NotesSheet extends ConsumerStatefulWidget {
 
 class _NotesSheetState extends ConsumerState<NotesSheet> {
   late String? _open = widget.chat;
-  final _text = TextEditingController();
+  final _texts = <String, TextEditingController>{};
 
-  @override
-  void initState() {
-    super.initState();
-    _text.addListener(() => setState(() {}));
-  }
+  /// Each chat's own box: what is typed for one viewer never goes to another.
+  TextEditingController _text(LinkChat chat) =>
+      _texts[chat.key] ??= TextEditingController()
+        ..addListener(() => setState(() {}));
 
   @override
   void dispose() {
-    _text.dispose();
+    for (final t in _texts.values) {
+      t.dispose();
+    }
     super.dispose();
   }
 
   NotesController get _notes => ref.read(notesControllerProvider.notifier);
 
   void _send(LinkChat chat) {
-    final t = _text.text.trim();
+    final t = _text(chat).text.trim();
     if (t.isEmpty || replyLength(t) > maxReply) return;
-    _text.clear();
+    _text(chat).clear();
     unawaited(_notes.reply(chat.key, t));
   }
 
@@ -162,7 +163,7 @@ class _NotesSheetState extends ConsumerState<NotesSheet> {
         ),
       ];
     }
-    final n = replyLength(_text.text);
+    final n = replyLength(_text(chat).text);
     final tooLong = n > maxReply;
     return [
       const SizedBox(height: 6),
@@ -176,7 +177,7 @@ class _NotesSheetState extends ConsumerState<NotesSheet> {
         children: [
           Expanded(
             child: TextField(
-              controller: _text,
+              controller: _text(chat),
               minLines: 1,
               maxLines: 4,
               textInputAction: TextInputAction.send,

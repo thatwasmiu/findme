@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 
 /// The days on the map: one sunken track with a segment for each preset, plus 📅 for a picked range (the web's
 /// DateFilter.tsx), which then shows its dates. At most 31 days: the server refuses more.
-class DateFilter extends StatefulWidget {
+class DateFilter extends StatelessWidget {
   const DateFilter({
     required this.value,
     required this.onChange,
@@ -23,41 +23,19 @@ class DateFilter extends StatefulWidget {
   final ValueChanged<DateRange> onChange;
   final DateTime Function()? now;
 
-  @override
-  State<DateFilter> createState() => _DateFilterState();
-}
-
-class _DateFilterState extends State<DateFilter> {
-  /// The preset shown, or null for picked dates. Read off the range, so the bar still says the right days when it
-  /// comes back after a replay.
-  late Preset? _active = _presetOf(widget.value);
-
-  Preset? _presetOf(DateRange r) {
-    final from = DateTime.parse(r.from);
-    final to = DateTime.parse(r.to).toLocal();
-    for (final p in Preset.values) {
-      final want = presetRange(p, _now());
-      if (from.isAtSameMomentAs(DateTime.parse(want.from)) &&
-          DateUtils.isSameDay(to, DateTime.parse(want.to).toLocal())) {
-        return p;
-      }
-    }
-    return null;
-  }
-
   /// The picked dates: "24/12", or "20/12 – 24/12".
   String _dates() {
-    final from = dm(ymd(DateTime.parse(widget.value.from)));
-    final to = dm(ymd(DateTime.parse(widget.value.to)));
+    final from = dm(ymd(DateTime.parse(value.from)));
+    final to = dm(ymd(DateTime.parse(value.to)));
     return from == to ? from : '$from – $to';
   }
 
-  DateTime _now() => (widget.now ?? DateTime.now)();
+  DateTime _now() => (now ?? DateTime.now)();
 
-  Future<void> _pick() async {
-    final from = DateTime.parse(widget.value.from).toLocal();
-    final to = DateTime.parse(widget.value.to).toLocal();
-    final first = oldestDay(widget.historyDays, _now()) ?? DateTime(2020);
+  Future<void> _pick(BuildContext context) async {
+    final from = DateTime.parse(value.from).toLocal();
+    final to = DateTime.parse(value.to).toLocal();
+    final first = oldestDay(historyDays, _now()) ?? DateTime(2020);
     DateTime atLeast(DateTime d) => d.isBefore(first) ? first : d;
     final picked = await showDateRangePicker(
       context: context,
@@ -71,45 +49,44 @@ class _DateFilterState extends State<DateFilter> {
       saveText: s.done,
     );
     if (picked == null) return;
-    setState(() => _active = null);
-    widget.onChange(customRange(ymd(picked.start), ymd(picked.end)));
+    onChange(customRange(ymd(picked.start), ymd(picked.end)));
   }
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: const ShapeDecoration(
-      color: Palette.field,
-      shape: SlantBorder(side: softOutline),
-    ),
-    child: Row(
-      children: [
-        for (final p in Preset.values)
+  Widget build(BuildContext context) {
+    final active = value.preset; // null: picked dates
+    return DecoratedBox(
+      decoration: const ShapeDecoration(
+        color: Palette.field,
+        shape: SlantBorder(side: softOutline),
+      ),
+      child: Row(
+        children: [
+          for (final p in Preset.values)
+            Expanded(
+              flex: p == Preset.yesterday ? 9 : 8,
+              child: _Segment(
+                label: p.label,
+                selected: active == p,
+                onTap: () => onChange(presetRange(p, _now())),
+              ),
+            ),
           Expanded(
-            flex: p == Preset.yesterday ? 9 : 8,
+            flex: active == null ? 13 : 5,
             child: _Segment(
-              label: p.label,
-              selected: _active == p,
-              onTap: () {
-                setState(() => _active = p);
-                widget.onChange(presetRange(p, _now()));
-              },
+              label: active == null ? _dates() : '',
+              icon: Icons.calendar_month_rounded,
+              selected: active == null,
+              semanticLabel: active == null
+                  ? '${s.pickDates}, ${_dates()}'
+                  : s.pickDates,
+              onTap: () => _pick(context),
             ),
           ),
-        Expanded(
-          flex: _active == null ? 13 : 5,
-          child: _Segment(
-            label: _active == null ? _dates() : '',
-            icon: Icons.calendar_month_rounded,
-            selected: _active == null,
-            semanticLabel: _active == null
-                ? '${s.pickDates}, ${_dates()}'
-                : s.pickDates,
-            onTap: _pick,
-          ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 /// One choice in the track: bare words, and a raised tile with a gold rim on the chosen one.

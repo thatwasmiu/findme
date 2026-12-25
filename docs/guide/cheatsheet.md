@@ -85,7 +85,8 @@ Privacy policy URL: `<WEB_ORIGIN>/privacy.html` (welcome card link).
 | `findme.tripUntil` | shared_preferences | trip mode: when the running trip ends, epoch ms (absent = no end) |
 | `findme.tripPreset` | shared_preferences | trip mode: the last preset, used by the tile and widget (`1h` the first time; kept on sign-out) |
 | `findme.tripMeter` | shared_preferences | the running trip's distance, time on the move, top speed and last spot, JSON (chapter 19); gone at its end and on sign-out |
-| `findme.tripPending` | shared_preferences | trip mode: a start (preset key) or `end` not sent to the server yet |
+| `findme.tripPending` | shared_preferences | trips: starts and ends the server has not answered yet, in order, JSON list (chapter 19) |
+| `findme.leaving` | shared_preferences | a sign-out that has not finished; the next start finishes it (chapter 04) |
 | `tracker/queue.jsonl`, `tracker/rejected.jsonl` | app documents folder | fixes waiting for `/ingest`; batches the server refused |
 | `lang` | shared_preferences | the language picked in 👤 Tài khoản: `vi` / `en`; absent = follow the phone (chapter 23; kept on sign-out) |
 
@@ -100,6 +101,8 @@ another account signs in, never by an expired session.
 | Trail + shown friends (one `/track`) | 60 s, and at once when a friend is switched on |
 | Friends list | 60 s |
 | Access token renewal | when < 60 s left |
+| Any request (`appDio`) | gives up after 15 s without a connection, 60 s without an answer |
+| Sign-out behind the form | the last upload ≤ 10 s, every other call ≤ 5 s |
 | Replay alone / together | 120 ms per print (min 10 s) / 60 s |
 | Tracker upload | at 50 waiting fixes, or 1 min (moving) / 5 min (still) after the last ok, or Gửi ngay; at once on background, stop, plug-in; ≤ 500 per request |
 | Live publish (MQTT) | each fix ≥ max(5 m, acc/2) from the last sent, ≤ 1/s, acc ≤ 100 m; last one again every 5 min still (ts = now); reconnect 2 s doubling to 60 s |

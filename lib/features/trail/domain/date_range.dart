@@ -4,10 +4,13 @@ import 'package:flutter/foundation.dart';
 /// A time window as the /track API takes it: ISO strings in JS `toISOString()` form.
 @immutable
 class DateRange {
-  const DateRange({required this.from, required this.to});
+  const DateRange({required this.from, required this.to, this.preset});
 
   final String from;
   final String to;
+
+  /// The choice these days came from; null for picked dates. Not part of what is asked, so not of [==] either.
+  final Preset? preset;
 
   @override
   bool operator ==(Object other) =>
@@ -67,12 +70,21 @@ DateRange presetRange(Preset p, DateTime now) {
         to: isoMs(
           _localMidnight(now, 0).subtract(const Duration(milliseconds: 1)),
         ),
+        preset: p,
       );
     case Preset.today:
-      return DateRange(from: isoMs(_localMidnight(now, 0)), to: to);
+      return DateRange(from: isoMs(_localMidnight(now, 0)), to: to, preset: p);
     case Preset.d7:
-      return DateRange(from: isoMs(_localMidnight(now, 6)), to: to);
+      return DateRange(from: isoMs(_localMidnight(now, 6)), to: to, preset: p);
   }
+}
+
+/// [r] as it reads on the day of [now]: "Hôm nay" left open overnight is the new day. Picked dates stay.
+DateRange rolled(DateRange r, DateTime now) {
+  final p = r.preset;
+  if (p == null) return r;
+  final next = presetRange(p, now);
+  return next.from == r.from ? r : next;
 }
 
 /// Local "YYYY-MM-DD" dates; `to` is the last millisecond of toYmd's local day.

@@ -232,14 +232,15 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
         ],
       ),
     );
-    if (!(ok ?? false)) return;
+    if (!(ok ?? false) || !mounted) return;
     final album = _albumOf(t);
+    final albums = ref.read(tripAlbumsRepositoryProvider);
     await _act(() async {
       await _repo.delete(t.id);
       // Its album has no way in once the trip is gone. Best effort: Look Back may be away.
       if (album != null) {
         try {
-          await ref.read(tripAlbumsRepositoryProvider).delete(album.id);
+          await albums.delete(album.id);
         } on Object {
           // Look Back away: the album stays, out of sight.
         }
@@ -278,14 +279,16 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
   TripMeter? _meterOf(TripView t, TrackerState tracker) =>
       t.running && tracker.tripId == t.id ? tracker.meter : _stats[t.id];
 
-  /// The range being viewed, its end cut at now (the web's `historyWindow`).
+  /// The range being viewed, up to now while it reaches today (the web's `historyWindow`). A minute short: the server
+  /// refuses an end in its future, and this phone's clock may run ahead.
   Future<void> _fromHistory() => _act(() async {
-    final to = DateTime.parse(widget.range.to);
     final now = _now();
     await _repo.fromHistory(
       _name.text.trim(),
       DateTime.parse(widget.range.from),
-      to.isAfter(now) ? now : to,
+      isLive(widget.range, now: now)
+          ? now.subtract(const Duration(minutes: 1))
+          : DateTime.parse(widget.range.to),
       links: _picked,
       friends: _pickedFriends,
     );

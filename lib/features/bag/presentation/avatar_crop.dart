@@ -105,17 +105,20 @@ class _AvatarCropState extends ConsumerState<AvatarCrop> {
 
   Future<void> _run(Future<String?> Function(BagRepository) work) async {
     setState(() => _err = '');
+    // Read now: the page may be closed before the save ends, which goes on all the same.
     final repo = ref.read(bagRepositoryProvider);
+    final friends = ref.read(friendsControllerProvider.notifier);
+    final auth = ref.read(authControllerProvider.notifier);
     final current = ref.read(friendsControllerProvider).me?.avatar;
     try {
       final avatar = await work(repo);
       if (current != null && current != avatar) repo.deleteCard(current);
-      ref.read(friendsControllerProvider.notifier).setAvatar(avatar);
+      friends.setAvatar(avatar);
       if (mounted) Navigator.pop(context);
     } on AuthExpired {
-      ref.read(authControllerProvider.notifier).expired();
+      auth.expired();
     } on AccountMissing {
-      ref.read(authControllerProvider.notifier).noAccount();
+      auth.noAccount();
     } on Object catch (e) {
       if (mounted) setState(() => _err = cardErrorText(e));
     } finally {

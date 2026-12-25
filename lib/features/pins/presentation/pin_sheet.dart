@@ -51,9 +51,10 @@ class _PinSheetState extends ConsumerState<PinSheet> {
       _err = '';
       _shared[m.id] = on;
     });
+    final pins = ref.read(pinsControllerProvider.notifier);
     try {
       await _repo.setShared(m.id, shared: on);
-      if (mounted) _refresh();
+      unawaited(pins.refresh());
     } on Object {
       if (mounted) {
         setState(() {
@@ -64,14 +65,12 @@ class _PinSheetState extends ConsumerState<PinSheet> {
     }
   }
 
-  void _refresh() =>
-      unawaited(ref.read(pinsControllerProvider.notifier).refresh());
-
   Future<void> _act(Future<void> Function() fn) async {
     setState(() => _err = '');
+    final pins = ref.read(pinsControllerProvider.notifier);
     try {
       await fn();
-      if (mounted) _refresh();
+      unawaited(pins.refresh());
     } on Object {
       if (mounted) setState(() => _err = _oops);
     }
@@ -92,17 +91,18 @@ class _PinSheetState extends ConsumerState<PinSheet> {
     });
     // Taken before the wait: the sheet may be closed by the time the upload ends.
     final checkin = ref.read(checkinControllerProvider.notifier);
+    final pins = ref.read(pinsControllerProvider.notifier);
     final r = await _repo.uploadAll(_pin.id, files, (f) {
       if (mounted) setState(() => _progress = f);
     });
     // A picture that made it counts as today's check-in (travel-heatmap chapter 30).
     if (r.failed < files.length) unawaited(checkin.pinPicture());
+    unawaited(pins.refresh());
     if (!mounted) return;
     setState(() {
       _progress = null;
       if (r.failed > 0) _err = r.message;
     });
-    _refresh();
   }
 
   Future<void> _remove() async {

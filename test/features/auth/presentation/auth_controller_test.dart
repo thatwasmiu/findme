@@ -1,4 +1,8 @@
+import 'dart:async';
+
+import 'package:fake_async/fake_async.dart';
 import 'package:findme/core/errors/app_errors.dart';
+import 'package:findme/features/auth/data/google_login.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
 import 'package:findme/features/push/data/push_repository.dart';
 import 'package:findme/features/tracker/presentation/tracker_controller.dart';
@@ -20,6 +24,12 @@ class _Bag extends Notifier<List<String>> {
     ref.watch(signedInProvider);
     return [];
   }
+}
+
+/// Google's sign-out never answers.
+class _StuckGoogle extends Fake implements GoogleLogin {
+  @override
+  Future<void> signOut() => Completer<void>().future;
 }
 
 Future<void> settle(ProviderContainer c) async {
@@ -149,6 +159,55 @@ void main() {
     await c.read(authControllerProvider.notifier).signOut();
     expect(order, ['push', 'logout']);
     expect(push.forgets, 1);
+  });
+
+  group('the next sign-in waits for the sign-out, but', () {
+    late MemoryPrefs prefs;
+    setUp(() => prefs = MemoryPrefs());
+
+    ProviderContainer app(MockAuth auth) {
+      when(() => auth.login(any(), any())).thenAnswer((_) async {});
+      final c = ProviderContainer(
+        overrides: [
+          ...baseOverrides(auth: auth, prefs: prefs),
+          googleLoginProvider.overrideWithValue(_StuckGoogle()),
+        ],
+      );
+      addTearDown(c.dispose);
+      return c..read(authControllerProvider);
+    }
+
+    void signsIn(ProviderContainer c, FakeAsync async) {
+      async.flushMicrotasks();
+      final auth = c.read(authControllerProvider.notifier);
+      auth.signOut().ignore();
+      Object? error;
+      unawaited(
+        auth.signIn('b', 'pw').catchError((Object e) {
+          error = e;
+        }),
+      );
+      async.elapse(const Duration(seconds: 6));
+      expect(error, isNull);
+      expect(c.read(authControllerProvider), AuthPhase.signedIn);
+      expect(prefs.left, isFalse); // else the next start signs them out
+    }
+
+    test(
+      'not for ever',
+      () => fakeAsync((async) {
+        signsIn(app(fakeAuth()), async);
+      }),
+    );
+
+    test(
+      'does not fail with it',
+      () => fakeAsync((async) {
+        final auth = fakeAuth();
+        when(auth.logout).thenAnswer((_) async => throw StateError('broken'));
+        signsIn(app(auth), async);
+      }),
+    );
   });
 
   group('one phone per account', () {

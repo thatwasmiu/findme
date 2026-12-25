@@ -272,13 +272,10 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               setState(() => _spot = (lat: lat, lon: lon));
               ref.read(flyToProvider.notifier).go(lon, lat);
             },
-            onAdded: () {
-              setState(() {
-                _adding = false;
-                _spot = null;
-              });
-              unawaited(ref.read(pinsControllerProvider.notifier).refresh());
-            },
+            onAdded: () => setState(() {
+              _adding = false;
+              _spot = null;
+            }),
             onClose: _closeSheets,
           )
         : _planAt != null

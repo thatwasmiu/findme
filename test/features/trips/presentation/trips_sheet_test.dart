@@ -62,6 +62,7 @@ void main() {
     String? tripId,
     TripMeter? meter,
     List<String> remembered = const [],
+    DateRange shown = range,
   }) async {
     trips = MockTrips();
     shares = MockShares();
@@ -94,7 +95,7 @@ void main() {
         ],
         child: MaterialApp(
           theme: buildTheme(),
-          home: const Scaffold(body: TripsSheet(range: range)),
+          home: Scaffold(body: TripsSheet(range: shown)),
         ),
       ),
     );
@@ -221,12 +222,46 @@ void main() {
       () => trips.fromHistory(
         'Chợ sáng',
         DateTime.parse(range.from),
-        now, // the range reaches past now: cut at now
+        // The range reaches past now: cut there, a minute short (this phone's clock may run ahead of the server's).
+        now.subtract(const Duration(minutes: 1)),
         links: [link.id],
         friends: ['b'],
       ),
     ).called(1);
   });
+
+  for (final (what, shown, until) in [
+    (
+      '"Hôm nay", opened 3 hours ago: up to now',
+      presetRange(Preset.today, now.subtract(const Duration(hours: 3))),
+      now.subtract(const Duration(minutes: 1)),
+    ),
+    (
+      '"Hôm qua": its own end',
+      presetRange(Preset.yesterday, now),
+      DateTime.parse(presetRange(Preset.yesterday, now).to),
+    ),
+  ]) {
+    testWidgets('Tạo từ hành trình đang xem, $what', (t) async {
+      await pump(t, [], shown: shown);
+      final sent = <DateTime>[];
+      when(
+        () => trips.fromHistory(
+          any(),
+          any(),
+          any(),
+          links: any(named: 'links'),
+          friends: any(named: 'friends'),
+        ),
+      ).thenAnswer((i) async {
+        sent.addAll(i.positionalArguments.skip(1).cast());
+        return done;
+      });
+      await t.tap(find.text('Tạo từ hành trình đang xem'));
+      await t.pumpAndSettle();
+      expect(sent, [DateTime.parse(shown.from), until]);
+    });
+  }
 
   testWidgets(
     'remembered friends who are no longer friends are dropped from the stored list',

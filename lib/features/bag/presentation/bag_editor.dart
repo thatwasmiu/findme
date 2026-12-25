@@ -161,6 +161,8 @@ class _BagEditorState extends ConsumerState<BagEditor> {
   }
 
   Future<void> _pickPicture() async {
+    final draft = _draft;
+    final repo = _repo;
     final file = await ref.read(pinPickerProvider).image();
     if (file == null || !mounted) return;
     setState(() {
@@ -168,7 +170,7 @@ class _BagEditorState extends ConsumerState<BagEditor> {
       _busy = s.uploadingPercent(0);
     });
     try {
-      final r = await _repo.uploadCard(
+      final r = await repo.uploadCard(
         file,
         'bag',
         (f) {
@@ -180,11 +182,13 @@ class _BagEditorState extends ConsumerState<BagEditor> {
           if (mounted) setState(() => _busy = s.processingPhoto);
         },
       );
-      _local[r.media] = file.path;
-      if (mounted) {
+      if (mounted && identical(_draft, draft)) {
+        _local[r.media] = file.path;
         setState(
-          () => _draft = _draft?.copyWith(media: r.media, receipt: r.receipt),
+          () => _draft = draft?.copyWith(media: r.media, receipt: r.receipt),
         );
+      } else {
+        repo.deleteCard(r.media); // its form was left meanwhile
       }
     } on Object catch (e) {
       if (mounted) setState(() => _err = cardErrorText(e));
@@ -201,13 +205,14 @@ class _BagEditorState extends ConsumerState<BagEditor> {
       _note = '';
       _busy = s.packingBag;
     });
+    final repo = _repo; // the bag may be closed before the save ends
     try {
       // Receipts last 10 minutes: new pictures get a fresh one now, however long the bag took to fill.
-      final ready = await freshReceipts(slots, _saved, _repo.receipt);
-      final b = await _repo.saveMyBag(ready);
+      final ready = await freshReceipts(slots, _saved, repo.receipt);
+      final b = await repo.saveMyBag(ready);
       // Only after a successful save: pictures no longer in the bag leave Look Back.
       final now = _mediaOf(b);
-      _saved.difference(now).forEach(_repo.deleteCard);
+      _saved.difference(now).forEach(repo.deleteCard);
       // ponytail: a picture uploaded but never saved (closed without saving) stays in Look Back until the account
       // is removed; it only uses quota. Sweep pinless pictures nobody references if that ever matters.
       if (!mounted) return;

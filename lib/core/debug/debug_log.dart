@@ -321,6 +321,11 @@ class DebugHttpLog extends Interceptor {
   }
 }
 
-/// The Dio every real client starts from: with the console's logger in dev builds.
-Dio appDio() =>
-    Dio()..interceptors.addAll([if (debugConsoleEnabled) DebugHttpLog()]);
+/// The Dio every real client starts from: with the console's logger in dev builds, and time limits, so a network that
+/// stops answering ends as "could not connect" (60 s: CloudFront waits that long for Look Back).
+Dio appDio() => Dio(
+  BaseOptions(
+    connectTimeout: const Duration(seconds: 15),
+    receiveTimeout: const Duration(seconds: 60),
+  ),
+)..interceptors.addAll([if (debugConsoleEnabled) DebugHttpLog()]);

@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:convert';
 
+import 'package:fake_async/fake_async.dart';
 import 'package:findme/core/config/app_config.dart';
 import 'package:findme/core/errors/app_errors.dart';
 import 'package:findme/features/auth/data/auth_repository.dart';
@@ -176,6 +178,37 @@ void main() {
       expect(await repo.getAccessToken(), isNull);
       expect(store.s, isNull);
     });
+
+    /// A renewal is on its way while [by] happens; its answer, [late], comes after.
+    Future<void> overtaken(Future<void> Function() by, Reply late) async {
+      signedIn(-1);
+      final hold = Completer<Reply>();
+      adapter.handler = (r) => '${sentBody(r)}'.contains('REFRESH_TOKEN_AUTH')
+          ? hold.future
+          : ok(tokens('B', refresh: 'R-b'));
+      final renewing = repo.getAccessToken();
+      await Future<void>.delayed(Duration.zero);
+      await by();
+      hold.complete(late);
+      await renewing;
+    }
+
+    test('signed out while renewing: the late answer does not sign back '
+        'in', () async {
+      await overtaken(repo.logout, ok(tokens('late')));
+      expect(store.s, isNull);
+    });
+
+    for (final (what, late) in [
+      ('renewed', ok(tokens('late'))),
+      ('refused', fail('NotAuthorizedException')),
+    ]) {
+      test('someone else signed in while renewing, then $what: they stay '
+          'signed in', () async {
+        await overtaken(() => repo.login('b', 'pw'), late);
+        expect(store.s?.refresh, 'R-b');
+      });
+    }
   });
 
   test(
@@ -191,6 +224,18 @@ void main() {
       });
     },
   );
+
+  test('logout does not wait long for a provider that does not answer', () {
+    fakeAsync((async) {
+      signedIn(3600000);
+      adapter.handler = (_) => Completer<Reply>().future;
+      var done = false;
+      unawaited(repo.logout().then((_) => done = true));
+      async.elapse(const Duration(seconds: 6));
+      expect(store.s, isNull);
+      expect(done, isTrue);
+    });
+  });
 
   test('signInMessage maps Cognito codes to the web wording', () {
     expect(

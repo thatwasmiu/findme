@@ -103,8 +103,8 @@ session (chapter 04), with the account's `sub`, never shown, never logged.
 
 It is only asked for while the account that owns the tracking is signed in, never for someone else's sign-in.
 
-Only a deliberate **sign-out (👤 → 👋)** or account delete ends tracking on this phone: one last upload attempt, then the queue and the
-token are deleted. When the sign-in merely expires (30 days, or a 401 from the API), tracking carries on: the ingest
+Only a deliberate **sign-out (👤 → 👋)** or account delete ends tracking on this phone: GPS stops at once, a running trip ends
+(on the server too), then one last upload attempt of at most 10 s, then the queue and the token are deleted. When the sign-in merely expires (30 days, or a 401 from the API), tracking carries on: the ingest
 token does not depend on the sign-in. If **another account** signs in on the same phone, the previous account's
 tracking is ended first, so nobody's points are ever sent with someone else's token.
 

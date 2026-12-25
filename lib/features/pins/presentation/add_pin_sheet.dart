@@ -95,6 +95,7 @@ class _AddPinSheetState extends ConsumerState<AddPinSheet> {
     });
     // Taken before the wait: the sheet may be closed by the time the upload ends.
     final checkin = ref.read(checkinControllerProvider.notifier);
+    final pins = ref.read(pinsControllerProvider.notifier);
     try {
       final r = await ref.read(pinsRepositoryProvider).addFiles(
         (
@@ -109,7 +110,10 @@ class _AddPinSheetState extends ConsumerState<AddPinSheet> {
         },
       );
       // A pin with at least one picture counts as today's check-in (travel-heatmap chapter 30).
-      if (r.pin != null) unawaited(checkin.pinPicture());
+      if (r.pin != null) {
+        unawaited(checkin.pinPicture());
+        unawaited(pins.refresh());
+      }
       if (!mounted) return;
       if (r.pin != null && r.failed == 0) return widget.onAdded();
       setState(

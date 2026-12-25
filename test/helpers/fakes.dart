@@ -3,6 +3,7 @@ import 'package:findme/core/errors/app_errors.dart';
 import 'package:findme/core/storage/prefs.dart';
 import 'package:findme/features/auth/data/auth_repository.dart';
 import 'package:findme/features/auth/data/phone_repository.dart';
+import 'package:findme/features/auth/data/session_store.dart';
 import 'package:findme/features/friends/data/friends_repository.dart';
 import 'package:findme/features/friends/domain/friend_models.dart';
 import 'package:findme/features/nearby/data/nearby_store.dart';
@@ -25,7 +26,7 @@ import 'package:findme/features/trail/presentation/furr_spot.dart';
 import 'package:findme/features/trips/data/trips_repository.dart';
 import 'package:findme/features/update/data/play_updates.dart';
 import 'package:findme/features/update/data/update_store.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -102,6 +103,11 @@ class MemoryPrefs implements Prefs {
   Future<PhoneMove?> phoneMove() async => move;
   @override
   Future<void> savePhoneMove(PhoneMove? move) async => this.move = move;
+  bool left = false;
+  @override
+  Future<bool> leaving() async => left;
+  @override
+  Future<void> saveLeaving() async => left = true;
 
   @override
   Future<void> clear() async {
@@ -109,6 +115,7 @@ class MemoryPrefs implements Prefs {
     shown = [];
     today = null;
     move = null;
+    left = false;
   }
 }
 
@@ -211,13 +218,24 @@ const testConfig = AppConfig(
 MockAuth fakeAuth({String? token = 't'}) {
   final a = MockAuth();
   when(a.getAccessToken).thenAnswer((_) async => token);
+  when(a.account).thenAnswer((_) async => subOf(token ?? ''));
   when(a.logout).thenAnswer((_) async {});
   when(() => a.canReset).thenReturn(false);
   return a;
 }
 
+/// The phone's Keychain / Keystore, in memory: outlives the app.
+class MemorySessions implements SessionStore {
+  MemorySessions([this.s]);
+  Session? s;
+  @override
+  Future<Session?> load() async => s;
+  @override
+  Future<void> save(Session? next) async => s = next;
+}
+
 List<Override> baseOverrides({
-  required MockAuth auth,
+  required AuthRepository auth,
   MockTrack? track,
   MockShares? shares,
   MockFriends? friends,
@@ -273,6 +291,31 @@ void tallView(WidgetTester t) {
     ..physicalSize = const Size(1080, 6000)
     ..devicePixelRatio = 1;
   addTearDown(t.view.reset);
+}
+
+/// Pumps in real time until [f] matches: for what goes through real files, however long they take.
+Future<void> pumpUntil(
+  WidgetTester t,
+  Finder f, [
+  Matcher matcher = findsOneWidget,
+]) async {
+  final waited = Stopwatch()..start();
+  while (!matcher.matches(f, {}) && waited.elapsed.inSeconds < 20) {
+    await t.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 10)),
+    );
+    await t.pump();
+  }
+  expect(f, matcher);
+}
+
+/// Leaves the page showing [T], as Android's back does, whatever it is still busy with.
+Future<void> closeSheet<T extends Widget>(WidgetTester t) async {
+  Navigator.of(
+    t.element(find.byType(T)),
+  ).pushReplacement(MaterialPageRoute<void>(builder: (_) => const SizedBox()));
+  await t.pumpAndSettle();
+  expect(find.byType(T), findsNothing);
 }
 
 /// Google Play's in-app updates without the plugin: [update] is what Play offers (null: none), [answer] how its box

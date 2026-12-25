@@ -370,7 +370,6 @@ abstract class Strings {
   String get locationTitle;
   String get batterySaverOn;
   String get recordJourney;
-  String get keepGoing;
   String get startTrip;
   String get showIndicator;
   String get openSettings;

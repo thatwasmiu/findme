@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -6,12 +7,12 @@ import 'package:dio/dio.dart';
 /// One canned answer: status + JSON body (null = empty body).
 typedef Reply = ({int status, Object? body});
 
-/// A dio adapter that never touches the network: records every request and answers from [handler].
-/// Throwing a [DioException] from [handler] simulates being offline.
+/// A dio adapter that never touches the network: records every request and answers from [handler] (later, if it gives
+/// a future). Throwing a [DioException] from [handler] simulates being offline.
 class FakeAdapter implements HttpClientAdapter {
   FakeAdapter(this.handler);
 
-  Reply Function(RequestOptions req) handler;
+  FutureOr<Reply> Function(RequestOptions req) handler;
   final requests = <RequestOptions>[];
 
   /// The bodies as they went on the wire (after dio's encoding), one per request.
@@ -37,7 +38,7 @@ class FakeAdapter implements HttpClientAdapter {
           ? ''
           : utf8.decode(await requestStream.expand((c) => c).toList()),
     );
-    final r = handler(options);
+    final r = await handler(options);
     final bytes = r.body == null
         ? Uint8List(0)
         : utf8.encode(jsonEncode(r.body));

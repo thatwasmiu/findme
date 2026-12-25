@@ -62,7 +62,8 @@ abstract interface class TrackerStore {
   Future<TripPreset> lastPreset();
   Future<void> setLastPreset(TripPreset p);
 
-  /// A trip start (`{"start": key, "at": ms, "name", "links"}`) or end (`{"end": id}`) not on the server yet, as JSON.
+  /// Trip starts (`{"start": key, "at": ms, "name", "links", "friends"}`) and ends (`{"end": id}`, or `"pending"` and
+  /// the name when the start had no answer) not on the server yet, in order, as JSON.
   Future<String?> tripPending();
   Future<void> setTripPending(String? p);
 

@@ -33,17 +33,22 @@ class AuthController extends Notifier<AuthPhase> {
   /// Signed out because the account moved to another phone: the sign-in form says so.
   bool movedAway = false;
 
+  /// The sign-out still going on, if any.
+  Future<void>? _leaving;
+
   @override
   AuthPhase build() {
     unawaited(
       Future.microtask(() async {
+        final auth = ref.read(authRepositoryProvider);
+        final prefs = ref.read(prefsProvider);
+        // Closed before its sign-out ended: finished now, not signed in again.
+        if (await prefs.leaving()) return await _leave(upload: true);
         AuthPhase next;
         try {
-          final t = await ref.read(authRepositoryProvider).getAccessToken();
+          final t = await auth.getAccessToken();
           // Closed at the code step (to read the email, say): back to it, not to a map this phone may not open yet.
-          final move = t == null
-              ? null
-              : await ref.read(prefsProvider).phoneMove();
+          final move = t == null ? null : await prefs.phoneMove();
           if (move != null) {
             codeTo = move.to;
             codeSent = move.sent;
@@ -56,25 +61,34 @@ class AuthController extends Notifier<AuthPhase> {
         } on NetworkError {
           next = AuthPhase.signedIn; // a session exists but cannot be renewed offline: show the map, retry later
         }
-        if (state != AuthPhase.loading) return;
+        if (!ref.mounted || state != AuthPhase.loading) return;
         state = next;
         // No session: a trail kept from an earlier one must not wait for the next person on this phone.
-        if (next == AuthPhase.signedOut) {
-          unawaited(ref.read(prefsProvider).clearToday());
-        }
+        if (next == AuthPhase.signedOut) unawaited(prefs.clearToday());
       }),
     );
     return AuthPhase.loading;
   }
 
+  /// Before a sign-in: the sign-out still going on ends first, else its last steps would wipe the new login.
+  Future<void> _left() async {
+    try {
+      await _leaving;
+    } on Object {
+      // told to whoever signed out
+    }
+  }
+
   /// Rethrows the login error so the form can show it.
   Future<void> signIn(String email, String password) async {
+    await _left();
     await ref.read(authRepositoryProvider).login(email, password);
     await _claimPhone();
   }
 
   /// With Google. Closing Google's picker changes nothing; anything else that fails is rethrown.
   Future<void> signInWithGoogle() async {
+    await _left();
     final token = await ref.read(googleLoginProvider)!.idToken();
     if (token == null) return;
     await ref.read(authRepositoryProvider).googleSignIn(token);
@@ -94,6 +108,7 @@ class AuthController extends Notifier<AuthPhase> {
     String email = '',
     String code = '',
   }) async {
+    await _left();
     final next = await ref
         .read(authRepositoryProvider)
         .socialSignIn(proof, email: email, code: code);
@@ -105,6 +120,8 @@ class AuthController extends Notifier<AuthPhase> {
   Future<void> _claimPhone() async {
     final auth = ref.read(authRepositoryProvider);
     movedAway = false;
+    // What a sign-out that failed left behind; its mark would sign this login out at the next start.
+    await ref.read(prefsProvider).clear();
     final String? to;
     try {
       to = await ref.read(phoneRepositoryProvider).claim();
@@ -168,31 +185,43 @@ class AuthController extends Notifier<AuthPhase> {
     await _leave(upload: false);
   }
 
-  Future<void> _leave({required bool upload}) async {
+  /// Signed out on screen at once; the rest can take seconds on a bad network. A second call joins the first.
+  Future<void> _leave({required bool upload}) =>
+      _leaving ??= _finishLeaving(upload: upload)
+          .whenComplete(() => _leaving = null);
+
+  Future<void> _finishLeaving({required bool upload}) async {
     final leavePush = ref.read(pushSignOutProvider);
+    final prefs = ref.read(prefsProvider);
     state = AuthPhase.signedOut;
     try {
-      await ref.read(trackerControllerProvider.notifier).forget(upload: upload);
+      await Future.wait([
+        prefs.saveLeaving(),
+        ref.read(trackerControllerProvider.notifier).forget(upload: upload),
+        // Before logout: the server call needs the session. This phone stops getting the account's pushes.
+        leavePush(),
+      ]);
     } on Object catch (e) {
       // Storage or file trouble must not keep the session alive.
-      debugPrint('tracker forget failed: ${e.runtimeType}');
+      debugPrint('sign-out: ${e.runtimeType}');
     }
-    // Before logout: the server call needs the session. This phone stops getting the account's pushes.
-    await leavePush();
     await Future.wait([
       ref.read(authRepositoryProvider).logout(),
-      ref.read(prefsProvider).clear(),
       ref.read(planStoreProvider).clear(),
       ref.read(nearbyWatchProvider).clear(),
       forgetPictures(ref.read(pictureCacheProvider)),
       _leaveGoogle(),
     ]);
+    await prefs.clear(); // last: it says the sign-out is done
   }
 
   /// So the next person picks their own Google account. Best effort.
   Future<void> _leaveGoogle() async {
     try {
-      await ref.read(googleLoginProvider)?.signOut();
+      await ref
+          .read(googleLoginProvider)
+          ?.signOut()
+          .timeout(const Duration(seconds: 5));
     } on Object catch (e) {
       debugPrint('google sign-out failed: ${e.runtimeType}');
     }

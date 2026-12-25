@@ -373,6 +373,26 @@ void main() {
       verifyNever(() => pins.addFiles(any(), any(), any()));
     });
 
+    testWidgets('the sheet closed before the upload ends: the new pin still '
+        'shows', (t) async {
+      tallView(t);
+      final pins = quietPins();
+      final upload = Completer<({Pin? pin, int failed, String message})>();
+      when(() => pins.addFiles(any(), any(), any()))
+          .thenAnswer((_) => upload.future);
+      await t.pumpWidget(sheet(pins, fixes: [atStop]));
+      await t.pump();
+      final c = ProviderScope.containerOf(t.element(find.byType(AddPinSheet)))
+        ..listen(pinsControllerProvider, (_, _) {});
+      await t.tap(find.text('Chụp ảnh'));
+      await t.pump();
+      await closeSheet<AddPinSheet>(t);
+      when(pins.openPins).thenAnswer((_) async => [pin()]);
+      upload.complete((pin: pin(), failed: 0, message: ''));
+      await t.pump();
+      expect(c.read(pinsControllerProvider), hasLength(1));
+    });
+
     testWidgets('all failed: tells why and stays open', (t) async {
       tallView(t);
       final pins = quietPins();
@@ -541,6 +561,29 @@ void main() {
       await t.pumpAndSettle();
       verify(() => pins.deletePin('a')).called(1);
       expect(closed, 1);
+    });
+
+    testWidgets('closed before the delete ends: the pin still goes', (t) async {
+      tallView(t);
+      final pins = quietPins();
+      final deleted = Completer<void>();
+      when(pins.openPins).thenAnswer((_) async => [pin()]);
+      when(() => pins.deletePin('a')).thenAnswer((_) => deleted.future);
+      await t.pumpWidget(sheet(pin(), pins));
+      final c = ProviderScope.containerOf(t.element(find.byType(PinSheet)))
+        ..listen(pinsControllerProvider, (_, _) {})
+        ..read(authControllerProvider);
+      await t.pumpAndSettle();
+      expect(c.read(pinsControllerProvider), hasLength(1));
+      await t.tap(find.text('Xoá'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Xoá').last);
+      await t.pumpAndSettle();
+      await closeSheet<PinSheet>(t);
+      when(pins.openPins).thenAnswer((_) async => []);
+      deleted.complete();
+      await t.pump();
+      expect(c.read(pinsControllerProvider), isEmpty);
     });
 
     testWidgets('a photo opens full screen and closes', (t) async {

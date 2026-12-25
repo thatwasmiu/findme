@@ -14,6 +14,7 @@ class FakePushService implements PushService {
   bool granted;
   String? current;
   Completer<String?>? slowToken;
+  Completer<void>? slowForget;
   int starts = 0;
   int forgets = 0;
   final refresh = StreamController<String>.broadcast();
@@ -35,5 +36,8 @@ class FakePushService implements PushService {
   @override
   Stream<PushNote> get foreground => shown.stream;
   @override
-  Future<void> forget() async => forgets++;
+  Future<void> forget() async {
+    forgets++;
+    await slowForget?.future;
+  }
 }

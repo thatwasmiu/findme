@@ -54,6 +54,22 @@ void main() {
     });
   });
 
+  group('rolled', () {
+    final evening = DateTime(2026, 10, 28, 22);
+    final nextDay = DateTime(2026, 10, 29, 8);
+    test('a preset moves on with the day, not within it', () {
+      for (final p in Preset.values) {
+        final r = presetRange(p, evening);
+        expect(rolled(r, DateTime(2026, 10, 28, 23, 59)), same(r));
+        expect(rolled(r, nextDay), presetRange(p, nextDay));
+      }
+    });
+    test('picked dates stay, today included', () {
+      final r = customRange('2026-10-28', '2026-10-28');
+      expect(rolled(r, nextDay), same(r));
+    });
+  });
+
   group('isLive', () {
     final now = DateTime(2026, 10, 28, 15);
     test('ranges reaching today keep refreshing; past days do not', () {

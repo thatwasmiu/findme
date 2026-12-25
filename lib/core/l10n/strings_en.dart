@@ -751,8 +751,6 @@ class StringsEn implements Strings {
   @override
   String get recordJourney => 'Record journey';
   @override
-  String get keepGoing => 'Keep going';
-  @override
   String get startTrip => 'Start a trip';
   @override
   String get showIndicator => 'Show location indicator';

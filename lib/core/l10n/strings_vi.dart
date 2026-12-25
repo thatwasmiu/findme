@@ -746,8 +746,6 @@ class StringsVi implements Strings {
   @override
   String get recordJourney => 'Ghi hành trình';
   @override
-  String get keepGoing => 'Đi tiếp';
-  @override
   String get startTrip => 'Bắt đầu chuyến đi';
   @override
   String get showIndicator => 'Hiện chỉ báo vị trí';

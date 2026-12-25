@@ -117,6 +117,17 @@ void main() {
     });
   });
 
+  test('sign-out does not hang on FCM dropping its token', () {
+    fakeAsync((async) {
+      push.slowForget = Completer<void>();
+      final c = container();
+      var done = false;
+      unawaited(c.read(pushSignOutProvider)().then((_) => done = true));
+      async.elapse(const Duration(seconds: 6));
+      expect(done, isTrue);
+    });
+  });
+
   test(
     'a push service that throws never stops the app (push just stays off)',
     () async {

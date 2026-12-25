@@ -52,6 +52,13 @@ void main() {
     },
   );
 
+  test('every client gives up on a network that stopped answering', () {
+    final o = appDio().options;
+    expect(o.connectTimeout, const Duration(seconds: 15));
+    // No sooner: CloudFront waits that long for Look Back.
+    expect(o.receiveTimeout, const Duration(seconds: 60));
+  });
+
   test('mqtt events: own list, newest first, kept to max, cleared', () {
     final log = DebugLog()
       ..mqtt('connecting')

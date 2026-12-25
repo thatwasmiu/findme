@@ -96,12 +96,15 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
       _err = '';
       _busy = true;
     });
+    // Read now: the page may be closed before the delete ends, which goes on all the same.
     final auth = ref.read(authControllerProvider.notifier);
+    final checkins = ref.read(checkinRepositoryProvider);
+    final friends = ref.read(friendsRepositoryProvider);
     try {
       // Check-ins on Google Cloud first, while the sign-in still works: every day and the streak go. A failure
       // stops the delete, so nothing is left behind there; try again.
-      await ref.read(checkinRepositoryProvider)?.forget();
-      await ref.read(friendsRepositoryProvider).deleteMe();
+      await checkins?.forget();
+      await friends.deleteMe();
       // A deliberate sign-out: also stops the tracker, which would otherwise keep uploading for a deleted account.
       await auth.signOut();
     } on AuthExpired {

@@ -33,13 +33,15 @@ void main() {
   late List<({String? have, String? friends})> opts;
   late ProviderContainer c;
 
-  /// Signed in, clock frozen at [now]; `answer` decides what /track returns (a Track, or a whole TrackAnswer).
+  /// Signed in, the time from [clock] (default: frozen at [now]); `answer` decides what /track returns (a Track, or a
+  /// whole TrackAnswer).
   void start(
     FakeAsync f,
     FutureOr<Object> Function(DateRange r) answer, {
     String token = 't',
     MemoryPrefs? prefs,
     MockFriends? friends,
+    DateTime Function()? clock,
   }) {
     repo = MockTrack();
     asked = [];
@@ -68,7 +70,7 @@ void main() {
           prefs: prefs,
           friends: friends,
         ),
-        nowProvider.overrideWithValue(() => now),
+        nowProvider.overrideWithValue(clock ?? () => now),
       ],
     );
     c
@@ -208,6 +210,24 @@ void main() {
       ctl().resumed();
       f.elapse(Duration.zero);
       expect(asked, hasLength(2));
+    });
+  });
+
+  test('"Hôm nay" left open over midnight becomes the new day', () {
+    fakeAsync((f) {
+      var clock = DateTime(2026, 10, 28, 23, 59, 30);
+      start(f, (_) async => trackWithLast('A'), clock: () => clock);
+      clock = DateTime(2026, 10, 29, 0, 0, 30);
+      f.elapse(const Duration(minutes: 1));
+      expect(asked.last.from, isoMs(DateTime(2026, 10, 29)));
+      expect(asked.last.to, isoMs(clock));
+      expect(opts.last.have, isNull); // the whole new day, not a tail
+
+      ctl().paused();
+      clock = DateTime(2026, 10, 30, 8);
+      ctl().resumed();
+      f.elapse(Duration.zero);
+      expect(asked.last.from, isoMs(DateTime(2026, 10, 30)));
     });
   });
 

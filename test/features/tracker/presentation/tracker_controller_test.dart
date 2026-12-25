@@ -994,15 +994,15 @@ void main() {
     setUpAll(() => registerFallbackValue(TripPreset.h1));
     setUp(serverStarts);
 
-    test('start: the queue goes first, then POST /trips (auto name, last '
-        "links), then GPS until the answer's end", () async {
+    test('start: POST /trips (auto name, last links), then what is queued; '
+        "GPS until the answer's end", () async {
       store.links = ['l1'];
       await ctl().resume();
       await queue.append(fx());
       await ctl().startTrip(TripPreset.h1);
       verifyInOrder([
-        () => ingest.send('tok', any(that: hasLength(1)), any()),
         () => trips.start(TripPreset.h1, name: autoName(now), links: ['l1']),
+        () => ingest.send('tok', any(that: hasLength(1)), any()),
       ]);
       final end = now.add(const Duration(hours: 1));
       expect(st().on, isTrue);
@@ -1132,8 +1132,9 @@ void main() {
     });
 
     test('offline start: GPS on with the local end; the POST is retried '
-        'before any upload', () async {
+        'with the next upload', () async {
       var online = false;
+      answer(IngestResult.retry);
       when(
         () => trips.start(
           any(),
@@ -1153,10 +1154,10 @@ void main() {
       expect(store.until, now.add(const Duration(minutes: 15)));
       expect(store.pending, isNotNull);
       await emit(1);
-      verifyNever(() => ingest.send(any(), any(), any()));
       online = true;
+      answer(IngestResult.ok);
       await ctl().sendNow();
-      verify(() => ingest.send('tok', any(), any())).called(1);
+      expect(st().queued, 0);
       expect(store.pending, isNull);
       expect(store.tripIdSaved, 't1');
       expect(store.until, now.add(const Duration(hours: 1))); // the server's
@@ -1301,6 +1302,7 @@ void main() {
       await ctl().endTrip();
       await ctl().startTrip(TripPreset.h1);
       online = true;
+      now = now.add(const Duration(minutes: 1));
       when(trips.list).thenAnswer(
         (_) async => [made('t2', now.add(const Duration(hours: 1)))],
       );
