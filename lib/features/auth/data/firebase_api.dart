@@ -71,6 +71,12 @@ class FirebaseApi implements IdpApi {
         'TOO_MANY_ATTEMPTS_TRY_LATER' ||
         'RESET_PASSWORD_EXCEED_LIMIT' ||
         'QUOTA_EXCEEDED' => 'TooManyRequestsException',
+        'WEAK_PASSWORD' ||
+        'PASSWORD_DOES_NOT_MEET_REQUIREMENTS' => 'InvalidPasswordException',
+        // A new password only a few minutes after a sign-in, and never on a token from before the last change.
+        'CREDENTIAL_TOO_OLD_LOGIN_AGAIN' ||
+        'TOKEN_EXPIRED' ||
+        'INVALID_ID_TOKEN' => 'too-old',
         _ => e.code,
       });
     }
@@ -131,6 +137,68 @@ class FirebaseApi implements IdpApi {
     });
     if (r['idToken'] == null) throw const AuthError('prove-email');
     return _session(r['idToken'], r['refreshToken'], r['expiresIn']);
+  }
+
+  @override
+  Future<PasswordInfo> passwordInfo(String access) async {
+    final users = (await _accounts('lookup', {'idToken': access}))['users'];
+    final u = users is List && users.isNotEmpty ? users.first : null;
+    if (u is! Map) throw const AuthError('too-old');
+    final logins = {
+      for (final p in u['providerUserInfo'] as List? ?? const [])
+        if (p is Map) p['providerId']: p['rawId'],
+    };
+    final firebase = claimsOf(access)?['firebase'];
+    return PasswordInfo(
+      has: logins.containsKey('password'),
+      email: u['email'] as String? ?? '',
+      proven: u['emailVerified'] == true,
+      googleId: logins['google.com'] as String?,
+      social: firebase is Map && firebase['sign_in_provider'] == 'custom',
+    );
+  }
+
+  @override
+  Future<Session?> changePassword(
+    String access,
+    PasswordInfo info,
+    String current,
+    String next,
+  ) async {
+    // Signing in with the old one proves it is known, and is as fresh as Firebase wants it for a change.
+    final Session fresh;
+    try {
+      fresh = await login(info.email, current);
+    } on AuthError catch (e) {
+      if (e.code == 'NotAuthorizedException') {
+        throw const AuthError('current-password');
+      }
+      rethrow;
+    }
+    return await setPassword(fresh.access, info.email, next);
+  }
+
+  /// Gives the account of [access] this password: a first one, or in place of the old. Firebase ends every session
+  /// the account had and answers with a new one. `AuthError('too-old')`: sign in again first.
+  Future<Session> setPassword(String access, String email, String next) async {
+    try {
+      final r = await _accounts('update', {
+        'idToken': access,
+        'password': next,
+        'returnSecureToken': true,
+      });
+      return _session(r['idToken'], r['refreshToken'], r['expiresIn']);
+    } on NetworkError {
+      // The answer got lost. If the change went through, the session here is dead: the new password tells.
+      try {
+        return await login(email, next);
+      } on AuthError catch (e) {
+        if (e.code == 'NotAuthorizedException') throw const NetworkError();
+        throw const AuthError('password-unsure');
+      } on NetworkError {
+        throw const AuthError('password-unsure');
+      }
+    }
   }
 
   /// The server's one-time token (GitHub, Facebook, Discord) for a session.

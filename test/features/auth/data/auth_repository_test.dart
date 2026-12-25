@@ -3,9 +3,11 @@ import 'dart:convert';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:findme/core/config/app_config.dart';
+import 'package:findme/core/debug/debug_log.dart';
 import 'package:findme/core/errors/app_errors.dart';
 import 'package:findme/features/auth/data/auth_repository.dart';
 import 'package:findme/features/auth/data/cognito_api.dart';
+import 'package:findme/features/auth/data/idp_api.dart';
 import 'package:findme/features/auth/data/session_store.dart';
 import 'package:findme/features/auth/data/signup_api.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -346,5 +348,64 @@ void main() {
         );
       },
     );
+  });
+
+  group('password (Cognito)', () {
+    const has = PasswordInfo(has: true);
+
+    test('everyone has one; a change keeps this session', () async {
+      signedIn(3600000);
+      expect((await repo.passwordInfo())!.offered, isTrue);
+      expect(adapter.requests, isEmpty);
+      await repo.changePassword(has, 'Old-1234', 'New-1234');
+      expect(sent(), {
+        'target': 'AWSCognitoIdentityProviderService.ChangePassword',
+        'body': {
+          'AccessToken': 'old',
+          'PreviousPassword': 'Old-1234',
+          'ProposedPassword': 'New-1234',
+        },
+      });
+      expect(store.s?.refresh, 'R');
+    });
+
+    test('what the form says when it fails', () async {
+      signedIn(3600000);
+      for (final (type, code) in [
+        ('NotAuthorizedException', 'current-password'),
+        ('InvalidPasswordException', 'InvalidPasswordException'),
+        ('InvalidParameterException', 'InvalidPasswordException'),
+        ('LimitExceededException', 'LimitExceededException'),
+      ]) {
+        answer((_) => fail(type));
+        await expectLater(
+          repo.changePassword(has, 'a', 'b'),
+          throwsA(isA<AuthError>().having((e) => e.code, 'code', code)),
+        );
+      }
+      answer((r) => throw offline(r));
+      await expectLater(
+        repo.changePassword(has, 'a', 'b'),
+        throwsA(
+          isA<AuthError>().having((e) => e.code, 'code', 'password-unsure'),
+        ),
+      );
+      expect(store.s?.refresh, 'R');
+    });
+
+    test('the debug console never shows either password', () async {
+      signedIn(3600000);
+      final log = DebugLog();
+      final dio = fakeDio(adapter)..interceptors.add(DebugHttpLog(log));
+      await CognitoApi(
+        cfg,
+        dio: dio,
+      ).changePassword('token-1', has, 'Old-1234', 'New-1234');
+      final entry = log.http.single;
+      expect(entry.what, 'Cognito ChangePassword');
+      for (final secret in ['Old-1234', 'New-1234', 'token-1']) {
+        expect('${entry.url} ${entry.request}', isNot(contains(secret)));
+      }
+    });
   });
 }

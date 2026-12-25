@@ -142,6 +142,52 @@ class StringsVi implements Strings {
   String get authProveEmail =>
       'Email này chưa được xác nhận. Hãy đăng ký bằng email để nhận mã nhé.';
 
+  // Setting or changing the password (Account page)
+  @override
+  String get passwordNone => 'Chưa đặt';
+  @override
+  String get passwordHave => 'Đã đặt';
+  @override
+  String passwordWhy(String email) =>
+      'Đặt mật khẩu để đăng nhập được bằng $email, không cần Google.';
+  @override
+  String get passwordGoogleAsks =>
+      'Google có thể hỏi lại bạn chọn tài khoản, để chắc là bạn.';
+  @override
+  String get passwordSocial =>
+      'Nếu bạn vào bằng GitHub, Facebook hoặc Discord và chưa từng đặt mật khẩu, bấm gửi link bên dưới.';
+  @override
+  String get currentPassword => 'Mật khẩu hiện tại';
+  @override
+  String get newPassword => 'Mật khẩu mới';
+  @override
+  String get savePassword => 'Lưu mật khẩu';
+  @override
+  String get showPassword => 'Hiện mật khẩu';
+  @override
+  String get hidePassword => 'Ẩn mật khẩu';
+  @override
+  String get passwordSaved => 'Đã lưu mật khẩu mới.';
+  @override
+  String get passwordSavedElsewhere =>
+      'Đã lưu mật khẩu mới. Những nơi khác đang đăng nhập sẽ bị đăng xuất trong khoảng một giờ.';
+  @override
+  String get wrongCurrentPassword => 'Mật khẩu hiện tại chưa đúng.';
+  @override
+  String get passwordLink => 'Gửi link đặt mật khẩu qua email';
+  @override
+  String passwordLinkSent(String email) =>
+      'Đã gửi link tới $email, xem cả mục thư rác nhé. Đặt mật khẩu mới ở đó, rồi đăng nhập lại ở đây nếu app hỏi.';
+  @override
+  String get otherGoogle =>
+      'Đó là một tài khoản Google khác. Chọn đúng tài khoản bạn dùng cho Find Me nhé.';
+  @override
+  String get passwordTooOld =>
+      'Bạn đăng nhập đã lâu. Đăng xuất, đăng nhập lại rồi đặt mật khẩu ngay nhé.';
+  @override
+  String get passwordUnsure =>
+      'Mất mạng giữa chừng nên chưa rõ đã lưu chưa. Có mạng thì thử lại; nếu mật khẩu cũ không đúng nữa thì mật khẩu mới đã được lưu.';
+
   // One phone per account
   @override
   String get phoneSwitch =>

@@ -2,6 +2,7 @@ import 'package:findme/core/config/app_config.dart';
 import 'package:findme/core/errors/app_errors.dart';
 import 'package:findme/core/storage/prefs.dart';
 import 'package:findme/features/auth/data/auth_repository.dart';
+import 'package:findme/features/auth/data/idp_api.dart';
 import 'package:findme/features/auth/data/phone_repository.dart';
 import 'package:findme/features/auth/data/session_store.dart';
 import 'package:findme/features/friends/data/friends_repository.dart';
@@ -221,6 +222,7 @@ MockAuth fakeAuth({String? token = 't'}) {
   when(a.account).thenAnswer((_) async => subOf(token ?? ''));
   when(a.logout).thenAnswer((_) async {});
   when(() => a.canReset).thenReturn(false);
+  when(a.passwordInfo).thenAnswer((_) async => const PasswordInfo(has: true));
   return a;
 }
 

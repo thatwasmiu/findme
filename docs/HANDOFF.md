@@ -4,6 +4,12 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **Set or change your password** (2026-12-25, merged to main the same day; chapter 04 "Setting or
+  changing your password"). 👤 → Mật khẩu: a Google account sets a first password and can then sign in with its email too;
+  anyone with a password changes it with the current one; or a link by email. Firebase and Cognito. App only, no server
+  change; the web has no such page yet. Tried against Firebase's local emulator, which does not check how recent the
+  sign-in is. **Not yet seen** on a phone: set one more than 5 minutes after a Google sign-in (the picker should open), then
+  sign out and in with the email.
 - **Slow screens and hidden failures in Sentry** (2026-12-25, merged to main the same day; chapter 21
   §13). With `SENTRY_DSN`: slow and frozen frames per screen (`ScreenWatch`), app start and screen opening times, server
   calls (`ApiTiming`), failures the app swallows (`reportQuiet`, once a day each), and the labels `tracking`, `map_style`,

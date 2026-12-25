@@ -9,6 +9,7 @@ import 'package:findme/core/widgets/menu_row.dart';
 import 'package:findme/core/widgets/pill.dart';
 import 'package:findme/core/widgets/sheet_header.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
+import 'package:findme/features/auth/presentation/password_setting.dart';
 import 'package:findme/features/bag/presentation/bag_editor.dart';
 import 'package:findme/features/checkin/data/checkin_repository.dart';
 import 'package:findme/features/checkin/domain/streak.dart';
@@ -24,9 +25,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The account page's rows that unfold.
-enum _Setting { offlineMap, mapStyle, reminder, language }
+enum _Setting { password, offlineMap, mapStyle, reminder, language }
 
-/// 👤 Tài khoản (the web's AccountPanel.tsx): your bag and avatar, the app's settings as rows that say how each is set
+/// 👤 Tài khoản (the web's AccountPanel.tsx): your bag and avatar, your password, the app's settings as rows that say how each is set
 /// and unfold one at a time, then sign out, and delete the account for good (App Store 5.1.1(v)). Everything under the
 /// name scrolls, so the last button is always in reach.
 class AccountSheet extends ConsumerStatefulWidget {
@@ -167,6 +168,8 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
   Widget build(BuildContext context) {
     final me = ref.watch(friendsControllerProvider.select((s) => s.me));
     final language = ref.watch(languageProvider);
+    final info = ref.watch(passwordInfoProvider);
+    final password = info.value?.offered ?? true;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       child: Column(
@@ -182,14 +185,27 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
               // Room for the panels' and buttons' drop on the right.
               padding: const EdgeInsets.fromLTRB(0, 6, 5, 24),
               children: [
-                if (me != null) ...[
+                if (me != null || password) ...[
                   MenuPanel(
                     children: [
-                      MenuRow(
-                        icon: Icons.backpack_rounded,
-                        title: s.myBagAndAvatar,
-                        onTap: () => BagEditor.open(context),
-                      ),
+                      if (me != null)
+                        MenuRow(
+                          icon: Icons.backpack_rounded,
+                          title: s.myBagAndAvatar,
+                          onTap: () => BagEditor.open(context),
+                        ),
+                      if (password)
+                        _setting(
+                          _Setting.password,
+                          Icons.key_rounded,
+                          s.password,
+                          switch (info.value?.has) {
+                            null => '', // not known (yet)
+                            true => s.passwordHave,
+                            false => s.passwordNone,
+                          },
+                          const PasswordSetting(),
+                        ),
                     ],
                   ),
                   const SizedBox(height: 16),
