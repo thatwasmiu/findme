@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:findme/features/tracker/data/geolocator_source.dart';
 import 'package:findme/features/tracker/data/motion_channel.dart';
 import 'package:findme/features/tracker/domain/location_source.dart';
@@ -77,6 +79,24 @@ void main() {
     await GeolocatorSource().fixes().drain<void>();
     final s = g.asked! as AndroidSettings;
     expect(s.foregroundNotificationConfig!.enableWakeLock, isTrue);
+  });
+
+  // The plugin looks the icon up by name when the notification shows, so a wrong name builds fine and fails there.
+  test("the location notification uses Furr's one-colour icon", () async {
+    final g = FakeGeolocator(LocationPermission.always, [
+      LocationPermission.always,
+    ]);
+    GeolocatorPlatform.instance = g;
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    await GeolocatorSource().fixes().drain<void>();
+    final s = g.asked! as AndroidSettings;
+    final icon = s.foregroundNotificationConfig!.notificationIcon;
+    expect(icon.defType, 'drawable');
+    expect(
+      File('android/app/src/main/res/drawable/${icon.name}.xml').existsSync(),
+      isTrue,
+    );
   });
 
   stillTests();

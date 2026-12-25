@@ -17,6 +17,12 @@ The server sends a notification when a trip reaches the end you set, and when on
 On Android the notifications use the channel **Nhắc nhở** (made in `MainActivity.kt`), so you can turn them off in
 the phone's settings without turning off the trip notification.
 
+Every notification has the same small icon, Furr's face (`res/drawable/ic_notify.xml`). Android draws that icon from its
+shape alone, in one colour, so it is a white face with holes for the eyes and stripes; the full-colour app icon would be
+a solid blob. The colour behind it in the shade is `notify` in `res/values/colors.xml`. It is set in four places: the
+manifest (pushes that arrive while the app is closed), `TripBridge.kt`, `NearbyBridge.kt` and `geolocator_source.dart`
+(the location notification).
+
 ## Config: no google-services.json
 
 The Firebase values come in through `config/*.json` like the API URL, so nothing secret or generated is committed.

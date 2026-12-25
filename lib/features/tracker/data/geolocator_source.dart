@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:findme/core/l10n/l10n.dart';
+import 'package:findme/core/theme/palette.dart';
 import 'package:findme/features/tracker/data/motion_channel.dart';
 import 'package:findme/features/tracker/domain/fix.dart';
 import 'package:findme/features/tracker/domain/location_source.dart';
@@ -132,6 +133,12 @@ class GeolocatorSource implements LocationSource {
             notificationTitle: s.locNotifTitle,
             notificationText: s.locNotifText,
             notificationChannelName: s.locNotifChannel,
+            // The plugin's default is the full-colour app icon, which the status bar flattens into a blob.
+            notificationIcon: const AndroidResource(
+              name: 'ic_notify',
+              defType: 'drawable',
+            ),
+            color: Palette.panel,
             setOngoing: true,
             // A partial wake lock while recording. Without it the phone sleeps with the screen off: fixes arrive in
             // a batch at the next wake, and Dart's timers stop with the CPU, so the live link's MQTT ping never

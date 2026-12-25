@@ -8,6 +8,10 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   many fixes it holds instead of reading the whole file about three times per GPS fix, and sending a batch no longer
   parses the fixes that stay. Dragging the trail sheet moves only the round buttons above it, and a replay frame draws
   only the walker's layer again, not the whole screen. App only, nothing looks different. **Not yet seen** on a phone.
+- **Notification icon** (2026-12-25, merged to main the same day; chapter 22). Furr's face in one colour
+  (`ic_notify.xml`) on every notification, navy behind it in the shade. Before: a plain dot (`ic_trip`, still the Quick
+  Settings tile's) for reminders, trips and friends nearby, and the app icon as a blob for the location one. Android only.
+  **Not yet seen** on a phone.
 - **Bugs fixed: sign-out, trips, open sheets, midnight** (2026-12-24, merged to main 2026-12-25; chapters
   04, 06, 15, 19). Found by reading the code, each with a test that failed before its fix. App only, no server change;
   the web's half (login renewal, midnight, trip from the map) is on travel-heatmap's main, waiting for a web deploy.

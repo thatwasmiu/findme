@@ -129,7 +129,8 @@ object TripBridge {
         )
         c.getSystemService(NotificationManager::class.java)?.notify(
             1,
-            b.setSmallIcon(R.drawable.ic_trip)
+            b.setSmallIcon(R.drawable.ic_notify)
+                .setColor(c.getColor(R.color.notify))
                 .setContentTitle(title)
                 .setContentText(body)
                 .setStyle(Notification.BigTextStyle().bigText(body))
