@@ -1,3 +1,4 @@
+import 'package:findme/features/replay/presentation/replay_controller.dart';
 import 'package:findme/features/trail/domain/models.dart';
 import 'package:findme/features/trail/presentation/map_view.dart';
 import 'package:flutter/material.dart';
@@ -109,12 +110,16 @@ void main() {
             stops: [],
             last: LastPoint(lon: 105.781, lat: 21.031, ts: 'T'),
             friends: [friend],
-            replay: ReplayView(track: pts, pos: 0.5),
             showTiles: false,
           ),
           MemoryPrefs(),
         ),
       );
+      await t.pumpAndSettle();
+      ProviderScope.containerOf(t.element(find.byType(MapView)))
+          .read(replayControllerProvider.notifier)
+        ..start(pts)
+        ..seek(0.5);
       await t.pumpAndSettle();
       expect(find.text('B'), findsOneWidget);
       expect(find.bySemanticsLabel('Lần cuối thấy ở đây'), findsNothing);

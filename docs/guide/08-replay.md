@@ -22,6 +22,10 @@ animations" accessibility setting is on, the replay jumps straight to the end (t
 
 Picking a new range or signing out stops the replay.
 
+A frame must stay cheap: only the bar and one layer of the map (the walker and the friends, a `Consumer` in
+`map_view.dart`) watch the position. `MapScreen` only watches whether a replay runs; `map_screen_test.dart` counts the
+rebuilds.
+
 Tests: `test/features/replay/`.
 
 Next: [09. Share links and friends](09-shares-and-friends.md).

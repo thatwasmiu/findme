@@ -88,4 +88,51 @@ void main() {
     expect(await q.count(), 0);
     expect(await q.rejectedCount(), 0);
   });
+
+  test('counting does not read an unchanged file again', () async {
+    await q.append(fx(1));
+    await q.append(fx(2));
+    expect(await q.count(), 2);
+    // Same length, no fix left in it: only a second read could notice.
+    final file = File('${dir.path}/queue.jsonl');
+    file.writeAsStringSync('x' * file.lengthSync());
+    expect(await q.count(), 2);
+  });
+
+  test('count follows what another engine wrote', () async {
+    await q.append(fx(1));
+    expect(await q.count(), 1);
+    await PointQueue(dir).append(fx(2));
+    expect(await q.count(), 2);
+    await q.append(fx(3));
+    expect(await q.count(), 3);
+    await q.commit(2);
+    expect(await q.count(), 1);
+    expect(await q.peek(10), [fx(3)]);
+  });
+
+  test('commit keeps the lines after n as they are', () async {
+    await q.append(fx(1));
+    final file = File('${dir.path}/queue.jsonl');
+    final line = file.readAsStringSync().trim();
+    final kept = '${line.substring(0, line.length - 1)},"new":1}';
+    file.writeAsStringSync('$kept\n', mode: FileMode.append);
+    await q.commit(1);
+    expect(file.readAsStringSync(), '$kept\n');
+    expect(await q.count(), 1);
+  });
+
+  test('broken lines are not counted among the n', () async {
+    final file = File('${dir.path}/queue.jsonl')
+      ..writeAsStringSync('{"t":"2026\n');
+    await q.append(fx(1));
+    file.writeAsStringSync('{"t":"2026\n', mode: FileMode.append);
+    await q.append(fx(2));
+    await q.append(fx(3));
+    await q.commit(2);
+    expect(await q.peek(10), [fx(3)]);
+    expect(await q.count(), 1);
+    await q.commit(5); // more than there are
+    expect(await q.count(), 0);
+  });
 }

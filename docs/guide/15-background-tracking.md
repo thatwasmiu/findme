@@ -76,6 +76,9 @@ Removing lines means rewriting the file. Writing over `queue.jsonl` directly cou
 died in the middle. So the new content goes to `queue.jsonl.tmp`, then a **rename** swaps it in. A rename is atomic:
 afterwards there is either the old file or the new one, never a mix.
 
+The app asks "how many are waiting?" several times per fix, so `PointQueue` remembers the answer together with the
+file's length, and reads the file again only when the length is not the one it left.
+
 When does it upload? As soon as 50 fixes wait, or 1 minute after the last successful upload while moving (5 minutes
 while still), or at once when the app goes to the background, tracking stops or the phone is plugged in, or when you
 press **Gửi ngay** (chapter 20: live movement goes over MQTT, so `/ingest` can wait). A failure (no network, server error) waits 1, 2, 4, 8, 16, then 30 minutes before trying again.

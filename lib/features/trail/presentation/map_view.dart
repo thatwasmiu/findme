@@ -13,6 +13,7 @@ import 'package:findme/features/pins/domain/pin.dart';
 import 'package:findme/features/pins/presentation/pin_layer.dart';
 import 'package:findme/features/plans/domain/plan.dart';
 import 'package:findme/features/plans/presentation/plan_layer.dart';
+import 'package:findme/features/replay/presentation/replay_controller.dart';
 import 'package:findme/features/trail/data/vector_map.dart';
 import 'package:findme/features/trail/domain/models.dart';
 import 'package:findme/features/trail/domain/trail_math.dart';
@@ -50,30 +51,6 @@ class MapFriend {
   final String? avatar;
 }
 
-/// What the replay shows: print by print (`at(track, pos)`), or by the clock when [clock] is set (everyone where
-/// they were at that moment; [own] = your trail frozen when ▶️ was pressed).
-class ReplayView {
-  const ReplayView({
-    required this.track,
-    required this.pos,
-    this.clock,
-    this.own = const [],
-  });
-
-  final List<TrackPoint> track;
-  final double pos;
-  final double? clock;
-  final List<TrackPoint> own;
-
-  (double, double)? get here {
-    if (clock == null) {
-      final p = at(track, pos);
-      return (p.$1, p.$2);
-    }
-    return atTime(own, clock!);
-  }
-}
-
 /// The map (port of the web's MapView.tsx): OSM tiles, paw prints, stops, friends, Furr.
 class MapView extends ConsumerStatefulWidget {
   const MapView({
@@ -84,7 +61,6 @@ class MapView extends ConsumerStatefulWidget {
     this.lastIsNow = false,
     this.friends = const [],
     this.flyTo,
-    this.replay,
     this.showTiles = true,
     this.pins = const [],
     this.onPin,
@@ -135,7 +111,6 @@ class MapView extends ConsumerStatefulWidget {
 
   /// (lon, lat) to fly to; a new value starts a new flight.
   final (double, double)? flyTo;
-  final ReplayView? replay;
 
   /// Tests switch the network tiles off.
   final bool showTiles;
@@ -175,17 +150,18 @@ class _MapViewState extends ConsumerState<MapView>
     }
     _fitFirstData();
     _toFirstPhoneSpot(old);
-    if (widget.replay != null &&
-        old.replay == null &&
-        widget.replay!.track.length >= 2) {
-      final first = widget.replay!.clock == null
-          ? widget.replay!.track.first
-          : widget.replay!.own.firstOrNull;
+  }
+
+  /// The replay starts: the map goes to its first print. Then it follows.
+  void _onReplay(ReplayState? old, ReplayState? now) {
+    if (!_ready || now == null) return;
+    if (old == null && now.track.length >= 2) {
+      final first = now.clock ? now.own.firstOrNull : now.track.first;
       if (first != null) {
         _map.move(LatLng(first.lat, first.lon), max(_map.camera.zoom, 16));
       }
     }
-    _follow();
+    _follow(now);
   }
 
   /// First data: open on the last point if known, else fit the prints.
@@ -227,8 +203,8 @@ class _MapViewState extends ConsumerState<MapView>
   }
 
   /// While replaying: the map follows when the walker nears the edge.
-  void _follow() {
-    final here = widget.replay?.here;
+  void _follow(ReplayState replay) {
+    final here = replay.here;
     if (here == null) return;
     final b = _map.camera.visibleBounds;
     final padLat = (b.north - b.south) * 0.2;
@@ -292,8 +268,7 @@ class _MapViewState extends ConsumerState<MapView>
 
   @override
   Widget build(BuildContext context) {
-    final replay = widget.replay;
-    final here = replay?.here;
+    ref.listen<ReplayState?>(replayControllerProvider, _onReplay);
     final last = widget.last;
     // The app's own Vietnam map when MAP_URL is set; else OpenStreetMap's picture tiles. With MAP_URL set the map
     // never shows OpenStreetMap: while the style loads (or with no answer at all) it is plain parchment.
@@ -316,65 +291,73 @@ class _MapViewState extends ConsumerState<MapView>
         onOpen: (p) => widget.onPin?.call(p),
         onZoomIn: _fly,
       ),
-      MarkerLayer(
-        markers: [
-          for (final f in widget.friends) ?_friendMarker(f, replay?.clock),
-          if (replay == null && last != null)
-            _furrTiger(
-              LatLng(last.lat, last.lon),
-              widget.lastIsNow ? s.hereNow : s.lastSeenHere,
-            ),
-          if (replay != null && here != null)
-            _furrTiger(LatLng(here.$2, here.$1), s.replay),
-          if (widget.noteAt case final n?)
-            Marker(
-              point: LatLng(n.at.lat, n.at.lon),
-              width: 140,
-              height: 64,
-              alignment: Alignment.topCenter, // the tip on the spot
-              child: GestureDetector(
-                onTap: widget.onNoteAt,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: Palette.panelDeep,
-                        border: Border.all(color: Palette.gold, width: 2),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
-                        child: Text(
-                          n.who,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Palette.ink,
+      // Only this layer is built again for each replay frame, not the whole map.
+      Consumer(
+        builder: (context, ref, _) {
+          final replay = ref.watch(replayControllerProvider);
+          final here = replay?.here;
+          final clock = (replay?.clock ?? false) ? replay!.clockAt : null;
+          return MarkerLayer(
+            markers: [
+              for (final f in widget.friends) ?_friendMarker(f, clock),
+              if (replay == null && last != null)
+                _furrTiger(
+                  LatLng(last.lat, last.lon),
+                  widget.lastIsNow ? s.hereNow : s.lastSeenHere,
+                ),
+              if (replay != null && here != null)
+                _furrTiger(LatLng(here.$2, here.$1), s.replay),
+              if (widget.noteAt case final n?)
+                Marker(
+                  point: LatLng(n.at.lat, n.at.lon),
+                  width: 140,
+                  height: 64,
+                  alignment: Alignment.topCenter, // the tip on the spot
+                  child: GestureDetector(
+                    onTap: widget.onNoteAt,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: Palette.panelDeep,
+                            border: Border.all(color: Palette.gold, width: 2),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            child: Text(
+                              n.who,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: Palette.ink,
+                              ),
+                            ),
                           ),
                         ),
-                      ),
+                        const Text('💬', style: TextStyle(fontSize: 26)),
+                      ],
                     ),
-                    const Text('💬', style: TextStyle(fontSize: 26)),
-                  ],
+                  ),
                 ),
-              ),
-            ),
-          if (widget.pickAt case final at?)
-            Marker(
-              point: LatLng(at.lat, at.lon),
-              width: 40,
-              height: 40,
-              alignment: Alignment.topCenter, // the tip on the spot
-              child: const IgnorePointer(
-                child: Text('📍', style: TextStyle(fontSize: 34)),
-              ),
-            ),
-        ],
+              if (widget.pickAt case final at?)
+                Marker(
+                  point: LatLng(at.lat, at.lon),
+                  width: 40,
+                  height: 40,
+                  alignment: Alignment.topCenter, // the tip on the spot
+                  child: const IgnorePointer(
+                    child: Text('📍', style: TextStyle(fontSize: 34)),
+                  ),
+                ),
+            ],
+          );
+        },
       ),
     ];
     return FlutterMap(

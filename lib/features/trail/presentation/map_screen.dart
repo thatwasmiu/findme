@@ -100,6 +100,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   void dispose() {
     _life.dispose();
     unawaited(_pushShown.cancel());
+    _sheetExtent.dispose();
     super.dispose();
   }
 
@@ -181,7 +182,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   String? _planStopId; // a plan flag tapped
 
   /// The trail sheet's height (fraction of the screen): the round buttons ride just above it.
-  double _sheetExtent = TrailSheet.initialExtent;
+  /// Not setState: a drag changes it every frame, and only those buttons may follow.
+  final _sheetExtent = ValueNotifier<double>(TrailSheet.initialExtent);
 
   void _closeSheets() => setState(() {
     _adding = false;
@@ -240,7 +242,10 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     // Where Furr stands: the phone's GPS, else your last saved point.
     final spot = ref.watch(furrSpotProvider);
     final last = spot?.point;
-    final replay = ref.watch(replayControllerProvider);
+    // Only on or off: the frames of a replay are for the map's walker and the replay bar.
+    final replaying = ref.watch(
+      replayControllerProvider.select((r) => r != null),
+    );
     final friends = ref.watch(friendsOnMapProvider);
     final incoming = ref.watch(
       friendsControllerProvider.select((s) => s.relations.incoming.length),
@@ -328,7 +333,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                     },
                     onNoteAt: () => ref.read(noteSpotProvider.notifier).clear(),
                     plan: plan,
-                    onPlanStop: replay != null
+                    onPlanStop: replaying
                         ? null
                         : (stop) => setState(() {
                             _adding = false;
@@ -337,7 +342,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                             _planAt = null;
                             _planStopId = stop.id;
                           }),
-                    onLongPress: replay != null
+                    onLongPress: replaying
                         ? null
                         : (lat, lon) => setState(() {
                             _adding = false;
@@ -363,20 +368,12 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                     friends: friends,
                     flyTo: ref.watch(flyToProvider),
                     showTiles: widget.showTiles,
-                    replay: replay == null
-                        ? null
-                        : ReplayView(
-                            track: replay.track,
-                            pos: replay.pos,
-                            clock: replay.clock ? replay.clockAt : null,
-                            own: replay.own,
-                          ),
                   ),
                 ),
                 SafeArea(
                   child: Padding(
                     padding: const EdgeInsets.all(10),
-                    child: replay != null
+                    child: replaying
                         ? const ReplayBar()
                         : Column(
                             mainAxisSize: MainAxisSize.min,
@@ -397,66 +394,50 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                           ),
                   ),
                 ),
-                if (replay == null && sheet == null)
-                  Positioned(
+                if (!replaying && sheet == null)
+                  _AboveSheet(
+                    extent: _sheetExtent,
+                    height: height,
                     right: 12,
-                    left: 12,
-                    bottom: _sheetExtent * height + 12,
-                    // Hidden once the sheet is dragged high, so they never sit on the top bar.
-                    child: IgnorePointer(
-                      ignoring: _sheetExtent > 0.4,
-                      child: AnimatedOpacity(
-                        opacity: _sheetExtent > 0.4 ? 0 : 1,
-                        duration: const Duration(milliseconds: 150),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            const TrackButton(),
-                            const SizedBox(height: 12),
-                            if (ref.watch(checkinRepositoryProvider) !=
-                                null) ...[
-                              const CheckinButton(),
-                              const SizedBox(height: 12),
-                            ],
-                            _CameraButton(
-                              onTap: () => setState(() {
-                                _openPinId = null;
-                                _planAt = null;
-                                _planStopId = null;
-                                _adding = true;
-                              }),
-                            ),
-                          ],
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        const TrackButton(),
+                        const SizedBox(height: 12),
+                        if (ref.watch(checkinRepositoryProvider) != null) ...[
+                          const CheckinButton(),
+                          const SizedBox(height: 12),
+                        ],
+                        _CameraButton(
+                          onTap: () => setState(() {
+                            _openPinId = null;
+                            _planAt = null;
+                            _planStopId = null;
+                            _adding = true;
+                          }),
                         ),
-                      ),
+                      ],
                     ),
                   ),
                 // Where Furr stands, on the left, like the top bar's chip.
-                if (replay == null && sheet == null && last != null)
-                  Positioned(
-                    left: 12,
-                    bottom: _sheetExtent * height + 12,
-                    child: IgnorePointer(
-                      ignoring: _sheetExtent > 0.4,
-                      child: AnimatedOpacity(
-                        opacity: _sheetExtent > 0.4 ? 0 : 1,
-                        duration: const Duration(milliseconds: 150),
-                        child: _LastPointButton(
-                          now: spot?.now ?? false,
-                          onTap: () => _fly(last.lon, last.lat),
-                        ),
-                      ),
+                if (!replaying && sheet == null && last != null)
+                  _AboveSheet(
+                    extent: _sheetExtent,
+                    height: height,
+                    child: _LastPointButton(
+                      now: spot?.now ?? false,
+                      onTap: () => _fly(last.lon, last.lat),
                     ),
                   ),
                 NotificationListener<DraggableScrollableNotification>(
                   onNotification: (n) {
-                    setState(() => _sheetExtent = n.extent);
+                    _sheetExtent.value = n.extent;
                     return false;
                   },
                   child: TrailSheet(
                     track: trail.track,
                     oneDay: isOneDay(trail.range),
-                    replaying: replay != null,
+                    replaying: replaying,
                     onReplay: _replay,
                     onSelect: (lon, lat) =>
                         ref.read(flyToProvider.notifier).go(lon, lat),
@@ -480,6 +461,41 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       ),
     );
   }
+}
+
+/// Buttons riding just above the trail sheet; they alone follow [extent], its height as a fraction of [height].
+class _AboveSheet extends StatelessWidget {
+  const _AboveSheet({
+    required this.extent,
+    required this.height,
+    required this.child,
+    this.right,
+  });
+
+  final ValueNotifier<double> extent;
+  final double height;
+  final double? right;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: extent,
+    child: child,
+    builder: (context, extent, child) => Positioned(
+      left: 12,
+      right: right,
+      bottom: extent * height + 12,
+      // Hidden once the sheet is dragged high, so they never sit on the top bar.
+      child: IgnorePointer(
+        ignoring: extent > 0.4,
+        child: AnimatedOpacity(
+          opacity: extent > 0.4 ? 0 : 1,
+          duration: const Duration(milliseconds: 150),
+          child: child,
+        ),
+      ),
+    ),
+  );
 }
 
 /// The crosshair on the left: takes the map to where Furr stands (where the

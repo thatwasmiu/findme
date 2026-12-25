@@ -4,6 +4,10 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **Faster queue and map screen** (2026-12-25, on main; chapters 08, 15). The offline queue remembers how
+  many fixes it holds instead of reading the whole file about three times per GPS fix, and sending a batch no longer
+  parses the fixes that stay. Dragging the trail sheet moves only the round buttons above it, and a replay frame draws
+  only the walker's layer again, not the whole screen. App only, nothing looks different. **Not yet seen** on a phone.
 - **Bugs fixed: sign-out, trips, open sheets, midnight** (2026-12-24, merged to main 2026-12-25; chapters
   04, 06, 15, 19). Found by reading the code, each with a test that failed before its fix. App only, no server change;
   the web's half (login renewal, midnight, trip from the map) is on travel-heatmap's main, waiting for a web deploy.

@@ -35,6 +35,13 @@ class ReplayState {
   /// The clock time (epoch s) when replaying together.
   double get clockAt => at(track, pos).$3;
 
+  /// Where you are at [pos] (lon, lat); by the clock, null before your first print.
+  (double, double)? get here {
+    if (clock) return atTime(own, clockAt);
+    final p = at(track, pos);
+    return (p.$1, p.$2);
+  }
+
   ReplayState copyWith({double? pos, bool? playing, double? speed}) =>
       ReplayState(
         track: track,
