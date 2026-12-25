@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:findme/core/l10n/l10n.dart';
+import 'package:findme/core/perf/screen_watch.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/features/bag/presentation/bag_sheet.dart';
 import 'package:findme/features/trip_albums/data/trip_albums_repository.dart';
@@ -24,6 +25,7 @@ class TripAlbumScreen extends ConsumerStatefulWidget {
 
   static Future<void> open(BuildContext context, TripAlbum album) {
     final route = MaterialPageRoute<void>(
+      settings: Screen.tripAlbum.route,
       builder: (_) => TripAlbumScreen(album: album),
     );
     return Navigator.of(context).push(route);

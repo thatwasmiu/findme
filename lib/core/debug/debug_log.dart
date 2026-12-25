@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:findme/core/crash/crash_reports.dart';
+import 'package:findme/core/perf/api_timing.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
@@ -199,6 +201,26 @@ const _routeWords = {
   'client-result',
   'thumb',
   'display',
+  'auth',
+  'social',
+  'signup',
+  'verify',
+  'mqtt-pass',
+  'ingest-token',
+  'devices',
+  'push',
+  'bag',
+  'setup',
+  'together',
+  'itineraries',
+  'trips',
+  'trip-albums',
+  'by-trip',
+  'card-album',
+  'card-media',
+  'pin-grant',
+  'shared',
+  'checkins',
 };
 
 /// A URL as the console may show it: route words kept, ids masked, query values dropped (they hold times and
@@ -210,6 +232,18 @@ String maskUrl(Uri u) {
       .join('/');
   final keys = u.queryParameters.keys.join('&');
   return '/$path${keys.isEmpty ? '' : '?$keys'}';
+}
+
+bool _isGoogle(Uri u) => u.host.endsWith('.googleapis.com');
+
+/// A call as the console and Sentry name it: the masked path, or the sign-in provider's action
+/// (`Cognito InitiateAuth`, `Firebase signInWithPassword`).
+String callName(RequestOptions o) {
+  final target = o.headers['X-Amz-Target'] as String?;
+  if (target != null) return 'Cognito ${target.split('.').last}';
+  return _isGoogle(o.uri)
+      ? 'Firebase ${o.uri.path.split(RegExp('[:/]')).last}'
+      : maskUrl(o.uri);
 }
 
 final _secret = RegExp(
@@ -280,17 +314,12 @@ class DebugHttpLog extends Interceptor {
 
   void _write(RequestOptions o, int? status, Object? body, String? why) {
     final start = o.extra['debugStart'] as DateTime?;
-    final target = o.headers['X-Amz-Target'] as String?;
     // Google's sign-in: emails and tokens inside strings no key name gives away, so no bodies at all.
-    final google = o.uri.host.endsWith('.googleapis.com');
+    final google = _isGoogle(o.uri);
     _log.add(
       HttpEntry(
         method: o.method,
-        what: target != null
-            ? 'Cognito ${target.split('.').last}'
-            : google
-            ? 'Firebase ${o.uri.path.split(RegExp('[:/]')).last}'
-            : maskUrl(o.uri),
+        what: callName(o),
         status: status,
         ms: start == null ? 0 : DateTime.now().difference(start).inMilliseconds,
         error: why ?? (status != null && status >= 400 ? _code(body) : null),
@@ -321,11 +350,17 @@ class DebugHttpLog extends Interceptor {
   }
 }
 
-/// The Dio every real client starts from: with the console's logger in dev builds, and time limits, so a network that
+/// The Dio every real client starts from: with the console's logger in dev builds, Sentry's timing when
+/// the build reports there, and time limits, so a network that
 /// stops answering ends as "could not connect" (60 s: CloudFront waits that long for Look Back).
-Dio appDio() => Dio(
-  BaseOptions(
-    connectTimeout: const Duration(seconds: 15),
-    receiveTimeout: const Duration(seconds: 60),
-  ),
-)..interceptors.addAll([if (debugConsoleEnabled) DebugHttpLog()]);
+Dio appDio() =>
+    Dio(
+        BaseOptions(
+          connectTimeout: const Duration(seconds: 15),
+          receiveTimeout: const Duration(seconds: 60),
+        ),
+      )
+      ..interceptors.addAll([
+        if (debugConsoleEnabled) DebugHttpLog(),
+        if (crashReportsOn) ApiTiming(),
+      ]);

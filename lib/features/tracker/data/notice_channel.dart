@@ -1,3 +1,4 @@
+import 'package:findme/core/crash/quiet_failures.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,8 +14,8 @@ class NoticeChannel {
     );
     try {
       await ch.invokeMethod<void>('notice', {'title': title, 'body': body});
-    } on Object catch (e) {
-      debugPrint('notice failed: ${e.runtimeType}');
+    } on Object catch (e, st) {
+      reportQuiet('notice: not shown', e, st);
     }
   }
 }

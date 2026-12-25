@@ -328,12 +328,46 @@ and ANRs ("isn't responding") to Sentry (free plan: 5k errors a month). Empty ke
   (coordinates), long ids with a digit (share/trip ids, tokens) and 8-symbol friend codes become `<email>`, `<num>`,
   `<id>`, `<code>`. It is pattern matching: if a Sentry issue ever shows a value it should not, add a rule and a line
   to `crash_reports_test.dart`.
-- Kotlin, native and ANR events come from Sentry's Android SDK and skip `scrub`; they carry stacks only.
+- Kotlin, native and ANR events come from Sentry's Android SDK and skip `scrub`; they carry stacks, device info and
+  the labels of §13.
 - The headless entries (`trackerBoot`, `tripCommand`) start Sentry too, so a tracker crash after a reboot shows up.
+
+## 13. Slow screens and hidden failures (Sentry)
+
+The same `SENTRY_DSN` also tells how fast the app is on people's phones and what it swallows quietly. Without the key
+none of this runs. What is sent:
+
+| What | Where in Sentry | Good to know |
+|---|---|---|
+| Slow and frozen frames per screen, for as long as it is used | Explore → Traces, `span.op:ui.screen`; sum `frames.slow`, `frames.frozen`, `frames.total`, group by the span's name | `ScreenWatch`. Slow: over 1/60 s to build or draw. Frozen: over 700 ms. One span per visit, cut every 5 minutes; `findme.worst_frame_ms` is its longest frame |
+| How long the app takes to start | Dashboards → Mobile Vitals; `span.op:app.start` | Cold and warm, measured by the SDK. Reopening the app while its process lives is no start |
+| How long each sheet or page takes to open | `span.op:ui.load` | `… initial display` inside it = the first frame; the whole span lasts until the calls it made are answered |
+| Calls to the server | `span.op:http.client` | `ApiTiming`. Every call while the app or a screen opens; otherwise only failed ones and those over 1 s; in the background only 5xx |
+| Failures the app gets over by itself | Issues, `level:warning`, `area:push` (`sign-in`, `live`, `tracker`, `widget`…) | `reportQuiet`. The same one once a day per phone, at most 20 kinds a day; no network, signed out and wrong passwords are left out |
+
+Everything carries three labels: `tracking` (on / off), `map_style` (built-in / imported) and `offline_map` (yes / no).
+On issues they are tags, on spans attributes that start with `findme.`.
+
+- **What leaves the phone.** Spans skip `beforeSend`, so they have their own filter, `scrubSpan`: the name and every
+  text go through `scrub`, and only the attributes on its list stay (no address, user, phone name or time zone). A call
+  is its method and masked path (`GET /api/friends/•`, the same words as in 🐞). A hidden failure is the error's kind
+  and its code, never its text: a `FormatException` quotes the answer it could not read.
+- **A new sheet or page** needs a line in `Screen` and `routeSettings: Screen.….route` (a page: `settings:`), or its
+  frames count for the screen below. Dialogs, and the pin and plan cards on the map, count for what is under them.
+- **A new `catch` that carries on** calls `reportQuiet('area: what did not work', e, st)` in place of `debugPrint`.
+- **A new API path** needs its words in `_routeWords` (`debug_log.dart`), or it shows as `•`.
+- **Not timed:** the entries without a screen (`trackerBoot`, `tripCommand`), and map tiles (their address says where
+  you look).
+- **How much:** `tracesSampleRate` is 1, all of it. The free plan takes 5 million spans and 5 000 errors a month
+  (checked 25 Dec 2026); Settings → Stats & Usage shows where you are. Too many: lower the rate, not the filters.
+- Debug builds are slow by nature: pick `environment:release` before comparing numbers.
+- The two frame counts differ on fast phones: Sentry's own, on `ui.load`, calls a frame slow against the phone's own
+  refresh rate (8 ms at 120 Hz) and counts the building only.
 
 ## Files
 
 `tool/vm_stack.dart` (stack and 🐞 errors over the VM service), `lib/core/debug/debug_log.dart` (the 🐞 lists,
 `hookErrors`), `android/app/src/main/kotlin/app/findme/findme/MainActivity.kt` (one engine per process),
 `lib/features/tracker/data/geolocator_source.dart` (GPS settings, the notification), `lib/core/crash/crash_reports.dart`
-(Sentry and `scrub`).
+(Sentry, `scrub`, `scrubSpan`, labels), `lib/core/crash/quiet_failures.dart`, `lib/core/perf/` (`ScreenWatch`,
+`ApiTiming`), `lib/crash_labels.dart`.

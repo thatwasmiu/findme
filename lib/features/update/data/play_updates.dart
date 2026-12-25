@@ -1,3 +1,4 @@
+import 'package:findme/core/crash/quiet_failures.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_update/in_app_update.dart';
@@ -101,8 +102,8 @@ class InAppPlayUpdates implements PlayUpdates {
         AppUpdateResult.userDeniedUpdate => UpdateAnswer.declined,
         AppUpdateResult.inAppUpdateFailed => UpdateAnswer.failed,
       };
-    } on Object catch (e) {
-      debugPrint('update failed: ${e.runtimeType}');
+    } on Object catch (e, st) {
+      reportQuiet('update: failed', e, st);
       return UpdateAnswer.failed;
     }
   }
@@ -112,8 +113,8 @@ class InAppPlayUpdates implements PlayUpdates {
     if (!_android) return;
     try {
       await InAppUpdate.completeFlexibleUpdate();
-    } on Object catch (e) {
-      debugPrint('update install failed: ${e.runtimeType}');
+    } on Object catch (e, st) {
+      reportQuiet('update: install failed', e, st);
     }
   }
 }

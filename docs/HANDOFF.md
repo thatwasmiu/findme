@@ -4,6 +4,13 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **Slow screens and hidden failures in Sentry** (2026-12-25, merged to main the same day; chapter 21
+  §13). With `SENTRY_DSN`: slow and frozen frames per screen (`ScreenWatch`), app start and screen opening times, server
+  calls (`ApiTiming`), failures the app swallows (`reportQuiet`, once a day each), and the labels `tracking`, `map_style`,
+  `offline_map`. Spans have their own filter (`scrubSpan`, a list of allowed attributes). `main` uses Sentry's Flutter
+  binding when the key is set; the headless entries time nothing. Without the key nothing changes. **Not yet seen** on a
+  phone: open each sheet once, then look at Explore → Traces. **Owed by the owner:** the Data safety form (Crash logs,
+  Diagnostics: `play-store-location.md` §6) and the privacy page (web repo), which do not mention Sentry yet.
 - **Faster queue and map screen** (2026-12-25, on main; chapters 08, 15). The offline queue remembers how
   many fixes it holds instead of reading the whole file about three times per GPS fix, and sending a batch no longer
   parses the fixes that stay. Dragging the trail sheet moves only the round buttons above it, and a replay frame draws

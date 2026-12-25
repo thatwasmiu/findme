@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:findme/core/debug/debug_log.dart';
 import 'package:findme/core/l10n/l10n.dart';
+import 'package:findme/core/perf/screen_watch.dart';
 import 'package:findme/features/bag/presentation/bag_sheet.dart';
 import 'package:findme/features/trail/data/map_styles.dart';
 import 'package:findme/features/trail/presentation/map_style_setting.dart';
@@ -89,6 +90,7 @@ class StyleGalleryScreen extends ConsumerStatefulWidget {
 
   static Future<void> open(BuildContext context, Uri home) {
     final route = MaterialPageRoute<void>(
+      settings: Screen.styleGallery.route,
       builder: (_) => StyleGalleryScreen(home: home),
     );
     return Navigator.of(context).push(route);

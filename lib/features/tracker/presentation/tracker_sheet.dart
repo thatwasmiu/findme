@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:findme/core/l10n/l10n.dart';
+import 'package:findme/core/perf/screen_watch.dart';
 import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/time/format.dart';
 import 'package:findme/core/widgets/card_box.dart';
@@ -75,6 +76,7 @@ class TrackerSheet extends ConsumerStatefulWidget {
   static Future<void> open(BuildContext context) => showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
+    routeSettings: Screen.tracker.route,
     useSafeArea: true,
     builder: (_) =>
         const FractionallySizedBox(heightFactor: 0.75, child: TrackerSheet()),

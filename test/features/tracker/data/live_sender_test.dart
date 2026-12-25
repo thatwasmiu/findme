@@ -83,6 +83,32 @@ void main() {
     });
   });
 
+  test(
+    'a broker that keeps saying no is reported once; no pass (offline) never',
+    () {
+      fakeAsync((a) {
+        final trouble = <String>[];
+        final start = DateTime.utc(2026, 11, 24, 8);
+        live = LiveSender(
+          link,
+          () async => token,
+          pass,
+          now: () => start.add(a.elapsed),
+          trouble: (what, _) => trouble.add(what),
+        );
+        passOk = false;
+        live.start();
+        a.elapse(const Duration(minutes: 30));
+        expect(trouble, isEmpty);
+        passOk = true;
+        link.accept = false;
+        a.elapse(const Duration(minutes: 30));
+        expect(trouble, hasLength(1));
+        expect(trouble.single, startsWith('live: '));
+      });
+    },
+  );
+
   test('kicked (a renewal never got through) reconnects with a new pass', () {
     fakeAsync((a) {
       make(a);

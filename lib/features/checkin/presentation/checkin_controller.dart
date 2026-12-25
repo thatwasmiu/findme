@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:findme/core/crash/quiet_failures.dart';
 import 'package:findme/core/errors/app_errors.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
 import 'package:findme/features/checkin/data/checkin_point.dart';
@@ -68,8 +69,8 @@ class CheckinController extends Notifier<CheckinState> {
     try {
       final st = await repo.me();
       if (mine == _seq && ref.mounted) state = state.copyWith(streak: st);
-    } on Object catch (e) {
-      debugPrint('checkin: refresh failed (${e.runtimeType})');
+    } on Object catch (e, st) {
+      reportQuiet('checkin: refresh failed', e, st);
     }
   }
 
@@ -104,8 +105,8 @@ class CheckinController extends Notifier<CheckinState> {
       if (mine == _seq && ref.mounted) {
         state = state.copyWith(streak: r.streak, justCounted: r.counted);
       }
-    } on Object catch (e) {
-      debugPrint('checkin: pin check-in failed (${e.runtimeType})');
+    } on Object catch (e, st) {
+      reportQuiet('checkin: pin check-in failed', e, st);
     }
   }
 

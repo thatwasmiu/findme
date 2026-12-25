@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:findme/core/crash/quiet_failures.dart';
 import 'package:findme/core/debug/debug_log.dart';
 import 'package:findme/core/errors/app_errors.dart';
 import 'package:findme/features/auth/data/auth_repository.dart';
@@ -316,9 +317,11 @@ class TrackerController extends Notifier<TrackerState> {
       if (!await _gps.enabled()) return;
       if (_fixes != null || !_wanted) return; // changed meanwhile
       await _apply();
-    } on Object catch (e) {
-      debugPrint(
-        'gps recover failed: ${e.runtimeType}',
+    } on Object catch (e, st) {
+      reportQuiet(
+        'tracker: GPS did not start again',
+        e,
+        st,
       ); // next time; the tick's upload still runs
     }
   }
@@ -327,9 +330,11 @@ class TrackerController extends Notifier<TrackerState> {
     var saving = false;
     try {
       saving = await ref.read(powerSavingProvider)();
-    } on Object catch (e) {
-      debugPrint(
-        'power saving unknown: ${e.runtimeType}',
+    } on Object catch (e, st) {
+      reportQuiet(
+        'tracker: power saving unknown',
+        e,
+        st,
       ); // no battery info: no warning
     }
     if (saving != state.saving) state = state.copyWith(saving: saving);
@@ -646,8 +651,8 @@ class TrackerController extends Notifier<TrackerState> {
     // The location must leave the home screen now too.
     try {
       await _widget.clear();
-    } on Object catch (e) {
-      debugPrint('widget clear failed: ${e.runtimeType}');
+    } on Object catch (e, st) {
+      reportQuiet('widget: clear failed', e, st);
     }
     await ref.read(wakeChannelProvider).stop();
     try {
@@ -678,7 +683,8 @@ class TrackerController extends Notifier<TrackerState> {
         .fixes(indicator: indicator, keepWhenStill: state.live)
         .listen(
           _onFix,
-          onError: (Object _) {
+          onError: (Object e, StackTrace st) {
+            reportQuiet('tracker: GPS stopped', e, st);
             // The stream is dead (location off, permission taken): drop it, so [recover] or the next switch-on starts
             // a new one.
             unawaited(_fixes?.cancel());
@@ -704,8 +710,8 @@ class TrackerController extends Notifier<TrackerState> {
         _work = _work.then((_) async {
           try {
             if (await _canFlush()) unawaited(_upload(force: true));
-          } on Object catch (e) {
-            debugPrint('flush on charge failed: ${e.runtimeType}');
+          } on Object catch (e, st) {
+            reportQuiet('tracker: upload on charge failed', e, st);
           }
         });
       },
@@ -773,8 +779,8 @@ class TrackerController extends Notifier<TrackerState> {
         _live?.onFix(
           f,
         ); // at once, beside the queue: MQTT never holds up /ingest
-      } on Object catch (e) {
-        debugPrint('live fix failed: ${e.runtimeType}');
+      } on Object catch (e, st) {
+        reportQuiet('live: a position was not taken', e, st);
       }
     }
     if (!state.record && !state.onTrip) {
@@ -789,8 +795,8 @@ class TrackerController extends Notifier<TrackerState> {
         _widget.onFix(
           f,
         ); // safely in the queue first: the widget can never cost a fix
-      } on Object catch (e) {
-        debugPrint('widget fix failed: ${e.runtimeType}');
+      } on Object catch (e, st) {
+        reportQuiet('widget: a position was not taken', e, st);
       }
       state = state.copyWith(lastFix: f.at);
       await _refresh();
@@ -888,7 +894,8 @@ class TrackerController extends Notifier<TrackerState> {
       if (ref.read(signedInProvider)) {
         ref.read(authControllerProvider.notifier).expired();
       }
-    } on AppError {
+    } on AppError catch (e, st) {
+      reportQuiet('tracker: no token from the server', e, st);
       // offline, 429 (too many new tokens), 5xx: try again after the backoff
       if (!keep && state.problem != TrackerProblem.badToken) {
         state = state.copyWith(problem: TrackerProblem.noToken);
@@ -960,10 +967,18 @@ class TrackerController extends Notifier<TrackerState> {
             await _tripEnded(); // the rest of the queue still goes: it may be from inside the trip
           }
         } else if (r == IngestResult.rejected) {
+          reportQuiet(
+            'tracker: the server refused points',
+            const HttpError(400),
+          );
           await q.reject(batch.length);
         } else if (r == IngestResult.unauthorized) {
           // Rotated elsewhere (another phone asked for one): ask once more; a fresh token refused is a real problem.
           if (fresh) {
+            reportQuiet(
+              'tracker: a new token was refused',
+              const HttpError(401),
+            );
             state = state.copyWith(problem: TrackerProblem.badToken);
             _failed();
             break;

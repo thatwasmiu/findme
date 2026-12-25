@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:findme/core/crash/quiet_failures.dart';
 import 'package:findme/core/errors/app_errors.dart';
 import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/storage/prefs.dart';
@@ -15,7 +16,6 @@ import 'package:findme/features/push/presentation/push_controller.dart';
 import 'package:findme/features/tracker/data/notice_channel.dart';
 import 'package:findme/features/tracker/data/tracker_store.dart';
 import 'package:findme/features/tracker/presentation/tracker_controller.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// noAccount: signed in, but this login has no map (e.g. the admin). otherPhone: signed in, but the account records
@@ -201,9 +201,9 @@ class AuthController extends Notifier<AuthPhase> {
         // Before logout: the server call needs the session. This phone stops getting the account's pushes.
         leavePush(),
       ]);
-    } on Object catch (e) {
+    } on Object catch (e, st) {
       // Storage or file trouble must not keep the session alive.
-      debugPrint('sign-out: ${e.runtimeType}');
+      reportQuiet('sign-out: cleaning up failed', e, st);
     }
     await Future.wait([
       ref.read(authRepositoryProvider).logout(),
@@ -222,8 +222,8 @@ class AuthController extends Notifier<AuthPhase> {
           .read(googleLoginProvider)
           ?.signOut()
           .timeout(const Duration(seconds: 5));
-    } on Object catch (e) {
-      debugPrint('google sign-out failed: ${e.runtimeType}');
+    } on Object catch (e, st) {
+      reportQuiet('sign-out: Google failed', e, st);
     }
   }
 

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:findme/core/config/app_config.dart';
 import 'package:findme/core/errors/app_errors.dart';
 import 'package:findme/core/l10n/l10n.dart';
+import 'package:findme/core/perf/screen_watch.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/menu_row.dart';
 import 'package:findme/core/widgets/pill.dart';
@@ -34,6 +35,7 @@ class AccountSheet extends ConsumerStatefulWidget {
   static Future<void> open(BuildContext context) => showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
+    routeSettings: Screen.account.route,
     useSafeArea: true,
     builder: (_) =>
         const FractionallySizedBox(heightFactor: 0.92, child: AccountSheet()),
