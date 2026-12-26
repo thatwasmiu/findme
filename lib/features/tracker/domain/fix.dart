@@ -1,3 +1,4 @@
+import 'package:findme/features/trail/domain/colors.dart';
 import 'package:flutter/foundation.dart';
 
 /// One GPS position recorded by this phone, waiting in the queue until the server has stored it.
@@ -9,7 +10,7 @@ class Fix {
     required this.lon,
     required this.acc,
     this.speed,
-    this.held = false,
+    this.offM,
   });
 
   factory Fix.fromJson(Map<String, dynamic> j) => Fix(
@@ -30,8 +31,10 @@ class Fix {
   /// numbers (`TripMeter`) and to spot drift (`DriftGuard`): neither queued nor sent.
   final double? speed;
 
-  /// Taken back to an earlier spot ([heldAt]). Only for the 🐞 GPS tab: neither queued nor sent.
-  final bool held;
+  /// Taken back to an earlier spot ([heldAt]): how far from it the phone claimed to be. Neither queued nor sent.
+  final double? offM;
+
+  bool get held => offM != null;
 
   /// This fix's time at [spot]'s place: "still there".
   Fix heldAt(Fix spot) => Fix(
@@ -40,7 +43,7 @@ class Fix {
     lon: spot.lon,
     acc: spot.acc,
     speed: speed,
-    held: true,
+    offM: distanceM((lat: lat, lon: lon), (lat: spot.lat, lon: spot.lon)),
   );
 
   /// One queue line.

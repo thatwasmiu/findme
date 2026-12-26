@@ -78,11 +78,27 @@ measures **speed** separately, from the Doppler shift of the signal, and while y
 | more | in line with it | the fix; after a hold only from the second such step in a row |
 
 It lets a fix through when it cannot tell: no speed measured (Wi-Fi guesses), a gap of over a minute with a clear
-move, the first GPS fix after a Wi-Fi guess. If the place gets 300 m away while the speed keeps saying "standing", the
+move, the first GPS fix after a Wi-Fi guess. If the place gets 300 m away step by step while the speed keeps saying "standing", the
 speed is what is broken: the fix goes out and the guard sleeps until it sees 2 m/s again. The 🐞 GPS tab shows the
-speed of every fix, and `held` on the ones kept back. While it holds, the map's marker, a new pin and a check-in use the
+speed of every fix, and on the ones kept back `held, 85 m off`: how far from the held spot the phone claimed to be. While it holds, the map's marker, a new pin and a check-in use the
 held spot too (`heldSpotProvider`); with recording and live both off nobody watches, and they show what the phone says. A trail recorded before this keeps its loops: speeds were never
 stored, so the server cannot tell them from walks.
+
+**Jumps to where you cannot be.** One fix a kilometre away, rated 5 m, five seconds after the last: no phone does that.
+The guard calls a step a jump when it needs over 70 m/s (250 km/h) and the GPS did not measure a speed like it at both
+ends (a plane does), or when it is over 300 m and faster than the measured speed allows (the second table row). The spot
+stays put and the guard watches the place out there:
+
+| What comes next | What happens |
+|---|---|
+| fixes back near the old spot | the jump leaves no mark |
+| three GPS steps out there that the measured speed accounts for (some 30 m on foot) | you really are there: the trail goes on from there |
+| no speed to go by, but at least three more fixes over a minute or longer | the same, but the next jump away is believed at once |
+
+No jump: anything after 10 minutes without a fix (a flight, the phone off), a second fix that contradicts the first (an old
+position at the start), the first GPS fix after nothing but Wi-Fi guesses. So coming out of the metro the trail and the
+marker wait a few steps before they follow you. What it cannot catch is a false place you could really have reached at
+the speed the GPS measured.
 
 ### The queue: why "delete only after ok"
 
@@ -273,7 +289,7 @@ Play reviews apps that read location in the background. What it needs, and where
 | **Chưa có token** on the iPhone after a while in the pocket (fixed 2026-11-06) | The Keychain was only readable while unlocked, so a locked phone "lost" the token. Now it is readable after the first unlock since power-on, and the app keeps the token in memory once read. Only right after a reboot, before the first unlock, nothing can be read: fixes wait and go after you unlock. |
 | Stops after a while (iPhone) | You force-quit it, or Low Power Mode is on, or the sideload expired (reinstall). |
 | **Điểm bị từ chối** above 0 | A bug in the app's batch format. Keep `rejected.jsonl` (in the app's files) for debugging; report it. |
-| A loop of paws where you never went | Drift between buildings. 🐞 → GPS: `held` lines are the ones kept back. Wrong paws with no `held` beside a speed near 0 mean the guard missed them; a speed that agrees with the loop means the GPS was fooled on both. |
+| A loop of paws where you never went | Drift between buildings. 🐞 → GPS: `held` lines are the ones kept back, with how far off they were. Wrong paws with no `held` beside a speed near 0 mean the guard missed them; a speed that agrees with the loop means the GPS was fooled on both. |
 | Points on the map late | Uploads wait for 50 fixes or 5 minutes. **Gửi ngay** sends at once. |
 
 ## 9. The account moves to another phone

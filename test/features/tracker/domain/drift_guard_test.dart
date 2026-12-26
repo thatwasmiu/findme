@@ -316,4 +316,167 @@ void main() {
     // A very smooth ride only looks like lying still.
     expect(g.add(fix(65, (70, 0), speed: 8), stillSince: still).held, isFalse);
   });
+
+  group('impossible jumps', () {
+    List<bool> held(List<Fix> raw) => [for (final f in guarded(raw)) f.held];
+
+    /// On foot, 7 m every 5 s, [n] fixes from [sec] and [from].
+    List<Fix> onFoot(int n, {double sec = 0, Spot from = (0, 0)}) => [
+      for (var i = 0; i < n; i++)
+        fix(sec + i * 5, (from.$1 + i * 7, from.$2), speed: 1.4, acc: 5),
+    ];
+
+    test('a well-rated jump and straight back leaves no mark', () {
+      for (final speed in [1.4, 0.0, null]) {
+        final raw = [
+          ...onFoot(4),
+          fix(20, (900, 700), speed: speed, acc: 4),
+          ...onFoot(4, sec: 25, from: (35, 0)),
+        ];
+        final got = guarded(raw);
+        expect(got[4].held, isTrue, reason: '$speed');
+        expect(got[4].offM, closeTo(1123, 2));
+        expect(spot(got[4]).$1, closeTo(21, 0.1));
+        expect(got.skip(5), raw.skip(5), reason: '$speed');
+      }
+    });
+
+    test('bouncing between places, one after the other', () {
+      final raw = [
+        ...onFoot(4),
+        fix(20, (900, 0), speed: 1, acc: 5),
+        fix(25, (-1500, 400), speed: 1, acc: 5),
+        fix(30, (900, 2000), speed: 1, acc: 5),
+        fix(35, (-1500, 400), speed: 1, acc: 5),
+        ...onFoot(3, sec: 40, from: (56, 0)),
+      ];
+      expect(held(raw).indexed.where((h) => h.$2).map((h) => h.$1), [
+        4,
+        5,
+        6,
+        7,
+      ]);
+    });
+
+    test('landed far off and drifting there while standing: not believed', () {
+      final raw = [
+        ...onFoot(4),
+        for (var i = 0; i < 8; i++)
+          fix(20 + i * 5, (800 + i * 12, 0), speed: 0.1, acc: 6),
+        ...onFoot(3, sec: 60, from: (30, 0)),
+      ];
+      final got = guarded(raw);
+      expect(got.sublist(4, 12).map((f) => f.held), everyElement(isTrue));
+      expect(got.last, raw.last);
+    });
+
+    test('400 m in 10 s is possible, but not at walking speed', () {
+      final raw = [...onFoot(4), fix(25, (420, 0), speed: 1.4, acc: 5)];
+      expect(held(raw).last, isTrue);
+    });
+
+    test('standing, no fix for two minutes, then a bounce and back', () {
+      final raw = [
+        fix(0, (0, 0), speed: 0.1, acc: 5),
+        fix(30, (11, 0), speed: 0, acc: 5),
+        fix(150, (900, 0), speed: 0.1, acc: 5),
+        fix(270, (4, 0), speed: 0.1, acc: 5),
+      ];
+      expect(guarded(raw).map(spot).toSet(), hasLength(1));
+    });
+
+    test('a bounce after a long silence gets through, the way back too', () {
+      final raw = [
+        fix(0, (0, 0), speed: 0.1, acc: 5),
+        fix(30, (11, 0), speed: 0, acc: 5),
+        fix(1000, (900, 0), speed: 0.1, acc: 5),
+        fix(1010, (4, 0), speed: 0.1, acc: 5),
+        fix(1020, (16, 0), speed: 0.1, acc: 5),
+      ];
+      expect(held(raw), [false, true, false, false, true]);
+    });
+
+    test('out of the metro, walking: believed at the third step', () {
+      final raw = [...onFoot(4), ...onFoot(5, sec: 500, from: (5000, 0))];
+      expect(held(raw).skip(4), [true, true, true, false, false]);
+    });
+
+    test('really there: believed at the third step', () {
+      final raw = [...onFoot(4), ...onFoot(6, sec: 20, from: (5000, 0))];
+      expect(held(raw).skip(4), [true, true, true, false, false, false]);
+      expect(guarded(raw).last, raw.last);
+    });
+
+    test('really there, with a speed stuck at 0 or none: after a minute', () {
+      for (final speed in [0.0, null]) {
+        final raw = [
+          for (var i = 0; i < 4; i++) fix(i * 5, (i * 12, 0), speed: speed),
+          for (var i = 0; i < 40; i++)
+            fix(20 + i * 5, (5000 + i * 60, 0), speed: speed, acc: 40),
+        ];
+        final got = guarded(raw);
+        expect(got[4 + 11].held, isTrue, reason: '$speed');
+        expect(got[4 + 12].held, isFalse, reason: '$speed');
+        expect(got.last, raw.last, reason: '$speed');
+      }
+    });
+
+    test('a jump just after the start: the second fix is as good', () {
+      final got = held([
+        fix(0, (0, 0), speed: 0),
+        ...onFoot(3, sec: 5, from: (3000, 0)),
+      ]);
+      expect(got, everyElement(isFalse));
+    });
+
+    test('only guesses so far: the first GPS fix wins, however far', () {
+      final got = held([
+        fix(0, (0, 0), acc: 60),
+        fix(5, (12, 0), acc: 60),
+        fix(10, (24, 0), acc: 60),
+        fix(15, (3000, 0), speed: 0, acc: 6),
+      ]);
+      expect(got, everyElement(isFalse));
+    });
+
+    test('really fast: a motorway, a train, a plane with gaps', () {
+      for (final (ms, every) in [
+        (33, 5),
+        (60, 5),
+        (85, 5),
+        (250, 5),
+        (250, 45),
+      ]) {
+        final raw = [
+          for (var i = 0; i < 30; i++)
+            fix(i * every * 1.0, (i * every * ms * 1.0, 0), speed: ms * 1.0),
+        ];
+        expect(held(raw), everyElement(isFalse), reason: '$ms m/s');
+      }
+    });
+
+    test('a long tunnel, and a flight with the phone off', () {
+      final tunnel = [
+        for (var i = 0; i < 4; i++) fix(i * 5, (i * 100, 0), speed: 20),
+        fix(195, (3900, 0), speed: 18),
+        fix(200, (3990, 0), speed: 18),
+      ];
+      expect(held(tunnel), everyElement(isFalse));
+      final flight = [...onFoot(4), fix(7200, (100000, 1100000), speed: 0.5)];
+      expect(held(flight), everyElement(isFalse));
+    });
+
+    test('lying still through a jump, then picked up: the walk goes on', () {
+      final still = t0.subtract(const Duration(minutes: 5));
+      final g = DriftGuard()..add(fix(0, (0, 0), speed: 0, acc: 6));
+      final off = g.add(
+        fix(60, (2000, 0), speed: 0, acc: 6),
+        stillSince: still,
+      );
+      expect(off.held, isTrue);
+      expect(spot(off).$1, closeTo(0, 0.1));
+      final walk = [for (final f in onFoot(5, sec: 65)) g.add(f)];
+      expect(walk.map((f) => f.held), [true, false, false, false, false]);
+    });
+  });
 }

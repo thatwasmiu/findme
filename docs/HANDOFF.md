@@ -4,6 +4,9 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **Impossible GPS jumps are held** (2026-12-26, branch `claude/gps-jumps`; chapter 15). `DriftGuard` let anything over
+  300 m through; now a jump out of reach waits until the next fixes confirm it or are back. 🐞 GPS shows how far off a
+  held fix was. Made-up recordings only; **not yet seen** on a phone.
 - **Pin photos go up in the background** (2026-12-26, branch `claude/background-upload`; chapter 16 "Photos go
   up in the background"). The 📷 card closes as soon as the phone has the photo; the map shows it at once with a ring that
   fills up. A lost connection, a closed app or a restart only delays it: it goes on from the byte Look Back has. Android:
