@@ -1,0 +1,27 @@
+name: Play signing key
+
+# Adds the key that Google Play signs the app with to Firebase if it is missing: without it, the Google button does
+# nothing on a phone that has the app from Play (guide 26). Once per app is enough; running it again is harmless.
+# The work is in thatwasmiu/ci-cd-template, which must be public, because this repository is.
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: App
+        type: choice
+        options: [app.findme.mobile.dev, app.findme.mobile]
+      dry-run:
+        description: Only show what is missing
+        type: boolean
+        default: false
+
+jobs:
+  add:
+    uses: thatwasmiu/ci-cd-template/.github/workflows/play-signing.yml@v1
+    permissions: {}
+    with:
+      package: ${{ inputs.package }}
+      firebase-project: ${{ vars.FIREBASE_PROJECT_ID }}
+      dry-run: ${{ inputs.dry-run }}
+    secrets:
+      PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}

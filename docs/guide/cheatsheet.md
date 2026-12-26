@@ -229,6 +229,7 @@ another account signs in, never by an expired session.
 | `android/key.properties` | Local upload key: `storeFile`, `storePassword`, `keyAlias` (never commit; chapter 26) |
 | `ANDROID_UPLOAD_KEYSTORE_BASE64`, `ANDROID_UPLOAD_KEYSTORE_PASSWORD` | GitHub secrets: the upload key for CI's signed `.aab` (optional `ANDROID_UPLOAD_KEY_ALIAS`, `ANDROID_UPLOAD_KEY_PASSWORD`) |
 | `PLAY_SERVICE_ACCOUNT_JSON` | GitHub secret: Google Cloud service account key; Play release then uploads the `.aab` to internal testing |
+| Actions → **Play signing key** | adds the key Play signs with to Firebase, for the Google button (chapter 26, step 6); needs the GitHub variable `FIREBASE_PROJECT_ID` |
 | `PLAY_VERSION_CODE_OFFSET`, `PLAY_RELEASE_STATUS` | GitHub variables: replace the 10000 version code base; force `draft` uploads (optional, Play release falls back to draft by itself) |
 | Google Play Console | 25 USD once; new personal accounts: 12 testers × 14 days before production |
 | Plan limits | links ≤ 24 h, 3 live links, 10 friends incl. pending (server 409 `limit`); see travel-heatmap guide ch. 25 §8 |
