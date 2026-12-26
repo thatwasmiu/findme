@@ -128,13 +128,14 @@ class DebugLog extends ChangeNotifier {
 
   /// A fix from the GPS: `acc 12 m  +10 s  14 m  late 1 s` = accuracy, time since the fix before it, distance from
   /// it ([movedM]), and how long after the GPS took it the app got it (large: the phone held fixes back). Then the
-  /// speed the GPS measured, and `held` when the fix was drift and kept at the last spot (`DriftGuard`).
+  /// speed the GPS measured, and `held, 85 m off` when the fix was kept at the last spot and how far from it the phone
+  /// claimed to be ([heldOffM], `DriftGuard`).
   void fix(
     DateTime at,
     double acc, {
     double? movedM,
     double? speed,
-    bool held = false,
+    double? heldOffM,
     bool rough = false,
   }) {
     final gap = _lastFix == null ? null : at.difference(_lastFix!).inSeconds;
@@ -147,7 +148,7 @@ class DebugLog extends ChangeNotifier {
           if (movedM != null) '${movedM.round()} m',
           'late ${DateTime.now().difference(at).inSeconds} s',
           if (speed != null) '${speed.toStringAsFixed(1)} m/s',
-          if (held) 'held',
+          if (heldOffM != null) 'held, ${heldOffM.round()} m off',
         ].join('  '),
         rough: rough,
       ),

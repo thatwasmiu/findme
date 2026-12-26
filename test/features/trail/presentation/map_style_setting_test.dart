@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:findme/core/config/app_config.dart';
 import 'package:findme/core/l10n/l10n.dart';
+import 'package:findme/core/widgets/pill.dart';
 import 'package:findme/features/trail/data/map_styles.dart';
 import 'package:findme/features/trail/presentation/map_style_setting.dart';
 import 'package:flutter/material.dart';
@@ -77,7 +78,13 @@ void main() {
     expect(find.text(s.mapStyleDefault), findsOneWidget);
     next = _pack('Đêm');
     await t.tap(find.text(s.mapStyleImport));
-    await pumpUntil(t, find.text('Đêm'));
+    // Listed a moment before it is picked: wait for the picked one.
+    await pumpUntil(
+      t,
+      find.byWidgetPredicate(
+        (w) => w is Pill && w.label == 'Đêm' && w.selected,
+      ),
+    );
     expect(container.read(mapStyleChoiceProvider).value, isNotNull);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString(mapStyleKey), isNotNull);

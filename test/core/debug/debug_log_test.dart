@@ -95,8 +95,11 @@ void main() {
 
   test('gps fixes: the measured speed, and drift kept at the last spot', () {
     final log = DebugLog()
-      ..fix(DateTime.now().toUtc(), 9, movedM: 0, speed: 0.14, held: true);
-    expect(log.fixes.single.what, 'acc 9 m  0 m  late 0 s  0.1 m/s  held');
+      ..fix(DateTime.now().toUtc(), 9, movedM: 0, speed: 0.14, heldOffM: 85.4);
+    expect(
+      log.fixes.single.what,
+      'acc 9 m  0 m  late 0 s  0.1 m/s  held, 85 m off',
+    );
   });
 
   test('map tile failures: one entry per burst, not one per tile', () {

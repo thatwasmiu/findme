@@ -769,7 +769,7 @@ class TrackerController extends Notifier<TrackerState> {
             ? null
             : distanceM((lat: b.lat, lon: b.lon), (lat: f.lat, lon: f.lon)),
         speed: f.speed,
-        held: f.held,
+        heldOffM: f.offM,
         rough: f.acc > maxAccuracyM,
       );
     }
