@@ -17,7 +17,7 @@ on:
 
 jobs:
   add:
-    uses: thatwasmiu/ci-cd-template/.github/workflows/play-signing.yml@v1
+    uses: thatwasmiu/ci-cd-template/.github/workflows/play-signing.yml@15597d478a5c4f13fa0c1ce655ffd6fbc8d39838
     permissions: {}
     with:
       package: ${{ inputs.package }}
