@@ -4,6 +4,9 @@ import 'dart:io';
 import 'package:findme/core/errors/app_errors.dart';
 import 'package:findme/features/auth/data/auth_repository.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
+import 'package:findme/features/checkin/data/checkin_point.dart';
+import 'package:findme/features/pins/domain/pin.dart' show FixOk;
+import 'package:findme/features/pins/presentation/pins_controller.dart';
 import 'package:findme/features/tracker/data/ingest_client.dart';
 import 'package:findme/features/tracker/data/live_sender.dart';
 import 'package:findme/features/tracker/data/point_queue.dart';
@@ -178,6 +181,42 @@ void main() {
       expect(st().lastFix, isNotNull);
     },
   );
+
+  test(
+    'while the GPS drifts, the held spot; gone with a believed fix',
+    () async {
+      c.listen(heldSpotProvider, (_, _) {});
+      Fix? held() => c.read(heldSpotProvider);
+      await ctl().turnOn();
+      await emit(1);
+      expect(held(), isNull);
+      final spot = fx().heldAt(fx());
+      gps.emit(spot);
+      await settle();
+      await ctl().idle();
+      expect(held(), spot);
+      await emit(1);
+      expect(held(), isNull);
+      gps.emit(spot);
+      await settle();
+      await ctl().idle();
+      await ctl().turnOff();
+      expect(held(), isNull); // nobody watches the drift any more
+    },
+  );
+
+  test('drifting: a pin and a check-in go where you stand', () async {
+    await ctl().turnOn();
+    final spot = fx().heldAt(fx());
+    gps.emit(spot);
+    await settle();
+    await ctl().idle();
+    final pin = await c.read(pinFixProvider)();
+    expect(pin, isA<FixOk>());
+    expect(((pin as FixOk).lat, pin.lon), (spot.lat, spot.lon));
+    final point = await c.read(checkinFixProvider)();
+    expect(point, Fix(at: now, lat: spot.lat, lon: spot.lon, acc: spot.acc));
+  });
 
   void issues(Future<String> Function() f) =>
       when(() => ingest.newToken()).thenAnswer((_) => f());

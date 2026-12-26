@@ -50,7 +50,12 @@ class TrackerState {
     this.picker = 0,
     this.saving = false,
     this.meter,
+    this.held,
   });
+
+  /// The GPS is drifting and this is where the phone really is (`DriftGuard`); null = the last fix was believed. The
+  /// map's marker, a pin and a check-in ask the phone themselves, so they look here first.
+  final Fix? held;
 
   /// The running trip (`POST /trips`); null = none. `'pending'`: started offline, not on the server yet.
   final String? tripId;
@@ -107,6 +112,7 @@ class TrackerState {
     int? picker,
     bool? saving,
     Object? meter = _keep,
+    Object? held = _keep,
   }) => TrackerState(
     tripId: identical(tripId, _keep) ? this.tripId : tripId as String?,
     live: live ?? this.live,
@@ -117,6 +123,7 @@ class TrackerState {
     picker: picker ?? this.picker,
     saving: saving ?? this.saving,
     meter: identical(meter, _keep) ? this.meter : meter as TripMeter?,
+    held: identical(held, _keep) ? this.held : held as Fix?,
     on: on ?? this.on,
     problem: problem ?? this.problem,
     queued: queued ?? this.queued,
@@ -678,7 +685,10 @@ class TrackerController extends Notifier<TrackerState> {
     final indicator = await _store.indicator();
     if (!_wanted) return; // switched off meanwhile
     // Checked again after the await, so two starts at once never subscribe twice.
-    if (_fixes == null) _gpsLive = state.live;
+    if (_fixes == null) {
+      _gpsLive = state.live;
+      state = state.copyWith(held: null); // a new stream judges afresh
+    }
     _fixes ??= _gps
         .fixes(indicator: indicator, keepWhenStill: state.live)
         .listen(
@@ -758,12 +768,17 @@ class TrackerController extends Notifier<TrackerState> {
         movedM: b == null
             ? null
             : distanceM((lat: b.lat, lon: b.lon), (lat: f.lat, lon: f.lon)),
+        speed: f.speed,
+        held: f.held,
         rough: f.acc > maxAccuracyM,
       );
     }
     if (tripOver(state.tripUntil, _now())) {
       unawaited(_expired()); // after the trip's end: dropped, GPS off
       return;
+    }
+    if (state.held != null || f.held) {
+      state = state.copyWith(held: f.held ? f : null);
     }
     if (state.onTrip) _measure(f);
     final p = _prev;
@@ -1001,3 +1016,9 @@ class TrackerController extends Notifier<TrackerState> {
 
 final trackerControllerProvider =
     NotifierProvider<TrackerController, TrackerState>(TrackerController.new);
+
+/// While the GPS drifts and the tracker runs: where the phone really is ([TrackerState.held]). null: ask the phone.
+final heldSpotProvider = Provider<Fix?>(
+  (ref) =>
+      ref.watch(trackerControllerProvider.select((s) => s.on ? s.held : null)),
+);

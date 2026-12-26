@@ -58,11 +58,31 @@ still into one point a minute, so the phone does not need to be clever.
 phone answers with Wi-Fi guesses (30-100 m) that can land a street away while it lies on the table. `StillDetector.kt`
 watches the accelerometer (5 Hz, batched by the sensor hub for 10 s: next to no battery, no permission): a 5 s slice
 whose acceleration swings more than 0.5 m/s² is movement. While the fixes stream is listened to, `GeolocatorSource`
-asks it ("findme/motion", `motion_channel.dart`) about every fix rougher than 25 m: if the phone has not moved since
-the last GPS fix, for at least a minute, the rough fix goes out as that GPS spot at the new time
-(`domain/still_hold.dart` `holdWhenStill`), to the queue, the live position and the widget alike. No sensor, or no
-reading for a minute (Android may stop sensors in the background): the fix goes out as it came. The server also drops
-Wi-Fi jumps when it draws the trail (travel-heatmap guide 14). iPhone: not yet (its motion API needs a permission).
+asks it ("findme/motion", `motion_channel.dart`) about every fix: if the phone has not moved since the last GPS fix,
+for at least a minute, the new fix goes out as that GPS spot at the new time (`domain/still_hold.dart`
+`holdWhenStill`), to the queue, the live position and the widget alike. Not when the GPS measures 2 m/s or more (a
+ride so smooth that the phone looks still). No sensor, or no reading for a
+minute (Android may stop sensors in the background): the fix goes out as it came. The server also drops Wi-Fi jumps
+when it draws the trail (travel-heatmap guide 14). iPhone: not yet (its motion API needs a permission).
+
+**Drift: a trail you never walked.** Between tall buildings the satellites' signals reach the phone by way of the walls,
+and the place it works out can walk off by itself, 10 m at a time, round a block and back, each fix rated good (seen 2026-12-26: rated 4 to 12 m, standing still 100 m away). On
+the map that is a loop of paws; to anything that looks at places alone (the server too) it is a walk. But the GPS
+measures **speed** separately, from the Doppler shift of the signal, and while you stand still echoes hardly change it. `DriftGuard`
+(`domain/drift_guard.dart`, Android and iPhone) compares the two for every step between two fixes:
+
+| The GPS measures | The step | What goes out |
+|---|---|---|
+| under 0.3 m/s at both ends | any | the last believed spot, at the new time (a *held* fix) |
+| more | faster than 1.5 x that speed + 1 m/s | held |
+| more | in line with it | the fix; after a hold only from the second such step in a row |
+
+It lets a fix through when it cannot tell: no speed measured (Wi-Fi guesses), a gap of over a minute with a clear
+move, the first GPS fix after a Wi-Fi guess. If the place gets 300 m away while the speed keeps saying "standing", the
+speed is what is broken: the fix goes out and the guard sleeps until it sees 2 m/s again. The 🐞 GPS tab shows the
+speed of every fix, and `held` on the ones kept back. While it holds, the map's marker, a new pin and a check-in use the
+held spot too (`heldSpotProvider`); with recording and live both off nobody watches, and they show what the phone says. A trail recorded before this keeps its loops: speeds were never
+stored, so the server cannot tell them from walks.
 
 ### The queue: why "delete only after ok"
 
@@ -121,6 +141,7 @@ tracking is ended first, so nobody's points are ever sent with someone else's to
 | `lib/features/tracker/data/ingest_client.dart` | One `POST /ingest`; maps the answer to ok / unauthorized / rejected / retry. Not `ApiClient` on purpose: that one would sign you out on a 401. |
 | `lib/features/tracker/data/tracker_store.dart` | The token (secure storage) and the on/off flag (`shared_preferences`, read by Android's boot receiver). |
 | `lib/features/tracker/data/geolocator_source.dart` | The real GPS through the `geolocator` package. Tests use a fake (`test/helpers/tracker_fakes.dart`). |
+| `lib/features/tracker/domain/drift_guard.dart`, `still_hold.dart` | Takes back fixes that wandered off by themselves (section 1). Pure, one per GPS stream. |
 | `lib/features/tracker/presentation/tracker_controller.dart` | The brain: start/stop, each fix into the queue, one upload at a time. |
 | `lib/features/tracker/presentation/tracker_sheet.dart` | The tracker sheet, plus `trackerDisclosed` (the dialog shown before the first location prompt) and `trackerStatus`. |
 | `lib/features/tracker/presentation/track_button.dart` | The map's location controls above 📷: 📍 (a share-location pin, live on/off), the red ⏺ / ■ above it (recording, shown while live), the round 🧳 for trips with its name beside it, and the status chip; rides above the trail sheet. |
@@ -252,6 +273,7 @@ Play reviews apps that read location in the background. What it needs, and where
 | **Chưa có token** on the iPhone after a while in the pocket (fixed 2026-11-06) | The Keychain was only readable while unlocked, so a locked phone "lost" the token. Now it is readable after the first unlock since power-on, and the app keeps the token in memory once read. Only right after a reboot, before the first unlock, nothing can be read: fixes wait and go after you unlock. |
 | Stops after a while (iPhone) | You force-quit it, or Low Power Mode is on, or the sideload expired (reinstall). |
 | **Điểm bị từ chối** above 0 | A bug in the app's batch format. Keep `rejected.jsonl` (in the app's files) for debugging; report it. |
+| A loop of paws where you never went | Drift between buildings. 🐞 → GPS: `held` lines are the ones kept back. Wrong paws with no `held` beside a speed near 0 mean the guard missed them; a speed that agrees with the loop means the GPS was fooled on both. |
 | Points on the map late | Uploads wait for 50 fixes or 5 minutes. **Gửi ngay** sends at once. |
 
 ## 9. The account moves to another phone

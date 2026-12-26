@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
 import 'package:findme/features/tracker/domain/fix.dart';
 import 'package:findme/features/tracker/domain/upload_policy.dart';
+import 'package:findme/features/tracker/presentation/tracker_controller.dart';
 import 'package:findme/features/trail/domain/date_range.dart';
 import 'package:findme/features/trail/domain/models.dart';
 import 'package:findme/features/trail/presentation/trail_controller.dart';
@@ -126,15 +127,18 @@ final phoneSpotProvider = NotifierProvider<PhoneSpot, Fix?>(PhoneSpot.new);
 
 /// Where Furr stands: the phone's GPS first, then your last saved point
 /// (`GET /track`). `now`: a phone reading, not a saved point. The app never
-/// receives live positions, so they play no part.
+/// receives live positions, so they play no part. While the tracker sees the
+/// GPS drift, a reading only says "now"; the place is the tracker's.
 typedef FurrSpot = ({LastPoint point, bool now});
 
 final furrSpotProvider = Provider<FurrSpot?>((ref) {
   final gps = ref.watch(phoneSpotProvider);
   final last = ref.watch(trailControllerProvider.select((s) => s.track.last));
+  final held = ref.watch(heldSpotProvider);
   if (gps != null) {
+    final at = held ?? gps;
     return (
-      point: LastPoint(lon: gps.lon, lat: gps.lat, ts: isoMs(gps.at)),
+      point: LastPoint(lon: at.lon, lat: at.lat, ts: isoMs(gps.at)),
       now: true,
     );
   }

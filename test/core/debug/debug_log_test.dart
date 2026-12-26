@@ -93,6 +93,12 @@ void main() {
     expect(log.fixes.single.what, isNot(contains('+'))); // no gap after a clear
   });
 
+  test('gps fixes: the measured speed, and drift kept at the last spot', () {
+    final log = DebugLog()
+      ..fix(DateTime.now().toUtc(), 9, movedM: 0, speed: 0.14, held: true);
+    expect(log.fixes.single.what, 'acc 9 m  0 m  late 0 s  0.1 m/s  held');
+  });
+
   test('map tile failures: one entry per burst, not one per tile', () {
     final log = DebugLog();
     for (var i = 0; i < 50; i++) {
