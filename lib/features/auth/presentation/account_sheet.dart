@@ -17,6 +17,7 @@ import 'package:findme/features/checkin/presentation/checkin_controller.dart';
 import 'package:findme/features/checkin/presentation/reminder_setting.dart';
 import 'package:findme/features/friends/data/friends_repository.dart';
 import 'package:findme/features/friends/presentation/friends_controller.dart';
+import 'package:findme/features/pins/presentation/uploads_controller.dart';
 import 'package:findme/features/trail/data/map_styles.dart';
 import 'package:findme/features/trail/data/offline_map.dart';
 import 'package:findme/features/trail/presentation/map_style_setting.dart';
@@ -103,16 +104,19 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
     final auth = ref.read(authControllerProvider.notifier);
     final checkins = ref.read(checkinRepositoryProvider);
     final friends = ref.read(friendsRepositoryProvider);
+    final uploads = ref.read(uploadsControllerProvider.notifier);
     try {
       // Check-ins on Google Cloud first, while the sign-in still works: every day and the streak go. A failure
       // stops the delete, so nothing is left behind there; try again.
       await checkins?.forget();
       await friends.deleteMe();
+      await uploads.forget(); // photos still waiting on this phone
       // A deliberate sign-out: also stops the tracker, which would otherwise keep uploading for a deleted account.
       await auth.signOut();
     } on AuthExpired {
       await auth.signOut(); // already gone
     } on AccountMissing {
+      await uploads.forget();
       await auth.signOut(); // switched off: a delete that stopped halfway; it finishes on the next try
     } on Object catch (e) {
       if (mounted) {

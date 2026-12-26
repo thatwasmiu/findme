@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -13,12 +14,15 @@ import 'package:findme/features/pins/domain/pin.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 const _sessionRefresh = Duration(hours: 6); // the cookie lives 12 h
-const int _chunk =
-    8 *
-    1024 *
-    1024; // small enough for a phone's uplink and CloudFront's timeout
+const int _chunk = 1024 * 1024; // what a dropped connection can cost at most, and small enough for CloudFront's timeout
 const _cookieName = 'fm_user';
 const _friendsCookie = 'fm_shared_friends';
+const _stall = Duration(seconds: 60);
+
+/// For the answer to a chunk: the system may still hold all of it when dio thinks it is sent, and at 10 KB a second
+/// 1 MiB takes over a minute and a half.
+const _chunkAnswer = Duration(minutes: 3);
+
 const _nameTries = 4;
 const _nameRetry = Duration(seconds: 3);
 
@@ -35,11 +39,29 @@ String uploadMessage(int? status, String? error) =>
     _refused(error) ?? (status == null ? s.lostConnection : s.uploadFailed);
 
 class PinUploadFailed implements Exception {
-  const PinUploadFailed(this.message, [this.word]);
+  const PinUploadFailed(this.message, [this.word, this.status]);
   final String message;
 
   /// Look Back's machine word (`too-big`, `quota`…), if it gave one.
   final String? word;
+
+  /// null: no answer at all.
+  final int? status;
+
+  /// Nobody refused the file: no connection, a server in trouble, or a login to renew. It can go later.
+  bool get later => canWait(status);
+}
+
+/// An answer that says nothing about the file itself, so the same call may work later (null = no answer at all).
+bool canWait(int? status) =>
+    status == null ||
+    status >= 500 ||
+    const {401, 408, 409, 423, 429}.contains(status);
+
+/// The upload address to go on from ([PinsRepository.uploadTus]'s `from`) is not there: Look Back drops unfinished
+/// uploads after 24 h, and forgets the address of a finished one once the photo is processed.
+class UploadGone implements Exception {
+  const UploadGone();
 }
 
 /// A file from the camera or the gallery, sent as the phone has it: Look Back converts, turns upright, resizes and
@@ -149,14 +171,18 @@ class PinsRepository {
     Map<String, String>? headers,
     String? contentType,
     void Function(int, int)? onSendProgress,
+    CancelToken? cancel,
+    Duration? answerIn,
   }) => _dio.request<dynamic>(
     url,
     data: data,
     onSendProgress: onSendProgress,
+    cancelToken: cancel,
     options: Options(
       method: method,
       headers: {...mediaHeaders, ...?headers},
       contentType: contentType,
+      receiveTimeout: answerIn,
       validateStatus: (_) => true,
     ),
   );
@@ -169,6 +195,8 @@ class PinsRepository {
     Map<String, String>? headers,
     String? contentType,
     void Function(int, int)? onSendProgress,
+    CancelToken? cancel,
+    Duration? answerIn,
   }) async {
     Future<Response<dynamic>> go() => _once(
       method,
@@ -177,6 +205,8 @@ class PinsRepository {
       headers: headers,
       contentType: contentType,
       onSendProgress: onSendProgress,
+      cancel: cancel,
+      answerIn: answerIn,
     );
     final r = await go();
     return r.statusCode == 401 && await ensureSession() ? await go() : r;
@@ -308,6 +338,8 @@ class PinsRepository {
     Map<String, String>? headers,
     String? contentType,
     void Function(int, int)? onSendProgress,
+    CancelToken? cancel,
+    Duration? answerIn,
   }) async {
     try {
       return await _call(
@@ -317,9 +349,47 @@ class PinsRepository {
         headers: {'Tus-Resumable': '1.0.0', ...?headers},
         contentType: contentType,
         onSendProgress: onSendProgress,
+        cancel: cancel,
+        answerIn: answerIn,
       );
     } on DioException {
       return null;
+    }
+  }
+
+  /// [_try] for a chunk: a connection that takes nothing more for [_stall] (the phone went from Wi-Fi to 4G, or was
+  /// asleep) is given up, instead of holding the upload until the system notices.
+  Future<Response<dynamic>?> _sendChunk(
+    String url,
+    List<int> bytes,
+    int from,
+    void Function(int sent) onSent,
+    CancelToken? stop,
+  ) async {
+    final cancel = CancelToken();
+    unawaited(stop?.whenCancel.then((_) => cancel.cancel()));
+    var stall = Timer(_stall, cancel.cancel);
+    try {
+      return await _try(
+        'PATCH',
+        url,
+        data: bytes,
+        contentType: 'application/offset+octet-stream',
+        headers: {
+          'Upload-Offset': '$from',
+          Headers.contentLengthHeader: '${bytes.length}',
+        },
+        onSendProgress: (sent, total) {
+          stall.cancel();
+          // All handed over: from here the answer has its own time limit.
+          if (sent < total) stall = Timer(_stall, cancel.cancel);
+          onSent(sent);
+        },
+        cancel: cancel,
+        answerIn: _chunkAnswer,
+      );
+    } finally {
+      stall.cancel();
     }
   }
 
@@ -332,7 +402,11 @@ class PinsRepository {
   static PinUploadFailed _failure(Response<dynamic>? r) {
     final body = r?.data;
     final word = body is Map ? body['error'] as String? : null;
-    return PinUploadFailed(uploadMessage(r?.statusCode, word), word);
+    return PinUploadFailed(
+      uploadMessage(r?.statusCode, word),
+      word,
+      r?.statusCode,
+    );
   }
 
   static int? _offsetOf(Response<dynamic>? r) =>
@@ -358,61 +432,90 @@ class PinsRepository {
     }
   }
 
-  Future<void> uploadFile(
+  /// One photo of a pin; the rest as [uploadTus].
+  Future<String> uploadFile(
     String pinId,
     PinFile file,
-    void Function(double fraction) onProgress,
-  ) => uploadTus({'pinId': pinId}, file, onProgress);
+    void Function(double fraction) onProgress, {
+    String? from,
+    Future<void> Function(String address)? onAddress,
+    CancelToken? stop,
+  }) => uploadTus(
+    {'pinId': pinId},
+    file,
+    onProgress,
+    from: from,
+    onAddress: onAddress,
+    stop: stop,
+  );
 
-  /// Resumable upload (tus 1.0.0) in 8 MiB chunks. A dropped connection asks the server how far it got and goes on.
+  /// Resumable upload (tus 1.0.0) in 1 MiB chunks. A dropped connection asks the server how far it got and goes on.
   /// Returns the upload id, which is also the media id. The file goes as it is; Look Back's worker does all the
   /// processing, and the media shows as `processing` until it is done.
-  // ponytail: runs only while the app is open and is not resumed after a restart, same as the web.
+  ///
+  /// To go on after the app was closed, keep the address [onAddress] gives and hand it back as [from]; throws
+  /// [UploadGone] when Look Back no longer has it. [stop] ends it between two answers (it then throws a
+  /// [PinUploadFailed] that can go later).
   Future<String> uploadTus(
     Map<String, String> metadata,
     PinFile file,
-    void Function(double fraction) onProgress,
-  ) async {
+    void Function(double fraction) onProgress, {
+    String? from,
+    Future<void> Function(String address)? onAddress,
+    CancelToken? stop,
+  }) async {
     final raf = await File(file.path).open();
+    void stopped() {
+      if (stop?.isCancelled ?? false) throw _failure(null);
+    }
+
     try {
       final size = await raf.length();
       final meta = {...metadata, 'filename': file.name, 'filetype': file.type}
           .entries
           .map((e) => '${e.key} ${base64.encode(utf8.encode(e.value))}')
           .join(',');
-      String? location;
+      var location = from;
+      var offset = 0;
+      if (location != null) {
+        final head = await _try('HEAD', _at(location), cancel: stop);
+        final at = head?.statusCode == 200 ? _offsetOf(head) : null;
+        if (at == null) {
+          throw canWait(head?.statusCode) ? _failure(head) : const UploadGone();
+        }
+        offset = at;
+      }
       for (var i = 0; location == null; i++) {
+        stopped();
         final r = await _try(
           'POST',
           '$_lb/uploads',
           headers: {'Upload-Length': '$size', 'Upload-Metadata': meta},
+          cancel: stop,
         );
         if (r?.statusCode == 201) {
           location = r!.headers.value('location');
           if (location == null) throw _failure(r);
+          await onAddress?.call(location);
         } else {
           if (!_retryable(r) || i == _delays.length) throw _failure(r);
           await Future<void>.delayed(_delays[i]);
         }
       }
-      final url = Uri.parse(_cfg.web).resolve(location).toString();
+      final url = _at(location);
 
-      var offset = 0;
       var tries = 0;
       while (offset < size) {
+        stopped();
         await raf.setPosition(offset);
         final bytes = await raf.read(_chunk);
-        final from = offset;
-        final r = await _try(
-          'PATCH',
+        final start = offset;
+        final r = await _sendChunk(
           url,
-          data: bytes,
-          contentType: 'application/offset+octet-stream',
-          headers: {
-            'Upload-Offset': '$from',
-            Headers.contentLengthHeader: '${bytes.length}',
-          },
-          onSendProgress: (sent, _) => onProgress((from + sent) / size),
+          bytes,
+          start,
+          (sent) => onProgress((start + sent) / size),
+          stop,
         );
         final moved = r?.statusCode == 204 ? _offsetOf(r) : null;
         if (moved != null) {
@@ -423,7 +526,8 @@ class PinsRepository {
         }
         if (!_retryable(r) || tries == _delays.length) throw _failure(r);
         await Future<void>.delayed(_delays[tries++]);
-        final head = await _try('HEAD', url);
+        stopped();
+        final head = await _try('HEAD', url, cancel: stop);
         if (head?.statusCode == 200) offset = _offsetOf(head) ?? offset;
       }
       return Uri.parse(url).pathSegments.last;
@@ -432,51 +536,8 @@ class PinsRepository {
     }
   }
 
-  /// One after the other. [onProgress] covers all of them.
-  Future<({int failed, String message})> uploadAll(
-    String pinId,
-    List<PinFile> files,
-    void Function(double fraction) onProgress,
-  ) async {
-    var failed = 0;
-    var message = '';
-    for (final (i, file) in files.indexed) {
-      try {
-        await uploadFile(
-          pinId,
-          file,
-          (f) => onProgress((i + f) / files.length),
-        );
-      } on Object catch (e) {
-        failed++;
-        if (message.isEmpty) {
-          message = e is PinUploadFailed
-              ? e.message
-              : uploadMessage(null, null);
-        }
-      }
-    }
-    return (failed: failed, message: message);
-  }
-
-  /// A new pin with its files. If none of them made it, the pin goes too: no empty pins.
-  Future<({Pin? pin, int failed, String message})> addFiles(
-    PinInput input,
-    List<PinFile> files,
-    void Function(double fraction) onProgress,
-  ) async {
-    final pin = await createPin(input);
-    final r = await uploadAll(pin.id, files, onProgress);
-    if (r.failed < files.length) {
-      return (pin: pin, failed: r.failed, message: r.message);
-    }
-    try {
-      await deletePin(pin.id);
-    } on Object {
-      // Look Back hides empty pins anyway.
-    }
-    return (pin: null, failed: r.failed, message: r.message);
-  }
+  String _at(String location) =>
+      Uri.parse(_cfg.web).resolve(location).toString();
 }
 
 final pinsRepositoryProvider = Provider<PinsRepository>((ref) {

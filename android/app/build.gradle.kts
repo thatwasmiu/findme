@@ -91,3 +91,8 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // Photo uploads that go on without the app (UploadWorker.kt). home_widget brings the same library and version.
+    implementation("androidx.work:work-runtime:2.11.2")
+}

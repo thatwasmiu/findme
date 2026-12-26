@@ -7,7 +7,7 @@ new pins. Pins show as photo bubbles whatever the date filter says. Tap one to r
 (on the web page the link opens).
 
 The server side is **Look Back**, the separate album app, reached on Find Me's own address under `/lb`. Look Back
-being away just means no bubbles on the map, and 📷 ends in an error message.
+being away just means no bubbles on the map; a photo taken meanwhile waits on the phone.
 
 ## How the login works
 
@@ -73,7 +73,12 @@ asks Find Me: its cache, else its naming queue, so the app asks again every 3 s,
 | File | Role |
 |---|---|
 | `lib/features/pins/domain/pin.dart` | Models (`Pin.sub` = a friend's), `Fix` + `geoMessage`, `mergePins` (64 px grid, nothing merges at zoom 19), `nameNear`. |
-| `lib/features/pins/data/pins_repository.dart` | The cookies, calls to Look Back, `setShared`, `placeName`, `pinGrant`, `loadSharedPins`, tus uploads in 8 MiB chunks. A new pin whose uploads all fail is deleted. |
+| `lib/features/pins/data/pins_repository.dart` | The cookies, calls to Look Back, `setShared`, `placeName`, `pinGrant`, `loadSharedPins`, tus uploads in 1 MiB chunks, going on from a saved address. |
+| `lib/features/pins/domain/pending_photo.dart` | A photo not on Look Back yet; `Uploads.onto` puts them among the pins. |
+| `lib/features/pins/data/upload_store.dart` | Those photos and their list on disk. |
+| `lib/features/pins/data/upload_channel.dart`, `UploadWorker.kt` | Android's side: runs Dart when there is a connection. |
+| `presentation/uploads_controller.dart`, `upload_boot.dart` | Sends them, on screen or without one. |
+| `presentation/local_photo.dart` | How a photo on its way looks: ring, cloud or ❗. |
 | `presentation/pins_controller.dart` | Your list. Polls every 5 s while a file is processing. Location (`pinFixProvider`) and camera as replaceable providers. |
 | `presentation/friend_pins_controller.dart` | Friends' shared pins, every 5 min; `visibleFriendPins`, `grantDue`. |
 | `presentation/pin_layer.dart` | Bubbles (friend ring, 💗). Reads `MapCamera.of(context)`, so it re-merges as you zoom. |
@@ -106,7 +111,68 @@ and Look Back keeps the full original. The phone was already uploading the origi
 Two pictures are still made on the phone, because they are not photos taken by the person: the avatar's square
 crop (the framing they choose, `avatar_crop.dart`) and the trip album's map pictures (a capture of the map on screen).
 
+## Photos go up in the background
+
+A 3 MB photo took a minute and a half on a slow connection, with the 📷 card locked all that time. Now the card closes as
+soon as the phone has the photo, and the sending goes on by itself.
+
+1. **Kept.** `UploadsController.add` moves the camera's file out of the cache (which Android may empty) into the app's own
+   `uploads/` folder and writes an entry in `queue.json`: where, name, note, whose. Both are left out of phone backups.
+2. **Shown.** `Uploads.onto(pins)` puts it on the map from the phone's own file: a ring filling up (on its way), a cloud
+   (waiting for a connection) or ❗ (refused). The pin card says which, with **Thử lại** and **Bỏ ảnh này**.
+3. **Sent**, one photo at a time, each step written down before the next: the pin is made (`pinId`), the upload gets an
+   address (`address`), the photo arrives (`mediaId`), the pins list shows it, and only then the phone's copy goes.
+4. **Gone on with** after anything that stops it. `HEAD <address>` says how many bytes Look Back has; the rest follows.
+
+| What happened | What the app does |
+|---|---|
+| No connection, server in trouble, 401 | Waits: 15 s, 30 s … 5 min while the app runs, and Android's worker beside it |
+| The last answer got lost | Look Back has forgotten the address, so the pins list decides: photo there = done, else send again. No doubles |
+| Half an upload older than 24 h | Look Back dropped it: starts over, same pin |
+| Refused (quota, too big, type) | Stays with the reason until **Thử lại** or **Bỏ ảnh này** |
+| The pin was deleted elsewhere | Says so; **Thử lại** makes a new pin in the same place |
+| The pin is deleted here | Its waiting photos go with it, once Look Back deleted the pin |
+| Sign-out, session lapsed | Stops. The photos stay on the phone for that account, the next person never sees them |
+| Account deleted | They go too |
+
+The day's check-in is counted when the photo **arrives**: a photo taken at 23:55 that arrives after midnight counts for the
+new day.
+
+### What runs when the app is closed
+
+| | Android | iPhone |
+|---|---|---|
+| Another app in front, screen off | goes on | iOS stops it after a few seconds; goes on when the app is opened |
+| Swiped away from Recents | the worker goes on, sometimes a little later | goes on at the next start |
+| Phone restarted | the worker goes on once there is a connection | goes on at the next start |
+| "Force stop" in Settings | nothing until the app is opened (Android's rule) | – |
+
+**Android.** `UploadWorker` is a WorkManager job with one condition, a connection. It sends nothing itself. If the app's
+engine is in memory it says `go`; otherwise it starts one without a screen on `photoUploads()` in `main.dart`. While the
+job runs Android keeps the process awake, for 10 minutes at most, then stops it and runs it again later. Dart ends it with
+`settled(left)`; `left: true` means "again later". That engine is not the tracker's: it has its own key in the cache, and
+opening the app ends it, so there are never two senders.
+
+Why not a foreground service? It would need a notification, a permission and a declaration with a video in Play Console
+(`dataSync`). A job needs none of them, and a photo is small enough. Some phones (Xiaomi, Oppo…) hold jobs back to save
+battery; the photo then goes when the app is opened.
+
+**iPhone.** Uploads that iOS runs by itself (`URLSession` in the background) would need the sending rewritten in Swift.
+Not done: there is no iPhone release yet.
+
+If you know the web: this is what a service worker's Background Sync does.
+
 ## Test on a phone
+
+**Photos in the background** (Android):
+
+1. Take a photo: the card closes at once, the bubble shows the photo with a ring, then without.
+2. Flight mode, take a photo: a cloud on the bubble. Flight mode off: it goes up within a minute or so.
+3. Take a photo on 4G and swipe the app away at once. Two minutes later look on the website: the photo is there, once.
+4. The same, but restart the phone instead.
+5. With a trip recording: 3 again, and the trail has no gap.
+
+**The rest:**
 
 Needs Look Back (migrations 015–016) and Find Me (`/pin-grant`, `/place-name`, `pics`) deployed: neither is yet
 (`travel-heatmap` HANDOFF).

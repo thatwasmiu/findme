@@ -92,6 +92,7 @@ object TripBridge {
         val app = context.applicationContext
         StillDetector.attach(app, engine)
         NearbyBridge.attach(app, engine) // nearby buzz shows from whichever engine runs the tracker
+        UploadBridge.attach(app, engine)
         MethodChannel(engine.dartExecutor.binaryMessenger, CHANNEL).setMethodCallHandler { call, result ->
             when (call.method) {
                 "sync" -> {
@@ -166,8 +167,16 @@ object TripBridge {
         startHeadless(context, "tripCommand", listOf(cmd))
     }
 
-    /** Dart without a screen, on [entrypoint] in lib/main.dart; lives until the process ends or the app opens. */
-    fun startHeadless(context: Context, entrypoint: String, args: List<String>? = null) {
+    /**
+     * Dart without a screen, on [entrypoint] in lib/main.dart; lives until the process ends or the app opens
+     * ([UploadBridge]'s, kept under its own [key], until its photos are sent).
+     */
+    fun startHeadless(
+        context: Context,
+        entrypoint: String,
+        args: List<String>? = null,
+        key: String = BootReceiver.ENGINE,
+    ) {
         val app = context.applicationContext
         val loader = FlutterInjector.instance().flutterLoader()
         loader.startInitialization(app)
@@ -179,7 +188,7 @@ object TripBridge {
             args,
         )
         // Kept here so it is not garbage-collected; MainActivity replaces it with its own when the app opens.
-        FlutterEngineCache.getInstance().put(BootReceiver.ENGINE, engine)
+        FlutterEngineCache.getInstance().put(key, engine)
     }
 
     // ponytail: inexact (setAndAllowWhileIdle, no exact-alarm permission): in doze it can ring ~10 min late. The server

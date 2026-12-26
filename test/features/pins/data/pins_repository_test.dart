@@ -399,50 +399,116 @@ void main() {
       expect(m.s.count('POST $_upload'), 1);
     });
 
-    test('progress runs over all the files', () async {
+    test('goes on from a saved address, sending only the rest', () async {
+      final m = make({
+        'HEAD $_uploadUrl': [
+          () => reply(200, null, {'upload-offset': '3'}),
+        ],
+        'PATCH $_uploadUrl': [moved(5)],
+      });
+      final id = await m.repo.uploadFile(
+        'p1',
+        file,
+        (_) {},
+        from: '/lb/api/findme/uploads/u1',
+      );
+      expect(id, 'u1');
+      expect(m.s.calls, ['HEAD $_uploadUrl', 'PATCH $_uploadUrl']);
+      expect(m.s.bodies.last, 'lo');
+    });
+
+    test('all of it was there already: nothing is sent again', () async {
+      final m = make({
+        'HEAD $_uploadUrl': [
+          () => reply(200, null, {'upload-offset': '5'}),
+        ],
+      });
+      await m.repo.uploadFile('p1', file, (_) {}, from: _uploadUrl);
+      expect(m.s.calls, ['HEAD $_uploadUrl']);
+    });
+
+    test('a saved address Look Back forgot is UploadGone; no answer is not '
+        '(the photo would go up twice)', () async {
+      for (final status in [403, 404, 410]) {
+        final m = make({
+          'HEAD $_uploadUrl': [() => reply(status)],
+        });
+        await expectLater(
+          m.repo.uploadFile('p1', file, (_) {}, from: _uploadUrl),
+          throwsA(isA<UploadGone>()),
+        );
+      }
+      for (final answer in [down, () => reply(502), () => reply(401)]) {
+        final m = make({
+          ...ticketOk(),
+          'HEAD $_uploadUrl': [answer],
+        });
+        await expectLater(
+          m.repo.uploadFile('p1', file, (_) {}, from: _uploadUrl),
+          throwsA(isA<PinUploadFailed>().having((e) => e.later, 'later', true)),
+        );
+      }
+    });
+
+    test('hands out the address before the first byte goes', () async {
+      final m = make({
+        'POST $_upload': [created],
+        'PATCH $_uploadUrl': [down],
+        'HEAD $_uploadUrl': [down],
+      });
+      final seen = <String>[];
+      await expectLater(
+        m.repo.uploadFile(
+          'p1',
+          file,
+          (_) {},
+          onAddress: (a) async {
+            expect(m.s.count('PATCH $_uploadUrl'), 0);
+            seen.add(a);
+          },
+        ),
+        throwsA(isA<PinUploadFailed>().having((e) => e.later, 'later', true)),
+      );
+      expect(seen, ['/lb/api/findme/uploads/u1']);
+    });
+
+    test('a big photo goes in 1 MiB pieces', () async {
+      const mib = 1024 * 1024;
+      File(file.path).writeAsBytesSync(List.filled(2 * mib + 7, 65));
+      final m = make({
+        'POST $_upload': [created],
+        'PATCH $_uploadUrl': [moved(mib), moved(2 * mib), moved(2 * mib + 7)],
+      });
+      await m.repo.uploadFile('p1', file, (_) {});
+      expect([for (final b in m.s.bodies.skip(1)) b.length], [mib, mib, 7]);
+    });
+
+    test('stopped: no more calls', () async {
+      final stop = CancelToken();
       final m = make({
         'POST $_upload': [created],
         'PATCH $_uploadUrl': [moved(5)],
       });
-      final seen = <double>[];
-      await m.repo.uploadAll('p1', [file, file], seen.add);
-      expect(seen.last, 1);
-      expect(seen, contains(0.5));
+      await expectLater(
+        m.repo.uploadFile(
+          'p1',
+          file,
+          (_) {},
+          onAddress: (_) async => stop.cancel(),
+          stop: stop,
+        ),
+        throwsA(isA<PinUploadFailed>().having((e) => e.later, 'later', true)),
+      );
+      expect(m.s.count('PATCH $_uploadUrl'), 0);
     });
 
-    Map<String, List<R Function()>> withPin(List<R Function()> post) => {
-      'POST $_pins': [() => reply(201, _onePin)],
-      'POST $_upload': post,
-      'PATCH $_uploadUrl': [moved(5)],
-      'DELETE $_pins/a': [() => reply(204)],
-    };
-
-    const input = (lat: 1.0, lon: 2.0, name: null, note: null);
-
-    test('addFiles deletes the pin when every upload fails', () async {
-      final m = make(
-        withPin([
-          () => reply(413, {'error': 'quota'}),
-        ]),
-      );
-      final r = await m.repo.addFiles(input, [file], (_) {});
-      expect(r.pin, isNull);
-      expect(r.failed, 1);
-      expect(r.message, uploadMessage(413, 'quota'));
-      expect(m.s.count('DELETE $_pins/a'), 1);
-    });
-
-    test('addFiles keeps it when one succeeds', () async {
-      final m = make(
-        withPin([
-          () => reply(400, {'error': 'type'}),
-          created,
-        ]),
-      );
-      final r = await m.repo.addFiles(input, [file, file], (_) {});
-      expect(r.pin?.id, 'a');
-      expect(r.failed, 1);
-      expect(m.s.count('DELETE $_pins/a'), 0);
+    test('later or never: only a refusal of the file is for good', () {
+      for (final s in [null, 401, 409, 423, 429, 500, 502, 503]) {
+        expect(canWait(s), isTrue, reason: '$s');
+      }
+      for (final s in [400, 403, 404, 410, 413]) {
+        expect(canWait(s), isFalse, reason: '$s');
+      }
     });
   });
 

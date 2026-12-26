@@ -4,6 +4,7 @@ import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/picture.dart';
 import 'package:findme/features/pins/data/pins_repository.dart';
 import 'package:findme/features/pins/domain/pin.dart';
+import 'package:findme/features/pins/presentation/local_photo.dart';
 import 'package:findme/features/trail/domain/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -74,7 +75,9 @@ class PinBubbles extends ConsumerWidget {
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(12),
-              child: b.thumb == null
+              child: b.local != null
+                  ? LocalPicture(b.local!, decodeWidth: 48)
+                  : b.thumb == null
                   ? const _Waiting()
                   : Picture(
                       repo.mediaUrl(b.thumb!),

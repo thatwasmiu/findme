@@ -5,6 +5,7 @@ import 'package:findme/core/crash/crash_reports.dart';
 import 'package:findme/core/debug/debug_log.dart';
 import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/crash_labels.dart';
+import 'package:findme/features/pins/upload_boot.dart';
 import 'package:findme/features/tracker/boot.dart';
 import 'package:findme/features/tracker/data/geolocator_source.dart';
 import 'package:findme/features/tracker/domain/location_source.dart';
@@ -61,6 +62,16 @@ Future<void> trackerBoot() async {
     () async =>
         watchLabels(await startTrackerHeadless(_headless()), map: false),
   );
+}
+
+/// Run by Android's `UploadWorker` when photos wait, there is a connection and the app is not running: sends them.
+@pragma('vm:entry-point')
+Future<void> photoUploads() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await loadLang();
+  await withCrashReports(() async {
+    await sendPhotosHeadless(_headless());
+  });
 }
 
 /// Run by Android's `TripBridge` when the Quick Settings tile or the widget button is tapped and no engine runs:

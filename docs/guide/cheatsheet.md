@@ -145,7 +145,10 @@ another account signs in, never by an expired session.
 - Friends: `POST /pin-grant` → `{grant, exp}` (null with no friends) → `POST /lb/api/findme/shared/session {grant}` →
   pins with `sub` + cookie `fm_shared_friends`. Every 5 min, new pass under 60 s left.
 - Links: `pics: true` on `POST /shares` / `PATCH /shares/<id>` ("Ảnh", 🖼️).
-- Uploads: tus 1.0.0, 8 MiB chunks. Limits on Look Back: 500 MiB a file, 5 GiB an account.
+- Uploads: tus 1.0.0, 1 MiB chunks. Limits on Look Back: 500 MiB a file, 5 GiB an account.
+- Pin photos wait in `<app files>/uploads/` (`queue.json` + the files) until the pins list shows them. Retries 15 s … 5 min
+  while the app runs; Android's `UploadWorker` when it does not (`adb shell dumpsys jobscheduler | grep findme`). Half an
+  upload lives 24 h on Look Back.
 - Polling: every 5 s only while a file is `processing`.
 - App icon: `assets/images/logo.png` and the launcher files all come from the web's `web/public/icon-512.png`.
 

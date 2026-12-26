@@ -2,4 +2,6 @@
 <!-- The widget's folder holds today's locations: never in a cloud backup. Android up to 11. -->
 <full-backup-content>
     <exclude domain="file" path="widget/" />
+    <!-- Photos waiting to go up, and where they were taken. -->
+    <exclude domain="file" path="uploads/" />
 </full-backup-content>

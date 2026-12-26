@@ -523,8 +523,20 @@ class StringsVi implements Strings {
   @override
   String get cantOpenTryAgain => 'Chưa mở được — thử lại sau chút nhé.';
   @override
-  String filesNotUploaded(int n, String why) =>
-      '$n file chưa tải lên được. $why';
+  String get photoNotKept =>
+      'Máy chưa giữ được ảnh này, có thể đã hết chỗ trống.';
+  @override
+  String get photoSending => 'Đang gửi ảnh, bạn cứ đóng lại nhé.';
+  @override
+  String get photoWaiting => 'Ảnh đang chờ mạng, có mạng là tự gửi tiếp.';
+  @override
+  String get photoPinGone =>
+      'Ghim này đã bị xoá. Bấm Thử lại để ghim ảnh ở chỗ cũ.';
+  @override
+  String get dropPhoto => 'Bỏ ảnh này';
+  @override
+  String get dropPhotoConfirm =>
+      'Bỏ ảnh này? Ảnh chưa gửi lên nên không lấy lại được đâu.';
   @override
   String get takePhotoHere => 'Chụp ảnh ở đây';
   @override
