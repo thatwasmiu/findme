@@ -87,17 +87,19 @@ class AuthController extends Notifier<AuthPhase> {
     await _claimPhone();
   }
 
-  /// With Google. Closing Google's picker changes nothing; anything else that fails is rethrown.
-  Future<void> signInWithGoogle() async {
+  /// With Google. False: it ended without an account (the picker was closed, or Google turned the app down; the phone
+  /// cannot tell which), and nothing changed. Anything else that fails is rethrown.
+  Future<bool> signInWithGoogle() async {
     await _left();
     final token = await ref.read(googleLoginProvider)!.idToken();
-    if (token == null) return;
+    if (token == null) return false;
     await ref.read(authRepositoryProvider).googleSignIn(token);
     await _claimPhone();
+    return true;
   }
 
   /// A first password for an account that has only Google. When the sign-in is too old for that, Google's picker
-  /// proves it is still the same person. False: they closed the picker, and nothing changed. Rethrows for the form.
+  /// proves it is still the same person. False: it ended without an account, and nothing changed. Rethrows for the form.
   Future<bool> setPassword(PasswordInfo info, String password) async {
     final auth = ref.read(authRepositoryProvider);
     final google = ref.read(googleLoginProvider);

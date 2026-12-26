@@ -143,10 +143,11 @@ void main() {
     when(() => auth.setPassword(any(), any()))
         .thenThrow(const AuthError('too-old'));
     await open(t);
-    // The picker closed: nothing happens, nothing typed is lost.
+    // No account back: said, and nothing typed is lost.
     google.token = null;
     await type(t, next: 'Abc-1234');
     expect(find.text('Chưa đặt'), findsOneWidget);
+    expect(find.text(s.passwordGoogleUnfinished), findsOneWidget);
     expect(find.text('Abc-1234'), findsOneWidget);
     google.token = 'G';
     await type(t);

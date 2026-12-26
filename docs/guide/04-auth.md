@@ -29,6 +29,12 @@ everything above stays the same. The server must use the same one (travel-heatma
 - **Tiếp tục với Google** (`google_login.dart`): Google's picker on Android (`GOOGLE_CLIENT_ID`), Google's page in the system's
   sign-in sheet on the iPhone (`GOOGLE_IOS_CLIENT_ID`, OAuth with PKCE, nothing in Info.plist) gives an ID token, Firebase swaps it for a session, `POST /me` makes the account if it is the first time, then the one-phone check
   runs as after a password. The session is kept only once `/me` agreed. Signing out signs out of Google too.
+  - **No account back.** The form says "Chưa đăng nhập xong với Google…" in the quiet colour, and Mật khẩu says the password
+    is not saved yet. Android answers "canceled" both when the person closes the picker and when Google turns the app down,
+    so the words fit both. `[16] Account reauth failed` (after an account was picked) also goes to Sentry as
+    `sign-in: Google refused`.
+  - **Works from your PC but not from Google Play?** Play signs the app with its own key. Add the SHA-1 of the **App signing
+    key** (Play Console, not the upload key) to the app `app.findme.mobile.dev` in Firebase's project settings.
 - **GitHub, Facebook, Discord** (`SOCIAL_LOGINS`): `SocialPage` (`browser_login.dart`) opens the server's page in the
   browser sheet (`flutter_web_auth_2`) with the hash of a random secret; the link back, `app.findme.mobile[.dev]://auth`,
   carries a ticket that is worthless without that secret. `POST /auth/social` then gives a Firebase token, or, the first

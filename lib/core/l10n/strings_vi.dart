@@ -127,6 +127,9 @@ class StringsVi implements Strings {
   @override
   String get googleButton => 'Tiếp tục với Google';
   @override
+  String get googleUnfinished =>
+      'Chưa đăng nhập xong với Google. Thử lại, hoặc dùng email nhé.';
+  @override
   String socialButton(String name) => 'Tiếp tục với $name';
   @override
   String get proveWhy =>
@@ -153,6 +156,9 @@ class StringsVi implements Strings {
   @override
   String get passwordGoogleAsks =>
       'Google có thể hỏi lại bạn chọn tài khoản, để chắc là bạn.';
+  @override
+  String get passwordGoogleUnfinished =>
+      'Google chưa xác nhận được là bạn nên mật khẩu chưa được lưu. Thử lại nhé.';
   @override
   String get passwordSocial =>
       'Nếu bạn vào bằng GitHub, Facebook hoặc Discord và chưa từng đặt mật khẩu, bấm gửi link bên dưới.';

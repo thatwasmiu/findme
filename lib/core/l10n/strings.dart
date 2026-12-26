@@ -62,6 +62,7 @@ abstract class Strings {
   String get forgotPassword;
   String get resetSent;
   String get googleButton;
+  String get googleUnfinished;
   String socialButton(String name);
   String get proveWhy;
   String get sendCode;
@@ -74,6 +75,7 @@ abstract class Strings {
   String get passwordHave;
   String passwordWhy(String email);
   String get passwordGoogleAsks;
+  String get passwordGoogleUnfinished;
   String get passwordSocial;
   String get currentPassword;
   String get newPassword;

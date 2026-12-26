@@ -4,6 +4,10 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **Google sign-in is never silent** (2026-12-26, branch `claude/google-message`; chapter 04). The Google button did
+  nothing when no account came back: on the owner's phone, build 10081 from Play. Now the sign-in form and Mật khẩu say it
+  did not finish, and `[16] Account reauth failed` goes to Sentry. App only. The likely cause is not in the code and is
+  **owed by the owner:** Play's app signing SHA-1 in Firebase. **Not yet seen** on a phone.
 - **Set or change your password** (2026-12-25, merged to main the same day; chapter 04 "Setting or
   changing your password"). 👤 → Mật khẩu: a Google account sets a first password and can then sign in with its email too;
   anyone with a password changes it with the current one; or a link by email. Firebase and Cognito. App only, no server
