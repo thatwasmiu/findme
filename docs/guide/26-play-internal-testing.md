@@ -93,6 +93,23 @@ Play's API can only upload to an app that already has one build, so the first on
 
 From then on, each **Play release** run reaches your phone as a Play Store update.
 
+## Step 6. Let the Google button work (signing key)
+
+Play signs the app with its own key, and Google's sign-in answers only apps whose key Firebase knows. Actions → **Play
+signing key** → **Run workflow** reads that key from Play and adds it to Firebase. Once per app is enough: the key stays
+the same. The steps are in `thatwasmiu/ci-cd-template` (`play-signing.yml`). First, once:
+
+1. `ci-cd-template` must be **public**: a public repository cannot call a private one's workflow.
+2. Let the service account of step 5 add keys in the Firebase project: the Cloud Shell block in that repository's README,
+   "Google sign-in on Android". The first line takes the Firebase project's id, the second the account's email.
+3. findme → Settings → Secrets and variables → Actions → **Variables** → `FIREBASE_PROJECT_ID` = the same id as in
+   `config/dev.json`.
+4. travel-heatmap's Terraform must leave the keys alone (`ignore_changes` in `firebase/main.tf`), or the next **Firebase**
+   run there takes the key out again.
+
+Tick **Only show what is missing** to look first. No new build is needed after it: try the Google button again a few
+minutes later. `app.findme.mobile` works too, once it has a build on internal testing.
+
 ## Version codes
 
 Play refuses an upload whose version code is not higher than every earlier one. Play release sets it to
