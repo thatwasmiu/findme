@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:findme/core/config/app_config.dart';
+import 'package:findme/core/crash/quiet_failures.dart';
 import 'package:findme/core/debug/debug_log.dart';
 import 'package:findme/core/errors/app_errors.dart';
 import 'package:findme/features/auth/data/browser_login.dart';
@@ -12,7 +13,8 @@ import 'package:google_sign_in/google_sign_in.dart';
 
 /// Google's own account picker. An interface so tests never touch the plugin.
 abstract interface class GoogleLogin {
-  /// Google's ID token for Firebase; null when the person closed the picker.
+  /// Google's ID token for Firebase; null when it ended without one. Mostly the person closed the picker, but Android
+  /// says the same when Google turns the app down (a signing key Firebase does not know), so null never proves which.
   Future<String?> idToken();
   Future<void> signOut();
 }
@@ -34,9 +36,10 @@ class PluginGoogleLogin implements GoogleLogin {
       return (await GoogleSignIn.instance.authenticate())
           .authentication
           .idToken;
-    } on GoogleSignInException catch (e) {
-      if (e.code == GoogleSignInExceptionCode.canceled) return null;
-      rethrow;
+    } on GoogleSignInException catch (e, st) {
+      if (e.code != GoogleSignInExceptionCode.canceled) rethrow;
+      if (googleRefused(e)) reportQuiet('sign-in: Google refused', e, st);
+      return null;
     }
   }
 
@@ -46,6 +49,13 @@ class PluginGoogleLogin implements GoogleLogin {
     await GoogleSignIn.instance.signOut();
   }
 }
+
+/// A "canceled" that came after an account was picked: `[16] Account reauth failed.` A signing key or package name that
+/// Google does not know, or no internet. Only for our reports; Google does not promise this text.
+@visibleForTesting
+bool googleRefused(GoogleSignInException e) =>
+    e.code == GoogleSignInExceptionCode.canceled &&
+    (e.description ?? '').contains('reauth failed');
 
 /// The iPhone: Google's page in the system's sign-in sheet, OAuth with PKCE. The plugin does the same there, but wants
 /// the client id and its URL scheme fixed in Info.plist; this way both stay in the config file.

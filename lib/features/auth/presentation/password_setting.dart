@@ -83,7 +83,10 @@ class _PasswordSettingState extends ConsumerState<PasswordSetting> {
       final done = await ref
           .read(authControllerProvider.notifier)
           .setPassword(info, _next.text);
-      if (!done) return; // Google's picker was closed
+      if (!done) {
+        if (mounted) setState(() => _note = s.passwordGoogleUnfinished);
+        return;
+      }
     }
     if (!mounted) return;
     TextInput.finishAutofillContext();

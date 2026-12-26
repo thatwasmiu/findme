@@ -232,8 +232,13 @@ class _SignInFormState extends ConsumerState<SignInForm> {
     setState(() => _note = s.resetSent);
   });
 
-  Future<void> _google() =>
-      _run(ref.read(authControllerProvider.notifier).signInWithGoogle);
+  /// Not an error: closing Google's picker is the usual reason. But never silent, for the times it is not.
+  Future<void> _google() => _run(() async {
+    final done = await ref
+        .read(authControllerProvider.notifier)
+        .signInWithGoogle();
+    if (!done && mounted) setState(() => _note = s.googleUnfinished);
+  });
 
   Future<void> _social(String provider) => _run(() async {
     final proof = await ref

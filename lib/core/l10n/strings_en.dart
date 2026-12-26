@@ -127,6 +127,9 @@ class StringsEn implements Strings {
   @override
   String get googleButton => 'Continue with Google';
   @override
+  String get googleUnfinished =>
+      "Google sign-in didn't finish. Try again, or use your email instead.";
+  @override
   String socialButton(String name) => 'Continue with $name';
   @override
   String get proveWhy =>
@@ -153,6 +156,9 @@ class StringsEn implements Strings {
   @override
   String get passwordGoogleAsks =>
       "Google may ask you to pick your account again, to make sure it's you.";
+  @override
+  String get passwordGoogleUnfinished =>
+      "Google didn't confirm it's you, so the password isn't saved yet. Try again.";
   @override
   String get passwordSocial =>
       'If you joined with GitHub, Facebook or Discord and never chose a password, use the email link below.';

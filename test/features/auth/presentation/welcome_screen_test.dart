@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:findme/core/config/app_config.dart';
 import 'package:findme/core/errors/app_errors.dart';
 import 'package:findme/core/theme/app_theme.dart';
+import 'package:findme/core/theme/palette.dart';
 import 'package:findme/features/auth/data/browser_login.dart';
 import 'package:findme/features/auth/data/google_login.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
@@ -314,7 +315,7 @@ void main() {
     expect(find.textContaining('Nếu email này có tài khoản'), findsOneWidget);
   });
 
-  testWidgets('Google: closed = nothing; else the same one-phone check; '
+  testWidgets('Google: no account back is said; else the same one-phone check; '
       'signing out leaves Google too', (t) async {
     final auth = fakeAuth(token: null);
     when(() => auth.googleSignIn(any())).thenAnswer((_) async {});
@@ -327,6 +328,12 @@ void main() {
     await t.pumpAndSettle();
     expect(c.read(authControllerProvider), AuthPhase.signedOut);
     expect(phone.calls, isEmpty);
+    final unfinished = find.text(
+      'Chưa đăng nhập xong với Google. Thử lại, hoặc dùng email nhé.',
+    );
+    expect(unfinished, findsOneWidget);
+    // Closing the picker is no mistake: not in the error colour.
+    expect(t.widget<Text>(unfinished).style!.color, Palette.muted);
     google.token = 'G';
     phone.other = 'b•••@x.vn';
     await t.tap(find.text('Tiếp tục với Google'));
@@ -334,6 +341,7 @@ void main() {
     verify(() => auth.googleSignIn('G')).called(1);
     expect(phone.calls, ['claim']);
     expect(c.read(authControllerProvider), AuthPhase.otherPhone);
+    expect(unfinished, findsNothing);
     await t.tap(find.text('Đăng xuất'));
     await t.pumpAndSettle();
     expect(google.outs, 1);
