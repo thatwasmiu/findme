@@ -4,6 +4,13 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **Pin photos go up in the background** (2026-12-26, branch `claude/background-upload`; chapter 16 "Photos go
+  up in the background"). The 📷 card closes as soon as the phone has the photo; the map shows it at once with a ring that
+  fills up. A lost connection, a closed app or a restart only delays it: it goes on from the byte Look Back has. Android:
+  `UploadWorker` (WorkManager, already in the app through home_widget) sends without the app; no new permission, no
+  notification, nothing for Play Console. iPhone: only while the app is open, and again at the next start. The full
+  original goes, as before. No server change. CI built the Android app.
+  **Not yet seen** on a phone: the list at the end of chapter 16, above all swiping the app away in the middle.
 - **No trail where you never walked** (2026-12-26, branch `claude/trail-drift`; chapter 15). A loop of
   paws near tall buildings came from the phone's own fixes. `DriftGuard` holds a step that the GPS's measured speed does
   not account for, and a phone lying still now holds good-rated fixes too; the marker, pins and check-ins follow

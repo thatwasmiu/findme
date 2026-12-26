@@ -1,14 +1,17 @@
 import 'dart:async';
 
+import 'package:findme/core/crash/quiet_failures.dart';
 import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/picture.dart';
 import 'package:findme/core/widgets/pill.dart';
-import 'package:findme/features/checkin/presentation/checkin_controller.dart';
 import 'package:findme/features/pins/data/pins_repository.dart';
+import 'package:findme/features/pins/domain/pending_photo.dart';
 import 'package:findme/features/pins/domain/pin.dart';
+import 'package:findme/features/pins/presentation/local_photo.dart';
 import 'package:findme/features/pins/presentation/pins_controller.dart';
+import 'package:findme/features/pins/presentation/uploads_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:video_player/video_player.dart';
@@ -34,7 +37,6 @@ class PinSheet extends ConsumerStatefulWidget {
 }
 
 class _PinSheetState extends ConsumerState<PinSheet> {
-  double? _progress;
   String _err = '';
 
   /// The switch answers at once; a refused change goes back and says so.
@@ -43,6 +45,9 @@ class _PinSheetState extends ConsumerState<PinSheet> {
   PinsRepository get _repo => ref.read(pinsRepositoryProvider);
   Pin get _pin => widget.pin;
   bool get _mine => _pin.sub == null;
+
+  /// Not on Look Back yet: there is only this phone's photo, nothing to share, add to or delete there.
+  bool get _onlyHere => _pin.id.startsWith(localPrefix);
   bool _isShared(PinMedia m) => _shared[m.id] ?? m.shared;
 
   Future<void> _flip(PinMedia m) async {
@@ -85,46 +90,46 @@ class _PinSheetState extends ConsumerState<PinSheet> {
       return;
     }
     if (files.isEmpty || !mounted) return;
-    setState(() {
-      _err = '';
-      _progress = 0;
-    });
-    // Taken before the wait: the sheet may be closed by the time the upload ends.
-    final checkin = ref.read(checkinControllerProvider.notifier);
-    final pins = ref.read(pinsControllerProvider.notifier);
-    final r = await _repo.uploadAll(_pin.id, files, (f) {
-      if (mounted) setState(() => _progress = f);
-    });
-    // A picture that made it counts as today's check-in (travel-heatmap chapter 30).
-    if (r.failed < files.length) unawaited(checkin.pinPicture());
-    unawaited(pins.refresh());
-    if (!mounted) return;
-    setState(() {
-      _progress = null;
-      if (r.failed > 0) _err = r.message;
-    });
+    setState(() => _err = '');
+    final uploads = ref.read(uploadsControllerProvider.notifier);
+    try {
+      for (final file in files) {
+        await uploads.add(file, pin: _pin);
+      }
+    } on Object catch (e, st) {
+      reportQuiet('uploads: the photo was not kept', e, st);
+      if (mounted) setState(() => _err = s.photoNotKept);
+    }
   }
 
-  Future<void> _remove() async {
+  Future<void> _discard(PinMedia m) async {
+    final uploads = ref.read(uploadsControllerProvider.notifier);
+    if (!await _sure(s.dropPhotoConfirm, s.dropPhoto)) return;
+    await uploads.discard(m.id);
+  }
+
+  Future<bool> _sure(String question, String yes) async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        content: Text(s.deletePinConfirm),
+        content: Text(question),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(c, false),
             child: Text(s.nevermind),
           ),
-          TextButton(
-            onPressed: () => Navigator.pop(c, true),
-            child: Text(s.delete),
-          ),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: Text(yes)),
         ],
       ),
     );
-    if (ok != true || !mounted) return;
+    return ok ?? false;
+  }
+
+  Future<void> _remove() async {
+    final uploads = ref.read(uploadsControllerProvider.notifier);
+    if (!await _sure(s.deletePinConfirm, s.delete) || !mounted) return;
     await _act(() async {
-      await _repo.deletePin(_pin.id);
+      await uploads.deletePin(_pin.id);
       if (mounted) widget.onClose();
     });
   }
@@ -135,6 +140,27 @@ class _PinSheetState extends ConsumerState<PinSheet> {
     barrierColor: const Color(0xE6000000),
     builder: (_) => _Viewer(m),
   );
+
+  /// Where a photo still on this phone stands, and what can be done about it.
+  List<Widget> _onItsWay(PinMedia m, LocalPhoto photo) => [
+    switch (photo.state) {
+      LocalState.sending => Notice(s.photoSending),
+      LocalState.waiting => Notice(s.photoWaiting),
+      LocalState.refused => Notice(_refusal(photo.problem), error: true),
+    },
+    if (photo.state == LocalState.refused)
+      Pill(
+        label: s.tryAgain,
+        style: PillStyle.on,
+        onTap: () => ref.read(uploadsControllerProvider.notifier).retry(m.id),
+      ),
+    Pill(
+      label: s.dropPhoto,
+      icon: Icons.delete_outline_rounded,
+      style: PillStyle.ghost,
+      onTap: () => _discard(m),
+    ),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -181,7 +207,7 @@ class _PinSheetState extends ConsumerState<PinSheet> {
                 children: [
                   for (final m in _pin.media)
                     _Cell(
-                      share: _mine && !m.isVideo
+                      share: _mine && !m.isVideo && m.local == null
                           ? _ShareSwitch(
                               on: _isShared(m),
                               onFlip: () => _flip(m),
@@ -194,7 +220,9 @@ class _PinSheetState extends ConsumerState<PinSheet> {
                         child: Stack(
                           fit: StackFit.expand,
                           children: [
-                            if (m.thumb == null)
+                            if (m.local != null)
+                              LocalPicture(m.local!, decodeWidth: 120)
+                            else if (m.thumb == null)
                               const Center(child: Text('⏳'))
                             else
                               _Media(m.thumb!, fit: BoxFit.cover),
@@ -212,12 +240,12 @@ class _PinSheetState extends ConsumerState<PinSheet> {
                         ),
                       ),
                     ),
-                  if (_mine)
+                  if (_mine && !_onlyHere)
                     _Cell(
                       grow: true,
                       tile: _Tile(
                         label: s.takeMorePhotos,
-                        onTap: _progress == null ? _more : null,
+                        onTap: _more,
                         child: const Center(
                           child: Text(
                             '＋',
@@ -231,13 +259,10 @@ class _PinSheetState extends ConsumerState<PinSheet> {
                     ),
                 ],
               ),
-              if (_progress != null)
-                Semantics(
-                  label: s.uploading,
-                  child: LinearProgressIndicator(value: _progress),
-                ),
+              for (final m in _pin.media)
+                if (m.local != null) ..._onItsWay(m, m.local!),
               if (_pin.note != null) Text(_pin.note!),
-              if (_mine) ...[
+              if (_mine && !_onlyHere) ...[
                 Notice(s.sharedPhotoNote),
                 Pill(
                   label: s.deleteButton,
@@ -254,6 +279,10 @@ class _PinSheetState extends ConsumerState<PinSheet> {
     );
   }
 }
+
+/// What the person should know about a photo that did not go up.
+String _refusal(String? problem) =>
+    problem == 'pin' ? s.photoPinGone : uploadMessage(400, problem);
 
 /// A tile, with the "Chia sẻ" switch under it on your own photos (empty space under videos and ＋).
 class _Cell extends StatelessWidget {

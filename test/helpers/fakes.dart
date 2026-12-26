@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:findme/core/config/app_config.dart';
 import 'package:findme/core/errors/app_errors.dart';
 import 'package:findme/core/storage/prefs.dart';
@@ -9,6 +11,9 @@ import 'package:findme/features/friends/data/friends_repository.dart';
 import 'package:findme/features/friends/domain/friend_models.dart';
 import 'package:findme/features/nearby/data/nearby_store.dart';
 import 'package:findme/features/pins/data/pins_repository.dart';
+import 'package:findme/features/pins/data/upload_channel.dart';
+import 'package:findme/features/pins/data/upload_store.dart';
+import 'package:findme/features/pins/domain/pending_photo.dart';
 import 'package:findme/features/plans/data/plan_store.dart';
 import 'package:findme/features/plans/data/plans_repository.dart';
 import 'package:findme/features/plans/domain/plan.dart';
@@ -133,6 +138,54 @@ void stubFetch(MockTrack t, Future<Track> Function(DateRange r) answer) =>
           TrackAnswer(await answer(i.positionalArguments.single as DateRange)),
     );
 
+/// Photos waiting to go up, kept in memory; the files stay where they are.
+class MemoryUploadStore implements UploadStore {
+  final List<PendingPhoto> all = [];
+  bool full = false;
+
+  @override
+  Future<List<PendingPhoto>> read(String who) async => [
+    for (final p in all)
+      if (p.who == who) p,
+  ];
+  @override
+  Future<PendingPhoto> add(
+    PinFile file,
+    PendingPhoto Function(String path) make,
+  ) async {
+    if (full) throw const FileSystemException('no space');
+    final p = make(file.path);
+    all.add(p);
+    return p;
+  }
+
+  @override
+  Future<void> update(PendingPhoto photo) async {
+    final i = all.indexWhere((p) => p.id == photo.id);
+    if (i >= 0) all[i] = photo;
+  }
+
+  @override
+  Future<void> remove(PendingPhoto photo) async =>
+      all.removeWhere((p) => p.id == photo.id);
+  @override
+  Future<void> forget(String who) async => all.removeWhere((p) => p.who == who);
+}
+
+/// Android's upload worker: what Dart told it, and its "go".
+class FakeUploadChannel implements UploadChannel {
+  final calls = <String>[];
+  void Function()? go;
+
+  @override
+  Future<void> wanted() async => calls.add('wanted');
+  @override
+  Future<void> settled({required bool left}) async =>
+      calls.add('settled:$left');
+  @override
+  void onGo(void Function() f) => go = f;
+}
+
 /// A Look Back with no pins.
 MockPins quietPins() {
   final p = MockPins();
@@ -242,7 +295,7 @@ List<Override> baseOverrides({
   MockShares? shares,
   MockFriends? friends,
   MockTrips? trips,
-  MockPins? pins,
+  PinsRepository? pins,
   MockPlans? plans,
   MemoryPlanStore? planStore,
   MemoryPrefs? prefs,
@@ -257,6 +310,8 @@ List<Override> baseOverrides({
   FakeNotice? notice,
   AppConfig config = testConfig,
   PlayUpdates? playUpdates,
+  UploadStore? uploads,
+  FakeUploadChannel? uploadChannel,
 }) => [
   phoneRepositoryProvider.overrideWithValue(phone ?? FakePhone()),
   noticeChannelProvider.overrideWithValue(notice ?? FakeNotice()),
@@ -280,6 +335,8 @@ List<Override> baseOverrides({
   friendsRepositoryProvider.overrideWithValue(friends ?? quietFriends()),
   tripsRepositoryProvider.overrideWithValue(trips ?? quietTrips()),
   pinsRepositoryProvider.overrideWithValue(pins ?? quietPins()),
+  uploadStoreProvider.overrideWith((_) async => uploads ?? MemoryUploadStore()),
+  uploadChannelProvider.overrideWithValue(uploadChannel ?? FakeUploadChannel()),
   plansRepositoryProvider.overrideWithValue(plans ?? quietPlans()),
   planStoreProvider.overrideWithValue(planStore ?? MemoryPlanStore()),
   nearbyStoreProvider.overrideWithValue(MemoryNearbyStore()),

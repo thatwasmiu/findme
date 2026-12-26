@@ -17,6 +17,7 @@ import 'package:findme/features/pins/presentation/add_pin_sheet.dart';
 import 'package:findme/features/pins/presentation/friend_pins_controller.dart';
 import 'package:findme/features/pins/presentation/pin_sheet.dart';
 import 'package:findme/features/pins/presentation/pins_controller.dart';
+import 'package:findme/features/pins/presentation/uploads_controller.dart';
 import 'package:findme/features/plans/presentation/plan_stop_sheet.dart';
 import 'package:findme/features/plans/presentation/plans_controller.dart';
 import 'package:findme/features/push/data/push_service.dart';
@@ -72,6 +73,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         ref.read(trailControllerProvider.notifier).resumed();
         ref.read(friendsControllerProvider.notifier).resumed();
         ref.read(pinsControllerProvider.notifier).resumed();
+        ref.read(uploadsControllerProvider.notifier).resumed();
         ref.read(friendPinsControllerProvider.notifier).resumed();
         ref.read(phoneSpotProvider.notifier).resumed();
         ref.read(plansControllerProvider.notifier).resumed();
@@ -250,16 +252,19 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final incoming = ref.watch(
       friendsControllerProvider.select((s) => s.relations.incoming.length),
     );
-    // Friends' photos switched to "Chia sẻ", for the friends shown on the map. Yours first, so a bubble you share
-    // opens as yours.
+    final uploads = ref.watch(uploadsControllerProvider);
+    // Your pins, with the photos not on Look Back yet drawn from the phone; then friends' photos switched to
+    // "Chia sẻ", for the friends shown on the map. Yours first, so a bubble you share opens as yours.
     final pins = [
-      ...ref.watch(pinsControllerProvider),
+      ...uploads.onto(ref.watch(pinsControllerProvider)),
       ...visibleFriendPins(
         ref.watch(friendPinsControllerProvider),
         ref.watch(friendsControllerProvider.select((s) => s.shown)),
       ),
     ];
-    final openPin = pins.where((p) => p.id == _openPinId).firstOrNull;
+    // A photo that arrives while its card is open: the card goes on with the pin on Look Back.
+    final openId = uploads.landed[_openPinId] ?? _openPinId;
+    final openPin = pins.where((p) => p.id == openId).firstOrNull;
     final plan = ref.watch(plansControllerProvider.select((p) => p.openPlan));
     final pinOwner = openPin?.sub == null
         ? null

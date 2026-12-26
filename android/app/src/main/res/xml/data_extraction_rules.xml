@@ -3,8 +3,10 @@
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="file" path="widget/" />
+        <exclude domain="file" path="uploads/" /> <!-- photos waiting to go up -->
     </cloud-backup>
     <device-transfer>
         <exclude domain="file" path="widget/" />
+        <exclude domain="file" path="uploads/" /> <!-- photos waiting to go up -->
     </device-transfer>
 </data-extraction-rules>

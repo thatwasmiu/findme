@@ -25,6 +25,7 @@ class MainActivity : FlutterActivity() {
         val cache = FlutterEngineCache.getInstance()
         cache.get(BootReceiver.ENGINE)?.destroy()
         cache.remove(BootReceiver.ENGINE)
+        UploadBridge.stop() // the same for photos: this screen's engine goes on with them
         return cache.get(ENGINE)
             ?: FlutterEngine(context.applicationContext).also {
                 TripBridge.attach(context, it)

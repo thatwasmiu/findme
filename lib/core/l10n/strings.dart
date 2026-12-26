@@ -257,7 +257,12 @@ abstract class Strings {
   String get sharedPhotoNote;
   String get deleteButton;
   String get cantOpenTryAgain;
-  String filesNotUploaded(int n, String why);
+  String get photoNotKept;
+  String get photoSending;
+  String get photoWaiting;
+  String get photoPinGone;
+  String get dropPhoto;
+  String get dropPhotoConfirm;
   String get takePhotoHere;
   String get findingYou;
   String get tryAgain;

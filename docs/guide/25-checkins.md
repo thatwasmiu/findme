@@ -17,7 +17,7 @@ still open. The counting lives on Google Cloud, not AWS: travel-heatmap chapter 
 | `lib/features/checkin/presentation/reminder_setting.dart` | in 👤: the streak line and Tắt / 19:00 / 20:00 / 21:00 / 22:00 |
 
 Hooks elsewhere: `map_screen.dart` (the button, the cheer or the reason after a check-in, refresh when the app comes
-back, the `checkin` push), `add_pin_sheet.dart` and `pin_sheet.dart` (a picture that uploaded counts),
+back, the `checkin` push), `uploads_controller.dart` (a picture that arrived counts),
 `push_controller.dart` (the phone's FCM token also goes to the check-in service; sign-out drops it there),
 `account_sheet.dart` (deleting the account deletes the check-ins first).
 
@@ -29,7 +29,7 @@ back, the `checkin` push), `add_pin_sheet.dart` and `pin_sheet.dart` (a picture 
    while another account's tracking owns the phone. A refused token is replaced once.
 2. **The count.** Only after the point is stored: `POST /v1/checkins {source: 'here'}`. The first of the day counts
    (the service's clock, your offset). A second one that day still saves the point and says you already checked in.
-3. **A pin picture.** After `addFiles` or `uploadAll` with at least one file through, `pinPicture()` sends
+3. **A pin picture.** When a photo has arrived (`uploads_controller.dart`, chapter 16), `pinPicture()` sends
    `source: 'pin'` in the background; a failure only leaves the streak as it was.
 
 The service takes the zone as an offset (`+07:00`), so no time zone plugin is needed; summer time moves it and the

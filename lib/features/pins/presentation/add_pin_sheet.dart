@@ -1,17 +1,19 @@
 import 'dart:async';
 
+import 'package:findme/core/crash/quiet_failures.dart';
 import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/pill.dart';
-import 'package:findme/features/checkin/presentation/checkin_controller.dart';
 import 'package:findme/features/pins/data/pins_repository.dart';
 import 'package:findme/features/pins/domain/pin.dart';
 import 'package:findme/features/pins/presentation/pins_controller.dart';
+import 'package:findme/features/pins/presentation/uploads_controller.dart';
 import 'package:findme/features/trail/domain/models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// 📷: a photo where you stand (AddPinSheet.tsx). Location first; refused or unknown means no pin.
+/// 📷: a photo where you stand (AddPinSheet.tsx). Location first; refused or unknown means no pin. Closes once the
+/// phone has the photo; [UploadsController] sends it.
 class AddPinSheet extends ConsumerStatefulWidget {
   const AddPinSheet({
     required this.stops,
@@ -38,7 +40,7 @@ class _AddPinSheetState extends ConsumerState<AddPinSheet> {
   Fix? _fix; // null = still looking
   bool _typed = false; // typing first wins over a late place name
   bool _naming = false; // asking Find Me for a name
-  double? _progress;
+  bool _keeping = false; // the photo is being put aside, a moment
   String _err = '';
 
   @override
@@ -91,50 +93,38 @@ class _AddPinSheetState extends ConsumerState<AddPinSheet> {
     if (files.isEmpty || !mounted) return;
     setState(() {
       _err = '';
-      _progress = 0;
+      _keeping = true;
     });
-    // Taken before the wait: the sheet may be closed by the time the upload ends.
-    final checkin = ref.read(checkinControllerProvider.notifier);
-    final pins = ref.read(pinsControllerProvider.notifier);
+    final uploads = ref.read(uploadsControllerProvider.notifier);
     try {
-      final r = await ref.read(pinsRepositoryProvider).addFiles(
-        (
-          lat: here.lat,
-          lon: here.lon,
-          name: _name.text.trim().isEmpty ? null : _name.text.trim(),
-          note: _note.text.trim().isEmpty ? null : _note.text.trim(),
-        ),
-        files,
-        (f) {
-          if (mounted) setState(() => _progress = f);
-        },
-      );
-      // A pin with at least one picture counts as today's check-in (travel-heatmap chapter 30).
-      if (r.pin != null) {
-        unawaited(checkin.pinPicture());
-        unawaited(pins.refresh());
+      for (final file in files) {
+        await uploads.add(
+          file,
+          at: (
+            lat: here.lat,
+            lon: here.lon,
+            name: _name.text.trim().isEmpty ? null : _name.text.trim(),
+            note: _note.text.trim().isEmpty ? null : _note.text.trim(),
+          ),
+        );
       }
-      if (!mounted) return;
-      if (r.pin != null && r.failed == 0) return widget.onAdded();
-      setState(
-        () => _err = r.pin != null
-            ? s.filesNotUploaded(r.failed, r.message)
-            : r.message,
-      );
-      if (r.pin != null) {
-        Timer(const Duration(milliseconds: 2500), () {
-          if (mounted) widget.onAdded();
+    } on Object catch (e, st) {
+      reportQuiet('uploads: the photo was not kept', e, st);
+      if (mounted) {
+        setState(() {
+          _err = s.photoNotKept;
+          _keeping = false;
         });
       }
-    } on Object {
-      if (mounted) setState(() => _err = uploadMessage(null, null));
+      return;
     }
-    if (mounted) setState(() => _progress = null);
+    // It goes up by itself; the map shows how far.
+    if (mounted) widget.onAdded();
   }
 
   @override
   Widget build(BuildContext context) {
-    final busy = _progress != null;
+    final busy = _keeping;
     final fix = _fix;
     final problem = fix == null ? null : geoMessage(fix);
     return ConstrainedBox(
@@ -191,18 +181,12 @@ class _AddPinSheetState extends ConsumerState<AddPinSheet> {
                     counterText: '',
                   ),
                 ),
-                if (busy)
-                  Semantics(
-                    label: s.uploading,
-                    child: LinearProgressIndicator(value: _progress),
-                  )
-                else
-                  Pill(
-                    label: s.takePhoto,
-                    icon: Icons.photo_camera_rounded,
-                    style: PillStyle.on,
-                    onTap: _pick,
-                  ),
+                Pill(
+                  label: s.takePhoto,
+                  icon: Icons.photo_camera_rounded,
+                  style: PillStyle.on,
+                  onTap: busy ? null : _pick,
+                ),
               ],
               if (_err.isNotEmpty) Notice(_err, error: true),
             ],

@@ -527,8 +527,21 @@ class StringsEn implements Strings {
   @override
   String get cantOpenTryAgain => "Couldn't open it, try again in a bit.";
   @override
-  String filesNotUploaded(int n, String why) =>
-      "$n file(s) didn't upload. $why";
+  String get photoNotKept =>
+      "Your phone couldn't keep this photo, it may be out of space.";
+  @override
+  String get photoSending => 'Sending the photo. You can close this.';
+  @override
+  String get photoWaiting =>
+      'Waiting for a connection, then the photo goes on by itself.';
+  @override
+  String get photoPinGone =>
+      'This pin was deleted. Tap Try again to pin the photo in the same place.';
+  @override
+  String get dropPhoto => 'Discard this photo';
+  @override
+  String get dropPhotoConfirm =>
+      "Discard this photo? It hasn't been sent, so it can't be brought back.";
   @override
   String get takePhotoHere => 'Take a photo here';
   @override

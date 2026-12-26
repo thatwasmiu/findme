@@ -2,11 +2,14 @@ import 'dart:async';
 
 import 'package:findme/features/auth/presentation/auth_controller.dart';
 import 'package:findme/features/pins/data/pins_repository.dart';
+import 'package:findme/features/pins/data/upload_store.dart';
+import 'package:findme/features/pins/domain/pending_photo.dart';
 import 'package:findme/features/pins/domain/pin.dart';
 import 'package:findme/features/pins/presentation/add_pin_sheet.dart';
 import 'package:findme/features/pins/presentation/pin_layer.dart';
 import 'package:findme/features/pins/presentation/pin_sheet.dart';
 import 'package:findme/features/pins/presentation/pins_controller.dart';
+import 'package:findme/features/pins/presentation/uploads_controller.dart';
 import 'package:findme/features/trail/domain/colors.dart';
 import 'package:findme/features/trail/domain/models.dart';
 import 'package:findme/features/trail/presentation/map_view.dart';
@@ -92,14 +95,23 @@ class FakeSignedIn extends AuthController {
 
 const PinInput _input = (lat: 0.0, lon: 0.0, name: null, note: null);
 
-Widget host(Widget child, MockPins pins, {List<Override> more = const []}) =>
-    ProviderScope(
-      overrides: [
-        ...baseOverrides(auth: fakeAuth(), pins: pins),
-        ...more,
-      ],
-      child: MaterialApp(home: Scaffold(body: child)),
-    );
+Widget host(
+  Widget child,
+  MockPins pins, {
+  List<Override> more = const [],
+  UploadStore? store,
+  String? who,
+}) {
+  final auth = fakeAuth();
+  if (who != null) when(auth.account).thenAnswer((_) async => who);
+  return ProviderScope(
+    overrides: [
+      ...baseOverrides(auth: auth, pins: pins, uploads: store),
+      ...more,
+    ],
+    child: MaterialApp(home: Scaffold(body: child)),
+  );
+}
 
 void main() {
   setUpAll(() {
@@ -224,6 +236,35 @@ void main() {
       expect(ring(t), Colors.white);
     });
 
+    testWidgets('a photo on its way: a ring that fills up; refused: a mark', (
+      t,
+    ) async {
+      Pin local(LocalState state) => pin(
+        media: [
+          PinMedia(
+            id: 'l',
+            kind: 'image',
+            status: 'local',
+            local: LocalPhoto(path: 'x.jpg', state: state),
+          ),
+        ],
+      );
+      await draw(t, [local(LocalState.sending)]);
+      double? shown() => t
+          .widget<CircularProgressIndicator>(
+            find.byType(CircularProgressIndicator),
+          )
+          .value;
+      expect(shown(), 0);
+      ProviderScope.containerOf(t.element(find.byType(PinBubbles)))
+          .read(uploadProgressProvider.notifier)
+          .at(0.4);
+      await t.pump();
+      expect(shown(), 0.4);
+      await draw(t, [local(LocalState.refused)]);
+      expect(find.byIcon(Icons.error_rounded), findsOneWidget);
+    });
+
     testWidgets('a bubble with a shared photo shows 💗', (t) async {
       const shared = PinMedia(
         id: 's',
@@ -254,7 +295,11 @@ void main() {
     const atStop = FixOk(21.03, 105.78);
     const farAway = FixOk(10.77, 106.70);
 
-    setUp(() => picker = FakePicker());
+    late MemoryUploadStore store;
+    setUp(() {
+      picker = FakePicker();
+      store = MemoryUploadStore();
+    });
 
     Widget sheet(
       MockPins pins, {
@@ -269,6 +314,8 @@ void main() {
         onClose: () {},
       ),
       pins,
+      store: store,
+      who: 'a',
       more: [
         pinPickerProvider.overrideWithValue(picker),
         pinFixProvider.overrideWithValue(() async => fixes.removeAt(0)),
@@ -285,7 +332,7 @@ void main() {
       await t.pump();
       expect(find.textContaining('Cần quyền vị trí'), findsOneWidget);
       expect(find.text('Chụp ảnh'), findsNothing);
-      verifyNever(() => pins.addFiles(any(), any(), any()));
+      expect(store.all, isEmpty);
     });
 
     testWidgets('failed: retry asks again', (t) async {
@@ -335,8 +382,6 @@ void main() {
       final pins = quietPins();
       final late = Completer<String>();
       when(() => pins.placeName(any(), any())).thenAnswer((_) => late.future);
-      when(() => pins.addFiles(any(), any(), any()))
-          .thenAnswer((_) async => (pin: pin(), failed: 0, message: ''));
       await t.pumpWidget(sheet(pins, fixes: [farAway]));
       await t.pump();
       await t.enterText(find.byKey(const Key('pinName')), 'Nhà');
@@ -345,12 +390,8 @@ void main() {
       expect(nameText(t), 'Nhà');
       await t.tap(find.text('Chụp ảnh'));
       await t.pump();
-      final sent =
-          verify(() => pins.addFiles(captureAny(), any(), any()))
-                  .captured
-                  .single
-              as PinInput;
-      expect((sent.name, sent.lat, sent.lon), ('Nhà', 10.77, 106.70));
+      final sent = store.all.single;
+      expect((sent.placeName, sent.lat, sent.lon), ('Nhà', 10.77, 106.70));
     });
 
     testWidgets('camera only: no video, no gallery', (t) async {
@@ -370,42 +411,43 @@ void main() {
       await t.pump();
       await t.tap(find.text('Chụp ảnh'));
       await t.pump();
-      verifyNever(() => pins.addFiles(any(), any(), any()));
+      expect(store.all, isEmpty);
     });
 
-    testWidgets('the sheet closed before the upload ends: the new pin still '
-        'shows', (t) async {
+    testWidgets('closes as soon as the phone has the photo, before it is '
+        'sent', (t) async {
       tallView(t);
       final pins = quietPins();
-      final upload = Completer<({Pin? pin, int failed, String message})>();
-      when(() => pins.addFiles(any(), any(), any()))
-          .thenAnswer((_) => upload.future);
-      await t.pumpWidget(sheet(pins, fixes: [atStop]));
-      await t.pump();
-      final c = ProviderScope.containerOf(t.element(find.byType(AddPinSheet)))
-        ..listen(pinsControllerProvider, (_, _) {});
-      await t.tap(find.text('Chụp ảnh'));
-      await t.pump();
-      await closeSheet<AddPinSheet>(t);
-      when(pins.openPins).thenAnswer((_) async => [pin()]);
-      upload.complete((pin: pin(), failed: 0, message: ''));
-      await t.pump();
-      expect(c.read(pinsControllerProvider), hasLength(1));
-    });
-
-    testWidgets('all failed: tells why and stays open', (t) async {
-      tallView(t);
-      final pins = quietPins();
-      when(() => pins.addFiles(any(), any(), any()))
-          .thenAnswer((_) async => (pin: null, failed: 1, message: 'Đầy rồi'));
+      when(() => pins.createPin(any()))
+          .thenAnswer((_) => Completer<Pin>().future);
       var added = 0;
       await t.pumpWidget(sheet(pins, fixes: [atStop], onAdded: () => added++));
       await t.pump();
       await t.tap(find.text('Chụp ảnh'));
       await t.pump();
       await t.pump();
-      expect(find.text('Đầy rồi'), findsOneWidget);
+      expect(added, 1);
+      expect(store.all, hasLength(1));
+    });
+
+    testWidgets('the phone cannot keep it: says so and stays open', (t) async {
+      tallView(t);
+      store.full = true;
+      var added = 0;
+      await t.pumpWidget(
+        sheet(quietPins(), fixes: [atStop], onAdded: () => added++),
+      );
+      await t.pump();
+      await t.tap(find.text('Chụp ảnh'));
+      await t.pump();
+      await t.pump();
+      expect(find.textContaining('Máy chưa giữ được ảnh'), findsOneWidget);
       expect(added, 0);
+      store.full = false;
+      await t.tap(find.text('Chụp ảnh')); // and can be tried again
+      await t.pump();
+      await t.pump();
+      expect(added, 1);
     });
   });
 
@@ -458,10 +500,14 @@ void main() {
       String? by,
       VoidCallback? onClose,
       List<Override> more = const [],
+      UploadStore? store,
+      String who = 'a',
     }) => host(
       PinSheet(pin: p, by: by, onClose: onClose ?? () {}),
       pins,
       more: more,
+      store: store,
+      who: who,
     );
 
     testWidgets('own photo: the switch flips and calls setShared', (t) async {
@@ -521,16 +567,125 @@ void main() {
     testWidgets('add more uses the camera', (t) async {
       tallView(t);
       final pins = quietPins();
-      when(() => pins.uploadAll(any(), any(), any()))
-          .thenAnswer((_) async => (failed: 0, message: ''));
+      final store = MemoryUploadStore();
       final picker = FakePicker();
       await t.pumpWidget(
-        sheet(pin(), pins, more: [pinPickerProvider.overrideWithValue(picker)]),
+        sheet(
+          pin(),
+          pins,
+          store: store,
+          more: [pinPickerProvider.overrideWithValue(picker)],
+        ),
       );
       await t.pump();
       await t.tap(find.bySemanticsLabel('Chụp thêm ảnh'));
       await t.pump();
       expect(picker.used, ['photo']);
+      expect((store.all.single.pinId, store.all.single.ownPin), ('a', false));
+    });
+
+    group('a photo still on the phone', () {
+      Pin withLocal(LocalState state, {String? problem, String id = 'a'}) =>
+          pin(
+            id: id,
+            media: [
+              PinMedia(
+                id: 'p1',
+                kind: 'image',
+                status: 'local',
+                local: LocalPhoto(
+                  path: 'x.jpg',
+                  state: state,
+                  problem: problem,
+                ),
+              ),
+            ],
+          );
+      PendingPhoto photo({String? problem}) => PendingPhoto(
+        id: 'p1',
+        who: 'a',
+        path: 'x.jpg',
+        name: 'x.jpg',
+        takenAt: 'T',
+        lat: 1,
+        lon: 2,
+        problem: problem,
+      );
+
+      testWidgets('on its way: says it can be closed; nothing to share or '
+          'delete on the server yet', (t) async {
+        tallView(t);
+        await t.pumpWidget(
+          sheet(withLocal(LocalState.sending, id: 'local:p1'), quietPins()),
+        );
+        await t.pump();
+        expect(find.textContaining('Đang gửi ảnh'), findsOneWidget);
+        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+        expect(find.byType(Switch), findsNothing);
+        expect(find.text('Xoá'), findsNothing);
+        expect(find.bySemanticsLabel('Chụp thêm ảnh'), findsNothing);
+        expect(find.text('Thử lại'), findsNothing);
+      });
+
+      testWidgets('no connection: says it goes on by itself', (t) async {
+        tallView(t);
+        await t.pumpWidget(sheet(withLocal(LocalState.waiting), quietPins()));
+        await t.pump();
+        expect(find.textContaining('chờ mạng'), findsOneWidget);
+        expect(find.text('Xoá'), findsOneWidget); // the pin itself is there
+      });
+
+      testWidgets('refused: why, and try again', (t) async {
+        tallView(t);
+        final store = MemoryUploadStore()..all.add(photo(problem: 'quota'));
+        final pins = quietPins();
+        when(() => pins.createPin(any()))
+            .thenAnswer((_) => Completer<Pin>().future);
+        await t.pumpWidget(
+          sheet(
+            withLocal(LocalState.refused, problem: 'quota'),
+            pins,
+            store: store,
+            more: [authControllerProvider.overrideWith(FakeSignedIn.new)],
+          ),
+        );
+        ProviderScope.containerOf(t.element(find.byType(PinSheet)))
+            .listen(uploadsControllerProvider, (_, _) {});
+        await t.pump();
+        await t.pump();
+        expect(find.text(uploadMessage(413, 'quota')), findsOneWidget);
+        await t.tap(find.text('Thử lại'));
+        await t.pump();
+        await t.pump();
+        expect(store.all.single.problem, isNull);
+        verify(() => pins.createPin(any())).called(1);
+      });
+
+      testWidgets('discard asks first', (t) async {
+        tallView(t);
+        final store = MemoryUploadStore()..all.add(photo(problem: 'quota'));
+        await t.pumpWidget(
+          sheet(
+            withLocal(LocalState.refused, problem: 'quota', id: 'local:p1'),
+            quietPins(),
+            store: store,
+            more: [authControllerProvider.overrideWith(FakeSignedIn.new)],
+          ),
+        );
+        ProviderScope.containerOf(t.element(find.byType(PinSheet)))
+            .listen(uploadsControllerProvider, (_, _) {});
+        await t.pump();
+        await t.tap(find.text('Bỏ ảnh này'));
+        await t.pumpAndSettle();
+        await t.tap(find.text('Thôi'));
+        await t.pumpAndSettle();
+        expect(store.all, hasLength(1));
+        await t.tap(find.text('Bỏ ảnh này'));
+        await t.pumpAndSettle();
+        await t.tap(find.text('Bỏ ảnh này').last);
+        await t.pumpAndSettle();
+        expect(store.all, isEmpty);
+      });
     });
 
     testWidgets('shows the name, the date and a tile per file', (t) async {

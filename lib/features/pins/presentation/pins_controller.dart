@@ -26,10 +26,11 @@ class PinsController extends Notifier<List<Pin>> {
     return const [];
   }
 
-  Future<void> refresh() async {
+  /// False: the list could not be read, or nobody waits for it any more.
+  Future<bool> refresh() async {
     final mine = _seq;
     final got = await ref.read(pinsRepositoryProvider).openPins();
-    if (mine != _seq || !ref.mounted) return;
+    if (mine != _seq || !ref.mounted) return false;
     if (got != null) state = got;
     _poll?.cancel();
     if (state.any((p) => p.media.any((m) => m.status == 'processing'))) {
@@ -37,6 +38,7 @@ class PinsController extends Notifier<List<Pin>> {
         if (!_paused && ref.mounted) unawaited(refresh());
       });
     }
+    return got != null;
   }
 
   /// The app went to the background: stop asking.
