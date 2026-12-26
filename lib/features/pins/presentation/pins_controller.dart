@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
 import 'package:findme/features/pins/data/pins_repository.dart';
 import 'package:findme/features/pins/domain/pin.dart';
+import 'package:findme/features/tracker/presentation/tracker_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
@@ -128,10 +129,14 @@ Future<Fix> currentFix(
   );
 }
 
-/// Where the phone is now; replaceable in tests.
+/// Where the phone is now (the tracker's word for it while the GPS drifts); replaceable in tests.
 final pinFixProvider = Provider<Future<Fix> Function()>(
-  (_) =>
-      () => currentFix(const GeoApi()),
+  (ref) => () async {
+    final held = ref.read(heldSpotProvider);
+    return held != null
+        ? FixOk(held.lat, held.lon)
+        : await currentFix(const GeoApi());
+  },
 );
 
 /// A pin's photo from the camera, the bag's from the gallery; replaceable in tests.

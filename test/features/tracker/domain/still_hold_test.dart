@@ -19,11 +19,29 @@ void main() {
     expect(holdWhenStill(f, good: good, stillSince: still), want);
   });
 
-  test('as it came: GPS, no GPS fix, no sensor, moved, too briefly', () {
-    final rough = fix(120, 21.033, 60);
+  test('lying still: GPS wanders too, however good it rates itself', () {
     final still = t0.subtract(const Duration(minutes: 5));
     final gps = fix(120, 21.031, 8);
-    expect(holdWhenStill(gps, good: good, stillSince: still), gps);
+    expect(holdWhenStill(gps, good: good, stillSince: still).lat, 21.03);
+    final sharp = fix(120, 21.0301, 3);
+    expect(holdWhenStill(sharp, good: good, stillSince: still).lat, 21.03);
+  });
+
+  test('a ride so smooth that the phone looks still', () {
+    final still = t0.subtract(const Duration(minutes: 5));
+    final f = Fix(
+      at: t0.add(const Duration(minutes: 2)),
+      lat: 21.05,
+      lon: 105.78,
+      acc: 30,
+      speed: 15,
+    );
+    expect(holdWhenStill(f, good: good, stillSince: still), f);
+  });
+
+  test('as it came: no GPS fix, no sensor, moved, too briefly', () {
+    final rough = fix(120, 21.033, 60);
+    final still = t0.subtract(const Duration(minutes: 5));
     expect(holdWhenStill(rough, good: null, stillSince: still), rough);
     expect(holdWhenStill(rough, good: good, stillSince: null), rough);
     // Moved after the GPS fix: that spot may be behind us.

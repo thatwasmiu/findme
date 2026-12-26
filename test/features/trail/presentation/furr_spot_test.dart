@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:fake_async/fake_async.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
 import 'package:findme/features/tracker/domain/fix.dart';
+import 'package:findme/features/tracker/presentation/tracker_controller.dart';
 import 'package:findme/features/trail/domain/date_range.dart';
 import 'package:findme/features/trail/domain/models.dart';
 import 'package:findme/features/trail/presentation/furr_spot.dart';
@@ -34,7 +35,11 @@ void main() {
 
   /// Signed in; each phone read takes the next of [answers] (the last one
   /// repeats). /track answers [saved].
-  void begin(FakeAsync f, List<FutureOr<Fix?> Function()> answers) {
+  void begin(
+    FakeAsync f,
+    List<FutureOr<Fix?> Function()> answers, {
+    Fix? held,
+  }) {
     clock = start;
     reads = 0;
     final track = MockTrack();
@@ -45,6 +50,7 @@ void main() {
       overrides: [
         ...baseOverrides(auth: fakeAuth(), track: track, phoneRead: read),
         nowProvider.overrideWithValue(() => clock),
+        heldSpotProvider.overrideWithValue(held),
       ],
     );
     c
@@ -69,6 +75,17 @@ void main() {
       wait(f, 20); // location switched off
       expect(spot()?.now, isFalse);
       expect((spot()!.point.lon, spot()!.point.lat), (105.77, 21.04));
+      c.dispose();
+    });
+  });
+
+  test('the GPS drifts: the tracker says where, the phone says when', () {
+    fakeAsync((f) {
+      final held = Fix(at: start, lat: 21.02, lon: 105.79, acc: 6);
+      begin(f, [() => here(start.add(const Duration(seconds: 3)))], held: held);
+      expect(spot()?.now, isTrue);
+      expect((spot()!.point.lon, spot()!.point.lat), (105.79, 21.02));
+      expect(spot()!.point.ts, contains('11:00:03'));
       c.dispose();
     });
   });
