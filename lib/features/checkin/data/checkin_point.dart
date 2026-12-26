@@ -5,6 +5,7 @@ import 'package:findme/features/pins/presentation/pins_controller.dart';
 import 'package:findme/features/tracker/data/ingest_client.dart';
 import 'package:findme/features/tracker/data/tracker_store.dart';
 import 'package:findme/features/tracker/domain/fix.dart';
+import 'package:findme/features/tracker/presentation/tracker_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 
@@ -56,9 +57,15 @@ Future<Fix> bestFix(
   return best;
 }
 
-/// Where the phone is now, as a tracker point; replaceable in tests. Throws [PointFailed].
+/// Where the phone is now, as a tracker point (the tracker's word for it while the GPS drifts); replaceable in tests.
+/// Throws [PointFailed].
 final checkinFixProvider = Provider<Future<Fix> Function()>(
-  (_) => () async {
+  (ref) => () async {
+    final held = ref.read(heldSpotProvider);
+    if (held != null) {
+      final now = ref.read(trackerClockProvider)().toUtc();
+      return Fix(at: now, lat: held.lat, lon: held.lon, acc: held.acc);
+    }
     const geo = GeoApi();
     if (!await geo.serviceOn()) throw const PointFailed(PointProblem.off);
     var p = await geo.permissionNow();

@@ -4,6 +4,11 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **No trail where you never walked** (2026-12-26, branch `claude/trail-drift`; chapter 15). A loop of
+  paws near tall buildings came from the phone's own fixes. `DriftGuard` holds a step that the GPS's measured speed does
+  not account for, and a phone lying still now holds good-rated fixes too; the marker, pins and check-ins follow
+  (`heldSpotProvider`). 🐞 GPS shows speed and `held`. Tested on made-up recordings and one real list without speeds;
+  **not yet seen** on a phone: standing between towers the speed should read near 0 (else hold by the motion sensor). Trails already stored keep their loops.
 - **Google sign-in is never silent** (2026-12-26, branch `claude/google-message`; chapter 04). The Google button did
   nothing when no account came back: on the owner's phone, build 10081 from Play. Now the sign-in form and Mật khẩu say it
   did not finish, and `[16] Account reauth failed` goes to Sentry. App only. The likely cause is not in the code and is

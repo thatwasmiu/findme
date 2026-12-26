@@ -3,15 +3,15 @@ import 'dart:async';
 import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/theme/palette.dart';
 import 'package:findme/features/tracker/data/motion_channel.dart';
+import 'package:findme/features/tracker/domain/drift_guard.dart';
 import 'package:findme/features/tracker/domain/fix.dart';
 import 'package:findme/features/tracker/domain/location_source.dart';
-import 'package:findme/features/tracker/domain/still_hold.dart';
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 
 /// The phone's GPS, with Overland's recommended settings baked in: about 100 m wanted accuracy on iPhone (GPS
 /// still answers, mostly 5-30 m), pause when still (not while live), and keep running with the app in the background.
-/// On Android, a rough Wi-Fi fix while the phone lies still is taken back to the last GPS spot ([holdWhenStill]).
+/// Fixes that wander off by themselves are taken back to the last believed spot ([DriftGuard]).
 class GeolocatorSource implements LocationSource {
   GeolocatorSource({this.motion = const MotionChannel()});
 
@@ -43,7 +43,7 @@ class GeolocatorSource implements LocationSource {
 
   @override
   Stream<Fix> fixes({bool indicator = false, bool keepWhenStill = false}) {
-    Fix? good; // the last GPS fix
+    final guard = DriftGuard();
     final source =
         Geolocator.getPositionStream(
               locationSettings: _settings(indicator, keepWhenStill),
@@ -58,23 +58,13 @@ class GeolocatorSource implements LocationSource {
                 lat: p.latitude,
                 lon: p.longitude,
                 acc: p.accuracy,
-                // 0 (Android) or below (iPhone) is also "unknown".
-                speed: p.speed > 0 ? p.speed : null,
+                speed: _speed(p),
               ),
             )
             // In order: asyncMap waits for each answer before the next fix.
-            .asyncMap((f) async {
-              if (f.acc <= roughM) {
-                good = f;
-                return f;
-              }
-              if (good == null) return f;
-              return holdWhenStill(
-                f,
-                good: good,
-                stillSince: await motion.stillSince(),
-              );
-            });
+            .asyncMap(
+              (f) async => guard.add(f, stillSince: await motion.stillSince()),
+            );
     // The accelerometer watch runs exactly as long as someone listens to the fixes.
     StreamSubscription<Fix>? sub;
     var stopped = false;
@@ -106,6 +96,11 @@ class GeolocatorSource implements LocationSource {
     );
     return out.stream;
   }
+
+  /// 0 is "standing" only when the GPS also says how sure it is; without that, 0 (Android) or below (iPhone) is how
+  /// the plugin says "unknown".
+  static double? _speed(Position p) =>
+      p.speed > 0 || (p.speed == 0 && p.speedAccuracy > 0) ? p.speed : null;
 
   @override
   Future<void> openSettings() => Geolocator.openAppSettings();

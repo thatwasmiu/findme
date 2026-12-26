@@ -9,6 +9,7 @@ class Fix {
     required this.lon,
     required this.acc,
     this.speed,
+    this.held = false,
   });
 
   factory Fix.fromJson(Map<String, dynamic> j) => Fix(
@@ -25,9 +26,22 @@ class Fix {
   /// Horizontal accuracy in metres.
   final double acc;
 
-  /// Metres per second as the GPS measured it; null when it did not say. Only for the running trip's numbers
-  /// (`TripMeter`): neither queued nor sent.
+  /// Metres per second as the GPS measured it (0 = standing); null when it did not say. For the running trip's
+  /// numbers (`TripMeter`) and to spot drift (`DriftGuard`): neither queued nor sent.
   final double? speed;
+
+  /// Taken back to an earlier spot ([heldAt]). Only for the 🐞 GPS tab: neither queued nor sent.
+  final bool held;
+
+  /// This fix's time at [spot]'s place: "still there".
+  Fix heldAt(Fix spot) => Fix(
+    at: at,
+    lat: spot.lat,
+    lon: spot.lon,
+    acc: spot.acc,
+    speed: speed,
+    held: true,
+  );
 
   /// One queue line.
   Map<String, dynamic> toJson() => {

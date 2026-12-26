@@ -127,7 +127,13 @@ class ListGeolocator extends FakeGeolocator {
       Stream.fromIterable(positions);
 }
 
-Position pos(int sec, double lat, double acc, [double speed = 0]) => Position(
+Position pos(
+  int sec,
+  double lat,
+  double acc, [
+  double speed = 0,
+  double speedAcc = 0,
+]) => Position(
   latitude: lat,
   longitude: 105.78,
   timestamp: DateTime.utc(2026, 12, 23, 10).add(Duration(seconds: sec)),
@@ -137,18 +143,19 @@ Position pos(int sec, double lat, double acc, [double speed = 0]) => Position(
   heading: 0,
   headingAccuracy: 0,
   speed: speed,
-  speedAccuracy: 0,
+  speedAccuracy: speedAcc,
 );
 
 void stillTests() {
-  test("the GPS's speed comes along; 0 or below is unknown", () async {
+  test("the GPS's speed comes along; 0 with no accuracy is unknown", () async {
     GeolocatorPlatform.instance = ListGeolocator([
       pos(0, 21.03, 6, 9.5),
       pos(5, 21.031, 6),
       pos(10, 21.032, 6, -1),
+      pos(15, 21.032, 6, 0, 0.3),
     ]);
     final got = await GeolocatorSource(motion: FakeMotion()).fixes().toList();
-    expect(got.map((f) => f.speed), [9.5, null, null]);
+    expect(got.map((f) => f.speed), [9.5, null, null, 0]);
   });
 
   test('lying still: a Wi-Fi guess goes out as the GPS spot', () async {
@@ -161,6 +168,17 @@ void stillTests() {
     expect(got.map((f) => (f.lat, f.acc)), [(21.03, 6.0), (21.03, 6.0)]);
     expect(got.last.at, DateTime.utc(2026, 12, 23, 10, 2));
     expect([m.starts, m.stops], [1, 1]);
+  });
+
+  test('drift the speed does not account for stays at the last spot', () async {
+    GeolocatorPlatform.instance = ListGeolocator([
+      pos(0, 21.03, 6, 0.1, 0.3),
+      pos(5, 21.0301, 9, 0, 0.3),
+      pos(10, 21.0302, 9, 0.1, 0.3),
+    ]);
+    final got = await GeolocatorSource(motion: FakeMotion()).fixes().toList();
+    expect(got.map((f) => f.lat), everyElement(21.03));
+    expect(got.map((f) => f.held), [false, true, true]);
   });
 
   test('moving: the Wi-Fi guess goes out as it came', () async {
