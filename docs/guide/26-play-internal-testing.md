@@ -107,8 +107,14 @@ the same. The steps are in `thatwasmiu/ci-cd-template` (`play-signing.yml`). Fir
 4. travel-heatmap's Terraform must leave the keys alone (`ignore_changes` in `firebase/main.tf`), or the next **Firebase**
    run there takes the key out again.
 
-Tick **Only show what is missing** to look first. No new build is needed after it: try the Google button again a few
-minutes later. `app.findme.mobile` works too, once it has a build on internal testing.
+Tick **Only show what is missing** to look first.
+
+**The run can fail with "no Android OAuth client".** Then the key is in Firebase, but Google did not make the sign-in entry
+that belongs to it, and the Google button does nothing after you pick an account. The run's **Summary** has the steps to make
+the entry by hand (Google Cloud → Credentials). Run it again after that: it passes once Google has everything.
+
+No new build is needed: try the Google button again a few minutes later. `app.findme.mobile` works too, once it has a build on
+internal testing.
 
 ## Version codes
 

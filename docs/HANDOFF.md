@@ -129,8 +129,9 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   pass. Needs the server deploy for together (nearby needs nothing new on the server). Not tried on a phone.
 - **Play signing key workflow** (2026-12-26, branch `claude/play-signing`; chapter 26, step 6). `play-signing.yml`, by hand:
   calls `thatwasmiu/ci-cd-template`, which reads the SHA-1 Play signs with and adds it to Firebase if it is missing.
-  **Never run yet.** Owed by the owner first: the role from that repository's README,
-  the variable `FIREBASE_PROJECT_ID`, and travel-heatmap's `ignore_changes` on the keys (its branch of the same name).
+  Run for Find Me Dev on 2026-12-26: the key went in, but Google made no Android OAuth client for it, so the button still did
+  nothing. The run now fails while that client is missing and says how to make it by hand. **Owed by the owner:** one more
+  run for `app.findme.mobile.dev` once its client is made; the same for `app.findme.mobile` once that is on Play.
 - **Play release workflow** (2026-12-23, local branch `claude/play-release`, not pushed; chapters 12, 26). The signed
   AAB and Play upload moved out of CI into `.github/workflows/play.yml`, started by hand or by a `v*` tag (tag names
   the version). Version code `10000 + run number × 10 + attempt` (above 2081, the first hand upload). Without
