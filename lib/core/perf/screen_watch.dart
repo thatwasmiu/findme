@@ -17,6 +17,7 @@ enum Screen {
   bag('Bag'),
   bagEditor('Bag editor'),
   bagItem('Bag item'),
+  call('Call'),
   friends('Friends'),
   mapCapture('Map capture'),
   notes('Notes'),

@@ -23,6 +23,9 @@ abstract class Share with _$Share {
     /// while their page is open (travel-heatmap chapter 31).
     @Default(false) bool notes,
 
+    /// "Gọi cho tôi": anyone holding the link can ring your phone while they have it open (travel-heatmap chapter 35).
+    @Default(false) bool calls,
+
     /// The 6-digit PIN anyone opening the link must type (only the owner is told it); sent along with the link.
     @Default('') String pin,
 

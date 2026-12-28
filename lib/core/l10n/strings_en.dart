@@ -1127,4 +1127,88 @@ class StringsEn implements Strings {
   @override
   String tripDone(String km, String time, String average) =>
       'Trip done: $km in $time, average $average';
+
+  // Voice calls (features/calls)
+  @override
+  String get callButton => 'Call';
+  @override
+  String get callSomeone => 'Someone';
+  @override
+  String get callVoice => 'Voice call';
+  @override
+  String get callIncoming => 'is calling you';
+  @override
+  String get callByLink =>
+      "From a share link. They can't see your network address.";
+  @override
+  String get callAnswer => 'Answer';
+  @override
+  String get callDecline => 'Decline';
+  @override
+  String get callHangUp => 'Hang up';
+  @override
+  String get callMute => 'Mute';
+  @override
+  String get callUnmute => 'Unmute';
+  @override
+  String get callSpeaker => 'Speaker';
+  @override
+  String get callAsking => 'Getting ready…';
+  @override
+  String get callCalling => 'Calling…';
+  @override
+  String get callRinging => 'Ringing…';
+  @override
+  String get callConnecting => 'Connecting…';
+  @override
+  String get callMending => 'Weak connection, reconnecting…';
+  @override
+  String get callHungUp => 'Call ended';
+  @override
+  String get callDeclined => "They can't talk right now";
+  @override
+  String get callBusy => "They're on another call";
+  @override
+  String get callNoAnswer => 'No answer';
+  @override
+  String get callMissed => 'Missed call';
+  @override
+  String get callElsewhere => 'Answered on another phone of yours';
+  @override
+  String get callNoPhone => "Their phone can't take calls yet";
+  @override
+  String get callSlow => 'Too many calls. Try again in five minutes.';
+  @override
+  String get callOff => "Calls aren't available right now";
+  @override
+  String get callGone => 'This call is already over';
+  @override
+  String get callOffline => 'No connection';
+  @override
+  String get callNoMic =>
+      "Find Me needs the microphone for calls. Allow it in the phone's settings, then call again.";
+  @override
+  String get callFailed => "Couldn't connect the call";
+  @override
+  String get callLost => 'The connection was lost';
+  @override
+  String get callLimit => 'Calls end after 2 hours';
+  @override
+  String get callBack => 'Back to the call';
+  @override
+  String get callMinimise => 'Minimise';
+  @override
+  String get callLinkStop => 'Turn off calls from this link';
+  @override
+  String get callLinkStopped => "This link can't call you any more.";
+  @override
+  String get callsCheck => 'Can call me';
+  @override
+  String callFriend(String name) => 'Call $name';
+  @override
+  String callAnyone(String label) => 'Someone · “$label”';
+  @override
+  String callsOnFor(String label) => '"$label" can call you.';
+  @override
+  String callsOffFor(String label) => '"$label" can\'t call you any more.';
 }

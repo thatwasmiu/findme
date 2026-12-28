@@ -12,6 +12,7 @@ import 'package:findme/core/widgets/sheet_header.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
 import 'package:findme/features/bag/presentation/bag_sheet.dart';
 import 'package:findme/features/bag/presentation/bag_widgets.dart';
+import 'package:findme/features/calls/presentation/calls_controller.dart';
 import 'package:findme/features/friends/data/friends_repository.dart';
 import 'package:findme/features/friends/domain/friend_models.dart';
 import 'package:findme/features/friends/presentation/friends_controller.dart';
@@ -384,6 +385,15 @@ class _FriendsSheetState extends ConsumerState<FriendsSheet> {
                   _Gives(Icons.photo_library_rounded, s.photosCheck),
                 if (f.gives.bag) _Gives(Icons.backpack_rounded, s.bagCheck),
               ],
+              trail: ref.watch(canCallProvider)
+                  ? Pill(
+                      label: '',
+                      icon: Icons.call_rounded,
+                      semanticLabel: s.callFriend(f.name),
+                      onTap: () =>
+                          ref.read(callsControllerProvider.notifier).call(f),
+                    )
+                  : null,
               subtitle: [
                 if (f.lastTs != null) s.seenAgo(ago(f.lastTs!, now: now())),
                 _togetherLine(together.withFriend(f.id)),
@@ -502,10 +512,14 @@ class _Row extends StatelessWidget {
     required this.subtitle,
     required this.actions,
     this.lead,
+    this.trail,
     this.badges = const [],
   });
 
   final Widget? lead;
+
+  /// At the end of the name's row.
+  final Widget? trail;
   final List<Widget> badges;
   final String title;
   final String subtitle;
@@ -543,6 +557,7 @@ class _Row extends StatelessWidget {
                   ],
                 ),
               ),
+              if (trail != null) ...[const SizedBox(width: 8), trail!],
             ],
           ),
           Wrap(

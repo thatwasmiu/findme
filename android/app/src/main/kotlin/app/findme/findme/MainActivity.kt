@@ -26,6 +26,7 @@ class MainActivity : FlutterActivity() {
         cache.get(BootReceiver.ENGINE)?.destroy()
         cache.remove(BootReceiver.ENGINE)
         UploadBridge.stop() // the same for photos: this screen's engine goes on with them
+        CallBridge.stopEngine() // and for a call that rings: Dart asks for it again ("take")
         return cache.get(ENGINE)
             ?: FlutterEngine(context.applicationContext).also {
                 TripBridge.attach(context, it)
@@ -35,13 +36,28 @@ class MainActivity : FlutterActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         askPicker(intent)
+        if (savedInstanceState == null) askAnswer(intent)
         remindersChannel(this)
+        CallBridge.channels(this)
         super.onCreate(savedInstanceState)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         askPicker(intent)
+        askAnswer(intent)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (CallBridge.talk != null) TalkService.follow(this) // Android may have refused it before the app was on the screen
+    }
+
+    /** Answer on the ringing notification. */
+    private fun askAnswer(intent: Intent?) {
+        if (intent?.getBooleanExtra(CallBridge.EXTRA_ANSWER, false) != true) return
+        intent.removeExtra(CallBridge.EXTRA_ANSWER)
+        CallBridge.answer(this)
     }
 
     /** The tile's long-press (or a tap that needs a screen): open the trip presets. */

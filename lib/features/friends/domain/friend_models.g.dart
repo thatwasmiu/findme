@@ -12,6 +12,7 @@ _Me _$MeFromJson(Map<String, dynamic> json) => _Me(
   avatar: json['avatar'] as String?,
   owner: json['owner'] as bool? ?? false,
   historyDays: (_historyDays(json, 'historyDays') as num?)?.toInt(),
+  calls: json['calls'] as bool? ?? false,
 );
 
 Map<String, dynamic> _$MeToJson(_Me instance) => <String, dynamic>{
@@ -20,6 +21,7 @@ Map<String, dynamic> _$MeToJson(_Me instance) => <String, dynamic>{
   'avatar': instance.avatar,
   'owner': instance.owner,
   'historyDays': instance.historyDays,
+  'calls': instance.calls,
 };
 
 _Friend _$FriendFromJson(Map<String, dynamic> json) => _Friend(

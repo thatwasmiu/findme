@@ -5,6 +5,7 @@ import 'package:findme/core/crash/crash_reports.dart';
 import 'package:findme/core/debug/debug_log.dart';
 import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/crash_labels.dart';
+import 'package:findme/features/calls/call_boot.dart';
 import 'package:findme/features/pins/upload_boot.dart';
 import 'package:findme/features/tracker/boot.dart';
 import 'package:findme/features/tracker/data/geolocator_source.dart';
@@ -71,6 +72,16 @@ Future<void> photoUploads() async {
   await loadLang();
   await withCrashReports(() async {
     await sendPhotosHeadless(_headless());
+  });
+}
+
+/// Run by Android's `RingService` when someone calls and the app is not running: this phone tells the caller it rings.
+@pragma('vm:entry-point')
+Future<void> callRing() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await loadLang();
+  await withCrashReports(() async {
+    await ringHeadless(_headless());
   });
 }
 

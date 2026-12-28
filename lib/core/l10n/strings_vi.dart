@@ -1120,4 +1120,88 @@ class StringsVi implements Strings {
   @override
   String tripDone(String km, String time, String average) =>
       'Xong chuyến đi: $km trong $time, trung bình $average';
+
+  // Voice calls (features/calls)
+  @override
+  String get callButton => 'Gọi';
+  @override
+  String get callSomeone => 'Ai đó';
+  @override
+  String get callVoice => 'Cuộc gọi thoại';
+  @override
+  String get callIncoming => 'đang gọi cho bạn';
+  @override
+  String get callByLink =>
+      'Gọi từ link chia sẻ. Họ không thấy địa chỉ mạng của bạn.';
+  @override
+  String get callAnswer => 'Nghe máy';
+  @override
+  String get callDecline => 'Từ chối';
+  @override
+  String get callHangUp => 'Kết thúc';
+  @override
+  String get callMute => 'Tắt micro';
+  @override
+  String get callUnmute => 'Bật micro';
+  @override
+  String get callSpeaker => 'Loa ngoài';
+  @override
+  String get callAsking => 'Đang chuẩn bị…';
+  @override
+  String get callCalling => 'Đang gọi…';
+  @override
+  String get callRinging => 'Đang đổ chuông…';
+  @override
+  String get callConnecting => 'Đang kết nối…';
+  @override
+  String get callMending => 'Mạng yếu, đang nối lại…';
+  @override
+  String get callHungUp => 'Cuộc gọi đã kết thúc';
+  @override
+  String get callDeclined => 'Họ chưa nghe máy được lúc này';
+  @override
+  String get callBusy => 'Họ đang có cuộc gọi khác';
+  @override
+  String get callNoAnswer => 'Không có ai nghe máy';
+  @override
+  String get callMissed => 'Cuộc gọi nhỡ';
+  @override
+  String get callElsewhere => 'Đã nghe trên máy khác của bạn';
+  @override
+  String get callNoPhone => 'Điện thoại của họ chưa nhận được cuộc gọi';
+  @override
+  String get callSlow => 'Gọi nhiều quá, thử lại sau năm phút nhé.';
+  @override
+  String get callOff => 'Hiện chưa gọi được';
+  @override
+  String get callGone => 'Cuộc gọi này đã kết thúc rồi';
+  @override
+  String get callOffline => 'Không có mạng';
+  @override
+  String get callNoMic =>
+      'Find Me cần dùng micro để gọi. Hãy cho phép trong cài đặt của điện thoại rồi gọi lại nhé.';
+  @override
+  String get callFailed => 'Không kết nối được cuộc gọi';
+  @override
+  String get callLost => 'Mất kết nối';
+  @override
+  String get callLimit => 'Mỗi cuộc gọi dài tối đa 2 giờ';
+  @override
+  String get callBack => 'Về cuộc gọi';
+  @override
+  String get callMinimise => 'Thu nhỏ';
+  @override
+  String get callLinkStop => 'Tắt cuộc gọi từ link này';
+  @override
+  String get callLinkStopped => 'Link này không gọi được cho bạn nữa.';
+  @override
+  String get callsCheck => 'Gọi được cho tôi';
+  @override
+  String callFriend(String name) => 'Gọi $name';
+  @override
+  String callAnyone(String label) => 'Ai đó · “$label”';
+  @override
+  String callsOnFor(String label) => '"$label" gọi được cho bạn.';
+  @override
+  String callsOffFor(String label) => '"$label" không gọi được cho bạn nữa.';
 }

@@ -29,6 +29,7 @@ class SharesRepository {
     bool pins = false,
     bool bag = false,
     bool notes = false,
+    bool calls = false,
   }) async => Share.fromJson(
     await _send('POST', '/shares', {
       'label': label,
@@ -37,6 +38,7 @@ class SharesRepository {
       if (pins) 'pins': true,
       if (bag) 'bag': true,
       if (notes) 'notes': true,
+      if (calls) 'calls': true,
     }) as Map<String, dynamic>,
   );
 
@@ -48,7 +50,7 @@ class SharesRepository {
     ];
   }
 
-  /// A live link: a new expiry, its trips, shared photos, the bag and/or notes on/off.
+  /// A live link: a new expiry, its trips, shared photos, the bag, notes and/or calls on/off.
   Future<Share> edit(
     String id, {
     String? expiresAt,
@@ -56,6 +58,7 @@ class SharesRepository {
     bool? pins,
     bool? bag,
     bool? notes,
+    bool? calls,
   }) async => Share.fromJson(
     await _send('PATCH', '/shares/${Uri.encodeComponent(id)}', {
       'expiresAt': ?expiresAt,
@@ -63,6 +66,7 @@ class SharesRepository {
       'pins': ?pins,
       'bag': ?bag,
       'notes': ?notes,
+      'calls': ?calls,
     }) as Map<String, dynamic>,
   );
 

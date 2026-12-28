@@ -49,6 +49,17 @@ Type **location**. Draft: "Continuous location that the user turned on: sharing 
 chosen friends, recording their own trail, or a trip they share. The user sees a notification the whole time and
 can stop it in the app."
 
+## 4a. Microphone foreground service (voice calls, chapter 29)
+
+The first build with calls adds the type **Microphone** to the same page. Play may hold the release until it is filled in.
+
+- **What it does:** "Voice calls between two users. The microphone is used only during a call the user started or answered; a
+  notification with Hang up is shown the whole time."
+- **If it were interrupted:** "The other person would stop hearing the user when they leave the app."
+- **Video:** call a friend, answer, press Home, show the notification, hang up from it.
+
+Data safety: the sound is encrypted between the two devices and never stored, so no "Voice or sound recordings" are collected.
+
 ## 5. Privacy policy (done)
 
 Live page: `travel-heatmap/web/public/privacy.html`, served at `<WEB_ORIGIN>/privacy.html` with the web deploy

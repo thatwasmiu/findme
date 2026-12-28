@@ -40,6 +40,12 @@ void main() {
     });
   });
 
+  test('a build with calls says that this phone can ring', () async {
+    adapter = FakeAdapter((_) => (status: 204, body: null));
+    await repo().register(token, TargetPlatform.android, calls: true);
+    expect((sentBody(adapter.requests.single)! as Map)['calls'], true);
+  });
+
   test('unregister deletes the token', () async {
     adapter = FakeAdapter((_) => (status: 204, body: null));
     await repo().unregister(token);

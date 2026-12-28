@@ -11,8 +11,13 @@ class PushRepository {
 
   final ApiClient _api;
 
-  /// This phone gets the signed-in account's pushes (and no one else's), in the app's language (`lang`).
-  Future<void> register(String token, TargetPlatform platform) async {
+  /// This phone gets the signed-in account's pushes (and no one else's), in the app's language (`lang`). [calls]: it can
+  /// ring (guide 29); the server rings no phone that did not say so.
+  Future<void> register(
+    String token,
+    TargetPlatform platform, {
+    bool calls = false,
+  }) async {
     try {
       await _api.send(
         'PUT',
@@ -21,6 +26,7 @@ class PushRepository {
           'token': token,
           'platform': platform == TargetPlatform.iOS ? 'ios' : 'android',
           'lang': currentLang.name,
+          if (calls) 'calls': true,
         },
       );
     } on ApiStatus catch (e) {

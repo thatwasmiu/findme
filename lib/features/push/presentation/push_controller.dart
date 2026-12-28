@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:findme/core/config/app_config.dart';
 import 'package:findme/core/crash/quiet_failures.dart';
 import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
@@ -52,7 +53,11 @@ class PushController extends Notifier<PushNote?> {
     try {
       await ref
           .read(pushRepositoryProvider)
-          .register(token, defaultTargetPlatform);
+          .register(
+            token,
+            defaultTargetPlatform,
+            calls: ref.read(appConfigProvider).mqttUrl != null,
+          );
     } on Object catch (e, st) {
       // Offline or the server said no: the next start registers again. The token is never logged.
       reportQuiet('push: register failed', e, st);

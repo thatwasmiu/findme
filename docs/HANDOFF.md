@@ -4,6 +4,13 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **Voice calls** (2026-12-28, branch `claude/voice-calls`; chapter 29, server: travel-heatmap chapter 35). Friends call each
+  other; someone with a share link calls its owner (never the other way, the owner's words). Hidden until the server says
+  `calls: true`. New package `flutter_webrtc`; new permissions for the microphone and its foreground service, so Play Console
+  asks for a declaration (play-store-location.md §4a). The Dart call code was run for real on Linux against the server's own
+  code, broker and relay: friend to friend, from the built share page, over TCP, with the relay restarted mid-call. **Not tried on a phone**:
+  ringing with the app closed or locked, the call notification, earpiece and speaker, Bluetooth. iPhone: never built; no
+  ringing when closed.
 - **Impossible GPS jumps are held** (2026-12-26, branch `claude/gps-jumps`; chapter 15). `DriftGuard` let anything over
   300 m through; now a jump out of reach waits until the next fixes confirm it or are back. 🐞 GPS shows how far off a
   held fix was. Made-up recordings only; **not yet seen** on a phone.

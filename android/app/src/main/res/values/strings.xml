@@ -30,4 +30,18 @@
     <string name="reminders_channel_description">Trips running out of time, share links expiring</string>
     <string name="nearby_channel">Friends nearby</string>
     <string name="nearby_channel_description">A friend you asked about came close</string>
+
+    <!-- Voice calls: the same words as lib/core/l10n where the app has them. -->
+    <string name="calls_channel">Incoming calls</string>
+    <string name="calls_channel_description">A friend, or someone with your share link, is calling</string>
+    <string name="ongoing_channel">Call in progress</string>
+    <string name="call_someone">Someone</string>
+    <string name="call_incoming">is calling you</string>
+    <string name="call_answer">Answer</string>
+    <string name="call_decline">Decline</string>
+    <string name="call_hang_up">Hang up</string>
+    <string name="call_ongoing">Find Me call</string>
+    <string name="call_ending">Ending the call…</string>
+    <string name="call_missed">Missed call</string>
+    <string name="call_missed_busy">Someone called while you were on a call</string>
 </resources>
