@@ -58,6 +58,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/
+    - assets/images/furr/
     - assets/map/
     - assets/map/sprite/
   # Nunito, a rounded font with every Vietnamese letter (SIL Open Font License, assets/fonts/Nunito-OFL.txt).

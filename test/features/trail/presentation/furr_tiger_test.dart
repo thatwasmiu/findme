@@ -1,5 +1,6 @@
 import 'package:findme/features/trail/presentation/furr_tiger.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -30,10 +31,12 @@ void main() {
     });
   });
 
-  Widget host(Widget w, {bool reduceMotion = false}) => MaterialApp(
-    home: MediaQuery(
-      data: MediaQueryData(disableAnimations: reduceMotion),
-      child: Center(child: w),
+  Widget host(Widget w, {bool reduceMotion = false}) => ProviderScope(
+    child: MaterialApp(
+      home: MediaQuery(
+        data: MediaQueryData(disableAnimations: reduceMotion),
+        child: Center(child: w),
+      ),
     ),
   );
 

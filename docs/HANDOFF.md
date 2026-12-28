@@ -4,6 +4,11 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **Furr's outfits and trail styles** (2026-12-29, branch `claude/furr-trail-styles`; chapter 05). 👤 has two new rows:
+  Trang phục của Furr (5 outfits) and Kiểu đường đi (shoe prints, arrows, stars, flowers, a line). Kept on the phone and
+  seen only there: friends, links and the website still show plain Furr and paws (the server would have to carry the
+  choice). A profile picture still replaces Furr on the map; the outfit then shows in the top bar and the widget.
+  The pictures come from `tool/furr/outfits.py`. **Not yet seen** on a phone: the widget changing right after a pick.
 - **Voice calls** (2026-12-28, branch `claude/voice-calls`; chapter 29, server: travel-heatmap chapter 35). Friends call each
   other; someone with a share link calls its owner (never the other way, the owner's words). Hidden until the server says
   `calls: true`. New package `flutter_webrtc`; new permissions for the microphone and its foreground service, so Play Console

@@ -23,6 +23,9 @@ class WidgetUpdater implements TrailWidget {
   bool _dirty = false;
   bool _closed = false;
   bool _drawing = false;
+
+  /// A [refresh] came during a draw.
+  bool _again = false;
   DateTime? _drawnAt;
 
   /// Bumped by [clear]: a draw or a write begun before it must not bring the location back.
@@ -63,7 +66,11 @@ class WidgetUpdater implements TrailWidget {
   }
 
   @override
-  Future<void> refresh() => _draw();
+  Future<void> refresh() async {
+    _again =
+        _drawing; // what it is drawing may be out of date: once more after it
+    await _draw();
+  }
 
   @override
   Future<void> clear() async {
@@ -128,6 +135,10 @@ class WidgetUpdater implements TrailWidget {
       _log(e, st);
     } finally {
       _drawing = false;
+    }
+    if (_again) {
+      _again = false;
+      await _draw();
     }
   }
 

@@ -1080,6 +1080,43 @@ class StringsEn implements Strings {
       "Couldn't download this style. Check the connection and try again.";
 
   @override
+  String get outfitTitle => "Furr's outfit";
+  @override
+  String get outfitNote => 'Only you see it, on this phone.';
+  @override
+  String get outfitPhotoNote =>
+      'Your picture is on the map instead of Furr. His outfit still shows in the top bar and on the home screen widget.';
+  @override
+  String get outfitPlain => 'Default';
+  @override
+  String get outfitNonLa => 'Leaf hat';
+  @override
+  String get outfitRaincoat => 'Raincoat';
+  @override
+  String get outfitRider => 'Rider';
+  @override
+  String get outfitKing => 'King';
+  @override
+  String get outfitTet => 'Tết áo dài';
+  @override
+  String get trailStyleTitle => 'Trail style';
+  @override
+  String get trailStyleNote =>
+      'Colours still follow the time of day. Only you see it; friends and share links still get paw prints.';
+  @override
+  String get trailPaws => 'Paw prints';
+  @override
+  String get trailShoes => 'Shoe prints';
+  @override
+  String get trailArrows => 'Arrows';
+  @override
+  String get trailStars => 'Stars';
+  @override
+  String get trailFlowers => 'Flowers';
+  @override
+  String get trailLine => 'Line';
+
+  @override
   String nearbyTitle(String name) => '🐾 $name is nearby';
   @override
   String nearbyBody(String name, int metres) =>

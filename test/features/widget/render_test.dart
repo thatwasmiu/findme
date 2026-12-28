@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:findme/core/theme/palette.dart';
+import 'package:findme/features/looks/domain/looks.dart';
 import 'package:findme/features/trail/domain/models.dart';
 import 'package:findme/features/widget/data/render.dart';
 import 'package:findme/features/widget/domain/tile_math.dart';
@@ -107,6 +108,25 @@ void main() {
         cat,
       );
       expect(png, isNotEmpty);
+    });
+  });
+
+  testWidgets('the picked trail style is drawn', (tester) async {
+    await tester.runAsync(() async {
+      final cat = await solidPng(Colors.black, 8);
+      final trail = [
+        for (var i = 0; i < 20; i++)
+          TrackPoint(i * 0.0001, 0.0008, 1800000000 + i * 10),
+      ];
+      final walk = WidgetScene(trail: trail, here: here);
+      final paws = await renderWidgetPng(walk, const {}, cat);
+      final line = await renderWidgetPng(
+        walk,
+        const {},
+        cat,
+        trail: TrailStyle.line,
+      );
+      expect(line, isNot(paws));
     });
   });
 }

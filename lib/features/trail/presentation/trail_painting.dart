@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:findme/features/looks/domain/looks.dart';
 import 'package:findme/features/trail/domain/colors.dart';
 import 'package:findme/features/trail/domain/models.dart';
 import 'package:flutter/material.dart';
@@ -40,52 +43,166 @@ List<int> pawsToDraw(
   return keep;
 }
 
-/// Paints the prints on a canvas. Each print points toward the next one and steps alternately left/right.
-/// [color]: one colour for every print (a friend's trail); else coloured by time of day. Prints closer than most of a
-/// paw to the last one drawn are left out ([pawsToDraw]).
-void paintPaws(
+/// Paints a trail on a canvas in [style]. A print points toward the next one, and feet step alternately left/right.
+/// [color]: one colour for all of it (a friend's trail); else coloured by time of day. Prints closer than most of a
+/// print to the last one drawn are left out ([pawsToDraw]).
+///
+/// Every style costs about what the paws do or less: one print is one path, drawn twice (halo, then colour).
+void paintTrail(
   Canvas canvas,
   List<TrackPoint> points, {
   required Offset Function(TrackPoint) project,
   required Size area,
   required double size,
+  TrailStyle style = TrailStyle.paws,
   Color? color,
 }) {
+  if (style == TrailStyle.line) {
+    _paintLine(canvas, points, project, area, size, color);
+    return;
+  }
   final paint = Paint();
   // A white outline for the halo, not a blur: on iOS (Impeller) every blurred draw is its own offscreen pass, and
   // with thousands of prints repainted each frame while Furr hops, that made the UI lag.
-  final glow = Paint()
-    ..color = Colors.white.withValues(alpha: 0.9)
-    ..style = PaintingStyle.stroke
-    ..strokeWidth = 2.5
-    ..strokeJoin = StrokeJoin.round;
-  final paw = _pawPath(size);
+  final glow = _halo(2.5);
+  final print = switch (style) {
+    TrailStyle.paws || TrailStyle.line => _pawPath(size),
+    TrailStyle.shoes => _shoePath(size),
+    TrailStyle.arrows => _arrowPath(size),
+    TrailStyle.stars => _starPath(size),
+    TrailStyle.flowers => _flowerPath(size),
+  };
+  final feet = style == TrailStyle.paws || style == TrailStyle.shoes;
+  // Stars and flowers stand upright, as on a sticker; the others show where you were heading.
+  final turns = feet || style == TrailStyle.arrows;
   final drawn = pawsToDraw(
     points,
     project: project,
     area: area,
-    minGap: size * 0.8,
+    minGap: size * (feet ? 0.8 : 1.15),
   );
   for (var k = 0; k < drawn.length; k++) {
     final i = drawn[k];
     final p = points[i];
     final at = project(p);
-    final next = i + 1 < points.length ? points[i + 1] : p;
-    final prev = i > 0 ? points[i - 1] : p;
-    final angle = next != p
-        ? bearing(p, next)
-        : (prev != p ? bearing(prev, p) : 0.0);
-    final side = k.isOdd ? 1 : -1; // left, right, left, … like real footprints
     canvas
       ..save()
-      ..translate(at.dx, at.dy)
-      ..rotate(angle)
-      ..translate(side * size * 0.35, 0);
+      ..translate(at.dx, at.dy);
+    if (turns) {
+      // Feet turn with every step; an arrow points at the next arrow, or GPS wobble would spin it.
+      final n = feet || k + 1 == drawn.length ? i + 1 : drawn[k + 1];
+      final next = n < points.length ? points[n] : p;
+      final prev = i > 0 ? points[i - 1] : p;
+      canvas.rotate(
+        next != p ? bearing(p, next) : (prev != p ? bearing(prev, p) : 0.0),
+      );
+    }
+    if (feet) {
+      final side = k.isOdd
+          ? 1
+          : -1; // left, right, left, … like real footprints
+      canvas.translate(side * size * 0.35, 0);
+    }
     paint.color = (color ?? pawColor(p.t)).withValues(alpha: 0.85);
     canvas
-      ..drawPath(paw, glow)
-      ..drawPath(paw, paint)
+      ..drawPath(print, glow)
+      ..drawPath(print, paint)
       ..restore();
+  }
+}
+
+Paint _halo(double width) => Paint()
+  ..color = Colors.white.withValues(alpha: 0.9)
+  ..style = PaintingStyle.stroke
+  ..strokeWidth = width
+  ..strokeCap = StrokeCap.round
+  ..strokeJoin = StrokeJoin.round;
+
+/// Between two points this long apart in time and in place the phone recorded nothing (the app was off): [TrailStyle.line]
+/// leaves a hole there instead of a straight line through houses.
+const lineHoleSec = 600;
+const lineHoleM = 200;
+
+bool _hole(TrackPoint a, TrackPoint b) =>
+    b.t - a.t > lineHoleSec &&
+    distanceM((lat: a.lat, lon: a.lon), (lat: b.lat, lon: b.lon)) > lineHoleM;
+
+/// One white stroke under one stroke per colour (four at most), however long the trail is.
+void _paintLine(
+  Canvas canvas,
+  List<TrackPoint> points,
+  Offset Function(TrackPoint) project,
+  Size area,
+  double size,
+  Color? color,
+) {
+  final gap2 = size * size * 0.25;
+  final screen = (Offset.zero & area).inflate(20);
+  final under = Path();
+  final runs = <Color, Path>{};
+  final dots = <(Offset, Color)>[]; // places with no line to or from them
+  Offset? from; // the last spot kept
+  Color? pen; // the colour whose path ends at [from]; null = none does
+  var alone = true;
+
+  Color colorOf(TrackPoint p) => color ?? pawColor(p.t);
+  void close(TrackPoint p) {
+    if (alone && from != null && screen.contains(from)) {
+      dots.add((from, colorOf(p)));
+    }
+  }
+
+  for (var i = 0; i < points.length; i++) {
+    final p = points[i];
+    final at = project(p);
+    final last = i == points.length - 1;
+    if (from == null || _hole(points[i - 1], p)) {
+      if (i > 0) close(points[i - 1]);
+      from = at;
+      pen = null;
+      alone = true;
+      if (last) close(p);
+      continue;
+    }
+    final step = (at - from).distanceSquared;
+    // The end of a stretch is always reached, else the line stops short of Furr.
+    final end = last || _hole(p, points[i + 1]);
+    if (step >= gap2 || (end && !alone && step > 0)) {
+      if (Rect.fromPoints(from, at).inflate(1).overlaps(screen)) {
+        final c = colorOf(p);
+        final run = runs.putIfAbsent(c, Path.new);
+        if (pen == null) under.moveTo(from.dx, from.dy);
+        if (pen != c) run.moveTo(from.dx, from.dy);
+        under.lineTo(at.dx, at.dy);
+        run.lineTo(at.dx, at.dy);
+        pen = c;
+      } else {
+        pen = null;
+      }
+      alone = false;
+      from = at;
+    }
+    if (last) close(p);
+  }
+
+  final width = size * 0.42;
+  final glow = _halo(width + 2.5);
+  canvas.drawPath(under, glow);
+  final spot = Paint();
+  for (final (at, _) in dots) {
+    canvas.drawCircle(at, width * 0.8 + 1.25, spot..color = glow.color);
+  }
+  // Not see-through like the prints: where two colours meet, their round ends would show darker.
+  final stroke = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = width
+    ..strokeCap = StrokeCap.round
+    ..strokeJoin = StrokeJoin.round;
+  for (final MapEntry(:key, :value) in runs.entries) {
+    canvas.drawPath(value, stroke..color = key);
+  }
+  for (final (at, c) in dots) {
+    canvas.drawCircle(at, width * 0.8, spot..color = c);
   }
 }
 
@@ -108,6 +225,58 @@ Path _pawPath(double s) {
     path.addOval(
       Rect.fromCircle(center: Offset(x * s, y * s), radius: r * s),
     ); // toe beans
+  }
+  return path;
+}
+
+/// One shoe print at (0,0), toe pointing up: a sole and a heel.
+Path _shoePath(double s) => Path()
+  ..addPath(
+    Path()
+      ..moveTo(0, -s * 0.52)
+      ..cubicTo(s * 0.3, -s * 0.52, s * 0.3, -s * 0.12, s * 0.17, s * 0.1)
+      ..lineTo(-s * 0.17, s * 0.1)
+      ..cubicTo(-s * 0.3, -s * 0.12, -s * 0.3, -s * 0.52, 0, -s * 0.52)
+      ..close(),
+    Offset.zero,
+  )
+  ..addRRect(
+    RRect.fromRectAndCorners(
+      Rect.fromLTWH(-s * 0.17, s * 0.22, s * 0.34, s * 0.28),
+      bottomLeft: Radius.circular(s * 0.17),
+      bottomRight: Radius.circular(s * 0.17),
+    ),
+  );
+
+/// One arrowhead at (0,0), pointing up.
+Path _arrowPath(double s) => Path()
+  ..addPolygon([
+    Offset(0, -s * 0.5),
+    Offset(s * 0.46, s * 0.42),
+    Offset(0, s * 0.18),
+    Offset(-s * 0.46, s * 0.42),
+  ], true);
+
+/// One five-pointed star at (0,0).
+Path _starPath(double s) => Path()
+  ..addPolygon([
+    for (var i = 0; i < 10; i++)
+      Offset.fromDirection(
+        (i / 5 - 0.5) * math.pi,
+        s * (i.isEven ? 0.58 : 0.27),
+      ),
+  ], true);
+
+/// One five-petal flower at (0,0); its middle is the map, or the white halo when it is small.
+Path _flowerPath(double s) {
+  final path = Path();
+  for (var i = 0; i < 5; i++) {
+    path.addOval(
+      Rect.fromCircle(
+        center: Offset.fromDirection((i / 2.5 - 0.5) * math.pi, s * 0.31),
+        radius: s * 0.21,
+      ),
+    );
   }
   return path;
 }

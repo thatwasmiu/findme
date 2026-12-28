@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:findme/core/config/app_config.dart';
+import 'package:findme/features/looks/data/looks.dart';
 import 'package:findme/features/trail/data/map_styles.dart';
 import 'package:findme/features/widget/data/file_day_log.dart';
 import 'package:findme/features/widget/data/home_widget_host.dart';
@@ -42,11 +43,6 @@ Future<WidgetParts> _load() async {
   // This folder is excluded from Android backup (res/xml/backup_rules.xml): it holds locations.
   final dir = Directory('${root.path}/widget');
   await dir.create(recursive: true);
-  final asset = await rootBundle.load('assets/images/furr_tiger.webp');
-  final furrTiger = asset.buffer.asUint8List(
-    asset.offsetInBytes,
-    asset.lengthInBytes,
-  );
   // The app's own map when MAP_URL is set (painted here: no MapLibre in the background), else OpenStreetMap's tiles.
   // Each keeps its own folder, so a build that switches never mixes the two.
   final mapUrl = AppConfig.fromEnvironment().map;
@@ -65,9 +61,23 @@ Future<WidgetParts> _load() async {
       DateTime.now,
     ),
     host: HomeWidgetHost(dir),
-    render: (scene, tiles) =>
-        renderWidgetPng(scene, tiles, furrTiger, tint: vector == null),
+    render: (scene, tiles) async {
+      // Asked at every picture: a new outfit or trail style shows at the next one.
+      final looks = await savedLooks(fresh: true);
+      return await renderWidgetPng(
+        scene,
+        tiles,
+        await _asset(looks.outfit.asset),
+        tint: vector == null,
+        trail: looks.trail,
+      );
+    },
   );
+}
+
+Future<Uint8List> _asset(String path) async {
+  final d = await rootBundle.load(path);
+  return d.buffer.asUint8List(d.offsetInBytes, d.lengthInBytes);
 }
 
 /// The colours of the map style picked in 👤 Kiểu bản đồ, written there for the widget; the app's own otherwise.

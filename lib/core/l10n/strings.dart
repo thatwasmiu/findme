@@ -527,6 +527,25 @@ abstract class Strings {
   String mapStyleInstalled(String name);
   String get mapStyleGalleryFailed;
 
+  // Furr's outfit and the trail's style (looks/presentation/looks_setting.dart)
+  String get outfitTitle;
+  String get outfitNote;
+  String get outfitPhotoNote;
+  String get outfitPlain;
+  String get outfitNonLa;
+  String get outfitRaincoat;
+  String get outfitRider;
+  String get outfitKing;
+  String get outfitTet;
+  String get trailStyleTitle;
+  String get trailStyleNote;
+  String get trailPaws;
+  String get trailShoes;
+  String get trailArrows;
+  String get trailStars;
+  String get trailFlowers;
+  String get trailLine;
+
   // Nearby buzz and together moments (features/nearby, features/together; guide 27)
   String nearbyTitle(String name);
   String nearbyBody(String name, int metres);

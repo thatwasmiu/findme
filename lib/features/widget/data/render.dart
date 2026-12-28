@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:findme/core/theme/palette.dart';
+import 'package:findme/features/looks/domain/looks.dart';
 import 'package:findme/features/trail/presentation/paw_layer.dart';
 import 'package:findme/features/trail/presentation/trail_painting.dart';
 import 'package:findme/features/widget/domain/tile_math.dart';
@@ -19,6 +20,7 @@ Future<Uint8List> renderWidgetPng(
   Map<TileKey, Uint8List> tiles,
   Uint8List furrTiger, {
   bool tint = true,
+  TrailStyle trail = TrailStyle.paws,
 }) async {
   final here = scene.here;
   final recorder = ui.PictureRecorder();
@@ -36,13 +38,14 @@ Future<Uint8List> renderWidgetPng(
     image.dispose();
   }
 
-  paintPaws(
+  paintTrail(
     canvas,
     scene.trail,
     project: (p) =>
         toImage(p.lat, p.lon, centreLat: here.lat, centreLon: here.lon),
     area: area,
     size: pawSize(widgetZoom),
+    style: trail,
   );
 
   final spot = toImage(

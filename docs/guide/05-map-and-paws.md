@@ -10,8 +10,8 @@ Files: `lib/features/trail/presentation/map_view.dart`, `furr_spot.dart`, `paw_l
 ```
 FlutterMap
  ├─ TileLayer          OpenStreetMap tiles (pastel tint via ColorFiltered, like the web's CSS filter)
- ├─ PawLayer           your paw prints
- ├─ PawLayer × N       each shown friend's prints, in their colour
+ ├─ PawLayer           your trail, in the style you picked (paw prints by default)
+ ├─ PawLayer × N       each shown friend's paw prints, in their colour
  ├─ MarkerLayer        stops 🐾, friends' initials, Furr
  └─ RichAttributionWidget  "© OpenStreetMap contributors" (required by OSM's rules)
 ```
@@ -29,6 +29,38 @@ A widget per print would be slow with thousands of prints. `PawLayer` uses a **C
 - Size by zoom (`pawSize`): 14 / 11 / 8 / 6 px.
 - Prints more than 20 px off-screen are skipped.
 - `shouldRepaint` skips redraws when a poll hands back the same trail (`samePoints`), saving battery.
+
+## Furr's outfit and the trail's style
+
+👤 Tài khoản → **Trang phục của Furr** and **Kiểu đường đi**. Both are kept on the phone (SharedPreferences
+`findme.furrOutfit` and `findme.trailStyle`, the enum's name), change only what you see, and stay after a sign-out,
+like the map style. Friends, share links and the website still show plain Furr and paw prints: they would need the
+server to carry the choice.
+
+| File | Role |
+|---|---|
+| `lib/features/looks/domain/looks.dart` | `FurrOutfit` (each with its picture) and `TrailStyle`. The names are saved: add, never rename. |
+| `lib/features/looks/data/looks.dart` | `looksProvider`: reads, saves, and has the home screen widget drawn again |
+| `lib/features/looks/presentation/furr_picture.dart` | `FurrPicture`, used wherever the app shows Furr |
+| `lib/features/looks/presentation/looks_setting.dart` | The two pickers; the trail samples are painted by the map's own code |
+| `trail_painting.dart`, `paintTrail` | Draws a trail in a style |
+| `tool/furr/outfits.py` | Draws the outfits over Furr's own picture |
+
+- **Outfits** (Nón lá, Áo mưa, Phượt thủ, Nhà vua, Áo dài Tết) are finished pictures (about 25 KB each), not layers put
+  together on the phone, so a dressed Furr costs what plain Furr does.
+- **With a profile picture**, that picture stands on the map instead of Furr, outfit or not. The picker says so; the
+  outfit still shows in the top bar and in the home screen widget.
+- **Trail styles**: paw prints, shoe prints, arrows, stars, flowers, a line. The colours stay the time of day in all of
+  them. Friends' trails stay paw prints, one more way to tell yours apart.
+- **The line** leaves a hole where nothing was recorded for over 10 minutes and you turn up over 200 m away; anything
+  else would be a straight line through houses.
+- **Speed**: every print is one path drawn twice, as the paws are, and the line is at most five strokes for the whole
+  trail. Measured on a computer without a graphics chip (20,000 points on one screen), all of them drew faster than
+  the paws: shoes 0.6×, flowers 0.7×, stars 0.4×, arrows 0.3×, the line 0.1×. Not measured on a phone.
+
+A new outfit: a function in `tool/furr/outfits.py` (three small SVG drawings: behind him, on his body, on his head), a
+line in `FurrOutfit`, a name in both `Strings`. A new trail style: a path in `trail_painting.dart`, a value in
+`TrailStyle`, a name in both `Strings`.
 
 ## Where Furr stands
 

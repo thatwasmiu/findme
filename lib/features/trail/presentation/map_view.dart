@@ -9,6 +9,8 @@ import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/time/format.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/features/bag/presentation/bag_widgets.dart';
+import 'package:findme/features/looks/data/looks.dart';
+import 'package:findme/features/looks/presentation/furr_picture.dart';
 import 'package:findme/features/pins/domain/pin.dart';
 import 'package:findme/features/pins/presentation/pin_layer.dart';
 import 'package:findme/features/plans/domain/plan.dart';
@@ -278,7 +280,10 @@ class _MapViewState extends ConsumerState<MapView>
         : null;
     // Everything that sits on the map and moves with it.
     final moving = <Widget>[
-      PawLayer(points: widget.points),
+      PawLayer(
+        points: widget.points,
+        style: ref.watch(looksProvider.select((l) => l.trail)),
+      ),
       for (final f in widget.friends)
         PawLayer(points: f.points, color: f.color),
       MarkerLayer(
@@ -524,10 +529,7 @@ class _MapViewState extends ConsumerState<MapView>
               border: Colors.white,
               borderWidth: 4,
               // until the picture loads: Furr's face
-              fallback: Image.asset(
-                'assets/images/furr_tiger.webp',
-                fit: BoxFit.cover,
-              ),
+              fallback: const FurrPicture(),
             ),
           ),
         ),

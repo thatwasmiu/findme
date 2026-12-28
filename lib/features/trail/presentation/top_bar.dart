@@ -4,6 +4,7 @@ import 'package:findme/core/time/format.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/shapes.dart';
 import 'package:findme/features/friends/presentation/friends_controller.dart';
+import 'package:findme/features/looks/presentation/furr_picture.dart';
 import 'package:findme/features/trail/presentation/date_filter.dart';
 import 'package:findme/features/trail/presentation/furr_spot.dart';
 import 'package:findme/features/trail/presentation/trail_controller.dart';
@@ -347,11 +348,7 @@ class _Badge extends StatelessWidget {
           ],
         ),
         clipBehavior: Clip.antiAlias,
-        child: Image.asset(
-          'assets/images/furr_tiger.webp',
-          fit: BoxFit.cover,
-          alignment: const Alignment(0, -0.4),
-        ),
+        child: const FurrPicture(alignment: Alignment(0, -0.4)),
       ),
     ),
   );

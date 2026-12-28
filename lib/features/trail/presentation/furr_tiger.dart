@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:findme/core/theme/palette.dart';
+import 'package:findme/features/looks/presentation/furr_picture.dart';
 import 'package:flutter/material.dart';
 
 /// The web's `.me` marker (travel-heatmap `web/src/styles.css`): Furr the white tiger in a pink-ringed, glowing circle,
@@ -150,11 +151,9 @@ class _FurrTigerState extends State<FurrTiger>
                           BoxShadow(color: Colors.white, spreadRadius: 2),
                         ],
                       ),
-                      child: ClipOval(
-                        child: Image.asset(
-                          'assets/images/furr_tiger.webp',
-                          fit: BoxFit.cover,
-                          alignment: const Alignment(
+                      child: const ClipOval(
+                        child: FurrPicture(
+                          alignment: Alignment(
                             0,
                             -0.3,
                           ), // object-position 50% 35%

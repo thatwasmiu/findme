@@ -263,4 +263,19 @@ void main() {
       async.flushMicrotasks();
     });
   });
+
+  test('a refresh during a draw draws once more after it', () {
+    days.fixes.add(fix(base));
+    run((async, u) {
+      final held = hold = Completer<Uint8List>();
+      unawaited(u.refresh());
+      async.flushMicrotasks();
+      unawaited(u.refresh()); // a second outfit tapped while the first is drawn
+      unawaited(u.refresh());
+      async.flushMicrotasks();
+      held.complete(Uint8List(0));
+      async.flushMicrotasks();
+      expect(host.publishes, 2);
+    });
+  });
 }

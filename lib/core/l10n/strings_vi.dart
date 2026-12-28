@@ -1073,6 +1073,43 @@ class StringsVi implements Strings {
       'Không tải được kiểu này. Kiểm tra mạng rồi thử lại.';
 
   @override
+  String get outfitTitle => 'Trang phục của Furr';
+  @override
+  String get outfitNote => 'Chỉ mình bạn thấy, trên điện thoại này.';
+  @override
+  String get outfitPhotoNote =>
+      'Trên bản đồ là ảnh đại diện của bạn thay cho Furr. Trang phục vẫn hiện ở thanh trên cùng và tiện ích màn hình chính.';
+  @override
+  String get outfitPlain => 'Mặc định';
+  @override
+  String get outfitNonLa => 'Nón lá';
+  @override
+  String get outfitRaincoat => 'Áo mưa';
+  @override
+  String get outfitRider => 'Phượt thủ';
+  @override
+  String get outfitKing => 'Nhà vua';
+  @override
+  String get outfitTet => 'Áo dài Tết';
+  @override
+  String get trailStyleTitle => 'Kiểu đường đi';
+  @override
+  String get trailStyleNote =>
+      'Màu vẫn theo giờ trong ngày. Chỉ mình bạn thấy; bạn bè và link chia sẻ vẫn là dấu chân mèo.';
+  @override
+  String get trailPaws => 'Chân mèo';
+  @override
+  String get trailShoes => 'Dấu giày';
+  @override
+  String get trailArrows => 'Mũi tên';
+  @override
+  String get trailStars => 'Ngôi sao';
+  @override
+  String get trailFlowers => 'Bông hoa';
+  @override
+  String get trailLine => 'Đường liền';
+
+  @override
   String nearbyTitle(String name) => '🐾 $name đang ở gần';
   @override
   String nearbyBody(String name, int metres) =>
