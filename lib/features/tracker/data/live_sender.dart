@@ -52,6 +52,12 @@ abstract interface class WatchLink {
   abstract void Function(String topic, String payload)? onMessage;
 }
 
+/// A voice call's connection (guide 29): sends and reads the call's two topics. `MqttLiveLink`, a fake in tests.
+abstract interface class CallLink implements ReplyLink {
+  void subscribe(String topic);
+  abstract void Function(String topic, String payload)? onMessage;
+}
+
 /// Whom the live connection also reads and where their positions go (NearbyWatch, guide 27).
 abstract interface class FriendWatch {
   /// Account ids to read (only friends who share live with you can be read; the broker drops the rest).
@@ -69,7 +75,7 @@ abstract interface class FriendWatch {
 
 /// MQTT 3.1.1 over WebSockets (travel-heatmap guide chapter 23). Username `findme` (ignored by the broker, but 3.1.1
 /// refuses a password without one). No logging: the client would print the token and the topic.
-class MqttLiveLink implements LiveLink, ReplyLink, WatchLink {
+class MqttLiveLink implements LiveLink, WatchLink, CallLink {
   MqttLiveLink(this.url, {this.keepAliveS = 60, this.pongWithinS = 20});
 
   final String url;

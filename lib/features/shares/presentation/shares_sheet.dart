@@ -12,6 +12,7 @@ import 'package:findme/core/widgets/pill.dart';
 import 'package:findme/core/widgets/shapes.dart';
 import 'package:findme/core/widgets/sheet_header.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
+import 'package:findme/features/calls/presentation/calls_controller.dart';
 import 'package:findme/features/notes/presentation/notes_controller.dart';
 import 'package:findme/features/notes/presentation/notes_sheet.dart';
 import 'package:findme/features/shares/data/shares_repository.dart';
@@ -86,6 +87,7 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
   bool _pins = false; // opt-in: photos switched to "Chia sẻ"
   bool _notes =
       true; // viewers may send notes (never stored): on for a new link
+  bool _calls = false; // opt-in: anyone holding the link can ring this phone
   String _extending = ''; // id of the link whose "Gia hạn" choices are open
   String _err = '';
   String _note = '';
@@ -164,6 +166,7 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
         pins: _pins,
         bag: _bag,
         notes: _notes,
+        calls: _calls,
       ),
       (e) => _why(e, s.linkNotCreated),
     );
@@ -176,6 +179,7 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
       _bag = false;
       _pins = false;
       _notes = true;
+      _calls = false;
       _shares = [link, ..._shares];
     });
     _say(note: s.linkCreated);
@@ -213,6 +217,7 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
     bool? pins,
     bool? bag,
     bool? notes,
+    bool? calls,
   }) async {
     _say();
     final n = await _run(
@@ -223,6 +228,7 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
         pins: pins,
         bag: bag,
         notes: notes,
+        calls: calls,
       ),
       (e) => _why(e, s.notChanged),
     );
@@ -456,6 +462,13 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                         title: s.notesCheck,
                         onChanged: (v) => setState(() => _notes = v == true),
                       ),
+                      if (ref.watch(canCallProvider))
+                        _Check(
+                          value: _calls,
+                          icon: Icons.call_rounded,
+                          title: s.callsCheck,
+                          onChanged: (v) => setState(() => _calls = v == true),
+                        ),
                       const SizedBox(height: 10),
                       Pill(
                         label: s.createLink,
@@ -601,6 +614,7 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                     _Shows(Icons.photo_library_rounded, s.photosCheck),
                   if (link.notes)
                     _Shows(Icons.chat_bubble_rounded, s.notesCheck),
+                  if (link.calls) _Shows(Icons.call_rounded, s.callsCheck),
                 ],
               ),
               if (_names(link).isNotEmpty)
@@ -809,6 +823,20 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                                   : s.notesOffFor(link.label),
                             ),
                           ),
+                          // Also when calls are off on the server: an open link can always be closed to them.
+                          if (link.calls || ref.watch(canCallProvider))
+                            _Check(
+                              value: link.calls,
+                              icon: Icons.call_rounded,
+                              title: s.callsCheck,
+                              onChanged: (v) => _edit(
+                                link,
+                                calls: v == true,
+                                done: v == true
+                                    ? s.callsOnFor(link.label)
+                                    : s.callsOffFor(link.label),
+                              ),
+                            ),
                         ],
                       ),
                     ),

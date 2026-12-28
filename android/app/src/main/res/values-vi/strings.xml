@@ -24,4 +24,18 @@
     <string name="reminders_channel_description">Chuyến đi hết giờ, link chia sẻ hết hạn</string>
     <string name="nearby_channel">Bạn bè ở gần</string>
     <string name="nearby_channel_description">Một người bạn bạn muốn được báo đang ở gần</string>
+
+    <!-- Voice calls: the same words as lib/core/l10n where the app has them. -->
+    <string name="calls_channel">Cuộc gọi đến</string>
+    <string name="calls_channel_description">Bạn bè, hoặc người có link chia sẻ của bạn, đang gọi</string>
+    <string name="ongoing_channel">Đang gọi</string>
+    <string name="call_someone">Ai đó</string>
+    <string name="call_incoming">đang gọi cho bạn</string>
+    <string name="call_answer">Nghe máy</string>
+    <string name="call_decline">Từ chối</string>
+    <string name="call_hang_up">Kết thúc</string>
+    <string name="call_ongoing">Cuộc gọi Find Me</string>
+    <string name="call_ending">Đang kết thúc…</string>
+    <string name="call_missed">Cuộc gọi nhỡ</string>
+    <string name="call_missed_busy">Có người gọi khi bạn đang nói chuyện</string>
 </resources>

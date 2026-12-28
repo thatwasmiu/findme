@@ -132,6 +132,23 @@ void main() {
     expect(sentBody(adapter.requests.last), {'bag': false});
   });
 
+  test('"Gọi được cho tôi" (calls): off unless asked for, editable', () async {
+    adapter = FakeAdapter(
+      (_) => (status: 200, body: {...shareJson, 'calls': true}),
+    );
+    final s = await repo().create(label: 'Mẹ', expiresAt: 'x', calls: true);
+    expect(s.calls, isTrue);
+    expect((sentBody(adapter.requests.single)! as Map)['calls'], true);
+    await repo().edit('a', calls: false);
+    expect(sentBody(adapter.requests.last), {'calls': false});
+    adapter = FakeAdapter((_) => (status: 200, body: shareJson));
+    expect((await repo().create(label: 'Mẹ', expiresAt: 'x')).calls, isFalse);
+    expect(
+      (sentBody(adapter.requests.single)! as Map).containsKey('calls'),
+      isFalse,
+    );
+  });
+
   test(
     '"Nhận lời nhắn" (notes): sent only when on, read back, editable',
     () async {

@@ -5,6 +5,7 @@ import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/features/auth/presentation/account_sheet.dart';
 import 'package:findme/features/bag/presentation/bag_sheet.dart';
+import 'package:findme/features/calls/presentation/calls_controller.dart';
 import 'package:findme/features/checkin/data/checkin_repository.dart';
 import 'package:findme/features/checkin/presentation/checkin_button.dart';
 import 'package:findme/features/checkin/presentation/checkin_controller.dart';
@@ -113,6 +114,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     if (n.kind == PushKind.together) {
       unawaited(ref.read(togetherControllerProvider.notifier).refresh());
     }
+    if (n.ring != null) return _ringing(n);
     final note = n.note;
     if (note != null) {
       final chat = ref.read(notesControllerProvider.notifier).received(note);
@@ -132,10 +134,16 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     PushKind.note => NotesSheet.open(context),
     // A friend's together ask (or their answer): 👥, where their card shows it.
     PushKind.together => FriendsSheet.open(context),
+    PushKind.call => Future.value(), // rings on its own screen
   });
+
+  /// Someone rings: on Android it rings already (the same ring counts once), on an iPhone this is the ring.
+  void _ringing(PushNote n) =>
+      ref.read(callsControllerProvider.notifier).incoming(n.ring!);
 
   void _pushArrived(PushNote n) {
     if (!mounted) return;
+    if (n.ring != null) return _ringing(n);
     // Together: the cards should show the new ask or moment as soon as 👥 opens.
     if (n.kind == PushKind.together) {
       unawaited(ref.read(togetherControllerProvider.notifier).refresh());

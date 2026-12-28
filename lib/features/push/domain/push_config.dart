@@ -1,3 +1,4 @@
+import 'package:findme/features/calls/domain/call.dart';
 import 'package:flutter/foundation.dart';
 
 /// Firebase's public app config for push (chapter 27 of the server guide), passed at build time like the rest of
@@ -60,8 +61,9 @@ class PushConfig {
 /// What a push is about, from its `data.kind`: the server sends `trip` (a trip reached the end you set), `link`
 /// (a share link expired) and `note` (someone holding one of your links sent a note); the check-in service on Google
 /// Cloud sends `checkin` (the evening streak reminder); `together` is a friend's together ask, or their answer
-/// (travel-heatmap chapter 32).
-enum PushKind { trip, link, checkin, note, together }
+/// (travel-heatmap chapter 32); `call` is someone ringing (chapter 35): Android rings by itself (`CallBridge.kt`), an
+/// iPhone shows it like any other push.
+enum PushKind { trip, link, checkin, note, together, call }
 
 /// A share link viewer's note (travel-heatmap chapter 31): their words, the link's name, their name if they gave one,
 /// and `room`, their open page's id, where a reply goes. Never stored by the app either.
@@ -125,7 +127,13 @@ class LinkNote {
 /// A push: its text (shown by the system when the app is in the background) and what it is about.
 @immutable
 class PushNote {
-  const PushNote({required this.kind, this.title, this.body, this.note});
+  const PushNote({
+    required this.kind,
+    this.title,
+    this.body,
+    this.note,
+    this.ring,
+  });
 
   final PushKind kind;
   final String? title;
@@ -133,6 +141,9 @@ class PushNote {
 
   /// The note, for [PushKind.note].
   final LinkNote? note;
+
+  /// The ring, for [PushKind.call].
+  final IncomingRing? ring;
 
   /// Null for a push this app version does not know (or a note without its words).
   static PushNote? fromData(
@@ -146,6 +157,7 @@ class PushNote {
       'checkin' => PushKind.checkin,
       'note' => PushKind.note,
       'together' => PushKind.together,
+      'call' => PushKind.call,
       _ => null,
     };
     if (kind == null) return null;
@@ -154,6 +166,12 @@ class PushNote {
       return note == null
           ? null
           : PushNote(kind: kind, title: title, body: body, note: note);
+    }
+    if (kind == PushKind.call) {
+      final ring = IncomingRing.fromData(data);
+      return ring == null
+          ? null
+          : PushNote(kind: kind, title: title, body: body, ring: ring);
     }
     return PushNote(kind: kind, title: title, body: body);
   }

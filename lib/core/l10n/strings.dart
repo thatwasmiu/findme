@@ -552,4 +552,46 @@ abstract class Strings {
   String get tripTop;
   String get tripNoPoints;
   String tripDone(String km, String time, String average);
+
+  // Voice calls (features/calls)
+  String get callButton;
+  String callFriend(String name);
+  String get callSomeone;
+  String callAnyone(String label);
+  String get callVoice;
+  String get callIncoming;
+  String get callByLink;
+  String get callAnswer;
+  String get callDecline;
+  String get callHangUp;
+  String get callMute;
+  String get callUnmute;
+  String get callSpeaker;
+  String get callAsking;
+  String get callCalling;
+  String get callRinging;
+  String get callConnecting;
+  String get callMending;
+  String get callHungUp;
+  String get callDeclined;
+  String get callBusy;
+  String get callNoAnswer;
+  String get callMissed;
+  String get callElsewhere;
+  String get callNoPhone;
+  String get callSlow;
+  String get callOff;
+  String get callGone;
+  String get callOffline;
+  String get callNoMic;
+  String get callFailed;
+  String get callLost;
+  String get callLimit;
+  String get callBack;
+  String get callMinimise;
+  String get callLinkStop;
+  String get callLinkStopped;
+  String get callsCheck;
+  String callsOnFor(String label);
+  String callsOffFor(String label);
 }

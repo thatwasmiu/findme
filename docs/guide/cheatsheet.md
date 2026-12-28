@@ -281,3 +281,16 @@ flutter test test/features/update   # when to ask, "No thanks", Restart
 - Only on a copy Play installed; `flutter run` and hand-installed APKs never show it.
 - Shared preference `findme.updateDeclined`: the build declined and when (`<version code>:<ms>`), quiet for 2 days.
 - To see it: newer build through **Play release**, open the app's Play Store page once, then reopen the app.
+
+## Voice calls (chapter 29)
+
+```powershell
+flutter test test/features/calls    # a whole call without a phone
+adb logcat -s FindMeCalls           # when Android refused to ring or to keep the call
+```
+
+- Shown when `GET /me` says `calls: true` (server: travel-heatmap chapter 35) and the build has `MQTT_URL`. No new config key.
+- Push kind `call`, data only: `ticket`, `until`, `name`, `label`. `PUT /me/push` sends `calls: true`, so older builds never ring.
+- Channel `findme/calls`; engine without a screen: `callRing`; notification channels `calls` (rings) and `ongoing_call`.
+- Links: always through the relay. Friends: direct first.
+

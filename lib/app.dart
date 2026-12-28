@@ -11,6 +11,7 @@ import 'package:findme/core/widgets/map_backdrop.dart';
 import 'package:findme/crash_labels.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
 import 'package:findme/features/auth/presentation/welcome_screen.dart';
+import 'package:findme/features/calls/presentation/call_layer.dart';
 import 'package:findme/features/tracker/presentation/tracker_controller.dart';
 import 'package:findme/features/trail/presentation/map_screen.dart';
 import 'package:findme/features/update/presentation/update_controller.dart';
@@ -132,9 +133,12 @@ class _FindMeAppState extends ConsumerState<FindMeApp> {
       title: 'Find Me',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
-      builder: debugConsoleEnabled
-          ? (_, child) => DebugOverlay(navigator: _navigator, child: child!)
-          : null,
+      builder: (_, child) {
+        final app = CallLayer(navigator: _navigator, child: child!);
+        return debugConsoleEnabled
+            ? DebugOverlay(navigator: _navigator, child: app)
+            : app;
+      },
       home: ref.watch(signedInProvider)
           ? MapScreen(showTiles: widget.showTiles)
           : const MapBackdrop(child: WelcomeScreen()),

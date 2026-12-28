@@ -90,6 +90,9 @@ abstract class Me with _$Me {
 
     /// The plan's history limit in days (GET /me `limits.historyDays`); null = no limit.
     @JsonKey(readValue: _historyDays) int? historyDays,
+
+    /// The server can set up voice calls (guide 29).
+    @Default(false) bool calls,
   }) = _Me;
   factory Me.fromJson(Map<String, dynamic> json) => _$MeFromJson(json);
 }

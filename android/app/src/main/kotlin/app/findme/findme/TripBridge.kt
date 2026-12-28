@@ -93,6 +93,7 @@ object TripBridge {
         StillDetector.attach(app, engine)
         NearbyBridge.attach(app, engine) // nearby buzz shows from whichever engine runs the tracker
         UploadBridge.attach(app, engine)
+        CallBridge.attach(app, engine)
         MethodChannel(engine.dartExecutor.binaryMessenger, CHANNEL).setMethodCallHandler { call, result ->
             when (call.method) {
                 "sync" -> {
@@ -169,7 +170,7 @@ object TripBridge {
 
     /**
      * Dart without a screen, on [entrypoint] in lib/main.dart; lives until the process ends or the app opens
-     * ([UploadBridge]'s, kept under its own [key], until its photos are sent).
+     * ([UploadBridge]'s, kept under its own [key], until its photos are sent; [CallBridge]'s until the ring is over).
      */
     fun startHeadless(
         context: Context,

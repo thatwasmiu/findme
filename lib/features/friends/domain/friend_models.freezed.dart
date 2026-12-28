@@ -19,7 +19,8 @@ mixin _$Me {
  String get name; String get friendCode;/// Look Back media id of your avatar, when you set one.
  String? get avatar;/// The original (legacy) account, which cannot be deleted.
  bool get owner;/// The plan's history limit in days (GET /me `limits.historyDays`); null = no limit.
-@JsonKey(readValue: _historyDays) int? get historyDays;
+@JsonKey(readValue: _historyDays) int? get historyDays;/// The server can set up voice calls (guide 29).
+ bool get calls;
 /// Create a copy of Me
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -33,20 +34,20 @@ $MeCopyWith<Me> get copyWith => _$MeCopyWithImpl<Me>(this as Me, _$identity);
 @override
 bool operator ==(Object other) {
   final _this = this as Me;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Me&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.friendCode, _this.friendCode) || other.friendCode == _this.friendCode)&&(identical(other.avatar, _this.avatar) || other.avatar == _this.avatar)&&(identical(other.owner, _this.owner) || other.owner == _this.owner)&&(identical(other.historyDays, _this.historyDays) || other.historyDays == _this.historyDays));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Me&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.friendCode, _this.friendCode) || other.friendCode == _this.friendCode)&&(identical(other.avatar, _this.avatar) || other.avatar == _this.avatar)&&(identical(other.owner, _this.owner) || other.owner == _this.owner)&&(identical(other.historyDays, _this.historyDays) || other.historyDays == _this.historyDays)&&(identical(other.calls, _this.calls) || other.calls == _this.calls));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Me;
-  return Object.hash(runtimeType,_this.name,_this.friendCode,_this.avatar,_this.owner,_this.historyDays);
+  return Object.hash(runtimeType,_this.name,_this.friendCode,_this.avatar,_this.owner,_this.historyDays,_this.calls);
 }
 
 @override
 String toString() {
   final _this = this as Me;
-  return 'Me(name: ${_this.name}, friendCode: ${_this.friendCode}, avatar: ${_this.avatar}, owner: ${_this.owner}, historyDays: ${_this.historyDays})';
+  return 'Me(name: ${_this.name}, friendCode: ${_this.friendCode}, avatar: ${_this.avatar}, owner: ${_this.owner}, historyDays: ${_this.historyDays}, calls: ${_this.calls})';
 }
 
 
@@ -57,7 +58,7 @@ abstract mixin class $MeCopyWith<$Res>  {
   factory $MeCopyWith(Me value, $Res Function(Me) _then) = _$MeCopyWithImpl;
 @useResult
 $Res call({
- String name, String friendCode, String? avatar, bool owner,@JsonKey(readValue: _historyDays) int? historyDays
+ String name, String friendCode, String? avatar, bool owner,@JsonKey(readValue: _historyDays) int? historyDays, bool calls
 });
 
 
@@ -74,14 +75,15 @@ class _$MeCopyWithImpl<$Res>
 
 /// Create a copy of Me
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? friendCode = null,Object? avatar = freezed,Object? owner = null,Object? historyDays = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? friendCode = null,Object? avatar = freezed,Object? owner = null,Object? historyDays = freezed,Object? calls = null,}) {
   return _then(Me(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,friendCode: null == friendCode ? _self.friendCode : friendCode // ignore: cast_nullable_to_non_nullable
 as String,avatar: freezed == avatar ? _self.avatar : avatar // ignore: cast_nullable_to_non_nullable
 as String?,owner: null == owner ? _self.owner : owner // ignore: cast_nullable_to_non_nullable
 as bool,historyDays: freezed == historyDays ? _self.historyDays : historyDays // ignore: cast_nullable_to_non_nullable
-as int?,
+as int?,calls: null == calls ? _self.calls : calls // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -166,10 +168,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  String friendCode,  String? avatar,  bool owner, @JsonKey(readValue: _historyDays)  int? historyDays)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  String friendCode,  String? avatar,  bool owner, @JsonKey(readValue: _historyDays)  int? historyDays,  bool calls)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Me() when $default != null:
-return $default(_that.name,_that.friendCode,_that.avatar,_that.owner,_that.historyDays);case _:
+return $default(_that.name,_that.friendCode,_that.avatar,_that.owner,_that.historyDays,_that.calls);case _:
   return orElse();
 
 }
@@ -187,10 +189,10 @@ return $default(_that.name,_that.friendCode,_that.avatar,_that.owner,_that.histo
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  String friendCode,  String? avatar,  bool owner, @JsonKey(readValue: _historyDays)  int? historyDays)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  String friendCode,  String? avatar,  bool owner, @JsonKey(readValue: _historyDays)  int? historyDays,  bool calls)  $default,) {final _that = this;
 switch (_that) {
 case _Me():
-return $default(_that.name,_that.friendCode,_that.avatar,_that.owner,_that.historyDays);case _:
+return $default(_that.name,_that.friendCode,_that.avatar,_that.owner,_that.historyDays,_that.calls);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -207,10 +209,10 @@ return $default(_that.name,_that.friendCode,_that.avatar,_that.owner,_that.histo
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  String friendCode,  String? avatar,  bool owner, @JsonKey(readValue: _historyDays)  int? historyDays)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  String friendCode,  String? avatar,  bool owner, @JsonKey(readValue: _historyDays)  int? historyDays,  bool calls)?  $default,) {final _that = this;
 switch (_that) {
 case _Me() when $default != null:
-return $default(_that.name,_that.friendCode,_that.avatar,_that.owner,_that.historyDays);case _:
+return $default(_that.name,_that.friendCode,_that.avatar,_that.owner,_that.historyDays,_that.calls);case _:
   return null;
 
 }
@@ -222,7 +224,7 @@ return $default(_that.name,_that.friendCode,_that.avatar,_that.owner,_that.histo
 @JsonSerializable()
 
 class _Me implements Me {
-  const _Me({required this.name, required this.friendCode, this.avatar, this.owner = false, @JsonKey(readValue: _historyDays) this.historyDays});
+  const _Me({required this.name, required this.friendCode, this.avatar, this.owner = false, @JsonKey(readValue: _historyDays) this.historyDays, this.calls = false});
   factory _Me.fromJson(Map<String, dynamic> json) => _$MeFromJson(json);
 
 @override final  String name;
@@ -233,6 +235,8 @@ class _Me implements Me {
 @override@JsonKey() final  bool owner;
 /// The plan's history limit in days (GET /me `limits.historyDays`); null = no limit.
 @override@JsonKey(readValue: _historyDays) final  int? historyDays;
+/// The server can set up voice calls (guide 29).
+@override@JsonKey() final  bool calls;
 
 /// Create a copy of Me
 /// with the given fields replaced by the non-null parameter values.
@@ -247,18 +251,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Me&&(identical(other.name, name) || other.name == name)&&(identical(other.friendCode, friendCode) || other.friendCode == friendCode)&&(identical(other.avatar, avatar) || other.avatar == avatar)&&(identical(other.owner, owner) || other.owner == owner)&&(identical(other.historyDays, historyDays) || other.historyDays == historyDays));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Me&&(identical(other.name, name) || other.name == name)&&(identical(other.friendCode, friendCode) || other.friendCode == friendCode)&&(identical(other.avatar, avatar) || other.avatar == avatar)&&(identical(other.owner, owner) || other.owner == owner)&&(identical(other.historyDays, historyDays) || other.historyDays == historyDays)&&(identical(other.calls, calls) || other.calls == calls));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,name,friendCode,avatar,owner,historyDays);
+    return Object.hash(runtimeType,name,friendCode,avatar,owner,historyDays,calls);
 }
 
 @override
 String toString() {
-    return 'Me(name: $name, friendCode: $friendCode, avatar: $avatar, owner: $owner, historyDays: $historyDays)';
+    return 'Me(name: $name, friendCode: $friendCode, avatar: $avatar, owner: $owner, historyDays: $historyDays, calls: $calls)';
 }
 
 
@@ -269,7 +273,7 @@ abstract mixin class _$MeCopyWith<$Res> implements $MeCopyWith<$Res> {
   factory _$MeCopyWith(_Me value, $Res Function(_Me) _then) = __$MeCopyWithImpl;
 @override @useResult
 $Res call({
- String name, String friendCode, String? avatar, bool owner,@JsonKey(readValue: _historyDays) int? historyDays
+ String name, String friendCode, String? avatar, bool owner,@JsonKey(readValue: _historyDays) int? historyDays, bool calls
 });
 
 
@@ -286,14 +290,15 @@ class __$MeCopyWithImpl<$Res>
 
 /// Create a copy of Me
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? friendCode = null,Object? avatar = freezed,Object? owner = null,Object? historyDays = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? friendCode = null,Object? avatar = freezed,Object? owner = null,Object? historyDays = freezed,Object? calls = null,}) {
   return _then(_Me(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,friendCode: null == friendCode ? _self.friendCode : friendCode // ignore: cast_nullable_to_non_nullable
 as String,avatar: freezed == avatar ? _self.avatar : avatar // ignore: cast_nullable_to_non_nullable
 as String?,owner: null == owner ? _self.owner : owner // ignore: cast_nullable_to_non_nullable
 as bool,historyDays: freezed == historyDays ? _self.historyDays : historyDays // ignore: cast_nullable_to_non_nullable
-as int?,
+as int?,calls: null == calls ? _self.calls : calls // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
