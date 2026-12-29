@@ -1,6 +1,7 @@
 import 'package:findme/app.dart';
 import 'package:findme/features/friends/domain/friend_models.dart';
 import 'package:findme/features/replay/presentation/replay_controller.dart';
+import 'package:findme/features/tracker/presentation/tracker_controller.dart';
 import 'package:findme/features/trail/domain/date_range.dart';
 import 'package:findme/features/trail/domain/models.dart';
 import 'package:findme/features/trail/presentation/map_view.dart';
@@ -12,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fakes.dart';
+import '../../../helpers/tracker_fakes.dart';
 
 /// The signed-in screen with a day of two prints.
 Future<void> open(WidgetTester t) async {
@@ -64,6 +66,29 @@ Future<({int map, int sheet})> rebuilds(Future<void> Function() act) async {
 
 void main() {
   setUpAll(() => registerFallbackValue(const DateRange(from: '', to: '')));
+
+  // The phone's quick settings (its location switch) cover the app without hiding it: inactive, then resumed.
+  testWidgets('back from the quick settings: GPS is asked again', (t) async {
+    await open(t);
+    final tracker = ProviderScope.containerOf(
+      t.element(find.byType(MapView)),
+    ).read(trackerControllerProvider.notifier) as FakeTracker;
+    tracker.calls.clear();
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    expect(tracker.calls, isEmpty);
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    expect(tracker.calls, ['recover']);
+    // Away and back: once too.
+    [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ].forEach(t.binding.handleAppLifecycleStateChanged);
+    expect(tracker.calls.where((c) => c == 'recover'), hasLength(2));
+  });
 
   testWidgets('dragging the sheet moves the buttons, not the map', (t) async {
     await open(t);

@@ -785,6 +785,12 @@ class StringsVi implements Strings {
   @override
   String get needAlwaysLocation => 'Thiếu quyền vị trí "Luôn luôn"';
   @override
+  String get locationSwitchedOff => 'Điện thoại đang tắt vị trí';
+  @override
+  String get gpsWontStart => 'GPS chưa chạy được, đang thử lại';
+  @override
+  String get openLocationSettings => 'Mở cài đặt vị trí';
+  @override
   String get badToken => 'Token sai hoặc đã đổi';
   @override
   String get noToken => 'Chưa có token';

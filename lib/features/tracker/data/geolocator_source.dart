@@ -23,7 +23,13 @@ class GeolocatorSource implements LocationSource {
       _map(await Geolocator.checkPermission());
 
   @override
-  Future<bool> enabled() => Geolocator.isLocationServiceEnabled();
+  Future<bool> enabled() async {
+    try {
+      return await Geolocator.isLocationServiceEnabled();
+    } on LocationServiceDisabledException {
+      return true; // Google Play services did not answer; that says nothing about the switch
+    }
+  }
 
   @override
   Future<LocationAccess> request() async {
@@ -104,6 +110,9 @@ class GeolocatorSource implements LocationSource {
 
   @override
   Future<void> openSettings() => Geolocator.openAppSettings();
+
+  @override
+  Future<void> openLocationSettings() => Geolocator.openLocationSettings();
 
   static LocationSettings _settings(bool indicator, bool keepWhenStill) =>
       switch (defaultTargetPlatform) {

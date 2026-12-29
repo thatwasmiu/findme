@@ -81,8 +81,8 @@ bool everyday(Object e) => switch (e) {
 };
 
 /// The error's kind and its short codes, nothing from its text.
-@visibleForTesting
 String describe(Object e) => switch (e) {
+  QuietFailure(:final why) => why,
   ApiStatus(:final status) || HttpError(:final status) => 'HTTP $status',
   AuthError(:final code) => _join('AuthError', code),
   DioException(:final response) => 'HTTP ${response?.statusCode}',

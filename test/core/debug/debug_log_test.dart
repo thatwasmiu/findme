@@ -102,6 +102,12 @@ void main() {
     );
   });
 
+  test('gps stopped: a red line between the fixes', () {
+    final log = DebugLog()..gps('stopped: X, locationOff', failed: true);
+    expect(log.fixes.single.what, 'GPS stopped: X, locationOff');
+    expect(log.fixes.single.rough, isTrue);
+  });
+
   test('map tile failures: one entry per burst, not one per tile', () {
     final log = DebugLog();
     for (var i = 0; i < 50; i++) {

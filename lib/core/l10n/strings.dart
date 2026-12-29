@@ -385,6 +385,9 @@ abstract class Strings {
   String get no;
   String get agree;
   String get needAlwaysLocation;
+  String get locationSwitchedOff;
+  String get gpsWontStart;
+  String get openLocationSettings;
   String get badToken;
   String get noToken;
   String get accountCantRecord;

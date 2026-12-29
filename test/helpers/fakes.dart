@@ -304,6 +304,7 @@ List<Override> baseOverrides({
   Stream<bool>? charging,
   bool fakeTracker = true,
   bool Function()? powerSaving,
+  bool Function()? gpsMayStart,
   Future<Fix?> Function()? phoneRead,
   PushService? push,
   FakePhone? phone,
@@ -320,6 +321,7 @@ List<Override> baseOverrides({
   updateStoreProvider.overrideWithValue(MemoryUpdateStore()),
   // Push: never the real Firebase plugin.
   pushServiceProvider.overrideWithValue(push ?? const NoPushService()),
+  gpsMayStartProvider.overrideWithValue(() => gpsMayStart?.call() ?? true),
   // The map's own GPS: off unless a test gives one (never the real plugin).
   phoneReadProvider.overrideWithValue(phoneRead ?? () async => null),
   powerSavingProvider.overrideWithValue(

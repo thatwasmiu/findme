@@ -1,3 +1,4 @@
+import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/theme/app_theme.dart';
 import 'package:findme/features/tracker/domain/location_source.dart';
 import 'package:findme/features/tracker/domain/trip.dart';
@@ -75,6 +76,14 @@ void main() {
       'Thiếu quyền vị trí "Luôn luôn"',
     ),
     (
+      const TrackerState(live: true, problem: TrackerProblem.locationOff),
+      'Điện thoại đang tắt vị trí',
+    ),
+    (
+      const TrackerState(live: true, problem: TrackerProblem.gpsFailed),
+      'GPS chưa chạy được, đang thử lại',
+    ),
+    (
       const TrackerState(on: true, problem: TrackerProblem.badToken),
       'Token sai hoặc đã đổi',
     ),
@@ -97,6 +106,22 @@ void main() {
     await pump(t, const TrackerState(problem: TrackerProblem.needAlways));
     await t.tap(find.text('Mở cài đặt').first);
     expect(gps.settingsOpened, 1);
+    expect(find.text('Mở cài đặt vị trí'), findsNothing);
+  });
+
+  testWidgets("location off offers the phone's location settings", (t) async {
+    await pump(t, const TrackerState(problem: TrackerProblem.locationOff));
+    await t.tap(find.text('Mở cài đặt vị trí'));
+    expect(gps.locationSettingsOpened, 1);
+    expect(gps.settingsOpened, 0);
+  });
+
+  testWidgets('the same in English', (t) async {
+    s = stringsFor(AppLang.en);
+    addTearDown(() => s = stringsFor(AppLang.vi));
+    await pump(t, const TrackerState(problem: TrackerProblem.locationOff));
+    expect(find.text("The phone's location is off"), findsOneWidget);
+    expect(find.text('Open location settings'), findsOneWidget);
   });
 
   testWidgets('counts and times', (t) async {

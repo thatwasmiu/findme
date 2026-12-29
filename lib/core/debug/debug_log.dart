@@ -66,12 +66,12 @@ class MqttEntry extends DebugEntry {
 }
 
 /// One GPS fix as the phone handed it over ([at] = when it arrived). Never the position: only its accuracy, how
-/// long after the fix before it, how far from it, and how late it arrived.
+/// long after the fix before it, how far from it, and how late it arrived. Also GPS starting and stopping.
 class FixEntry extends DebugEntry {
   FixEntry(this.what, {this.rough = false});
   final String what;
 
-  /// Too rough for the server to store as a new place.
+  /// Too rough for the server to store as a new place, or GPS stopped: red.
   final bool rough;
 }
 
@@ -154,6 +154,10 @@ class DebugLog extends ChangeNotifier {
       ),
     );
   }
+
+  /// GPS started or stopped, and why, between its fixes: `stopped: LocationServiceDisabledException, locationOff`.
+  void gps(String what, {bool failed = false}) =>
+      add(FixEntry('GPS $what', rough: failed));
 
   void mqtt(String what, {bool failed = false}) =>
       add(MqttEntry(what, failed: failed));

@@ -90,6 +90,7 @@ void main() {
     expect(describe(const AuthError('INTERNAL', 'Lan')), 'AuthError INTERNAL');
     expect(describe(const AuthError('chào Lan')), 'AuthError');
     expect(describe(StateError('Lan')), 'StateError');
+    expect(describe(const QuietFailure('GPS', 'why')), 'why');
   });
 
   test(

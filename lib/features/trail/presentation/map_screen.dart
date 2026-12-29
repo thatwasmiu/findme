@@ -81,9 +81,11 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         unawaited(ref.read(checkinControllerProvider.notifier).refresh());
         // A trip ended elsewhere (the web, its timer) stops GPS here too.
         unawaited(ref.read(trackerControllerProvider.notifier).syncTrip());
-        // Location switched back on, or allowed in settings: GPS and live start again.
-        unawaited(ref.read(trackerControllerProvider.notifier).recover());
       },
+      // Location switched back on, or allowed in settings: GPS and live start again. Not onShow: the switch in the
+      // phone's quick settings covers the app without hiding it.
+      onResume: () =>
+          unawaited(ref.read(trackerControllerProvider.notifier).recover()),
     );
     // A push that arrives while the app is open: the system shows nothing, so the map says it.
     _pushShown = ref.read(pushServiceProvider).foreground.listen(_pushArrived);

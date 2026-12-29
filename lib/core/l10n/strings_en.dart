@@ -791,6 +791,12 @@ class StringsEn implements Strings {
   @override
   String get needAlwaysLocation => 'Missing "Always" location access';
   @override
+  String get locationSwitchedOff => "The phone's location is off";
+  @override
+  String get gpsWontStart => "GPS isn't starting, trying again";
+  @override
+  String get openLocationSettings => 'Open location settings';
+  @override
   String get badToken => 'Wrong or changed token';
   @override
   String get noToken => 'No token yet';
