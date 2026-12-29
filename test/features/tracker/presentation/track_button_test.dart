@@ -53,18 +53,29 @@ void main() {
     await t.pump();
   }
 
-  testWidgets(
-    'off: the chip says so; 📍 and 🧳 with its name, no record button',
-    (t) async {
-      await pump(t, const TrackerState());
-      expect(find.text('Vị trí: tắt'), findsOneWidget);
-      expect(find.bySemanticsLabel('Bật vị trí trực tiếp'), findsOneWidget);
-      expect(find.byIcon(Icons.share_location_rounded), findsOneWidget);
-      expect(find.text('Bắt đầu chuyến đi'), findsOneWidget);
-      expect(find.byIcon(Icons.luggage_rounded), findsOneWidget);
-      expect(find.bySemanticsLabel('Ghi hành trình'), findsNothing);
-    },
-  );
+  testWidgets('off: the chip says so; 📍, ⏺ and 🧳 with their names', (
+    t,
+  ) async {
+    await pump(t, const TrackerState());
+    expect(find.text('Vị trí: tắt'), findsOneWidget);
+    expect(find.bySemanticsLabel('Bật vị trí trực tiếp'), findsOneWidget);
+    expect(find.byIcon(Icons.share_location_rounded), findsOneWidget);
+    expect(find.text('Bắt đầu chuyến đi'), findsOneWidget);
+    expect(find.byIcon(Icons.luggage_rounded), findsOneWidget);
+    expect(find.bySemanticsLabel('Ghi hành trình'), findsOneWidget);
+    expect(find.text('Ghi lại vị trí'), findsOneWidget);
+  });
+
+  testWidgets('off: ⏺ records without live, after the disclosure', (t) async {
+    SharedPreferences.setMockInitialValues({});
+    await pump(t, const TrackerState());
+    await t.tap(find.bySemanticsLabel('Ghi hành trình'));
+    await t.pumpAndSettle();
+    expect(tracker.calls, isEmpty);
+    await t.tap(find.text('Đồng ý'));
+    await t.pumpAndSettle();
+    expect(tracker.calls, ['setRecord:true']);
+  });
 
   testWidgets('off: 📍 turns live on', (t) async {
     await pump(t, const TrackerState());
@@ -117,9 +128,7 @@ void main() {
     expect(tracker.calls, ['setRecord:true']);
   });
 
-  testWidgets('live and recording: 📍 turns both off, ⏺ only recording', (
-    t,
-  ) async {
+  testWidgets('live and recording: 📍 turns live off, ⏺ recording', (t) async {
     await pump(t, const TrackerState(on: true, live: true, record: true));
     expect(find.text('Đang chia sẻ vị trí · đang ghi'), findsOneWidget);
     expect(find.byIcon(Icons.stop_rounded), findsOneWidget);
@@ -129,12 +138,10 @@ void main() {
     tracker.calls.clear();
     await t.tap(find.bySemanticsLabel('Tắt vị trí trực tiếp'));
     await t.pumpAndSettle();
-    expect(tracker.calls, ['setRecord:false', 'setLive:false']);
+    expect(tracker.calls, ['setLive:false']); // recording goes on
   });
 
-  testWidgets('recording alone (from the sheet): ⏺ is there to stop it', (
-    t,
-  ) async {
+  testWidgets('recording alone: ⏺ stops it', (t) async {
     await pump(t, const TrackerState(on: true, record: true));
     expect(find.text('Đang ghi'), findsOneWidget);
     expect(find.bySemanticsLabel('Dừng ghi hành trình'), findsOneWidget);

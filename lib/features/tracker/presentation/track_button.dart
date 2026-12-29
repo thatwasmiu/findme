@@ -17,7 +17,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The map's location controls (above 📷): the round 📍 shares your location live and stops it, the red ⏺ above it
-/// (shown while live, named for a moment while off) records the trail and goes off with live, and the round 🧳 on top
+/// (named for a moment while off) records the trail and stops it, live or not, and the round 🧳 on top
 /// starts or ends a trip, named beside it for a few seconds when the map opens and when a trip starts or ends. The
 /// status chip (or a long press on 📍) opens the 📍 sheet.
 class TrackButton extends ConsumerStatefulWidget {
@@ -77,14 +77,11 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
 
   TrackerController get _ctl => ref.read(trackerControllerProvider.notifier);
 
-  /// 📍: live on (the sheet opens if GPS then cannot run), or live off and recording with it.
+  /// 📍: live on (the sheet opens if GPS then cannot run), or off. Recording is ⏺'s.
   Future<void> _live(TrackerState st) async {
     unawaited(HapticFeedback.selectionClick());
     if (st.live) {
-      return await _run(() async {
-        if (st.record) await _ctl.setRecord(on: false);
-        await _ctl.setLive(on: false);
-      });
+      return await _run(() => _ctl.setLive(on: false));
     }
     if (!await trackerDisclosed(context)) return;
     await _run(() => _ctl.setLive(on: true));
@@ -98,9 +95,10 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
     }
   }
 
-  /// ⏺: an option of live. Turning it on was disclosed when live went on.
+  /// ⏺: the trail goes to `/ingest`, nothing to MQTT; that is live's.
   Future<void> _record(TrackerState st) async {
     unawaited(HapticFeedback.selectionClick());
+    if (!st.record && !await trackerDisclosed(context)) return;
     await _run(() => _ctl.setRecord(on: !st.record));
     if (!st.record) await _sheetIfRefused();
   }
@@ -183,10 +181,7 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
     ref.listen(trackerControllerProvider.select((x) => x.onTrip), (_, _) {
       _showName();
     });
-    // The ⏺ just appeared (live went on) or recording stopped: say what it does.
-    ref.listen(trackerControllerProvider.select((x) => x.live), (_, on) {
-      if (on) _showRecName();
-    });
+    // Recording stopped: say again what ⏺ does.
     ref.listen(trackerControllerProvider.select((x) => x.record), (_, on) {
       if (!on) _showRecName();
     });
@@ -224,41 +219,39 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
           ],
         ),
         const SizedBox(height: 8),
-        // Recording is an option of live; still shown if the sheet left it on alone, so it can be stopped here.
+        // Recording is a thing of its own, live or not.
         // A recorder's red dot, and a white stop square on red while it records (not ▶, which reads as playback).
         // Named for a moment while off, like 🧳; the round button keeps its name for screen readers.
-        if (st.live || st.record) ...[
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (!st.record && _recNamed) ...[
-                ExcludeSemantics(
-                  child: _Chip(
-                    text: s.recordLocation,
-                    live: false,
-                    bad: false,
-                    onTap: tap(_record),
-                  ),
-                ),
-                const SizedBox(width: 8),
-              ],
-              Padding(
-                padding: const EdgeInsets.only(right: 6),
-                child: _Round(
-                  label: st.record ? s.stopRecording : s.recordJourney,
-                  icon: st.record
-                      ? Icons.stop_rounded
-                      : Icons.fiber_manual_record_rounded,
-                  on: st.record,
-                  accent: Palette.rec,
-                  size: 44,
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (!st.record && _recNamed) ...[
+              ExcludeSemantics(
+                child: _Chip(
+                  text: s.recordLocation,
+                  live: false,
+                  bad: false,
                   onTap: tap(_record),
                 ),
               ),
+              const SizedBox(width: 8),
             ],
-          ),
-          const SizedBox(height: 8),
-        ],
+            Padding(
+              padding: const EdgeInsets.only(right: 6),
+              child: _Round(
+                label: st.record ? s.stopRecording : s.recordJourney,
+                icon: st.record
+                    ? Icons.stop_rounded
+                    : Icons.fiber_manual_record_rounded,
+                on: st.record,
+                accent: Palette.rec,
+                size: 44,
+                onTap: tap(_record),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [

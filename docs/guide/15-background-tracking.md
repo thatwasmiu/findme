@@ -52,7 +52,7 @@ start with no screen, and a trail without holes needs that. Android 14 stops an 
 `recover()`. Recording refused while live runs leaves live alone; the status says what is missing for a minute.
 
 The two are independent: recording without live uploads to `/ingest` and never connects to MQTT, live without recording
-keeps nothing. On the map ⏺ shows only beside a live 📍, so recording alone is switched on in the 📍 sheet.
+keeps nothing. On the map ⏺ is always there, above 📍, and each switches only its own thing.
 
 ### When location is switched off
 
@@ -187,7 +187,7 @@ tracking is ended first, so nobody's points are ever sent with someone else's to
 | `lib/features/tracker/domain/drift_guard.dart`, `still_hold.dart` | Takes back fixes that wandered off by themselves (section 1). Pure, one per GPS stream. |
 | `lib/features/tracker/presentation/tracker_controller.dart` | The brain: start/stop, each fix into the queue, one upload at a time. |
 | `lib/features/tracker/presentation/tracker_sheet.dart` | The tracker sheet, plus `trackerDisclosed` (the dialog shown before the first location prompt) and `trackerStatus`. |
-| `lib/features/tracker/presentation/track_button.dart` | The map's location controls above 📷: 📍 (a share-location pin, live on/off), the red ⏺ / ■ above it (recording, shown while live), the round 🧳 for trips with its name beside it, and the status chip; rides above the trail sheet. |
+| `lib/features/tracker/presentation/track_button.dart` | The map's location controls above 📷: 📍 (a share-location pin, live on/off), the red ⏺ / ■ above it (recording, live or not), the round 🧳 for trips with its name beside it, and the status chip; rides above the trail sheet. |
 | `lib/features/tracker/data/wake_channel.dart` + `ios/Runner/AppDelegate.swift` | iPhone: significant-location monitoring and the background relaunch. |
 | `android/.../BootReceiver.kt` + `trackerBoot` in `lib/main.dart` + `lib/features/tracker/boot.dart` | Android: restart after a reboot. |
 

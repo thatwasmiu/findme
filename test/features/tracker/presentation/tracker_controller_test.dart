@@ -1023,6 +1023,17 @@ void main() {
       await ctl().idle();
       verify(() => ingest.send(any(), any(), any())).called(greaterThan(0));
       expect(link.connects, isEmpty);
+      // Live on and off again: recording does not stop with it.
+      await ctl().setLive(on: true);
+      await ctl().setLive(on: false);
+      expect(st().record, isTrue);
+      expect(st().on, isTrue);
+      await settle();
+      link
+        ..connects.clear()
+        ..sent.clear();
+      await emit(2);
+      expect(link.connects, isEmpty);
       expect(link.sent, isEmpty);
     });
 
