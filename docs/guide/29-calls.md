@@ -63,6 +63,10 @@ and in the app PushKit + CallKit, not written yet.
 3. During a call: switch Wi-Fi off on one phone. The sound should come back within a few seconds.
 4. A link with **Gọi được cho tôi**, opened in a private browser window on a computer: **Call**.
 
+A lot of echo: two devices in one room hear each other, on any calling app. Try from two rooms. A call starts at the ear (or in
+a headset), and the speaker button makes it loud. Up to build 10101 every Android call started on the loudspeaker while the button
+said off (`CallSession._openMic`).
+
 If a closed phone doesn't ring: battery settings that "restrict" the app hold back its pushes (Samsung: Sleeping apps).
 `adb logcat -s FindMeCalls` says when Android refused a service.
 
