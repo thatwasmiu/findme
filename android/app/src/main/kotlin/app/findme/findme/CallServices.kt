@@ -10,6 +10,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.media.RingtoneManager
+import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
@@ -160,6 +161,7 @@ internal fun button(c: Context, text: Int, tap: android.app.PendingIntent): Noti
 class TalkService : Service() {
     private var awake: PowerManager.WakeLock? = null
     private var ear: PowerManager.WakeLock? = null
+    private var wifi: WifiManager.WifiLock? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -189,11 +191,24 @@ class TalkService : Service() {
         if (awake == null) {
             awake = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "findme:call").also { it.acquire(LONGEST_MS) }
         }
+        if (wifi == null) wifi = awakeWifi()
         val near = PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK
         if (t.speaker) {
             ear?.takeIf { it.isHeld }?.release()
         } else if (ear?.isHeld != true && power.isWakeLockLevelSupported(near)) {
             ear = power.newWakeLock(near, "findme:ear").also { it.acquire(LONGEST_MS) }
+        }
+    }
+
+    /** Between packets Wi-Fi naps to save power, and the router holds the sound back meanwhile. Not during a call. */
+    private fun awakeWifi(): WifiManager.WifiLock? {
+        @Suppress("DEPRECATION") // from Android 14 on it means "low latency", which works only with the screen on
+        val mode = if (Build.VERSION.SDK_INT >= 34) WifiManager.WIFI_MODE_FULL_LOW_LATENCY else WifiManager.WIFI_MODE_FULL_HIGH_PERF
+        return try {
+            applicationContext.getSystemService(WifiManager::class.java)?.createWifiLock(mode, "findme:call")?.also { it.acquire() }
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "Wi-Fi may nap: ${e.javaClass.simpleName}") // the call goes on without it
+            null
         }
     }
 
@@ -205,6 +220,7 @@ class TalkService : Service() {
     override fun onDestroy() {
         if (live === this) live = null
         for (w in listOf(awake, ear)) if (w?.isHeld == true) w.release()
+        wifi?.takeIf { it.isHeld }?.release()
         super.onDestroy()
     }
 

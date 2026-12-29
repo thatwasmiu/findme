@@ -40,6 +40,8 @@ Nghe máy ─> MainActivity ─> Dart: microphone ─> offer ─> broker ─> th
   touches the microphone. Nghe máy opens the app, whose engine takes the call over.
 - The microphone is asked for with the first call. `TalkService` (foreground service, type `microphone`) keeps it on when you
   leave the app; Android allows it to start only while the app is on the screen.
+- During a call `TalkService` also keeps Wi-Fi from napping between packets, which makes sound late and choppy. From Android 14 on
+  that works only while the screen is on.
 - Nothing about a call is written on the phone or logged.
 
 ## New in the app
@@ -66,6 +68,9 @@ and in the app PushKit + CallKit, not written yet.
 A lot of echo: two devices in one room hear each other, on any calling app. Try from two rooms. A call starts at the ear (or in
 a headset), and the speaker button makes it loud. Up to build 10101 every Android call started on the loudspeaker while the button
 said off (`CallSession._openMic`).
+
+**"Mạng yếu, đang nối lại…"** means that one side has heard nothing for about 7 seconds, not just a crackle. The broker's log shows
+it too: a clean link call is 9 or 10 `signals`, each reconnection adds about 6.
 
 If a closed phone doesn't ring: battery settings that "restrict" the app hold back its pushes (Samsung: Sleeping apps).
 `adb logcat -s FindMeCalls` says when Android refused a service.
