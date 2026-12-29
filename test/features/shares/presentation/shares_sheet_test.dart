@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fakes.dart';
+import '../../../helpers/tracker_fakes.dart';
 
 final now = DateTime(2026, 10, 28, 15);
 final live = Share(
@@ -46,11 +47,13 @@ final old = Share(
 
 void main() {
   late MockShares repo;
+  late MemoryTrackerStore store;
   late List<(String, String)> shared;
   String? clipboard;
 
   setUp(() {
     repo = MockShares();
+    store = MemoryTrackerStore();
     shared = [];
     clipboard = null;
     TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger
@@ -74,7 +77,12 @@ void main() {
     await t.pumpWidget(
       ProviderScope(
         overrides: [
-          ...baseOverrides(auth: fakeAuth(), shares: repo, trips: tripsRepo),
+          ...baseOverrides(
+            auth: fakeAuth(),
+            shares: repo,
+            trips: tripsRepo,
+            trackerStore: store,
+          ),
           nowProvider.overrideWithValue(() => now),
           shareLauncherProvider.overrideWithValue(
             (text, url) async => shared.add((text, url)),
@@ -161,8 +169,8 @@ void main() {
     await pump(t, [], trips: [dalat, hoian]);
     expect(
       find.byType(CheckboxListTile),
-      findsNWidgets(3),
-    ); // bag, photos, notes
+      findsNWidgets(4),
+    ); // new trips, bag, photos, notes
     await t.tap(find.text('Chọn chuyến đi'));
     await t.pumpAndSettle();
     await t.tap(find.text('Đà Lạt'));
@@ -194,6 +202,48 @@ void main() {
         pins: any(named: 'pins'),
       ),
     ).called(1);
+  });
+
+  testWidgets('"Cả chuyến đi mới" on a new link: off by default, kept when '
+      'ticked', (t) async {
+    await pump(t, []);
+    when(
+      () => repo.create(
+        label: any(named: 'label'),
+        expiresAt: any(named: 'expiresAt'),
+        notes: any(named: 'notes'),
+        trips: any(named: 'trips'),
+      ),
+    ).thenAnswer((_) async => live);
+    Future<void> make() async {
+      await t.enterText(find.byKey(const Key('label')), 'Mẹ');
+      await t.tap(find.text('Tạo link'));
+      await t.pumpAndSettle();
+    }
+
+    await make();
+    expect(store.links, isEmpty);
+    await t.tap(find.text('Cả chuyến đi mới').first);
+    await t.pumpAndSettle();
+    await make();
+    expect(store.links, [live.id]);
+  });
+
+  testWidgets('"Cả chuyến đi mới" under Sửa: shows what was ticked before; '
+      'an expired link is dropped', (t) async {
+    store.links = [live.id, old.id];
+    await pump(t, [live, old]);
+    expect(store.links, [live.id]);
+    await t.tap(find.text('Sửa'));
+    await t.pumpAndSettle();
+    final box = find.widgetWithText(CheckboxListTile, 'Cả chuyến đi mới').last;
+    expect(t.widget<CheckboxListTile>(box).value, isTrue);
+    await t.tap(box);
+    await t.pumpAndSettle();
+    expect(store.links, isEmpty);
+    await t.tap(box);
+    await t.pumpAndSettle();
+    expect(store.links, [live.id]);
   });
 
   testWidgets('trips under Sửa: a pick saves, closing does not', (t) async {

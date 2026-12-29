@@ -595,20 +595,27 @@ class StringsVi implements Strings {
   @override
   String get tripName => 'Tên chuyến đi';
   @override
-  String get linksSeeTrip => 'Link được xem chuyến đi này';
-  @override
-  String get friendsSeeTrip => 'Bạn được xem chuyến đi này';
-  @override
   String get makeFromJourney => 'Tạo từ hành trình đang xem';
   @override
   String get makeTrip => 'Tạo chuyến đi';
   @override
   String get pastTrips => 'Đã đi';
   @override
-  String get tripPicksKept =>
-      'Lựa chọn này cũng dùng cho các chuyến đi bắt đầu trên bản đồ, từ ô cài đặt nhanh hoặc từ widget.';
-  @override
   String get tripMore => 'Xem thêm';
+  @override
+  String get newTripsToo => 'Cả chuyến đi mới';
+  @override
+  String newTripsOnFor(String name) =>
+      '$name sẽ xem được mọi chuyến đi bạn bắt đầu từ giờ.';
+  @override
+  String newTripsOffFor(String name) =>
+      '$name sẽ không tự xem được chuyến đi mới nữa.';
+  @override
+  String tripSeenBy(String names) =>
+      'Sẽ xem được: $names. Đổi trong Chia sẻ hoặc Bạn bè, mục "Cả chuyến đi mới".';
+  @override
+  String get tripSeenByNobody =>
+      'Chỉ bạn xem được chuyến đi này, cho đến khi bạn chọn nó trong Chia sẻ hoặc Bạn bè.';
 
   // Trip albums (album Look Back)
   @override

@@ -20,6 +20,7 @@ import 'package:findme/features/looks/presentation/furr_picture.dart';
 import 'package:findme/features/nearby/presentation/nearby_watch.dart';
 import 'package:findme/features/together/domain/together.dart';
 import 'package:findme/features/together/presentation/together_controller.dart';
+import 'package:findme/features/tracker/data/tracker_store.dart';
 import 'package:findme/features/trail/domain/colors.dart';
 import 'package:findme/features/trail/presentation/trail_controller.dart';
 import 'package:findme/features/trips/data/trips_repository.dart';
@@ -115,15 +116,43 @@ class _FriendsSheetState extends ConsumerState<FriendsSheet> {
   String _setupOf = ''; // the friend whose "Chia sẻ" panel is open
   List<TripView> _myTrips = [];
 
+  /// The friends who get every new trip, kept on this phone (trips start here).
+  List<String> _autoFriends = [];
+
   Future<void> _openSetup(String id) async {
     setState(() => _setupOf = _setupOf == id ? '' : id);
     if (_setupOf.isEmpty) return;
+    final auto = await ref.read(trackerStoreProvider).lastFriends();
+    if (!mounted) return;
+    setState(() => _autoFriends = auto);
     try {
       final trips = await ref.read(tripsRepositoryProvider).list();
       if (mounted) setState(() => _myTrips = trips);
     } on Object {
       // no trips to pick: the other switches still work
     }
+  }
+
+  Future<void> _newTripsFor(Friend f, {required bool on}) => _act(() async {
+    final store = ref.read(trackerStoreProvider);
+    final ids = [
+      for (final id in await store.lastFriends())
+        if (id != f.id) id,
+      if (on) f.id,
+    ];
+    await store.setLastFriends(ids);
+    if (mounted) setState(() => _autoFriends = ids);
+    return null;
+  }, on ? s.newTripsOnFor(f.name) : s.newTripsOffFor(f.name));
+
+  /// Gone, and with them "Cả chuyến đi mới".
+  Future<void> _remove(Friend f) async {
+    final store = ref.read(trackerStoreProvider);
+    await ref.read(friendsControllerProvider.notifier).remove(f.id);
+    await store.setLastFriends([
+      for (final id in await store.lastFriends())
+        if (id != f.id) id,
+    ]);
   }
 
   Future<void> _change(Friend f, Map<String, Object> edit) => _act(() async {
@@ -179,6 +208,11 @@ class _FriendsSheetState extends ConsumerState<FriendsSheet> {
           ),
         ),
       if (_myTrips.isEmpty) Notice(s.noTripsYet),
+      _check(
+        s.newTripsToo,
+        value: _autoFriends.contains(f.id),
+        onChanged: (v) => unawaited(_newTripsFor(f, on: v)),
+      ),
       _check(
         s.sharedPhotos,
         value: f.mine.pins,
@@ -467,7 +501,7 @@ class _FriendsSheetState extends ConsumerState<FriendsSheet> {
                         : () async {
                             if (await _confirm(s.removeFriendConfirm(f.name))) {
                               await _act(
-                                () => ctl.remove(f.id),
+                                () => _remove(f),
                                 s.friendRemoved(f.name),
                               );
                             }

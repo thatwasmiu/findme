@@ -600,20 +600,27 @@ class StringsEn implements Strings {
   @override
   String get tripName => 'Trip name';
   @override
-  String get linksSeeTrip => 'Links that can see this trip';
-  @override
-  String get friendsSeeTrip => 'Friends who can see this trip';
-  @override
   String get makeFromJourney => 'Make a trip from this journey';
   @override
   String get makeTrip => 'Make the trip';
   @override
   String get pastTrips => 'Past trips';
   @override
-  String get tripPicksKept =>
-      'These choices also go for trips you start on the map, from quick settings or from the widget.';
-  @override
   String get tripMore => 'More';
+  @override
+  String get newTripsToo => 'New trips too';
+  @override
+  String newTripsOnFor(String name) =>
+      '$name will see every trip you start from now on.';
+  @override
+  String newTripsOffFor(String name) =>
+      '$name will not see new trips by itself.';
+  @override
+  String tripSeenBy(String names) =>
+      'Will be seen by: $names. Change this in Share or Friends, "New trips too".';
+  @override
+  String get tripSeenByNobody =>
+      'Only you see this trip, until you pick it in Share or Friends.';
 
   // Trip albums (album Look Back)
   @override

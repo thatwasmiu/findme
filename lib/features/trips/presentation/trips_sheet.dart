@@ -43,7 +43,7 @@ String? _why(String code) => switch (code) {
 /// 🗂️ Các chuyến đi (the web's TripsPanel.tsx): your trips, a row each; a tap opens one with its numbers, album, rename
 /// and delete. The yellow button makes one from the range on the map.
 /// Its second tab is Kế hoạch, your plans (plan pins).
-/// The ticked links get every new trip, also the ones started with ▶, the tile or the widget.
+/// Links and friends with "Cả chuyến đi mới" get every new trip, also the ones started on the map, the tile or the widget.
 class TripsSheet extends ConsumerStatefulWidget {
   const TripsSheet({required this.range, super.key});
 
@@ -323,18 +323,12 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
       title: s.makeTrip,
       child: _NewTrip(
         name: autoName(_now()),
-        links: _links,
-        friends: _friends,
-        picked: _picked,
-        pickedFriends: _pickedFriends,
-        onLinks: (ids) {
-          _picked = ids;
-          return _store.setLastLinks(ids);
-        },
-        onFriends: (ids) {
-          _pickedFriends = ids;
-          return _store.setLastFriends(ids);
-        },
+        seenBy: [
+          for (final l in _links)
+            if (_picked.contains(l.id)) l.label,
+          for (final f in _friends)
+            if (_pickedFriends.contains(f.id)) f.name,
+        ],
         create: _fromHistory,
         message: _message,
       ),
@@ -573,27 +567,19 @@ class _TripStats extends StatelessWidget {
   );
 }
 
-/// A new trip's name and who may see it. Closes with true once the trip is made; what went wrong is said here.
+/// A new trip's name. Closes with true once the trip is made; what went wrong is said here.
 class _NewTrip extends StatefulWidget {
   const _NewTrip({
     required this.name,
-    required this.links,
-    required this.friends,
-    required this.picked,
-    required this.pickedFriends,
-    required this.onLinks,
-    required this.onFriends,
+    required this.seenBy,
     required this.create,
     required this.message,
   });
 
   final String name;
-  final List<Share> links;
-  final List<Friend> friends;
-  final List<String> picked;
-  final List<String> pickedFriends;
-  final Future<void> Function(List<String>) onLinks;
-  final Future<void> Function(List<String>) onFriends;
+
+  /// Who gets every new trip ("Cả chuyến đi mới" on a link or a friend): said here, set there.
+  final List<String> seenBy;
   final Future<void> Function(String name) create;
   final String Function(Object) message;
 
@@ -603,8 +589,6 @@ class _NewTrip extends StatefulWidget {
 
 class _NewTripState extends State<_NewTrip> {
   late final _name = TextEditingController(text: widget.name);
-  late List<String> _picked = widget.picked;
-  late List<String> _pickedFriends = widget.pickedFriends;
   String _err = '';
   bool _busy = false;
 
@@ -613,9 +597,6 @@ class _NewTripState extends State<_NewTrip> {
     _name.dispose();
     super.dispose();
   }
-
-  static List<String> _toggled(List<String> ids, String id) =>
-      ids.contains(id) ? ids.where((x) => x != id).toList() : [...ids, id];
 
   Future<void> _create() async {
     setState(() {
@@ -646,49 +627,13 @@ class _NewTripState extends State<_NewTrip> {
         decoration: InputDecoration(labelText: s.tripName),
       ),
       const SizedBox(height: 12),
-      if (widget.links.isNotEmpty) ...[
-        MenuPanel(
-          title: s.linksSeeTrip,
-          children: [
-            for (final link in widget.links)
-              CheckboxListTile(
-                value: _picked.contains(link.id),
-                onChanged: (_) {
-                  setState(() => _picked = _toggled(_picked, link.id));
-                  unawaited(widget.onLinks(_picked));
-                },
-                title: _Labelled(Icons.link_rounded, link.label),
-              ),
-          ],
-        ),
-        const SizedBox(height: 16),
-      ],
-      if (widget.friends.isNotEmpty) ...[
-        MenuPanel(
-          title: s.friendsSeeTrip,
-          children: [
-            for (final f in widget.friends)
-              CheckboxListTile(
-                value: _pickedFriends.contains(f.id),
-                onChanged: (_) {
-                  setState(
-                    () => _pickedFriends = _toggled(_pickedFriends, f.id),
-                  );
-                  unawaited(widget.onFriends(_pickedFriends));
-                },
-                title: _Labelled(Icons.people_alt_rounded, f.name),
-              ),
-          ],
-        ),
-        const SizedBox(height: 16),
-      ],
-      if (widget.links.isNotEmpty || widget.friends.isNotEmpty) ...[
-        Text(
-          s.tripPicksKept,
-          style: TextStyle(fontSize: 13, color: Palette.muted),
-        ),
-        const SizedBox(height: 16),
-      ],
+      Text(
+        widget.seenBy.isEmpty
+            ? s.tripSeenByNobody
+            : s.tripSeenBy(widget.seenBy.join(', ')),
+        style: TextStyle(fontSize: 13, color: Palette.muted),
+      ),
+      const SizedBox(height: 16),
       if (_err.isNotEmpty) ...[
         Notice(_err, error: true),
         const SizedBox(height: 12),
@@ -698,23 +643,6 @@ class _NewTripState extends State<_NewTrip> {
         style: PillStyle.on,
         onTap: _busy ? null : _create,
       ),
-    ],
-  );
-}
-
-/// A check box's words with a small icon before them.
-class _Labelled extends StatelessWidget {
-  const _Labelled(this.icon, this.text);
-
-  final IconData icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      Icon(icon, size: 18, color: Palette.accent),
-      const SizedBox(width: 8),
-      Expanded(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis)),
     ],
   );
 }

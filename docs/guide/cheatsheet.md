@@ -245,8 +245,8 @@ another account signs in, never by an expired session.
 | Google Play Console | 25 USD once; new personal accounts: 12 testers × 14 days before production |
 | Plan limits | links ≤ 24 h, 3 live links, 10 friends incl. pending (server 409 `limit`); see travel-heatmap guide ch. 25 §8 |
 | Map location controls | 📍 (share-location pin) live on/off (off also stops recording); red ⏺ / ■ recording, shown while live; 🧳 with its name beside it starts or ends a trip; chip or long press opens the 📍 sheet (`track_button.dart`) |
-| Trip numbers | while a trip runs, a panel under the top bar: speed now, distance, time, average, top (`trip_status.dart`, counted in `trip_meter.dart`); **Chuyến đi** → tap a finished trip |
-| Trips | map 🧳 / tile / widget start a trip; top bar **Chuyến đi** sheet: end; tap a trip for numbers, album, rename, delete; the yellow button makes one from history and picks who sees new trips; see chapter 19 |
+| Trip numbers | while a trip runs, a line under the top bar: speed now and distance; tap it for time, average and top (`trip_status.dart`, counted in `trip_meter.dart`); **Chuyến đi** → tap a finished trip |
+| Trips | map 🧳 / tile / widget start a trip; top bar **Chuyến đi** sheet: end; tap a trip for numbers, album, rename, delete; the yellow button makes one from history; who sees new trips: **Cả chuyến đi mới** on each link and friend; see chapter 19 |
 
 ## Trip albums (chapter 19)
 

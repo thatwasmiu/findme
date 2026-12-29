@@ -18,6 +18,7 @@ import 'package:findme/features/notes/presentation/notes_sheet.dart';
 import 'package:findme/features/shares/data/shares_repository.dart';
 import 'package:findme/features/shares/domain/share.dart';
 import 'package:findme/features/shares/presentation/trip_picker.dart';
+import 'package:findme/features/tracker/data/tracker_store.dart';
 import 'package:findme/features/trail/domain/date_range.dart';
 import 'package:findme/features/trail/presentation/trail_controller.dart';
 import 'package:findme/features/trips/data/trips_repository.dart';
@@ -83,6 +84,8 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
   DateTime? _custom;
   List<TripView> _trips = [];
   List<String> _picked = []; // the trips a new link shows
+  bool _newTrips = false; // opt-in: every trip started from now on, too
+  List<String> _autoLinks = []; // the links that get every new trip, kept on this phone (trips start here)
   bool _bag = false; // opt-in: the bag (phone, QR…) for anyone holding the link
   bool _pins = false; // opt-in: photos switched to "Chia sẻ"
   bool _notes =
@@ -140,7 +143,18 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
 
   Future<void> _refresh() async {
     final list = await _run(_repo.list, s.listNotLoaded);
-    if (list != null && mounted) setState(() => _shares = list);
+    if (list != null && mounted) {
+      setState(() => _shares = list);
+      final auto = await ref.read(trackerStoreProvider).lastLinks();
+      final open = [
+        for (final id in auto)
+          if (list.any((x) => x.id == id && !x.expiredAt(_now()))) id,
+      ];
+      if (!mounted) return;
+      setState(() => _autoLinks = open);
+      if (open.length != auto.length) await _saveAuto(open);
+      if (!mounted) return;
+    }
     try {
       final trips = await ref.read(tripsRepositoryProvider).list();
       if (mounted) setState(() => _trips = trips);
@@ -148,6 +162,35 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
       // no trips to pick: the link still works without
     }
   }
+
+  Future<void> _saveAuto(List<String> ids) {
+    if (mounted) setState(() => _autoLinks = ids);
+    return ref.read(trackerStoreProvider).setLastLinks(ids);
+  }
+
+  /// A link's "Cả chuyến đi mới" box (under Sửa).
+  Future<void> _newTripsFor(Share link, {required bool on}) async {
+    await _saveAuto([
+      for (final id in _autoLinks)
+        if (id != link.id) id,
+      if (on) link.id,
+    ]);
+    if (mounted) {
+      _say(
+        note: on ? s.newTripsOnFor(link.label) : s.newTripsOffFor(link.label),
+      );
+    }
+  }
+
+  Widget _newTripsCheck({
+    required bool value,
+    required ValueChanged<bool> onChanged,
+  }) => _Check(
+    value: value,
+    icon: Icons.autorenew_rounded,
+    title: s.newTripsToo,
+    onChanged: (v) => onChanged(v ?? false),
+  );
 
   Future<void> _create() async {
     _say();
@@ -173,9 +216,12 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
     if (!mounted) return;
     setState(() => _busy = false);
     if (link == null) return;
+    if (_newTrips) await _saveAuto([..._autoLinks, link.id]);
+    if (!mounted) return;
     _label.clear();
     setState(() {
       _picked = [];
+      _newTrips = false;
       _bag = false;
       _pins = false;
       _notes = true;
@@ -312,6 +358,9 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
       () => _repo.revoke(link.id).then((_) => true),
       s.notRevoked,
     );
+    if (done == true && _autoLinks.contains(link.id)) {
+      await _saveAuto(_autoLinks.where((id) => id != link.id).toList());
+    }
     if (done == true && mounted) {
       setState(
         () => _shares = [
@@ -428,6 +477,10 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                       ..._tripPick(
                         _picked,
                         (ids) => setState(() => _picked = ids),
+                      ),
+                      _newTripsCheck(
+                        value: _newTrips,
+                        onChanged: (v) => setState(() => _newTrips = v),
                       ),
                       _Caption(s.alsoShow),
                       Row(
@@ -781,6 +834,11 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                               ),
                             );
                           }),
+                          _newTripsCheck(
+                            value: _autoLinks.contains(link.id),
+                            onChanged: (v) =>
+                                unawaited(_newTripsFor(link, on: v)),
+                          ),
                           _Caption(s.alsoShow),
                           Row(
                             children: [

@@ -38,8 +38,20 @@ String clockText(Duration d) {
   return d.inHours > 0 ? '${d.inHours}:$m:$sec' : '${d.inMinutes % 60}:$sec';
 }
 
-/// While a trip runs: a small panel under the top bar with the speed now, and how far, how long, the average and the
-/// top speed. Nothing without a trip. Only this phone sees it.
+/// Whether the trip's numbers are open on the map. Folded to start with: on a small phone the map matters more.
+final tripNumbersOpenProvider = NotifierProvider<TripNumbersOpen, bool>(
+  TripNumbersOpen.new,
+);
+
+class TripNumbersOpen extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void toggle() => state = !state;
+}
+
+/// While a trip runs: one short line under the top bar, the speed now and how far. A tap opens it to how long, the
+/// average and the top speed too; another folds it. Nothing without a trip. Only this phone sees it.
 class TripStatus extends ConsumerWidget {
   const TripStatus({super.key});
 
@@ -80,36 +92,85 @@ class _PanelState extends ConsumerState<_Panel> {
     final m = widget.meter;
     final now = ref.watch(trackerClockProvider)();
     final speed = m.speedAt(now);
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        gradient: panelGradient,
-        shape: panelShape,
-        shadows: panelShadows,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(10, 12, 14, 10),
-        child: IntrinsicHeight(
-          child: Row(
-            children: [
-              Semantics(
-                label: '${s.tripSpeed}: ${kmh(speed)}',
-                excludeSemantics: true,
-                child: _Speed(kmhNumber(speed)),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: TripNumbers(
-                  meter: m,
-                  elapsed: m.elapsed(now),
-                  columns: 2,
-                ),
-              ),
-            ],
+    final open = ref.watch(tripNumbersOpenProvider);
+    return Align(
+      alignment: Alignment.centerLeft,
+      heightFactor: 1,
+      child: Semantics(
+        button: true,
+        expanded: open,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: ref.read(tripNumbersOpenProvider.notifier).toggle,
+          child: DecoratedBox(
+            decoration: ShapeDecoration(
+              gradient: panelGradient,
+              shape: panelShape,
+              shadows: panelShadows,
+            ),
+            child: open ? _full(m, now, speed) : _line(m, speed),
           ),
         ),
       ),
     );
   }
+
+  Widget _line(TripMeter m, double? speed) => Padding(
+    padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          kmh(speed),
+          semanticsLabel: '${s.tripSpeed}: ${kmh(speed)}',
+          style: _lineStyle(Palette.accent),
+        ),
+        const SizedBox(width: 10),
+        Text(
+          kmText(m.metres),
+          semanticsLabel: '${s.tripDistance}: ${kmText(m.metres)}',
+          style: _lineStyle(Palette.ink),
+        ),
+        const SizedBox(width: 2),
+        Icon(Icons.expand_more_rounded, size: 20, color: Palette.muted),
+      ],
+    ),
+  );
+
+  static TextStyle _lineStyle(Color color) => TextStyle(
+    fontSize: 14,
+    fontWeight: FontWeight.w900,
+    fontStyle: FontStyle.italic,
+    color: color,
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
+
+  Widget _full(TripMeter m, DateTime now, double? speed) => Padding(
+    padding: const EdgeInsets.fromLTRB(10, 12, 6, 10),
+    child: IntrinsicHeight(
+      child: Row(
+        children: [
+          Semantics(
+            label: '${s.tripSpeed}: ${kmh(speed)}',
+            excludeSemantics: true,
+            child: _Speed(kmhNumber(speed)),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: TripNumbers(meter: m, elapsed: m.elapsed(now), columns: 2),
+          ),
+          Align(
+            alignment: Alignment.topCenter,
+            child: Icon(
+              Icons.expand_less_rounded,
+              size: 20,
+              color: Palette.muted,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 /// The speed now, dark on a slanted gold plate.

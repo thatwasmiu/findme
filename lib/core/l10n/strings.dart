@@ -292,13 +292,15 @@ abstract class Strings {
   String get endTrip;
   String get makeAlbum;
   String get tripName;
-  String get linksSeeTrip;
-  String get friendsSeeTrip;
   String get makeFromJourney;
   String get makeTrip;
   String get pastTrips;
-  String get tripPicksKept;
   String get tripMore;
+  String get newTripsToo;
+  String newTripsOnFor(String name);
+  String newTripsOffFor(String name);
+  String tripSeenBy(String names);
+  String get tripSeenByNobody;
 
   // Trip albums (album Look Back)
   String get styleWall;

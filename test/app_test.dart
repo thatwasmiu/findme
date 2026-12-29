@@ -102,6 +102,7 @@ void main() {
   });
 
   testWidgets('an open sheet closes when the session expires', (t) async {
+    tallView(t); // the links are below the form for a new one
     final track = MockTrack();
     stubFetch(track, (_) async => Track.empty);
     final shares = MockShares();

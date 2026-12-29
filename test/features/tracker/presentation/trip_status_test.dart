@@ -44,9 +44,8 @@ void main() {
     expect(find.byType(TripNumbers), findsNothing);
   });
 
-  testWidgets('speed, distance, time, average and top; still after a while', (
-    t,
-  ) async {
+  testWidgets('one line with speed and distance; a tap opens the rest: time, '
+      'average and top; still after a while', (t) async {
     await pump(
       t,
       TripMeter(
@@ -59,17 +58,27 @@ void main() {
         seenAt: now,
       ),
     );
+    expect(find.text('32 km/h'), findsOneWidget);
+    expect(find.text('12,4 km'), findsOneWidget);
+    expect(find.byType(TripNumbers), findsNothing);
+    expect(t.getSize(find.byType(TripStatus)).height, lessThan(40));
+    await t.tap(find.text('12,4 km'));
+    await t.pump();
     expect(find.text('32'), findsOneWidget);
     expect(find.text('12,4 km'), findsOneWidget);
     expect(find.text('1:20:07'), findsOneWidget);
     expect(find.text('25 km/h'), findsOneWidget);
     expect(find.text('52 km/h'), findsOneWidget);
-    expect(find.bySemanticsLabel('Tốc độ: 32 km/h'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Tốc độ: 32 km/h')), findsOneWidget);
     // No fix for a minute: standing still, and the clock goes on.
     now = now.add(const Duration(minutes: 1));
     await t.pump(const Duration(seconds: 1));
     expect(find.text('0'), findsOneWidget);
     expect(find.text('1:21:07'), findsOneWidget);
+    await t.tap(find.text('1:21:07'));
+    await t.pump();
+    expect(find.byType(TripNumbers), findsNothing);
+    expect(find.text('0 km/h'), findsOneWidget);
   });
 
   testWidgets('just started: no speed yet, English words', (t) async {
@@ -78,6 +87,8 @@ void main() {
     s = const StringsEn();
     now = t0.add(const Duration(seconds: 5));
     await pump(t, TripMeter(startedAt: t0));
+    await t.tap(find.text('0 km'));
+    await t.pump();
     expect(find.text('–'), findsNWidgets(3));
     expect(find.text('0 km'), findsOneWidget);
     expect(find.text('0:05'), findsOneWidget);

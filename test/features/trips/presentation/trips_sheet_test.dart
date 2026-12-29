@@ -64,11 +64,14 @@ void main() {
     String? tripId,
     TripMeter? meter,
     List<String> remembered = const [],
+    List<String> links = const [],
     DateRange shown = range,
   }) async {
     trips = MockTrips();
     shares = MockShares();
-    store = MemoryTrackerStore()..friendIds = remembered;
+    store = MemoryTrackerStore()
+      ..friendIds = remembered
+      ..links = links;
     tracker = FakeTracker(TrackerState(tripId: tripId, meter: meter));
     when(trips.list).thenAnswer((_) async => list);
     when(shares.list).thenAnswer((_) async => [link]);
@@ -227,41 +230,40 @@ void main() {
     verify(() => trips.delete('t0')).called(1);
   });
 
-  testWidgets('Tạo từ hành trình đang xem: the range on the map, the typed name, the ticked links; '
-      'the links are kept for the next trip', (t) async {
-    await pump(t, []);
-    when(
-      () => trips.fromHistory(
-        any(),
-        any(),
-        any(),
-        links: any(named: 'links'),
-        friends: any(named: 'friends'),
-      ),
-    ).thenAnswer((_) async => done);
-    await t.tap(find.text('Tạo từ hành trình đang xem'));
-    await t.pumpAndSettle();
-    await t.enterText(find.byKey(const Key('tripName')), 'Chợ sáng');
-    await t.tap(find.text('Mẹ'));
-    await t.pumpAndSettle();
-    expect(store.links, [link.id]);
-    await t.tap(find.text('Bơ'));
-    await t.pumpAndSettle();
-    expect(store.friendIds, ['b']);
-    await t.tap(find.widgetWithText(Pill, 'Tạo chuyến đi'));
-    await t.pumpAndSettle();
-    expect(find.byKey(const Key('tripName')), findsNothing); // made: closed
-    verify(
-      () => trips.fromHistory(
-        'Chợ sáng',
-        DateTime.parse(range.from),
-        // The range reaches past now: cut there, a minute short (this phone's clock may run ahead of the server's).
-        now.subtract(const Duration(minutes: 1)),
-        links: [link.id],
-        friends: ['b'],
-      ),
-    ).called(1);
-  });
+  testWidgets(
+    'Tạo từ hành trình đang xem: the range on the map, the typed name, and the '
+    'links and friends that get every new trip',
+    (t) async {
+      await pump(t, [], remembered: ['b'], links: [link.id]);
+      when(
+        () => trips.fromHistory(
+          any(),
+          any(),
+          any(),
+          links: any(named: 'links'),
+          friends: any(named: 'friends'),
+        ),
+      ).thenAnswer((_) async => done);
+      await t.tap(find.text('Tạo từ hành trình đang xem'));
+      await t.pumpAndSettle();
+      await t.enterText(find.byKey(const Key('tripName')), 'Chợ sáng');
+      expect(find.byType(Checkbox), findsNothing);
+      expect(find.textContaining('Sẽ xem được: Mẹ, Bơ.'), findsOneWidget);
+      await t.tap(find.widgetWithText(Pill, 'Tạo chuyến đi'));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('tripName')), findsNothing); // made: closed
+      verify(
+        () => trips.fromHistory(
+          'Chợ sáng',
+          DateTime.parse(range.from),
+          // The range reaches past now: cut there, a minute short (this phone's clock may run ahead of the server's).
+          now.subtract(const Duration(minutes: 1)),
+          links: [link.id],
+          friends: ['b'],
+        ),
+      ).called(1);
+    },
+  );
 
   for (final (what, shown, until) in [
     (
@@ -313,6 +315,7 @@ void main() {
       ).thenThrow(Exception('offline'));
       await t.tap(find.text('Tạo từ hành trình đang xem'));
       await t.pumpAndSettle();
+      expect(find.textContaining('Chỉ bạn xem được'), findsOneWidget);
       await t.enterText(find.byKey(const Key('tripName')), 'Chợ sáng');
       await t.tap(find.widgetWithText(Pill, 'Tạo chuyến đi'));
       await t.pumpAndSettle();

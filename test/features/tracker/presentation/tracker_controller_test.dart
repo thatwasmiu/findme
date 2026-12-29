@@ -7,6 +7,7 @@ import 'package:findme/features/auth/presentation/auth_controller.dart';
 import 'package:findme/features/checkin/data/checkin_point.dart';
 import 'package:findme/features/pins/domain/pin.dart' show FixOk;
 import 'package:findme/features/pins/presentation/pins_controller.dart';
+import 'package:findme/features/shares/domain/share.dart';
 import 'package:findme/features/tracker/data/ingest_client.dart';
 import 'package:findme/features/tracker/data/live_sender.dart';
 import 'package:findme/features/tracker/data/point_queue.dart';
@@ -75,6 +76,7 @@ void main() {
 
   late MockFriends friends;
   late MockTrips trips;
+  late MockShares shares;
   late FakeTripChannel trip;
 
   late Directory dir;
@@ -117,6 +119,8 @@ void main() {
     trail = FakeTrailWidget();
     friends = quietFriends();
     trips = quietTrips();
+    shares = MockShares();
+    when(shares.list).thenAnswer((_) async => []);
     trip = FakeTripChannel();
     power = StreamController<bool>.broadcast();
     base = [
@@ -124,6 +128,7 @@ void main() {
         auth: fakeAuth(token: jwt('sub-1')),
         trackerStore: store,
         friends: friends,
+        shares: shares,
         trips: trips,
         trip: trip,
         charging: power.stream,
@@ -1684,6 +1689,46 @@ void main() {
       expect(st().tripId, 't1');
       expect(store.friendIds, isEmpty);
     });
+
+    test(
+      'one remembered link has expired: only that one is forgotten',
+      () async {
+        Share link(String id, Duration left) => Share(
+          id: id,
+          label: id,
+          createdAt: now.toIso8601String(),
+          expiresAt: now.add(left).toIso8601String(),
+        );
+        when(shares.list).thenAnswer(
+          (_) async => [
+            link('old', const Duration(hours: -1)),
+            link('new', const Duration(hours: 5)),
+          ],
+        );
+        store.links = ['old', 'new'];
+        final sent = <List<String>>[];
+        when(
+          () => trips.start(
+            any(),
+            name: any(named: 'name'),
+            links: any(named: 'links'),
+          ),
+        ).thenAnswer((i) async {
+          final ids = i.namedArguments[#links] as List<String>;
+          sent.add(ids);
+          if (ids.contains('old')) throw const TripError('links');
+          return made('t1', now.add(const Duration(hours: 1)));
+        });
+        await ctl().resume();
+        await ctl().startTrip(TripPreset.h1);
+        expect(sent, [
+          ['old', 'new'],
+          ['new'],
+        ]);
+        expect(store.links, ['new']);
+        expect(st().tripId, 't1');
+      },
+    );
 
     test('long-press while open: picker counter goes up', () async {
       st(); // built: the channel handler is set

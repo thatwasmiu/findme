@@ -4,6 +4,10 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **Who sees new trips, and a smaller trip panel** (2026-12-29, branch `claude/new-trips-switch`, on top of
+  `claude/live-while-using`; chapter 19). **Cả chuyến đi mới** sits on each link and friend instead of in the form for a new
+  trip; what was ticked before stays ticked. An expired link no longer makes the phone forget the others. The running
+  trip's numbers on the map are one line until tapped. App only. **Not yet seen** on a phone: a trip running.
 - **Live position with "While using the app"** (2026-12-29, branch `claude/live-while-using`, on top of
   `claude/looks-gallery`; chapter 15 "Which permission for what"). Live alone asks once and never for "Always"; recording
   and trips still need it. App only. **Not yet seen** on a phone: live with the screen off for an hour, a restart with

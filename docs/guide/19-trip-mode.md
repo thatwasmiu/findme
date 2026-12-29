@@ -19,12 +19,15 @@
 - **Chuyến đi** (top bar, a folder icon; not 🧳, which on the map starts a trip; the sheet is "🗂️ Các chuyến đi"): your trips, a row each;
   the running one on a card of its own with Kết thúc. Tap a trip (⋮ on the running one) for its numbers, album, Đổi tên and
   Xoá. The yellow "Tạo từ hành trình đang xem" opens a sheet that makes a trip from the range on the map: its name, and
-  who may see it. The links ticked there ("Link được xem chuyến đi này") get every new trip, also the ones
-  started with 🧳, the tile or the widget.
+  a line that says who will see it.
+- **Who sees new trips**: **Cả chuyến đi mới** on a link (new, or under Sửa) and in a friend's **Chia sẻ** panel. Ticked,
+  they get every trip made from then on, also the ones started with 🧳, the tile or the widget. Kept on this phone
+  (`TrackerStore.lastLinks` / `lastFriends`), where trips start. An expired link or a former friend drops out by itself;
+  when the server refuses a trip because of one, only that one is forgotten.
 - **Share links** (🔗): pick the trips a link shows, plus "Ảnh chia sẻ" and "Túi đồ".
 - **Friends** (👥, step 3): each friend row shows what they give you (🧳 trips, 🖼️, 🎒) and a **Chia sẻ** panel for what
-  they see of you: Vị trí trực tiếp, Chuyến đi được xem, Ảnh chia sẻ, Túi đồ (default: only the live position). The
-  🧳 sheet's "Bạn được xem chuyến đi này" picks friends for new trips, remembered like the links.
+  they see of you: Vị trí trực tiếp, Chuyến đi được xem, Ảnh chia sẻ, Túi đồ (default: only the live position). **Cả
+  chuyến đi mới** there gives them new trips too.
 
 ## How it works
 
@@ -49,8 +52,9 @@
 
 ## Speed and distance (2026-12-24)
 
-While a trip runs, a panel under the top bar shows the speed now (gold plate), how far, how long, the average and the
-top speed. Ending the trip on the map says the totals once in the bar at the bottom. In "🗂️ Các chuyến đi" this
+While a trip runs, one short line under the top bar shows the speed now and how far, so a small phone keeps its map. A
+tap opens it (`tripNumbersOpenProvider`): the speed on a gold plate, how far, how long, the average and the top speed;
+another tap folds it. Ending the trip on the map says the totals once in the bar at the bottom. In "🗂️ Các chuyến đi" this
 phone's running trip shows the same numbers by itself; any other trip shows them when you open it.
 
 - **Counted on the phone** (`tracker/domain/trip_meter.dart`): `TrackerController._onFix` adds each fix of the running

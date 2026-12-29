@@ -8,6 +8,8 @@ import 'package:findme/features/auth/data/auth_repository.dart';
 import 'package:findme/features/auth/data/session_store.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
 
+import 'package:findme/features/friends/data/friends_repository.dart';
+import 'package:findme/features/shares/data/shares_repository.dart';
 import 'package:findme/features/tracker/data/charging.dart';
 import 'package:findme/features/tracker/data/ingest_client.dart';
 import 'package:findme/features/tracker/data/live_sender.dart';
@@ -590,6 +592,12 @@ class TrackerController extends Notifier<TrackerState> {
   Future<TripView?> _onServer() async =>
       (await _trips.list()).where((t) => t.running).firstOrNull;
 
+  /// [ids] without the ones that are gone; none when all are there, since the server refuses one of them all the same.
+  static List<String> _left(List<String> ids, Set<String> there) {
+    final left = ids.where(there.contains).toList();
+    return left.length < ids.length ? left : const [];
+  }
+
   /// POST /trips for a queued start. What the server refuses about it is put right and tried again, rather than no
   /// trip at all.
   Future<TripView> _startOnServer(Map<String, dynamic> op) async {
@@ -616,11 +624,25 @@ class TrackerController extends Notifier<TrackerState> {
         switch (e.code) {
           // A remembered link that expired, a friend who is no longer one: forgotten.
           case 'links' when links.isNotEmpty:
-            links = const [];
-            await _store.setLastLinks(const []);
+            final open = {
+              for (final l in await ref.read(sharesRepositoryProvider).list())
+                if (!l.expiredAt(_now())) l.id,
+            };
+            final sent = links;
+            links = _left(sent, open);
+            await _store.setLastLinks([
+              for (final id in await _store.lastLinks())
+                if (!sent.contains(id) || links.contains(id)) id,
+            ]);
           case 'friends' when friends.isNotEmpty:
-            friends = const [];
-            await _store.setLastFriends(const []);
+            final rel = await ref.read(friendsRepositoryProvider).relations();
+            final now = {for (final f in rel.friends) f.id};
+            final sent = friends;
+            friends = _left(sent, now);
+            await _store.setLastFriends([
+              for (final id in await _store.lastFriends())
+                if (!sent.contains(id) || friends.contains(id)) id,
+            ]);
           // This phone's clock runs ahead, or it was offline for over a day: the trip starts there now.
           case 'window' when at != null:
             at = null;

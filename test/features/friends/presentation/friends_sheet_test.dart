@@ -12,15 +12,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fakes.dart';
+import '../../../helpers/tracker_fakes.dart';
 
 final now = DateTime(2026, 10, 28, 15);
 
 void main() {
   late MockFriends repo;
+  late MemoryTrackerStore store;
 
   Future<void> pump(WidgetTester t, Relations rel) async {
     tallView(t);
     repo = MockFriends();
+    store = MemoryTrackerStore();
     when(
       repo.me,
     ).thenAnswer((_) async => const Me(name: 'Đạt', friendCode: 'K7QM-3XPA'));
@@ -28,7 +31,11 @@ void main() {
     await t.pumpWidget(
       ProviderScope(
         overrides: [
-          ...baseOverrides(auth: fakeAuth(), friends: repo),
+          ...baseOverrides(
+            auth: fakeAuth(),
+            friends: repo,
+            trackerStore: store,
+          ),
           nowProvider.overrideWithValue(() => now),
         ],
         child: MaterialApp(
@@ -172,5 +179,13 @@ void main() {
     await t.tap(find.text('Túi đồ'));
     await t.pumpAndSettle();
     verify(() => repo.setSetup('b', {'bag': true})).called(1);
+    // Kept on this phone, where trips start: nothing for the server.
+    await t.tap(find.text('Cả chuyến đi mới'));
+    await t.pumpAndSettle();
+    expect(store.friendIds, ['b']);
+    await t.tap(find.text('Cả chuyến đi mới'));
+    await t.pumpAndSettle();
+    expect(store.friendIds, isEmpty);
+    verifyNever(() => repo.setSetup(any(), any()));
   });
 }
