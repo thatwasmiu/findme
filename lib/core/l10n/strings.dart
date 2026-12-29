@@ -295,6 +295,10 @@ abstract class Strings {
   String get linksSeeTrip;
   String get friendsSeeTrip;
   String get makeFromJourney;
+  String get makeTrip;
+  String get pastTrips;
+  String get tripPicksKept;
+  String get tripMore;
 
   // Trip albums (album Look Back)
   String get styleWall;
@@ -527,6 +531,9 @@ abstract class Strings {
   String get mapStyleBadImage;
   String get mapStyleGallery;
   String get mapStyleGalleryTitle;
+  String get menuOnMap;
+  String get menuApp;
+  String get menuPhone;
   String mapStyleInstalled(String name);
   String get mapStyleGalleryFailed;
 
@@ -630,7 +637,6 @@ abstract class Strings {
   String get updateRestart;
 
   // A trip's numbers (tracker/domain/trip_meter.dart; guide 19)
-  String get tripStats;
   String get tripSpeed;
   String get tripDistance;
   String get tripTime;

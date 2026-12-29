@@ -1,3 +1,4 @@
+import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/theme/app_theme.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
 import 'package:findme/features/plans/domain/plan.dart';
@@ -132,18 +133,60 @@ void main() {
     expect(st.openPlan?.stops.single.name, 'Hồ Xuân Hương');
   });
 
+  /// A server that keeps what it is sent, so a sync brings the same plans back.
+  void serverKeeps(List<Plan> plans) {
+    final kept = {for (final p in plans) p.id: p};
+    when(repo.list)
+        .thenAnswer((_) async => (plans: [...kept.values], maxPlans: 5));
+    when(() => repo.put(any())).thenAnswer((i) async {
+      final p = i.positionalArguments.single as Plan;
+      kept[p.id] = p;
+    });
+    when(() => repo.delete(any()))
+        .thenAnswer((i) async => kept.remove(i.positionalArguments.single));
+  }
+
   testWidgets('the plans tab lists stops by day and shows a plan', (t) async {
-    when(repo.list).thenAnswer((_) async => (plans: [plan], maxPlans: 5));
+    serverKeeps([plan]);
     tallView(t);
     await t.pumpWidget(host(const PlansTab()));
     await t.pumpAndSettle();
     expect(find.text('Đà Lạt'), findsOneWidget);
     expect(find.text('3 điểm · 2 ngày'), findsOneWidget);
+    await t.tap(find.text('Đà Lạt'));
+    await t.pumpAndSettle();
     expect(find.text('3. Đồi chè · 07:00'), findsOneWidget);
     await t.tap(find.text('Hiện trên bản đồ'));
     await t.pump();
-    expect(find.text('Đang hiện'), findsOneWidget);
+    expect(find.text('Đang hiện'), findsNWidgets(2)); // the button, the row
     final c = ProviderScope.containerOf(t.element(find.byType(PlansTab)));
     expect(c.read(plansControllerProvider).open, plan.id);
+    // Its order can be changed while it is open.
+    await t.tap(find.byTooltip(s.planMoveLater).first);
+    await t.pumpAndSettle();
+    expect(find.text('1. Chợ Đà Lạt'), findsOneWidget);
+  });
+
+  testWidgets('a new plan is named in a box; deleting one asks first', (
+    t,
+  ) async {
+    serverKeeps([plan]);
+    tallView(t);
+    await t.pumpWidget(host(const PlansTab()));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Tạo kế hoạch'));
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField), 'Huế');
+    await t.tap(find.text(s.save));
+    await t.pumpAndSettle();
+    expect(find.text('Huế'), findsOneWidget);
+    await t.tap(find.text('Đà Lạt'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Xoá'));
+    await t.pumpAndSettle();
+    expect(find.text(s.deletePlanConfirm('Đà Lạt')), findsOneWidget);
+    await t.tap(find.widgetWithText(TextButton, 'Xoá'));
+    await t.pumpAndSettle();
+    expect(find.text('Đà Lạt'), findsNothing);
   });
 }

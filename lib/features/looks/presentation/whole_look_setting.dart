@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/theme/colours.dart';
 import 'package:findme/core/widgets/card_box.dart';
+import 'package:findme/core/widgets/menu_row.dart';
 import 'package:findme/core/widgets/pill.dart';
 import 'package:findme/features/looks/data/colours.dart';
 import 'package:findme/features/looks/data/import_store.dart';
@@ -332,10 +333,10 @@ class _WholeLookSettingState extends ConsumerState<WholeLookSetting> {
   );
 }
 
-/// Under the looks in 👤, always in sight: everything back to the app's own, after one question. What was imported stays
-/// in the lists.
-class ResetLookButton extends ConsumerWidget {
-  const ResetLookButton({super.key});
+/// The last row of the looks in 👤: everything back to the app's own, after one question. What was imported stays in the
+/// lists.
+class ResetLookRow extends ConsumerWidget {
+  const ResetLookRow({super.key});
 
   Future<void> _ask(BuildContext context, WidgetRef ref) async {
     final files = ref.read(lookFilesProvider);
@@ -359,9 +360,10 @@ class ResetLookButton extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Pill(
-    label: s.lookReset,
+  Widget build(BuildContext context, WidgetRef ref) => MenuRow(
+    title: s.lookReset,
     icon: Icons.restart_alt_rounded,
+    arrow: false,
     onTap: ref.watch(plainLookProvider) ? null : () => _ask(context, ref),
   );
 }

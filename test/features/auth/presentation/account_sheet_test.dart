@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:findme/core/config/app_config.dart';
 import 'package:findme/core/errors/app_errors.dart';
 import 'package:findme/core/theme/app_theme.dart';
+import 'package:findme/core/widgets/menu_row.dart';
 import 'package:findme/features/auth/presentation/account_sheet.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
 import 'package:findme/features/checkin/data/checkin_repository.dart';
@@ -22,6 +23,20 @@ import '../../../helpers/fakes.dart';
 import '../../../helpers/tracker_fakes.dart';
 
 class _MockCheckin extends Mock implements CheckinRepository;
+
+/// How a row of the page is set, shown or only said.
+String _value(WidgetTester t, String title) =>
+    t.widget<MenuRow>(find.widgetWithText(MenuRow, title)).value;
+
+Future<void> _open(WidgetTester t, String title) async {
+  await t.tap(find.widgetWithText(MenuRow, title));
+  await t.pumpAndSettle();
+}
+
+Future<void> _close(WidgetTester t) async {
+  await t.tap(find.bySemanticsLabel('Đóng').last);
+  await t.pumpAndSettle();
+}
 
 void main() {
   late MockFriends repo;
@@ -174,23 +189,19 @@ void main() {
     await t.pumpWidget(const SizedBox());
   });
 
-  testWidgets('settings say how they are set and unfold one at a time', (
+  testWidgets('settings say how they are set and open in their own sheet', (
     t,
   ) async {
     await pump(t, config: _everything);
     expect(find.text('Chưa tải'), findsOneWidget);
     expect(find.text('20:00'), findsOneWidget);
     expect(find.text('English'), findsNothing);
-    await t.tap(find.text('Ngôn ngữ'));
-    await t.pump();
+    await _open(t, 'Ngôn ngữ');
     expect(find.text('English'), findsOneWidget);
-    await t.tap(find.text('Nhắc check-in'));
-    await t.pump();
+    await _close(t);
     expect(find.text('English'), findsNothing);
+    await _open(t, 'Nhắc check-in');
     expect(find.text('21:00'), findsOneWidget);
-    await t.tap(find.text('Nhắc check-in'));
-    await t.pump();
-    expect(find.text('21:00'), findsNothing);
     await t.pumpWidget(const SizedBox());
   });
 
@@ -199,18 +210,15 @@ void main() {
   ) async {
     SharedPreferences.setMockInitialValues({});
     await pump(t);
-    expect(find.text('Chân mèo'), findsOneWidget);
-    await t.tap(find.text('Kiểu đường đi'));
-    await t.pump();
+    expect(_value(t, 'Kiểu đường đi'), 'Chân mèo');
+    await _open(t, 'Kiểu đường đi');
     await t.tap(find.text('Ngôi sao'));
-    await t.pump();
-    // The row and the tile.
-    expect(find.text('Ngôi sao'), findsNWidgets(2));
-    await t.tap(find.text('Trang phục của Furr'));
-    await t.pump();
+    await _close(t);
+    expect(_value(t, 'Kiểu đường đi'), 'Ngôi sao');
+    await _open(t, 'Trang phục của Furr');
     await t.tap(find.text('Nón lá'));
-    await t.pump();
-    expect(find.text('Nón lá'), findsNWidgets(2));
+    await _close(t);
+    expect(_value(t, 'Trang phục của Furr'), 'Nón lá');
     await t.pumpWidget(const SizedBox());
   });
 
@@ -222,12 +230,19 @@ void main() {
     expect(find.text('Hình trên bản đồ'), findsNothing);
     await t.pumpWidget(const SizedBox());
     await pump(t, config: _everything);
-    await t.tap(find.text('Hình trên bản đồ'));
-    await t.pump();
+    await _open(t, 'Hình trên bản đồ');
     await t.tap(find.text('Phố cổ'));
-    await t.pump();
-    // The row and the tile.
-    expect(find.text('Phố cổ'), findsNWidgets(2));
+    await _close(t);
+    expect(_value(t, 'Hình trên bản đồ'), 'Phố cổ');
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Get styles is there only with a templates address', (t) async {
+    await pump(t);
+    expect(find.text('Kho kiểu'), findsNothing);
+    await t.pumpWidget(const SizedBox());
+    await pump(t, config: _everything);
+    expect(find.text('Kho kiểu'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
   });
 }

@@ -283,11 +283,14 @@ picked: MapLibre's style errors aren't reported back to the app yet.
 ### Style templates in the app (Kho kiểu)
 
 With `STYLES_URL` set in `config/dev.json` (the templates page, `https://find-me-styles.vercel.app`, built from
-travel-heatmap `styles/`), Kiểu bản đồ also shows **Kho kiểu**. It opens that page in a WebView
+travel-heatmap `styles/`), 👤 shows **Kho kiểu** under the preview of your look. It opens that page in a WebView
 (`style_gallery_screen.dart`, JavaScript off: the page has none). The WebView never downloads anything itself:
 `galleryLink` sorts each link the page opens. A pack file on the same site (`/packs/<id>.json`) is fetched by the
 app (`fetchPack`: no redirects, stops past 3 MB), goes through the same `parseStylePack` checks as a file import,
-is saved and picked, and a message says so. Other pages of the site open in the WebView, other https links in the
+is saved and picked, and a message says so. Every other
+kind of look (characters, prints, markers, map pictures, colours, sounds, whole looks) is a *look file* at
+`/looks/<id>.json` that says only what it changes; it goes through `LookFiles.use`, the same as Toàn bộ giao diện → Nhập
+giao diện. Older builds don't know `/looks/`, so there it has to be imported from a file. Other pages of the site open in the WebView, other https links in the
 phone's browser, anything else nowhere. Without `STYLES_URL` the button is hidden and file import works as before.
 
 ## Tests

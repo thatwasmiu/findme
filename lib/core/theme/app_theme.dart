@@ -1,12 +1,11 @@
 import 'package:findme/core/theme/palette.dart';
+import 'package:findme/core/widgets/card_box.dart' show panelShape, sheetShape;
 import 'package:findme/core/widgets/shapes.dart';
 import 'package:flutter/material.dart';
 
 /// The bundled rounded font (assets/fonts, SIL Open Font License); it has every
 /// Vietnamese letter.
 const appFont = 'Nunito';
-
-BorderSide get _outline => BorderSide(color: Palette.edge, width: 2);
 
 ThemeData buildTheme() {
   final brightness = Palette.now.dark ? Brightness.dark : Brightness.light;
@@ -61,18 +60,12 @@ ThemeData buildTheme() {
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: Palette.panelDeep,
       surfaceTintColor: Colors.transparent,
-      // The top edge tips up to the right, like the panels.
-      shape: QuadBorder(
-        side: _outline,
-        topLeft: const Offset(0, 10),
-        bottomRight: Offset.zero,
-        bottomLeft: Offset.zero,
-      ),
+      shape: sheetShape,
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: Palette.panelDeep,
       surfaceTintColor: Colors.transparent,
-      shape: QuadBorder(side: _outline),
+      shape: panelShape,
       titleTextStyle: TextStyle(
         fontFamily: appFont,
         color: Palette.ink,

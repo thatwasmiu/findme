@@ -12,8 +12,8 @@
   line and one shade of gold per day. Straight lines: no road directions.
 - **Tap a flag**: the same card for that stop: rename, change day, time or note, move it earlier or later among its
   day's stops, or remove it.
-- **🗂️ sheet, second tab "📌 Kế hoạch / Plans"**: every plan with its stops by day; show one on the map (one at a
-  time), rename, delete, reorder; tap a stop to fly there.
+- **🗂️ sheet, second tab "📌 Kế hoạch / Plans"**: a row for every plan, **Tạo kế hoạch** above them. Tap one
+  for its stops by day: show it on the map (one at a time), reorder, rename, delete; tap a stop to fly there.
 
 ## The code (`lib/features/plans`)
 

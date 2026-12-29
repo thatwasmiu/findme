@@ -104,7 +104,7 @@ the modes live in `SignInForm`.
 ## Setting or changing your password
 
 **Tài khoản → Mật khẩu** (`password_setting.dart`). The row says whether the account has a password
-(`IdpApi.passwordInfo`, asked each time the page opens) and unfolds into the form. The app talks to Cognito or Firebase
+(`IdpApi.passwordInfo`, asked each time the page opens) and opens the form. The app talks to Cognito or Firebase
 directly; the Find Me server has no part in it.
 
 | Account | What the form asks | What happens |
@@ -132,8 +132,9 @@ directly; the Find Me server has no part in it.
 ## Account sheet and deleting your account
 
 The App Store requires in-app account deletion for an app that has sign-up (guideline 5.1.1(v)). **Tài khoản** on the top bar
-opens `AccountSheet` (the web's `AccountPanel.tsx`): bag & avatar (moved out of 👥), the password (above), the app's settings (offline map,
-map style, check-in reminder, language) as rows that show how each is set and unfold one at a time, Đăng xuất, and
+opens `AccountSheet` (the web's `AccountPanel.tsx`): bag & avatar (moved out of 👥), the password (above), a preview of your look with
+Kho kiểu, and the settings in one card per category (on the map, app, phone); a row shows how it is set and opens its
+choices in a sheet of its own. Then Đăng xuất, and
 Xoá tài khoản. The page scrolls under its title, so the last button is in reach on any phone. Delete asks you to type your own name, calls `DELETE /me` (`FriendsRepository.deleteMe`), then runs
 the deliberate `signOut()`, so the tracker stops and forgets its token too. The server removes everything the admin
 page's remove does. `Me.owner` (from `GET /me`) hides the button on the original account (the server refuses it with

@@ -1,5 +1,7 @@
 import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/theme/app_theme.dart';
+import 'package:findme/core/time/format.dart';
+import 'package:findme/core/widgets/pill.dart';
 import 'package:findme/features/friends/domain/friend_models.dart';
 import 'package:findme/features/shares/domain/share.dart';
 import 'package:findme/features/tracker/domain/trip_meter.dart';
@@ -108,13 +110,21 @@ void main() {
   });
 
   testWidgets(
-    'the list: Kết thúc only on the running trip; Đổi tên, Xoá on each',
+    'the list: a finished trip is a row, the running one has Kết thúc',
     (t) async {
       await pump(t, [running, done], tripId: 't1'); // this phone's trip
       expect(find.text('Đi chợ'), findsOneWidget);
       expect(find.text('Đang đi'), findsOneWidget);
+      expect(find.text('Đã đi'), findsOneWidget);
+      final a = done.from.toLocal();
+      final b = done.until!.toLocal();
+      // The name says no day, so the row does.
+      expect(
+        find.text('${dm(ymd(a))} ${hhmm(a)} → ${hhmm(b)} · 8 giờ'),
+        findsOneWidget,
+      );
       expect(find.text('Kết thúc'), findsOneWidget);
-      expect(find.text('Đổi tên'), findsNWidgets(2));
+      expect(find.text('Đổi tên'), findsNothing);
       await t.tap(find.text('Kết thúc'));
       await t.pumpAndSettle();
       expect(tracker.calls, ['endTrip']);
@@ -136,12 +146,10 @@ void main() {
     );
     expect(find.text('3,21 km'), findsOneWidget);
     expect(find.text('10:00'), findsOneWidget);
-    expect(find.text('Thống kê'), findsNothing);
+    verifyNever(() => track.fetch(any()));
   });
 
-  testWidgets('Thống kê: the numbers of a finished trip, a second tap hides', (
-    t,
-  ) async {
+  testWidgets('a finished trip opens with its numbers, read once', (t) async {
     await pump(t, [done]);
     final s0 = done.from.millisecondsSinceEpoch ~/ 1000;
     when(() => track.fetch(any())).thenAnswer(
@@ -155,7 +163,7 @@ void main() {
         ),
       ),
     );
-    await t.tap(find.text('Thống kê'));
+    await t.tap(find.text('Huế'));
     await t.pumpAndSettle();
     expect(find.text('10,0 km'), findsOneWidget);
     expect(find.text('8:00:00'), findsOneWidget);
@@ -163,27 +171,49 @@ void main() {
     final asked = verify(() => track.fetch(captureAny())).captured.single;
     expect((asked as DateRange).from, isoMs(done.from));
     expect(asked.to, isoMs(done.until!));
-    await t.tap(find.text('Thống kê'));
+    await t.tap(find.bySemanticsLabel(s.close).last);
     await t.pumpAndSettle();
     expect(find.text('10,0 km'), findsNothing);
+    await t.tap(find.text('Huế'));
+    await t.pumpAndSettle();
+    expect(find.text('10,0 km'), findsOneWidget);
+    verifyNever(() => track.fetch(any()));
   });
 
-  testWidgets('Thống kê: no points, or no connection, says so', (t) async {
+  testWidgets('a trip with no points, or no connection, says so', (t) async {
     await pump(t, [done]);
     when(() => track.fetch(any()))
         .thenAnswer((_) async => const TrackAnswer(Track.empty));
-    await t.tap(find.text('Thống kê'));
+    await t.tap(find.text('Huế'));
     await t.pumpAndSettle();
     expect(find.text('Chuyến đi này chưa có điểm nào.'), findsOneWidget);
+    await t.tap(find.bySemanticsLabel(s.close).last);
+    await t.pumpAndSettle();
     when(() => track.fetch(any())).thenThrow(Exception('offline'));
-    await t.tap(find.text('Thống kê'));
+    await t.tap(find.text('Huế'));
     await t.pumpAndSettle();
     expect(find.text(s.cantConnect), findsOneWidget);
   });
 
+  testWidgets("a trip's last row stays above the phone's own bar", (t) async {
+    t.view.padding = const FakeViewPadding(bottom: 200);
+    addTearDown(t.view.reset);
+    await pump(t, [done]);
+    when(() => track.fetch(any()))
+        .thenAnswer((_) async => const TrackAnswer(Track.empty));
+    await t.tap(find.text('Huế'));
+    await t.pumpAndSettle();
+    final free = (t.view.physicalSize.height - 200) / t.view.devicePixelRatio;
+    expect(t.getBottomLeft(find.text('Xoá')).dy, lessThan(free));
+  });
+
   testWidgets('Xoá asks with the trip name first', (t) async {
     await pump(t, [done]);
+    when(() => track.fetch(any()))
+        .thenAnswer((_) async => const TrackAnswer(Track.empty));
     when(() => trips.delete('t0')).thenAnswer((_) async {});
+    await t.tap(find.text('Huế'));
+    await t.pumpAndSettle();
     await t.tap(find.text('Xoá'));
     await t.pumpAndSettle();
     expect(
@@ -209,6 +239,8 @@ void main() {
         friends: any(named: 'friends'),
       ),
     ).thenAnswer((_) async => done);
+    await t.tap(find.text('Tạo từ hành trình đang xem'));
+    await t.pumpAndSettle();
     await t.enterText(find.byKey(const Key('tripName')), 'Chợ sáng');
     await t.tap(find.text('Mẹ'));
     await t.pumpAndSettle();
@@ -216,8 +248,9 @@ void main() {
     await t.tap(find.text('Bơ'));
     await t.pumpAndSettle();
     expect(store.friendIds, ['b']);
-    await t.tap(find.text('Tạo từ hành trình đang xem'));
+    await t.tap(find.widgetWithText(Pill, 'Tạo chuyến đi'));
     await t.pumpAndSettle();
+    expect(find.byKey(const Key('tripName')), findsNothing); // made: closed
     verify(
       () => trips.fromHistory(
         'Chợ sáng',
@@ -259,9 +292,34 @@ void main() {
       });
       await t.tap(find.text('Tạo từ hành trình đang xem'));
       await t.pumpAndSettle();
+      await t.tap(find.widgetWithText(Pill, 'Tạo chuyến đi'));
+      await t.pumpAndSettle();
       expect(sent, [DateTime.parse(shown.from), until]);
     });
   }
+
+  testWidgets(
+    'a trip that could not be made: said in its sheet, the name kept',
+    (t) async {
+      await pump(t, []);
+      when(
+        () => trips.fromHistory(
+          any(),
+          any(),
+          any(),
+          links: any(named: 'links'),
+          friends: any(named: 'friends'),
+        ),
+      ).thenThrow(Exception('offline'));
+      await t.tap(find.text('Tạo từ hành trình đang xem'));
+      await t.pumpAndSettle();
+      await t.enterText(find.byKey(const Key('tripName')), 'Chợ sáng');
+      await t.tap(find.widgetWithText(Pill, 'Tạo chuyến đi'));
+      await t.pumpAndSettle();
+      expect(find.text(s.cantConnect), findsOneWidget);
+      expect(find.text('Chợ sáng'), findsOneWidget);
+    },
+  );
 
   testWidgets(
     'remembered friends who are no longer friends are dropped from the stored list',

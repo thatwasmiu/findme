@@ -4,6 +4,14 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **Kho kiểu for every look, a calmer 👤, level boards** (2026-12-29, branch `claude/looks-gallery`, with travel-heatmap's
+  branch of the same name; chapter 05). 👤 is one rounded card per category; a row shows a little picture of what is picked
+  and opens its choices in a sheet of its own (`openSetting`). Kho kiểu moved to the top and installs any look: map styles
+  from `/packs/`, look files from `/looks/`. Buttons, tiles and badges still lean; panels, sheets and dialogs are level with
+  round corners in the whole app (`panelShape`, `sheetShape`). Every template was imported with the app's own code on a
+  computer. 🗂️ got the same: a row per trip or plan, everything else in the sheet a tap opens, and making a trip in a sheet
+  of its own (chapters 19 and 24). Seen on the emulator: 🗂️ and its sheets. **Not yet seen**: a trip running in the
+  new list, a plan with stops, the other screens' panels, and the sounds playing in the templates page. The page needs travel-heatmap's branch on main (the Styles deploy workflow).
 - **GPS stopped: the real reason** (2026-12-29, branch `claude/gps-start`; chapter 15 "When location is switched off").
   With the phone's location off the app said "Always" was missing. Now it names what is missing, with a button to that
   settings page, and GPS and live start again by themselves once location is on. App only. **Not yet seen** on a phone:

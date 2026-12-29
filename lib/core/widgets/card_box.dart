@@ -1,5 +1,4 @@
 import 'package:findme/core/theme/palette.dart';
-import 'package:findme/core/widgets/shapes.dart';
 import 'package:flutter/material.dart';
 
 /// The 2 px dark outline around panels and tiles.
@@ -13,10 +12,8 @@ BoxShadow get softShadow =>
 BoxShadow get slantShadow =>
     BoxShadow(color: Palette.edge, offset: const Offset(3, 4));
 
-/// The drop under a panel: a hard edge down and to the right, plus a soft
-/// shadow on the map.
+/// The soft shadow that lifts a panel off the map.
 List<BoxShadow> get panelShadows => [
-  BoxShadow(color: Palette.edge, offset: const Offset(4, 5)),
   BoxShadow(color: Palette.shadow, blurRadius: 16, offset: const Offset(0, 8)),
 ];
 
@@ -27,11 +24,23 @@ LinearGradient get panelGradient => LinearGradient(
   colors: [Palette.panel, Palette.panelDeep],
 );
 
-/// The panel's outline: four straight edges, none of them quite level.
-QuadBorder get panelShape => QuadBorder(side: softOutline);
+/// The corners of boards: panels, menus, sheets, dialogs. Only small parts
+/// (buttons, tiles, badges) lean; on something this large it looks crooked.
+const double boardRadius = 12;
 
-/// A game panel in the slanted look: navy, an uneven four-sided outline, a
-/// hard drop to the lower right and a short gold tab on its left edge.
+/// The panel's outline: level edges, round corners.
+RoundedRectangleBorder get panelShape => RoundedRectangleBorder(
+  borderRadius: BorderRadius.circular(boardRadius),
+  side: softOutline,
+);
+
+/// The top of a sheet.
+const sheetShape = RoundedRectangleBorder(
+  borderRadius: BorderRadius.vertical(top: Radius.circular(14)),
+);
+
+/// A game panel: navy, level edges with round corners, a soft shadow and a
+/// short gold tab on its left edge.
 class CardBox extends StatelessWidget {
   const CardBox({
     required this.child,

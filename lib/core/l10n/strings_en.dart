@@ -604,7 +604,16 @@ class StringsEn implements Strings {
   @override
   String get friendsSeeTrip => 'Friends who can see this trip';
   @override
-  String get makeFromJourney => 'Make from the journey shown';
+  String get makeFromJourney => 'Make a trip from this journey';
+  @override
+  String get makeTrip => 'Make the trip';
+  @override
+  String get pastTrips => 'Past trips';
+  @override
+  String get tripPicksKept =>
+      'These choices also go for trips you start on the map, from quick settings or from the widget.';
+  @override
+  String get tripMore => 'More';
 
   // Trip albums (album Look Back)
   @override
@@ -1078,7 +1087,13 @@ class StringsEn implements Strings {
   @override
   String get mapStyleGallery => 'Get styles';
   @override
-  String get mapStyleGalleryTitle => 'Map style templates';
+  String get mapStyleGalleryTitle => 'Style templates';
+  @override
+  String get menuOnMap => 'On the map';
+  @override
+  String get menuApp => 'App';
+  @override
+  String get menuPhone => 'Phone';
   @override
   String mapStyleInstalled(String name) => 'Installed and picked $name.';
   @override
@@ -1294,8 +1309,6 @@ class StringsEn implements Strings {
   String get updateRestart => 'Restart';
 
   // A trip's numbers
-  @override
-  String get tripStats => 'Stats';
   @override
   String get tripSpeed => 'Speed';
   @override

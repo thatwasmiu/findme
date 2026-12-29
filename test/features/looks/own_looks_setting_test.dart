@@ -7,7 +7,7 @@ import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/theme/app_theme.dart';
 import 'package:findme/core/theme/colours.dart';
 import 'package:findme/core/theme/palette.dart';
-import 'package:findme/core/widgets/pill.dart';
+import 'package:findme/core/widgets/menu_row.dart';
 import 'package:findme/features/friends/domain/friend_models.dart';
 import 'package:findme/features/looks/data/colours.dart';
 import 'package:findme/features/looks/data/import_store.dart';
@@ -261,10 +261,11 @@ void main() {
     file = null;
     final c = await pump(
       t,
-      const Column(children: [WholeLookSetting(), ResetLookButton()]),
+      const Column(children: [WholeLookSetting(), ResetLookRow()]),
     );
     await settle(t);
-    Pill reset() => t.widget<Pill>(find.widgetWithText(Pill, s.lookReset));
+    MenuRow reset() =>
+        t.widget<MenuRow>(find.widgetWithText(MenuRow, s.lookReset));
     expect(reset().onTap, isNull); // nothing to reset
     await t.runAsync(
       () => c.read(looksProvider.notifier).play(Character.duckling),
@@ -300,7 +301,7 @@ void main() {
           ColoursSetting(),
           SoundsSetting(),
           WholeLookSetting(),
-          ResetLookButton(),
+          ResetLookRow(),
         ],
       ),
       width: 250, // what a 320 px phone leaves inside the panel

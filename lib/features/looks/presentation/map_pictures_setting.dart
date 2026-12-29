@@ -91,7 +91,7 @@ class _MapPicturesSettingState extends ConsumerState<MapPicturesSetting> {
                 label: set.name,
                 selected: picked?.file == set.id,
                 onTap: () => choice.pickFile(set.id),
-                child: _ImportedPreview(set.id),
+                child: ImportedPicturesPreview(set.id),
               ),
           ],
         ),
@@ -135,8 +135,8 @@ String _reason(PictureSetError e) => switch (e.problem) {
 };
 
 /// Four of an imported set's pictures, where the app's own previews have theirs.
-class _ImportedPreview extends ConsumerWidget {
-  const _ImportedPreview(this.id);
+class ImportedPicturesPreview extends ConsumerWidget {
+  const ImportedPicturesPreview(this.id, {super.key});
 
   final String id;
 

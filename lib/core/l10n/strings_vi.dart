@@ -600,6 +600,15 @@ class StringsVi implements Strings {
   String get friendsSeeTrip => 'Bạn được xem chuyến đi này';
   @override
   String get makeFromJourney => 'Tạo từ hành trình đang xem';
+  @override
+  String get makeTrip => 'Tạo chuyến đi';
+  @override
+  String get pastTrips => 'Đã đi';
+  @override
+  String get tripPicksKept =>
+      'Lựa chọn này cũng dùng cho các chuyến đi bắt đầu trên bản đồ, từ ô cài đặt nhanh hoặc từ widget.';
+  @override
+  String get tripMore => 'Xem thêm';
 
   // Trip albums (album Look Back)
   @override
@@ -1071,7 +1080,13 @@ class StringsVi implements Strings {
   @override
   String get mapStyleGallery => 'Kho kiểu';
   @override
-  String get mapStyleGalleryTitle => 'Kho kiểu bản đồ';
+  String get mapStyleGalleryTitle => 'Kho kiểu';
+  @override
+  String get menuOnMap => 'Trên bản đồ';
+  @override
+  String get menuApp => 'Ứng dụng';
+  @override
+  String get menuPhone => 'Điện thoại';
   @override
   String mapStyleInstalled(String name) => 'Đã cài và chọn kiểu $name.';
   @override
@@ -1284,8 +1299,6 @@ class StringsVi implements Strings {
   String get updateRestart => 'Khởi động lại';
 
   // A trip's numbers
-  @override
-  String get tripStats => 'Thống kê';
   @override
   String get tripSpeed => 'Tốc độ';
   @override

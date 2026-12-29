@@ -740,12 +740,7 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                   // tiles, which paint on the nearest Material.
                   child: Material(
                     color: Palette.field,
-                    shape: QuadBorder(
-                      side: softOutline,
-                      topLeft: const Offset(0, 4),
-                      bottomRight: const Offset(4, 0),
-                      bottomLeft: const Offset(3, 3),
-                    ),
+                    shape: panelShape,
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
                       child: Column(

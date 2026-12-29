@@ -6,7 +6,6 @@ import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/pill.dart';
 import 'package:findme/features/trail/data/map_styles.dart';
-import 'package:findme/features/trail/presentation/style_gallery_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -62,7 +61,6 @@ class _MapStyleSettingState extends ConsumerState<MapStyleSetting> {
   Widget build(BuildContext context) {
     final config = ref.watch(appConfigProvider);
     if (config.map == null) return const SizedBox.shrink();
-    final styles = config.styles;
     final picked = ref.watch(mapStyleChoiceProvider).value;
     final saved = ref.watch(savedStylesProvider).value ?? const [];
     final choice = ref.read(mapStyleChoiceProvider.notifier);
@@ -93,14 +91,6 @@ class _MapStyleSettingState extends ConsumerState<MapStyleSetting> {
                 onTap: () => choice.delete(style.id),
               ),
             ],
-            if (styles != null)
-              Pill(
-                label: s.mapStyleGallery,
-                icon: Icons.storefront_rounded,
-                style: PillStyle.lav,
-                onTap: () =>
-                    StyleGalleryScreen.open(context, Uri.parse(styles)),
-              ),
             Pill(
               label: s.mapStyleImport,
               icon: Icons.file_open_rounded,

@@ -4,8 +4,9 @@ import 'dart:typed_data';
 
 import 'package:findme/core/config/app_config.dart';
 import 'package:findme/core/l10n/l10n.dart';
+import 'package:findme/features/looks/data/looks.dart';
+import 'package:findme/features/looks/domain/looks.dart';
 import 'package:findme/features/trail/data/map_styles.dart';
-import 'package:findme/features/trail/presentation/map_style_setting.dart';
 import 'package:findme/features/trail/presentation/style_gallery_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -51,7 +52,7 @@ void main() {
         GalleryLink.install,
       );
       expect(
-        galleryLink(_home, 'https://styles.test/packs/giay-co.json'),
+        galleryLink(_home, 'https://styles.test/looks/mua-thu.json'),
         GalleryLink.install,
       );
     });
@@ -130,11 +131,7 @@ void main() {
       await t.pumpWidget(
         UncontrolledProviderScope(
           container: container,
-          child: const MaterialApp(
-            home: Scaffold(
-              body: SingleChildScrollView(child: MapStyleSetting()),
-            ),
-          ),
+          child: const MaterialApp(home: _Opener()),
         ),
       );
       await t.pumpAndSettle();
@@ -150,7 +147,7 @@ void main() {
       t,
     ) async {
       await pumpSetting(t);
-      await t.tap(find.text(s.mapStyleGallery));
+      await t.tap(find.text('open'));
       await t.pumpAndSettle();
       expect(find.text(s.mapStyleGalleryTitle), findsOneWidget);
       expect(find.text('page styles.test'), findsOneWidget);
@@ -159,15 +156,11 @@ void main() {
       await install(t, 'dem', s.mapStyleInstalled('Đêm'));
       expect(fetched.single.path, '/packs/dem.json');
       expect(container.read(mapStyleChoiceProvider).value, isNotNull);
-
-      await t.pageBack();
-      await t.pumpAndSettle();
-      expect(find.text('Đêm'), findsOneWidget);
     });
 
     testWidgets('a refused pack says why and changes nothing', (t) async {
       await pumpSetting(t);
-      await t.tap(find.text(s.mapStyleGallery));
+      await t.tap(find.text('open'));
       await t.pumpAndSettle();
       fetch = (_) async => _pack('3D', type: 'fill-extrusion');
       await install(t, 'x', s.mapStyleError(s.mapStyleTooHeavy));
@@ -176,34 +169,46 @@ void main() {
 
     testWidgets('a failed download says so', (t) async {
       await pumpSetting(t);
-      await t.tap(find.text(s.mapStyleGallery));
+      await t.tap(find.text('open'));
       await t.pumpAndSettle();
       fetch = (_) async => throw const SocketException('offline');
       await install(t, 'dem', s.mapStyleGalleryFailed);
       expect(container.read(mapStyleChoiceProvider).value, isNull);
     });
 
-    testWidgets('no button without a templates address', (t) async {
-      container.dispose();
-      container = ProviderContainer(
-        overrides: [
-          appConfigProvider.overrideWithValue(
-            const AppConfig(
-              apiUrl: 'https://api.test',
-              authority: 'https://cognito-idp.x.amazonaws.com/p',
-              clientId: 'c',
-              webOrigin: 'https://findme.test',
-              mapUrl: 'https://maps.test',
-            ),
-          ),
-          mapStyleStoreProvider.overrideWithValue(
-            MapStyleStore(() async => tmp),
-          ),
-        ],
-      );
+    testWidgets('a look file installs only the part it has', (t) async {
       await pumpSetting(t);
-      expect(find.text(s.mapStyleImport), findsOneWidget);
-      expect(find.text(s.mapStyleGallery), findsNothing);
+      await t.tap(find.text('open'));
+      await t.pumpAndSettle();
+      fetch = (_) async => utf8.encode(
+        jsonEncode({'findmeLook': 1, 'name': 'Sao', 'trail': 'stars'}),
+      );
+      tapPack!(Uri.parse('https://styles.test/looks/sao.json'));
+      await pumpUntil(t, find.text(s.mapStyleInstalled('Sao')));
+      expect(container.read(looksProvider).trail, TrailStyle.stars);
+      expect(container.read(looksProvider).character, Character.furr);
+      expect(container.read(mapStyleChoiceProvider).value, isNull);
+    });
+
+    testWidgets('a look file that is not one says why', (t) async {
+      await pumpSetting(t);
+      await t.tap(find.text('open'));
+      await t.pumpAndSettle();
+      fetch = (_) async => _pack('Đêm');
+      tapPack!(Uri.parse('https://styles.test/looks/x.json'));
+      await pumpUntil(t, find.text(s.mapStyleError(s.lookNotALook)));
     });
   });
+}
+
+class _Opener extends StatelessWidget {
+  const _Opener();
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: TextButton(
+      onPressed: () => StyleGalleryScreen.open(context, _home),
+      child: const Text('open'),
+    ),
+  );
 }

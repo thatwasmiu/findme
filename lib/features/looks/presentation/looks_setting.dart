@@ -189,7 +189,7 @@ class TrailStyleSetting extends ConsumerWidget {
                 selected: own == null && t == looks.trail,
                 onTap: () => change.draw(t),
                 child: CustomPaint(
-                  painter: _SamplePainter(t),
+                  painter: TrailSample(t),
                   child: const SizedBox.expand(),
                 ),
               ),
@@ -235,7 +235,7 @@ class _OwnPrintSample extends ConsumerWidget {
     return sheet == null
         ? const SizedBox.expand()
         : CustomPaint(
-            painter: _SamplePainter(TrailStyle.paws, sheet),
+            painter: TrailSample(TrailStyle.paws, print: sheet),
             child: const SizedBox.expand(),
           );
   }
@@ -332,12 +332,13 @@ class _MarkersSettingState extends ConsumerState<MarkersSetting> {
   }
 }
 
-/// A short walk up the tile, through the four colours of the day, painted by the map's own code.
-class _SamplePainter extends CustomPainter {
-  const _SamplePainter(this.style, [this.print]);
+/// Also the preview in 👤. A short walk up the tile, through the four colours of the day, painted by the map's own code.
+class TrailSample extends CustomPainter {
+  const TrailSample(this.style, {this.print, this.size = 12});
 
   final TrailStyle style;
   final PrintSheet? print;
+  final double size;
 
   /// Degrees per step of the drawing: centimetres on the ground, so nothing here counts as a hole in the trail.
   static const _unit = 1e-7;
@@ -359,20 +360,20 @@ class _SamplePainter extends CustomPainter {
   ];
 
   @override
-  void paint(Canvas canvas, Size size) => paintTrail(
+  void paint(Canvas canvas, Size area) => paintTrail(
     canvas,
     _walk,
     project: (p) => Offset(
-      p.lon / _unit * size.width / 100,
-      size.height * (1 - p.lat / _unit / 100),
+      p.lon / _unit * area.width / 100,
+      area.height * (1 - p.lat / _unit / 100),
     ),
-    area: size,
-    size: 12,
+    area: area,
+    size: size,
     style: style,
     print: print,
   );
 
   @override
-  bool shouldRepaint(_SamplePainter old) =>
-      old.style != style || old.print != print;
+  bool shouldRepaint(TrailSample old) =>
+      old.style != style || old.print != print || old.size != size;
 }

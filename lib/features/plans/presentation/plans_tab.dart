@@ -1,6 +1,7 @@
 import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/widgets/card_box.dart';
+import 'package:findme/core/widgets/menu_row.dart';
 import 'package:findme/core/widgets/pill.dart';
 import 'package:findme/features/plans/domain/plan.dart';
 import 'package:findme/features/plans/presentation/plan_stop_sheet.dart';
@@ -9,8 +10,8 @@ import 'package:findme/features/trail/presentation/trail_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Kế hoạch: your plans. Show one on the map, rename, delete, put its stops in order; stops are added by
-/// long-pressing the map.
+/// Kế hoạch: your plans, a row each. A tap opens one: show it on the map, rename, delete, put its stops in order. Stops
+/// are added by long-pressing the map.
 class PlansTab extends ConsumerStatefulWidget {
   const PlansTab({super.key});
 
@@ -19,24 +20,17 @@ class PlansTab extends ConsumerStatefulWidget {
 }
 
 class _PlansTabState extends ConsumerState<PlansTab> {
-  late final _name = TextEditingController(text: s.newPlanName);
-
   PlansController get _ctrl => ref.read(plansControllerProvider.notifier);
 
-  @override
-  void dispose() {
-    _name.dispose();
-    super.dispose();
-  }
-
-  Future<String?> _ask(String title, String initial) async {
-    final c = TextEditingController(text: initial);
-    final name = await showDialog<String>(
+  Future<String?> _ask(String title, String initial) {
+    var typed = initial;
+    return showDialog<String>(
       context: context,
       builder: (d) => AlertDialog(
         title: Text(title),
-        content: TextField(
-          controller: c,
+        content: TextFormField(
+          initialValue: typed,
+          onChanged: (v) => typed = v,
           maxLength: planNameMax,
           autofocus: true,
         ),
@@ -46,14 +40,12 @@ class _PlansTabState extends ConsumerState<PlansTab> {
             child: Text(s.nevermind),
           ),
           TextButton(
-            onPressed: () => Navigator.pop(d, c.text.trim()),
+            onPressed: () => Navigator.pop(d, typed.trim()),
             child: Text(s.save),
           ),
         ],
       ),
     );
-    c.dispose();
-    return name;
   }
 
   Future<void> _rename(Plan p) async {
@@ -83,11 +75,9 @@ class _PlansTabState extends ConsumerState<PlansTab> {
     if (ok ?? false) _ctrl.delete(p.id);
   }
 
-  void _create() {
-    final name = _name.text.trim();
-    if (_ctrl.create(name.isEmpty ? s.newPlanName : name) != null) {
-      _name.text = s.newPlanName;
-    }
+  Future<void> _create() async {
+    final name = await _ask(s.planName, s.newPlanName);
+    if (name != null) _ctrl.create(name.isEmpty ? s.newPlanName : name);
   }
 
   /// Shows the plan and takes the map to the stop.
@@ -97,84 +87,111 @@ class _PlansTabState extends ConsumerState<PlansTab> {
     Navigator.maybePop(context);
   }
 
+  /// One plan in a sheet of its own; it closes with the thing to do next, if any.
+  Future<void> _open(Plan p) async {
+    final then = await openSetting<VoidCallback>(
+      context,
+      icon: Icons.push_pin_rounded,
+      title: p.name,
+      child: _PlanDetails(
+        id: p.id,
+        onRename: () => _rename(p),
+        onDelete: () => _delete(p),
+        onGo: (stop) => _goTo(p, stop),
+      ),
+    );
+    if (mounted) then?.call();
+  }
+
   @override
   Widget build(BuildContext context) {
     final st = ref.watch(plansControllerProvider);
     return ListView(
-      padding: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.only(top: 14),
       children: [
-        for (final p in st.plans)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: _PlanCard(
-              plan: p,
-              shown: st.open == p.id,
-              waiting: st.waiting(p.id),
-              onShow: () => _ctrl.show(st.open == p.id ? null : p.id),
-              onRename: () => _rename(p),
-              onDelete: () => _delete(p),
-              onMove: (stop, by) => _ctrl.moveStop(p.id, stop.id, by),
-              onGo: (stop) => _goTo(p, stop),
-            ),
-          ),
-        if (st.plans.isEmpty) Notice(s.noPlansYet),
-        Notice(s.planHowToAdd),
-        const SizedBox(height: 8),
-        TextField(
-          key: const Key('planName'),
-          controller: _name,
-          maxLength: planNameMax,
-          decoration: InputDecoration(labelText: s.planName),
+        Pill(
+          label: s.newPlan,
+          icon: Icons.add_rounded,
+          style: PillStyle.on,
+          onTap: _create,
         ),
-        Pill(label: s.newPlan, style: PillStyle.on, onTap: _create),
         if (st.error != null)
           Padding(
-            padding: const EdgeInsets.only(top: 8),
+            padding: const EdgeInsets.only(top: 12),
             child: Notice(planProblem(st.error!), error: true),
           ),
+        const SizedBox(height: 20),
+        if (st.plans.isEmpty)
+          Notice(s.noPlansYet)
+        else
+          MenuPanel(
+            children: [
+              for (final p in st.plans)
+                MenuRow(
+                  title: p.name,
+                  subtitle: _summary(p, waiting: st.waiting(p.id)),
+                  value: st.open == p.id ? s.planHide : '',
+                  onTap: () => _open(p),
+                ),
+            ],
+          ),
+        const SizedBox(height: 12),
+        Notice(s.planHowToAdd),
+        const SizedBox(height: 16),
       ],
     );
   }
 }
 
-class _PlanCard extends StatelessWidget {
-  const _PlanCard({
-    required this.plan,
-    required this.shown,
-    required this.waiting,
-    required this.onShow,
+String _summary(Plan p, {required bool waiting}) => [
+  s.planSummary(p.stops.length, p.days),
+  if (waiting) s.planNotSynced,
+].join(' · ');
+
+/// A plan's stops by day and what can be done with it, kept up to date while it is open.
+class _PlanDetails extends ConsumerWidget {
+  const _PlanDetails({
+    required this.id,
     required this.onRename,
     required this.onDelete,
-    required this.onMove,
     required this.onGo,
   });
 
-  final Plan plan;
-  final bool shown;
-  final bool waiting;
-  final VoidCallback onShow;
+  final String id;
   final VoidCallback onRename;
   final VoidCallback onDelete;
-  final void Function(PlanStop, int) onMove;
   final void Function(PlanStop) onGo;
 
   @override
-  Widget build(BuildContext context) => CardBox(
-    tab: false,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  Widget build(BuildContext context, WidgetRef ref) {
+    final st = ref.watch(plansControllerProvider);
+    final ctrl = ref.read(plansControllerProvider.notifier);
+    final plan = st.plans.where((p) => p.id == id).firstOrNull;
+    if (plan == null) return Notice(s.noPlansYet); // deleted on another device
+    final shown = st.open == id;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(plan.name, style: const TextStyle(fontWeight: FontWeight.w700)),
         Text(
-          [
-            s.planSummary(plan.stops.length, plan.days),
-            if (waiting) s.planNotSynced,
-          ].join(' · '),
+          _summary(plan, waiting: st.waiting(id)),
           style: TextStyle(color: Palette.muted),
         ),
+        const SizedBox(height: 12),
+        Pill(
+          label: shown ? s.planHide : s.planShow,
+          icon: Icons.map_rounded,
+          style: PillStyle.lav,
+          selected: shown,
+          onTap: () => ctrl.show(shown ? null : id),
+        ),
+        if (st.error != null) ...[
+          const SizedBox(height: 12),
+          Notice(planProblem(st.error!), error: true),
+        ],
         for (final (day, stops) in plan.byDay) ...[
+          const SizedBox(height: 16),
           Padding(
-            padding: const EdgeInsets.only(top: 6),
+            padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
             child: Text(
               s.planDay(day),
               style: TextStyle(
@@ -183,70 +200,77 @@ class _PlanCard extends StatelessWidget {
               ),
             ),
           ),
-          for (final stop in stops)
-            Row(
+          SoftCard(
+            child: Column(
               children: [
-                Expanded(
-                  child: InkWell(
-                    onTap: () => onGo(stop),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Text(
+                for (final stop in stops)
+                  _StopRow(
+                    text:
                         '${plan.numberOf(stop.id)}. ${stop.name}'
                         '${stop.time == null ? '' : ' · ${stop.time}'}',
-                      ),
-                    ),
+                    onGo: () => Navigator.pop(context, () => onGo(stop)),
+                    onMove: (by) => ctrl.moveStop(id, stop.id, by),
                   ),
-                ),
-                IconButton(
-                  tooltip: s.planMoveEarlier,
-                  icon: const Icon(Icons.arrow_upward_rounded, size: 18),
-                  onPressed: () => onMove(stop, -1),
-                ),
-                IconButton(
-                  tooltip: s.planMoveLater,
-                  icon: const Icon(Icons.arrow_downward_rounded, size: 18),
-                  onPressed: () => onMove(stop, 1),
-                ),
               ],
             ),
+          ),
         ],
-        const SizedBox(height: 6),
-        Row(
+        const SizedBox(height: 20),
+        MenuPanel(
           children: [
-            Expanded(
-              child: Pill(
-                label: shown ? s.planHide : s.planShow,
-                icon: Icons.map_rounded,
-                compact: true,
-                style: PillStyle.lav,
-                selected: shown,
-                onTap: onShow,
-              ),
+            MenuRow(
+              icon: Icons.edit_rounded,
+              title: s.rename,
+              arrow: false,
+              onTap: () => Navigator.pop(context, onRename),
             ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Pill(
-                label: s.rename,
-                icon: Icons.edit_rounded,
-                compact: true,
-                style: PillStyle.lav,
-                onTap: onRename,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Pill(
-                label: s.delete,
-                icon: Icons.delete_outline_rounded,
-                compact: true,
-                style: PillStyle.danger,
-                onTap: onDelete,
-              ),
+            MenuRow(
+              icon: Icons.delete_outline_rounded,
+              title: s.delete,
+              danger: true,
+              arrow: false,
+              onTap: () => Navigator.pop(context, onDelete),
             ),
           ],
         ),
       ],
-    ),
+    );
+  }
+}
+
+class _StopRow extends StatelessWidget {
+  const _StopRow({
+    required this.text,
+    required this.onGo,
+    required this.onMove,
+  });
+
+  final String text;
+  final VoidCallback onGo;
+  final void Function(int) onMove;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(
+        child: InkWell(
+          onTap: onGo,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
+            child: Text(text),
+          ),
+        ),
+      ),
+      IconButton(
+        tooltip: s.planMoveEarlier,
+        icon: const Icon(Icons.arrow_upward_rounded, size: 18),
+        onPressed: () => onMove(-1),
+      ),
+      IconButton(
+        tooltip: s.planMoveLater,
+        icon: const Icon(Icons.arrow_downward_rounded, size: 18),
+        onPressed: () => onMove(1),
+      ),
+    ],
   );
 }

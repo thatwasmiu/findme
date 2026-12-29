@@ -21,6 +21,7 @@ import 'package:findme/features/looks/data/colours.dart';
 import 'package:findme/features/looks/data/import_store.dart';
 import 'package:findme/features/looks/data/looks.dart';
 import 'package:findme/features/looks/data/sounds.dart';
+import 'package:findme/features/looks/presentation/look_preview.dart';
 import 'package:findme/features/looks/presentation/looks_setting.dart';
 import 'package:findme/features/looks/presentation/map_pictures_setting.dart';
 import 'package:findme/features/looks/presentation/whole_look_setting.dart';
@@ -29,28 +30,12 @@ import 'package:findme/features/trail/data/map_styles.dart';
 import 'package:findme/features/trail/data/offline_map.dart';
 import 'package:findme/features/trail/presentation/map_style_setting.dart';
 import 'package:findme/features/trail/presentation/offline_map_setting.dart';
+import 'package:findme/features/trail/presentation/style_gallery_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// The account page's rows that unfold.
-enum _Setting {
-  password,
-  character,
-  outfit,
-  trailStyle,
-  markers,
-  mapPictures,
-  mapStyle,
-  colours,
-  sounds,
-  wholeLook,
-  offlineMap,
-  reminder,
-  language,
-}
-
-/// 👤 Tài khoản (the web's AccountPanel.tsx): your bag and avatar, your password, the app's settings as rows that say how each is set
-/// and unfold one at a time, then sign out, and delete the account for good (App Store 5.1.1(v)). Everything under the
+/// 👤 Tài khoản (the web's AccountPanel.tsx): your bag and avatar, your password, how the app looks, the phone's settings,
+/// one card per category; a row shows how it is set and opens its choices in a sheet of its own. Then sign out, and delete the account for good (App Store 5.1.1(v)). Everything under the
 /// name scrolls, so the last button is always in reach.
 class AccountSheet extends ConsumerStatefulWidget {
   const AccountSheet({super.key});
@@ -71,9 +56,6 @@ class AccountSheet extends ConsumerStatefulWidget {
 class _AccountSheetState extends ConsumerState<AccountSheet> {
   bool _busy = false;
   String _err = '';
-  _Setting? _open;
-
-  void _toggle(_Setting x) => setState(() => _open = _open == x ? null : x);
 
   /// The typed name, or null when cancelled.
   Future<String?> _askName(String name) {
@@ -153,18 +135,18 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
   }
 
   Widget _setting(
-    _Setting which,
     IconData icon,
     String title,
     String value,
-    Widget child,
-  ) => MenuRow(
+    Widget child, {
+    Widget? preview,
+  }) => MenuRow(
     icon: icon,
     title: title,
     value: value,
-    open: _open == which,
-    onTap: () => _toggle(which),
-    child: child,
+    preview: preview,
+    onTap: () =>
+        openSetting<void>(context, icon: icon, title: title, child: child),
   );
 
   /// "Chưa tải", "40%" while it downloads, "Đã lưu".
@@ -202,6 +184,7 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
     final password = info.value?.offered ?? true;
     final looks = ref.watch(looksProvider);
     final map = ref.watch(appConfigProvider).map != null;
+    final styles = ref.watch(appConfigProvider).styles;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       child: Column(
@@ -214,8 +197,7 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
           const SizedBox(height: 6),
           Expanded(
             child: ListView(
-              // Room for the panels' and buttons' drop on the right.
-              padding: const EdgeInsets.fromLTRB(0, 6, 5, 24),
+              padding: const EdgeInsets.fromLTRB(0, 6, 0, 24),
               children: [
                 if (me != null || password) ...[
                   MenuPanel(
@@ -228,7 +210,6 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
                         ),
                       if (password)
                         _setting(
-                          _Setting.password,
                           Icons.key_rounded,
                           s.password,
                           switch (info.value?.has) {
@@ -240,12 +221,19 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
                         ),
                     ],
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 24),
                 ],
+                LookPreview(
+                  onGallery: styles == null
+                      ? null
+                      : () =>
+                            StyleGalleryScreen.open(context, Uri.parse(styles)),
+                ),
+                const SizedBox(height: 24),
                 MenuPanel(
+                  title: s.menuOnMap,
                   children: [
                     _setting(
-                      _Setting.character,
                       Icons.emoji_nature_rounded,
                       s.characterTitle,
                       pickedName(
@@ -255,17 +243,19 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
                         characterName(looks.character),
                       ),
                       const CharacterSetting(),
+                      preview: const CharacterThumb(),
                     ),
                     if (looks.isFurr)
                       _setting(
-                        _Setting.outfit,
                         Icons.checkroom_rounded,
                         s.outfitTitle,
                         outfitName(looks.outfit),
                         const OutfitSetting(),
+                        preview: LookThumb(
+                          child: Image.asset(looks.outfit.asset),
+                        ),
                       ),
                     _setting(
-                      _Setting.trailStyle,
                       Icons.pets_rounded,
                       s.trailStyleTitle,
                       pickedName(
@@ -275,34 +265,39 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
                         trailStyleName(looks.trail),
                       ),
                       const TrailStyleSetting(),
+                      preview: const LookThumb(child: TrailPreview()),
                     ),
                     _setting(
-                      _Setting.markers,
                       Icons.place_rounded,
                       s.markersTitle,
                       looks.markers.isEmpty
                           ? s.mapStyleDefault
                           : s.markersOwn(looks.markers.length),
                       const MarkersSetting(),
+                      preview: const MarkersThumb(),
                     ),
                     if (map) ...[
                       _setting(
-                        _Setting.mapPictures,
                         Icons.location_city_rounded,
                         s.picturesTitle,
                         ref.watch(picturesPickNameProvider),
                         const MapPicturesSetting(),
+                        preview: const MapPicturesThumb(),
                       ),
                       _setting(
-                        _Setting.mapStyle,
                         Icons.map_rounded,
                         s.mapStyleTitle,
                         _mapStyle(),
                         const MapStyleSetting(),
                       ),
                     ],
+                  ],
+                ),
+                const SizedBox(height: 24),
+                MenuPanel(
+                  title: s.menuApp,
+                  children: [
                     _setting(
-                      _Setting.colours,
                       Icons.palette_rounded,
                       s.coloursTitle,
                       pickedName(
@@ -312,32 +307,30 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
                         s.mapStyleDefault,
                       ),
                       const ColoursSetting(),
+                      preview: const ColoursThumb(),
                     ),
                     if (ref.watch(soundPlayerProvider).available)
                       _setting(
-                        _Setting.sounds,
                         Icons.music_note_rounded,
                         s.soundsTitle,
                         _sounds(),
                         const SoundsSetting(),
                       ),
                     _setting(
-                      _Setting.wholeLook,
                       Icons.style_rounded,
                       s.lookTitle,
                       '',
                       const WholeLookSetting(),
                     ),
+                    const ResetLookRow(),
                   ],
                 ),
-                const SizedBox(height: 12),
-                const ResetLookButton(),
-                const SizedBox(height: 16),
+                const SizedBox(height: 24),
                 MenuPanel(
+                  title: s.menuPhone,
                   children: [
                     if (map)
                       _setting(
-                        _Setting.offlineMap,
                         Icons.download_for_offline_rounded,
                         s.offlineMapTitle,
                         _offlineMap(ref.watch(offlineMapProvider).value),
@@ -345,14 +338,12 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
                       ),
                     if (ref.watch(checkinRepositoryProvider) != null)
                       _setting(
-                        _Setting.reminder,
                         Icons.notifications_rounded,
                         s.checkinReminder,
                         _reminder(ref.watch(checkinControllerProvider).streak),
                         const ReminderSetting(),
                       ),
                     _setting(
-                      _Setting.language,
                       Icons.translate_rounded,
                       s.language,
                       language.followPhone

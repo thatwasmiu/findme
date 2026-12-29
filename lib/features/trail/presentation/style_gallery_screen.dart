@@ -6,6 +6,10 @@ import 'package:findme/core/debug/debug_log.dart';
 import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/perf/screen_watch.dart';
 import 'package:findme/features/bag/presentation/bag_sheet.dart';
+import 'package:findme/features/looks/data/import_store.dart';
+import 'package:findme/features/looks/data/look_file.dart';
+import 'package:findme/features/looks/data/picture_sets.dart';
+import 'package:findme/features/looks/presentation/own_picker.dart';
 import 'package:findme/features/trail/data/map_styles.dart';
 import 'package:findme/features/trail/presentation/map_style_setting.dart';
 import 'package:flutter/material.dart';
@@ -17,7 +21,8 @@ enum GalleryLink {
   /// Another page of the templates site: open it here.
   stay,
 
-  /// A pack file on the templates site (`/packs/<id>.json`): download it and install it.
+  /// A template on the templates site, a map style (`/packs/<id>.json`) or a look file (`/looks/<id>.json`): download it
+  /// and install it.
   install,
 
   /// Another https address: the phone's browser.
@@ -27,7 +32,7 @@ enum GalleryLink {
   block,
 }
 
-final _packPath = RegExp(r'^/packs/[a-z0-9-]+\.json$');
+final _packPath = RegExp(r'^/(packs|looks)/[a-z0-9-]+\.json$');
 
 /// Sorts a link the page wants to open, against the templates site's address [home].
 GalleryLink galleryLink(Uri home, String url) {
@@ -82,7 +87,7 @@ final styleGalleryWebProvider =
           (home, onPack) => StyleGalleryWebView(home: home, onPack: onPack),
     );
 
-/// 👤 Kiểu bản đồ → 🛍️ Kho kiểu: the templates page inside the app. Download installs the style and picks it.
+/// 👤 → Kho kiểu: the templates page inside the app. Download installs a template and picks it.
 class StyleGalleryScreen extends ConsumerStatefulWidget {
   const StyleGalleryScreen({required this.home, super.key});
 
@@ -110,12 +115,16 @@ class _StyleGalleryScreenState extends ConsumerState<StyleGalleryScreen> {
     String message;
     try {
       final bytes = await ref.read(packFetcherProvider)(pack);
-      final name = await ref
-          .read(mapStyleChoiceProvider.notifier)
-          .import(bytes);
+      final name = pack.path.startsWith('/looks/')
+          ? await ref.read(lookFilesProvider).use(bytes)
+          : await ref.read(mapStyleChoiceProvider.notifier).import(bytes);
       message = s.mapStyleInstalled(name);
     } on StylePackError catch (e) {
       message = s.mapStyleError(stylePackReason(e.problem));
+    } on ImportError catch (e) {
+      message = s.mapStyleError(importReason(e, PickKind.file, maxPackBytes));
+    } on PictureSetError catch (e) {
+      message = s.mapStyleError(importReason(e, PickKind.file, maxPackBytes));
     } on Object {
       message = s.mapStyleGalleryFailed;
     }

@@ -32,7 +32,7 @@ findme/
 
 ## The look
 
-The app looks like a game panel laid over the map: deep navy panels with a dark outline and slanted, uneven edges,
+The app looks like a game panel laid over the map: deep navy panels with a dark outline and round corners,
 slanted navy tiles for buttons, and gold for the main action (shapes below the table). All the colours live in
 `Palette` (`lib/core/theme/palette.dart`). The map keeps its own light OpenStreetMap colours (after `pastelMatrix`),
 so the navy stands well clear of it:
@@ -52,9 +52,10 @@ so the navy stands well clear of it:
 | `pink` | `#F48FB1`, Furr's camera | only Furr and the rings around faces |
 | `land` | `#FFFFF6` | what is drawn under the map tiles (the home-screen widget) |
 
-**Shapes (the slanted look, 2026-12-15).** Panels and buttons have straight, slanted edges rather than round
-corners, in the manner of a stylish game menu; `shapes.dart` holds them. `QuadBorder` is the panel: four straight
-edges, each corner pulled in a few pixels so none is quite level. `SlantBorder` is a parallelogram that leans right,
+**Shapes (the slanted look, 2026-12-15; level boards, 2026-12-29).** Small parts lean, in the manner of a stylish game
+menu; boards don't, because on something that large a leaning edge looks crooked. Panels, sheets and dialogs have level
+edges and round corners (`panelShape`, `sheetShape`, `boardRadius` in `card_box.dart`) and only a soft shadow. The leaning
+shapes are in `shapes.dart`: `QuadBorder`, four straight edges with none quite level, is a trip's tile. `SlantBorder` is a parallelogram that leans right,
 for pills, the top bar's tiles, the chips beside the map buttons, name plates and snack bars. Button words are bold
 italic, and every hard drop goes down and to the right (`slantShadow`, 3 by 4 px). The round map buttons (🧳, record,
 live, 📷) stay round on purpose: the owner wanted them kept as circles.
@@ -65,8 +66,9 @@ live, 📷) stay round on purpose: the owner wanted them kept as circles.
 little, beside the name and your last point (a tap takes the map there), a big gold Chia sẻ, three slanted tiles that
 open a page (Bạn bè, Chuyến đi, Tài khoản; the icon beside the word, or over it with large phone text), and the days
 in one sunken track (`date_filter.dart`), so choosing days never looks like a button that opens something. `Pill`
-takes an optional `icon`. A page of settings uses `MenuPanel` and `MenuRow` (`menu_row.dart`): icon, name, how it is
-set now, and an arrow that opens a page or unfolds the choices. `PillStyle.danger` is the dark pill with a red rim and
+takes an optional `icon`. A page of settings uses `MenuPanel` (one flat rounded card per category, its
+name above) and `MenuRow` (`menu_row.dart`): icon, name, how it is set now in words or as a little picture (`preview`), and
+an arrow. `openSetting` opens a row's choices in a sheet of their own. `PillStyle.danger` is the dark pill with a red rim and
 red words, for Thu hồi and Xoá. The Chia sẻ sheet (`shares_sheet.dart`) shows the look on a sheet: a tipped gold link
 badge by the title, slanted gold name plates over its parts ("Link mới", "Link đang chia sẻ" with the count of live
 links), the new-link form in one panel, and each link as a panel with a green diamond while it works. Use `Pill` and `CardBox` rather

@@ -16,8 +16,10 @@
   is off, "Ghi lại vị trí" shows beside it for 4 seconds when it appears and after recording stops; 🧳 shows
   its name beside it for 4 seconds when the map opens and when a trip starts or ends: "Bắt đầu chuyến đi", or
   "Kết thúc chuyến đi" while a trip runs (gold then; tap to end). Screen readers always hear the name.
-- **Chuyến đi** (top bar, a folder icon; not 🧳, which on the map starts a trip; the sheet is "🗂️ Các chuyến đi"): your trips — Kết thúc, Đổi tên, Xoá — and "Tạo từ hành trình đang xem" to make a trip
-  from the range on the map. The links ticked there ("Link được xem chuyến đi này") get every new trip, also the ones
+- **Chuyến đi** (top bar, a folder icon; not 🧳, which on the map starts a trip; the sheet is "🗂️ Các chuyến đi"): your trips, a row each;
+  the running one on a card of its own with Kết thúc. Tap a trip (⋮ on the running one) for its numbers, album, Đổi tên and
+  Xoá. The yellow "Tạo từ hành trình đang xem" opens a sheet that makes a trip from the range on the map: its name, and
+  who may see it. The links ticked there ("Link được xem chuyến đi này") get every new trip, also the ones
   started with 🧳, the tile or the widget.
 - **Share links** (🔗): pick the trips a link shows, plus "Ảnh chia sẻ" and "Túi đồ".
 - **Friends** (👥, step 3): each friend row shows what they give you (🧳 trips, 🖼️, 🎒) and a **Chia sẻ** panel for what
@@ -49,8 +51,7 @@
 
 While a trip runs, a panel under the top bar shows the speed now (gold plate), how far, how long, the average and the
 top speed. Ending the trip on the map says the totals once in the bar at the bottom. In "🗂️ Các chuyến đi" this
-phone's running trip shows the same numbers by itself; any other trip has a **Thống kê** button (a second tap hides
-them).
+phone's running trip shows the same numbers by itself; any other trip shows them when you open it.
 
 - **Counted on the phone** (`tracker/domain/trip_meter.dart`): `TrackerController._onFix` adds each fix of the running
   trip to `TrackerState.meter`. Nothing new is sent, and friends and links do not see it. `Fix.speed` is the GPS's
@@ -64,12 +65,12 @@ them).
   fixes in a row at that speed, so one stray reading never makes it.
 - **Kept** in `findme.tripMeter` after every move, so the numbers survive the app closing or the phone restarting. A
   trip that was already running when this version is installed starts counting at 0 km, with its clock right.
-- **A finished trip** is worked out from `GET /track` for its window, with the same rules, when you tap Thống kê. The
+- **A finished trip** is worked out from `GET /track` for its window, with the same rules, when you open it (once while the sheet is open). The
   server's trail is smoothed and thinned, so it can come out a little shorter than what the phone showed on the way.
 
 ## Trip albums (📖, 2026-12-19)
 
-A trip with photos or videos of yours gets **📖 Làm album** (or **📖 Album** once it has one) in "🗂️ Các chuyến
+A trip with photos or videos of yours gets **📖 Làm album** (or **📖 Album** once it has one, marked on its row) when you open it in "🗂️ Các chuyến
 đi". The sheet (`lib/features/trip_albums/presentation/trip_album_sheet.dart`) sets the album's name (30 characters,
 what the cover shows), its style (Scrapbook, Manga, Bức tường), which pictures go in (tap to leave one out, hold for
 the cover ⭐), captions (each pin's name and note) and the journey page. **Tạo album** / **Cập nhật album** asks Look

@@ -2,9 +2,11 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/theme/app_theme.dart';
 import 'package:findme/features/pins/domain/pin.dart';
 import 'package:findme/features/trail/domain/date_range.dart';
+import 'package:findme/features/trail/domain/models.dart';
 import 'package:findme/features/trail/presentation/trail_controller.dart';
 import 'package:findme/features/trip_albums/data/trip_albums_repository.dart';
 import 'package:findme/features/trip_albums/domain/trip_album.dart';
@@ -68,6 +70,7 @@ void main() {
   late MockShares shares;
 
   setUpAll(() {
+    registerFallbackValue(range);
     registerFallbackValue(trip);
     registerFallbackValue(const TripAlbumSettings());
     registerFallbackValue(now);
@@ -94,6 +97,9 @@ void main() {
   Future<void> pump(WidgetTester t, Widget home) async {
     final pins = quietPins();
     when(pins.openPins).thenAnswer((_) async => [tripPin]);
+    final track = MockTrack();
+    when(() => track.fetch(any()))
+        .thenAnswer((_) async => const TrackAnswer(Track.empty));
     tallView(t);
     await t.pumpWidget(
       ProviderScope(
@@ -103,6 +109,7 @@ void main() {
             trips: trips,
             shares: shares,
             pins: pins,
+            track: track,
           ),
           tripAlbumsRepositoryProvider.overrideWithValue(albums),
           tripAlbumWebProvider.overrideWithValue((uri) => Text('web $uri')),
@@ -124,31 +131,46 @@ void main() {
     await t.pumpAndSettle();
   }
 
+  /// Opens a trip of the list in its own sheet.
+  Future<void> open(WidgetTester t, String name) async {
+    await t.tap(find.text(name));
+    await t.pumpAndSettle();
+  }
+
   testWidgets('Look Back away: trips as always, no 📖, no error', (t) async {
     when(albums.list).thenAnswer((_) async => null);
     await pump(t, const TripsSheet(range: range));
     expect(find.text('Đà Lạt'), findsOneWidget);
-    expect(find.text('Đổi tên'), findsNWidgets(2));
-    expect(find.textContaining('📖'), findsNothing);
+    await open(t, 'Đà Lạt');
+    expect(find.text('Đổi tên'), findsOneWidget);
+    expect(find.text('Làm album'), findsNothing);
     expect(find.textContaining('Không kết nối'), findsNothing);
   });
 
   testWidgets('a Look Back that throws changes nothing either', (t) async {
     when(albums.list).thenThrow(StateError('boom'));
     await pump(t, const TripsSheet(range: range));
-    expect(find.text('Đà Lạt'), findsOneWidget);
-    expect(find.textContaining('📖'), findsNothing);
+    await open(t, 'Đà Lạt');
+    expect(find.text('Làm album'), findsNothing);
   });
 
   testWidgets('📖 only on a trip with pictures', (t) async {
     when(albums.list).thenAnswer((_) async => []);
     await pump(t, const TripsSheet(range: range));
-    expect(find.text('Làm album'), findsOneWidget); // Đà Lạt, not Đi chợ
+    await open(t, 'Đà Lạt');
+    expect(find.text('Làm album'), findsOneWidget);
+    await t.tap(find.bySemanticsLabel(s.close).last);
+    await t.pumpAndSettle();
+    await open(t, 'Đi chợ');
+    expect(find.text('Đổi tên'), findsOneWidget);
+    expect(find.text('Làm album'), findsNothing);
   });
 
   testWidgets('a trip with an album says so', (t) async {
     when(albums.list).thenAnswer((_) async => [saved]);
     await pump(t, const TripsSheet(range: range));
+    expect(find.byIcon(Icons.photo_album_rounded), findsOneWidget);
+    await open(t, 'Đà Lạt');
     expect(find.text('Album'), findsOneWidget);
   });
 
@@ -160,7 +182,8 @@ void main() {
       when(() => albums.delete('a1')).thenAnswer((_) async {});
       when(() => trips.delete('t1')).thenAnswer((_) => deleted.future);
       await pump(t, const TripsSheet(range: range));
-      await t.tap(find.text('Xoá').first);
+      await open(t, 'Đà Lạt');
+      await t.tap(find.text('Xoá'));
       await t.pumpAndSettle();
       await t.tap(find.widgetWithText(TextButton, 'Xoá'));
       await t.pumpAndSettle();
