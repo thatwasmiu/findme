@@ -97,12 +97,14 @@ class RingService : Service() {
         }
 
         fun stop(c: Context) {
+            if (CallBridge.ownRing) SoundBridge.stop()
             c.stopService(Intent(c, RingService::class.java))
             c.getSystemService(NotificationManager::class.java)?.cancel(RING_ID)
         }
 
         /** Declined: silent at once, but still up while Dart tells the caller. */
         fun hush() {
+            if (CallBridge.ownRing) SoundBridge.stop()
             live?.let { it.foreground(quiet(it)) }
         }
 
@@ -119,7 +121,7 @@ class RingService : Service() {
         private fun notification(c: Context, r: CallBridge.Ring, inService: Boolean): Notification {
             val decline = CallBridge.act(c, CallBridge.ACTION_DECLINE)
             val answer = CallBridge.open(c, answer = true)
-            val b = CallBridge.builder(c, CallBridge.RINGING)
+            val b = CallBridge.builder(c, CallBridge.ringChannel(c))
                 .setContentTitle(r.who(c))
                 .setContentText(c.getString(R.string.call_incoming))
                 .setContentIntent(CallBridge.open(c, answer = false))
@@ -136,7 +138,7 @@ class RingService : Service() {
                 @Suppress("DEPRECATION")
                 b.setPriority(Notification.PRIORITY_MAX)
                     .setVibrate(longArrayOf(0, 900, 900))
-                    .setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE))
+                    .setSound(if (CallBridge.ownRing) null else RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE))
             } else {
                 b.setTimeoutAfter((r.untilMs - System.currentTimeMillis()).coerceAtLeast(1_000))
             }

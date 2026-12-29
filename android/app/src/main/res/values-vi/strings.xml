@@ -38,4 +38,6 @@
     <string name="call_ending">Đang kết thúc…</string>
     <string name="call_missed">Cuộc gọi nhỡ</string>
     <string name="call_missed_busy">Có người gọi khi bạn đang nói chuyện</string>
+    <!-- %1$s: a channel above -->
+    <string name="own_sound_channel">%1$s, âm thanh của bạn</string>
 </resources>

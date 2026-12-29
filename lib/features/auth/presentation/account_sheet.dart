@@ -17,9 +17,13 @@ import 'package:findme/features/checkin/presentation/checkin_controller.dart';
 import 'package:findme/features/checkin/presentation/reminder_setting.dart';
 import 'package:findme/features/friends/data/friends_repository.dart';
 import 'package:findme/features/friends/presentation/friends_controller.dart';
+import 'package:findme/features/looks/data/colours.dart';
+import 'package:findme/features/looks/data/import_store.dart';
 import 'package:findme/features/looks/data/looks.dart';
+import 'package:findme/features/looks/data/sounds.dart';
 import 'package:findme/features/looks/presentation/looks_setting.dart';
 import 'package:findme/features/looks/presentation/map_pictures_setting.dart';
+import 'package:findme/features/looks/presentation/whole_look_setting.dart';
 import 'package:findme/features/pins/presentation/uploads_controller.dart';
 import 'package:findme/features/trail/data/map_styles.dart';
 import 'package:findme/features/trail/data/offline_map.dart';
@@ -31,11 +35,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// The account page's rows that unfold.
 enum _Setting {
   password,
+  character,
   outfit,
   trailStyle,
+  markers,
   mapPictures,
-  offlineMap,
   mapStyle,
+  colours,
+  sounds,
+  wholeLook,
+  offlineMap,
   reminder,
   language,
 }
@@ -174,6 +183,11 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
         s.mapStyleDefault;
   }
 
+  String _sounds() {
+    final own = ref.watch(soundsProvider).value ?? const {};
+    return own.isEmpty ? s.mapStyleDefault : s.soundsOwn(own.length);
+  }
+
   String _reminder(Streak? streak) => streak == null
       ? ''
       : streak.remindHour == null
@@ -187,6 +201,7 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
     final info = ref.watch(passwordInfoProvider);
     final password = info.value?.offered ?? true;
     final looks = ref.watch(looksProvider);
+    final map = ref.watch(appConfigProvider).map != null;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       child: Column(
@@ -230,20 +245,47 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
                 MenuPanel(
                   children: [
                     _setting(
-                      _Setting.outfit,
-                      Icons.checkroom_rounded,
-                      s.outfitTitle,
-                      outfitName(looks.outfit),
-                      const OutfitSetting(),
+                      _Setting.character,
+                      Icons.emoji_nature_rounded,
+                      s.characterTitle,
+                      pickedName(
+                        ref,
+                        ImportKind.characters,
+                        looks.ownCharacter?.id,
+                        characterName(looks.character),
+                      ),
+                      const CharacterSetting(),
                     ),
+                    if (looks.isFurr)
+                      _setting(
+                        _Setting.outfit,
+                        Icons.checkroom_rounded,
+                        s.outfitTitle,
+                        outfitName(looks.outfit),
+                        const OutfitSetting(),
+                      ),
                     _setting(
                       _Setting.trailStyle,
                       Icons.pets_rounded,
                       s.trailStyleTitle,
-                      trailStyleName(looks.trail),
+                      pickedName(
+                        ref,
+                        ImportKind.prints,
+                        looks.ownPrint?.id,
+                        trailStyleName(looks.trail),
+                      ),
                       const TrailStyleSetting(),
                     ),
-                    if (ref.watch(appConfigProvider).map != null) ...[
+                    _setting(
+                      _Setting.markers,
+                      Icons.place_rounded,
+                      s.markersTitle,
+                      looks.markers.isEmpty
+                          ? s.mapStyleDefault
+                          : s.markersOwn(looks.markers.length),
+                      const MarkersSetting(),
+                    ),
+                    if (map) ...[
                       _setting(
                         _Setting.mapPictures,
                         Icons.location_city_rounded,
@@ -252,20 +294,55 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
                         const MapPicturesSetting(),
                       ),
                       _setting(
+                        _Setting.mapStyle,
+                        Icons.map_rounded,
+                        s.mapStyleTitle,
+                        _mapStyle(),
+                        const MapStyleSetting(),
+                      ),
+                    ],
+                    _setting(
+                      _Setting.colours,
+                      Icons.palette_rounded,
+                      s.coloursTitle,
+                      pickedName(
+                        ref,
+                        ImportKind.colours,
+                        ref.watch(coloursProvider),
+                        s.mapStyleDefault,
+                      ),
+                      const ColoursSetting(),
+                    ),
+                    if (ref.watch(soundPlayerProvider).available)
+                      _setting(
+                        _Setting.sounds,
+                        Icons.music_note_rounded,
+                        s.soundsTitle,
+                        _sounds(),
+                        const SoundsSetting(),
+                      ),
+                    _setting(
+                      _Setting.wholeLook,
+                      Icons.style_rounded,
+                      s.lookTitle,
+                      '',
+                      const WholeLookSetting(),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                const ResetLookButton(),
+                const SizedBox(height: 16),
+                MenuPanel(
+                  children: [
+                    if (map)
+                      _setting(
                         _Setting.offlineMap,
                         Icons.download_for_offline_rounded,
                         s.offlineMapTitle,
                         _offlineMap(ref.watch(offlineMapProvider).value),
                         const OfflineMapSetting(),
                       ),
-                      _setting(
-                        _Setting.mapStyle,
-                        Icons.palette_rounded,
-                        s.mapStyleTitle,
-                        _mapStyle(),
-                        const MapStyleSetting(),
-                      ),
-                    ],
                     if (ref.watch(checkinRepositoryProvider) != null)
                       _setting(
                         _Setting.reminder,

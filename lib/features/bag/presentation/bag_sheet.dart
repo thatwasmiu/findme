@@ -125,7 +125,7 @@ class _Centered extends StatelessWidget {
     child: Text(
       text,
       textAlign: TextAlign.center,
-      style: const TextStyle(color: Palette.muted),
+      style: TextStyle(color: Palette.muted),
     ),
   );
 }
@@ -200,7 +200,7 @@ class BagFull extends ConsumerWidget {
                   const SizedBox(height: 12),
                   Text(
                     s.tapToClose,
-                    style: const TextStyle(color: Palette.muted, fontSize: 13),
+                    style: TextStyle(color: Palette.muted, fontSize: 13),
                   ),
                 ],
               ),

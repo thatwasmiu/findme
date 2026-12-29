@@ -1,3 +1,6 @@
+import 'dart:ui' as ui;
+
+import 'package:findme/features/looks/data/print_sheet.dart';
 import 'package:findme/features/looks/domain/looks.dart';
 import 'package:findme/features/trail/domain/colors.dart';
 import 'package:findme/features/trail/domain/models.dart';
@@ -9,6 +12,17 @@ import 'package:flutter_test/flutter_test.dart';
 class Tape extends Fake implements Canvas {
   final paths = <(Path, Color, PaintingStyle)>[];
   final circles = <(Offset, Color)>[];
+  final atlases = <(List<RSTransform>, List<Rect>)>[];
+  @override
+  void drawAtlas(
+    ui.Image atlas,
+    List<RSTransform> transforms,
+    List<Rect> rects,
+    List<Color>? colors,
+    BlendMode? blendMode,
+    Rect? cullRect,
+    Paint paint,
+  ) => atlases.add((transforms, rects));
   @override
   void save() {}
   @override
@@ -32,7 +46,12 @@ void main() {
   TrackPoint at(double x, double y, int sec) =>
       TrackPoint(x * deg, y * deg, morning + sec);
 
-  Tape paint(List<TrackPoint> pts, TrailStyle style, {Color? color}) {
+  Tape paint(
+    List<TrackPoint> pts,
+    TrailStyle style, {
+    Color? color,
+    PrintSheet? print,
+  }) {
     final tape = Tape();
     paintTrail(
       tape,
@@ -42,6 +61,7 @@ void main() {
       size: 10,
       style: style,
       color: color,
+      print: print,
     );
     return tape;
   }
@@ -49,6 +69,39 @@ void main() {
   List<TrackPoint> walk(int n, {double step = 5, int start = 0}) => [
     for (var i = 0; i < n; i++) at(10 + i * step, 50, start + i * 5),
   ];
+
+  test(
+    'an imported print: the whole trail in one call, in the day’s colours',
+    () async {
+      final recorder = ui.PictureRecorder();
+      Canvas(recorder).drawCircle(const Offset(36, 36), 30, Paint());
+      final sheet = await makePrintSheet(
+        await recorder.endRecording().toImage(72, 72),
+      );
+      final day = walk(20, step: 20);
+      final night = [
+        for (final p in walk(20, step: 20))
+          TrackPoint(p.lon, p.lat, p.t + 14 * 3600),
+      ];
+      final tape = paint([...day, ...night], TrailStyle.paws, print: sheet);
+      expect(tape.paths, isEmpty);
+      final (where, which) = tape.atlases.single;
+      expect(where, hasLength(which.length));
+      expect(which.toSet(), {sheet.at[dayColours[0]], sheet.at[dayColours[3]]});
+      // Its middle is on the spot.
+      final at = where.first;
+      expect(at.tx + sheet.image.height * at.scos / 2, closeTo(10, 0.01));
+      // Off the screen: nothing at all.
+      expect(
+        paint(
+          [TrackPoint(9000 * deg, 50 * deg, morning)],
+          TrailStyle.paws,
+          print: sheet,
+        ).atlases,
+        isEmpty,
+      );
+    },
+  );
 
   test('no style asks for more drawing than the paws', () {
     final pts = walk(70);

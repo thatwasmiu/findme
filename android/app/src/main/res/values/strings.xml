@@ -44,4 +44,6 @@
     <string name="call_ending">Ending the call…</string>
     <string name="call_missed">Missed call</string>
     <string name="call_missed_busy">Someone called while you were on a call</string>
+    <!-- %1$s: a channel above -->
+    <string name="own_sound_channel">%1$s, with your own sound</string>
 </resources>

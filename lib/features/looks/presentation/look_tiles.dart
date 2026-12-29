@@ -60,8 +60,8 @@ class LookTile extends StatelessWidget {
         child: Column(
           children: [
             DecoratedBox(
-              decoration: const ShapeDecoration(
-                shape: SlantBorder(),
+              decoration: ShapeDecoration(
+                shape: const SlantBorder(),
                 shadows: [slantShadow],
               ),
               child: AspectRatio(

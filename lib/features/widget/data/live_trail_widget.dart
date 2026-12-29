@@ -4,6 +4,8 @@ import 'dart:io';
 
 import 'package:findme/core/config/app_config.dart';
 import 'package:findme/features/looks/data/looks.dart';
+import 'package:findme/features/looks/data/print_sheet.dart';
+import 'package:findme/features/looks/domain/looks.dart';
 import 'package:findme/features/trail/data/map_styles.dart';
 import 'package:findme/features/widget/data/file_day_log.dart';
 import 'package:findme/features/widget/data/home_widget_host.dart';
@@ -62,17 +64,37 @@ Future<WidgetParts> _load() async {
     ),
     host: HomeWidgetHost(dir),
     render: (scene, tiles) async {
-      // Asked at every picture: a new outfit or trail style shows at the next one.
+      // Asked at every picture: a new character or trail style shows at the next one.
       final looks = await savedLooks(fresh: true);
-      return await renderWidgetPng(
-        scene,
-        tiles,
-        await _asset(looks.outfit.asset),
-        tint: vector == null,
-        trail: looks.trail,
-      );
+      final print = looks.ownPrint;
+      final sheet = print == null ? null : await loadPrintSheet(print.path);
+      try {
+        return await renderWidgetPng(
+          scene,
+          tiles,
+          await _character(looks),
+          tint: vector == null,
+          trail: looks.trail,
+          print: sheet,
+        );
+      } finally {
+        sheet?.image.dispose();
+      }
     },
   );
+}
+
+/// The imported character's picture, or the app's own.
+Future<Uint8List> _character(Looks looks) async {
+  final own = looks.ownCharacter;
+  if (own != null) {
+    try {
+      return await File(own.path).readAsBytes();
+    } on Object {
+      // gone or unreadable: the app's own
+    }
+  }
+  return await _asset(looks.asset);
 }
 
 Future<Uint8List> _asset(String path) async {

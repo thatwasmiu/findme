@@ -6,12 +6,14 @@ import 'package:findme/core/debug/debug_log.dart';
 import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/perf/screen_watch.dart';
 import 'package:findme/core/theme/app_theme.dart';
+import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/map_backdrop.dart';
 import 'package:findme/crash_labels.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
 import 'package:findme/features/auth/presentation/welcome_screen.dart';
 import 'package:findme/features/calls/presentation/call_layer.dart';
+import 'package:findme/features/looks/data/colours.dart';
 import 'package:findme/features/tracker/presentation/tracker_controller.dart';
 import 'package:findme/features/trail/presentation/map_screen.dart';
 import 'package:findme/features/update/presentation/update_controller.dart';
@@ -98,6 +100,19 @@ class _FindMeAppState extends ConsumerState<FindMeApp> {
       );
   }
 
+  /// Other colours: every widget and every drawing on the screen again, once. Nothing listens to [Palette], and unlike a
+  /// new language this keeps what is open, so colours can be tried one after another.
+  void _paintAgain() {
+    void visit(Element e) {
+      e
+        ..markNeedsBuild()
+        ..visitChildren(visit);
+      if (e is RenderObjectElement) e.renderObject.markNeedsPaint();
+    }
+
+    visit(context as Element);
+  }
+
   @override
   Widget build(BuildContext context) {
     // Leaving the signed-in phase also closes open sheets and dialogs: they hold that account's data
@@ -105,6 +120,7 @@ class _FindMeAppState extends ConsumerState<FindMeApp> {
     ref.listen(signedInProvider, (_, signedIn) {
       if (!signedIn) _navigator.currentState?.popUntil((r) => r.isFirst);
     });
+    ref.listen(coloursProvider, (_, _) => _paintAgain());
     ref.listen(updateControllerProvider, (_, now) {
       if (now == UpdateState.ready) _offerRestart();
     });

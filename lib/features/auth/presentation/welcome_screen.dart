@@ -56,7 +56,7 @@ class WelcomeScreen extends ConsumerWidget {
                   Text(
                     phase == AuthPhase.loading ? s.starting : s.tagline,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: Palette.muted),
+                    style: TextStyle(color: Palette.muted),
                   ),
                   const SizedBox(height: 16),
                   if (phase == AuthPhase.signedOut) const SignInForm(),
@@ -81,10 +81,7 @@ class WelcomeScreen extends ConsumerWidget {
                     ),
                     child: Text(
                       s.privacyPolicy,
-                      style: const TextStyle(
-                        color: Palette.muted,
-                        fontSize: 13,
-                      ),
+                      style: TextStyle(color: Palette.muted, fontSize: 13),
                     ),
                   ),
                   if (phase != AuthPhase.loading) const _LangSwitch(),

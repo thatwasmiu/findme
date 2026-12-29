@@ -4,6 +4,14 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **Looks of your own** (2026-12-29, branch `claude/import-looks`; chapter 05). 👤 → Nhân vật (three new characters beside Furr, or
+  your own picture), Hình đánh dấu (stops, new pin, notes), a print of your own under Kiểu đường đi, Màu ứng dụng (a colour
+  file; one that makes words hard to read is refused), Âm thanh (nearby and calls, Android), Toàn bộ giao diện (one file with
+  the whole look) and a button back to the default. Kept on the phone and seen only there. `Palette`'s colours are getters
+  now, so widgets that use them can't be `const`. No new package. The untouched app is as fast as before on a computer and
+  about 0.4 MB larger. **Not yet seen** on a phone: everything, above all the sounds (nearby with the app closed, silent mode,
+  Do Not Disturb), a call's own ring (calls are still hidden), sharing the look file, and the widget with a character of
+  your own.
 - **Map pictures** (2026-12-29, branch `claude/map-pictures`; chapter 05). 👤 → Hình trên bản đồ:
   round badges as before, or one of three drawn sets (Phố nhỏ, Phố cổ, Làng mèo) with houses, a hospital of its own and
   the other places as little buildings. Kept on the phone, seen only there. The sets come from

@@ -393,7 +393,7 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                         decoration: InputDecoration(
                           hintText: s.linkLabelHint,
                           counterText: '',
-                          prefixIcon: const Icon(
+                          prefixIcon: Icon(
                             Icons.person_outline_rounded,
                             color: Palette.accent,
                           ),
@@ -548,8 +548,8 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Padding(
-                padding: EdgeInsets.only(top: 1, right: 6),
+              Padding(
+                padding: const EdgeInsets.only(top: 1, right: 6),
                 child: Icon(
                   Icons.luggage_rounded,
                   size: 15,
@@ -561,7 +561,7 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                   names.join(', '),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Palette.muted, fontSize: 13),
+                  style: TextStyle(color: Palette.muted, fontSize: 13),
                 ),
               ),
             ],
@@ -597,13 +597,16 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                       link.label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: Palette.ink,
                         fontWeight: FontWeight.w900,
                         fontStyle: FontStyle.italic,
                         fontSize: 16,
                         shadows: [
-                          Shadow(color: Palette.edge, offset: Offset(2, 2)),
+                          Shadow(
+                            color: Palette.wordShadow,
+                            offset: const Offset(2, 2),
+                          ),
                         ],
                       ),
                     ),
@@ -622,7 +625,7 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                   padding: const EdgeInsets.only(left: 18, top: 2),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.luggage_rounded,
                         size: 14,
                         color: Palette.muted,
@@ -633,10 +636,7 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                           _names(link).join(', '),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Palette.muted,
-                            fontSize: 12,
-                          ),
+                          style: TextStyle(color: Palette.muted, fontSize: 12),
                         ),
                       ),
                     ],
@@ -650,7 +650,7 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                     '${dm(ymd(DateTime.parse(link.createdAt)))} '
                     '${hhmmIso(link.createdAt)}',
                   ),
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: Palette.muted,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -662,7 +662,7 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                   padding: const EdgeInsets.only(left: 18, top: 2),
                   child: Text(
                     s.linkLocked,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Palette.error,
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
@@ -674,15 +674,11 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                   padding: const EdgeInsets.only(left: 18, top: 2),
                   child: Row(
                     children: [
-                      const Icon(
-                        Icons.lock_rounded,
-                        size: 14,
-                        color: Palette.muted,
-                      ),
+                      Icon(Icons.lock_rounded, size: 14, color: Palette.muted),
                       const SizedBox(width: 4),
                       Text(
                         s.linkPin(link.pin),
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: Palette.ink,
                           fontSize: 13,
                           fontWeight: FontWeight.w800,
@@ -744,11 +740,11 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                   // tiles, which paint on the nearest Material.
                   child: Material(
                     color: Palette.field,
-                    shape: const QuadBorder(
+                    shape: QuadBorder(
                       side: softOutline,
-                      topLeft: Offset(0, 4),
-                      bottomRight: Offset(4, 0),
-                      bottomLeft: Offset(3, 3),
+                      topLeft: const Offset(0, 4),
+                      bottomRight: const Offset(4, 0),
+                      bottomLeft: const Offset(3, 3),
                     ),
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
@@ -773,7 +769,7 @@ class _SharesSheetState extends ConsumerState<SharesSheet> {
                               if (renewals.isEmpty)
                                 Text(
                                   s.linkFullDay,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: Palette.muted,
                                     fontSize: 12,
                                   ),
@@ -858,7 +854,7 @@ class _Plate extends StatelessWidget {
   final String text;
   final int? count;
 
-  static const _shape = SlantBorder(
+  static SlantBorder get _shape => SlantBorder(
     side: BorderSide(color: Palette.goldEdge, width: 2),
     slant: 8,
   );
@@ -872,7 +868,7 @@ class _Plate extends StatelessWidget {
       child: Row(
         children: [
           DecoratedBox(
-            decoration: const ShapeDecoration(
+            decoration: ShapeDecoration(
               color: Palette.gold,
               shape: _shape,
               shadows: [slantShadow],
@@ -881,7 +877,7 @@ class _Plate extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
               child: Text(
                 text.toUpperCase(),
-                style: const TextStyle(
+                style: TextStyle(
                   color: Palette.onGold,
                   fontWeight: FontWeight.w900,
                   fontStyle: FontStyle.italic,
@@ -894,7 +890,7 @@ class _Plate extends StatelessWidget {
           if (n > 0) ...[
             const SizedBox(width: 8),
             DecoratedBox(
-              decoration: const ShapeDecoration(
+              decoration: ShapeDecoration(
                 color: Palette.tile,
                 shape: SlantBorder(side: softOutline),
                 shadows: [slantShadow],
@@ -905,7 +901,7 @@ class _Plate extends StatelessWidget {
                 child: Center(
                   child: Text(
                     '$n',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Palette.ink,
                       fontWeight: FontWeight.w900,
                       fontSize: 12,
@@ -933,7 +929,7 @@ class _Caption extends StatelessWidget {
     padding: const EdgeInsets.only(top: 12, bottom: 6),
     child: Text(
       text,
-      style: const TextStyle(
+      style: TextStyle(
         color: Palette.muted,
         fontWeight: FontWeight.w900,
         fontStyle: FontStyle.italic,
@@ -980,10 +976,7 @@ class _Check extends StatelessWidget {
             child: Text(
               title,
               maxLines: 1,
-              style: const TextStyle(
-                color: Palette.ink,
-                fontWeight: FontWeight.w600,
-              ),
+              style: TextStyle(color: Palette.ink, fontWeight: FontWeight.w600),
             ),
           ),
         ),
@@ -1020,7 +1013,7 @@ class _Gem extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: on ? Palette.live : Palette.muted,
-          border: const Border.fromBorderSide(
+          border: Border.fromBorderSide(
             BorderSide(color: Palette.edge, width: 2),
           ),
         ),

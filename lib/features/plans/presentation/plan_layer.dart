@@ -79,13 +79,13 @@ class PlanFlag extends StatelessWidget {
               decoration: BoxDecoration(
                 color: color,
                 border: Border.all(color: Palette.edge, width: 2),
-                boxShadow: const [
-                  BoxShadow(color: Palette.edge, offset: Offset(2, 3)),
+                boxShadow: [
+                  BoxShadow(color: Palette.edge, offset: const Offset(2, 3)),
                 ],
               ),
               child: Text(
                 '$number',
-                style: const TextStyle(
+                style: TextStyle(
                   color: Palette.onGold,
                   fontWeight: FontWeight.w900,
                   fontStyle: FontStyle.italic,

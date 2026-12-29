@@ -527,17 +527,17 @@ class _LastPointButton extends StatelessWidget {
     label: now ? s.toYourLocation : s.toYourLastPoint,
     excludeSemantics: true,
     child: DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         shape: BoxShape.circle,
         boxShadow: [softShadow],
       ),
       child: Material(
         color: Palette.tile,
-        shape: const CircleBorder(side: softOutline),
+        shape: CircleBorder(side: softOutline),
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: onTap,
-          child: const SizedBox.square(
+          child: SizedBox.square(
             dimension: 56,
             child: Icon(
               Icons.my_location_rounded,
@@ -563,13 +563,13 @@ class _CameraButton extends StatelessWidget {
     label: s.takePhotoHere,
     excludeSemantics: true,
     child: DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         shape: BoxShape.circle,
         boxShadow: [softShadow],
       ),
       child: Material(
         color: Palette.tile,
-        shape: const CircleBorder(side: softOutline),
+        shape: CircleBorder(side: softOutline),
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: onTap,

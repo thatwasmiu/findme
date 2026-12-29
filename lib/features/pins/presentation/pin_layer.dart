@@ -71,7 +71,7 @@ class PinBubbles extends ConsumerWidget {
               color: Palette.tile,
               border: Border.all(color: ring, width: 3),
               borderRadius: BorderRadius.circular(15),
-              boxShadow: const [softShadow],
+              boxShadow: [softShadow],
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(12),
@@ -117,8 +117,8 @@ class PinBubbles extends ConsumerWidget {
                 child: Text(
                   '${b.count}',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: Palette.ink,
                     fontSize: 12,
                     height: 20 / 12,
                     fontWeight: FontWeight.w700,

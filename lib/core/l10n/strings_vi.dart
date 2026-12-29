@@ -1137,6 +1137,117 @@ class StringsVi implements Strings {
   String get picturesBadImage => 'hình trong tệp bị lỗi hoặc quá lớn.';
 
   @override
+  String get characterTitle => 'Nhân vật';
+  @override
+  String get characterNote =>
+      'Ai đứng trên bản đồ, thanh trên cùng và tiện ích màn hình chính. Chỉ mình bạn thấy, trên điện thoại này.';
+  @override
+  String get characterPhotoNote =>
+      'Trên bản đồ là ảnh đại diện của bạn. Nhân vật vẫn hiện ở thanh trên cùng và tiện ích màn hình chính.';
+  @override
+  String get characterBuffalo => 'Nghé';
+  @override
+  String get characterDuckling => 'Vịt con';
+  @override
+  String get characterFox => 'Cáo';
+  @override
+  String get importPicture => 'Nhập hình';
+  @override
+  String get importSound => 'Nhập âm thanh';
+  @override
+  String get importBusy => 'Đang nhập…';
+  @override
+  String importTooBig(int mb) => 'tệp lớn hơn $mb MB.';
+  @override
+  String get importNotAPicture => 'tệp này không phải hình, hoặc hình bị lỗi.';
+  @override
+  String get importHugePicture =>
+      'hình quá lớn. Thu nhỏ còn dưới 4000 điểm ảnh mỗi cạnh rồi thử lại.';
+  @override
+  String get importEmptyPicture => 'hình này trong suốt, không có gì để vẽ.';
+  @override
+  String get importUnreadable => 'không đọc được tệp này.';
+  @override
+  String get trailOwnNote =>
+      'Hoặc dùng một hình nhỏ của bạn thay cho dấu chân. Viền của hình vẫn theo giờ trong ngày.';
+  @override
+  String get markersTitle => 'Hình đánh dấu';
+  @override
+  String get markersNote =>
+      'Hình cho nơi bạn dừng lại, ghim mới và lời nhắn từ link. Chỉ mình bạn thấy, trên điện thoại này.';
+  @override
+  String get markerStop => 'Nơi dừng';
+  @override
+  String get markerPin => 'Ghim mới';
+  @override
+  String get markerNote => 'Lời nhắn';
+  @override
+  String markersOwn(int n) => '$n hình riêng';
+  @override
+  String get coloursTitle => 'Màu ứng dụng';
+  @override
+  String get coloursNote =>
+      'Nhập một tệp màu. Màu làm chữ khó đọc sẽ không dùng được. Màu bản đồ nằm ở Kiểu bản đồ.';
+  @override
+  String get coloursNotColours =>
+      'tệp này không phải màu ứng dụng của Find Me.';
+  @override
+  String coloursHardToRead(String words, String contrast) =>
+      '$words sẽ khó đọc (tương phản $contrast, cần ít nhất 4.5).';
+  @override
+  String get wordsText => 'chữ';
+  @override
+  String get wordsSmall => 'chữ phụ';
+  @override
+  String get wordsPicked => 'chữ của mục đang chọn';
+  @override
+  String get wordsButton => 'chữ trên nút';
+  @override
+  String get wordsProblem => 'chữ báo lỗi';
+  @override
+  String get soundsTitle => 'Âm thanh';
+  @override
+  String get soundsNote =>
+      'Khi bạn bè ở gần và khi có cuộc gọi. Chạm để nghe thử. Chế độ im lặng của điện thoại vẫn được giữ.';
+  @override
+  String get soundNearby => 'Bạn bè ở gần';
+  @override
+  String get soundCall => 'Cuộc gọi';
+  @override
+  String get soundDefault => 'Của điện thoại';
+  @override
+  String soundsOwn(int n) => '$n âm thanh riêng';
+  @override
+  String get soundNotASound => 'điện thoại này không phát được tệp này.';
+  @override
+  String get lookTitle => 'Toàn bộ giao diện';
+  @override
+  String get lookNote =>
+      'Gói mọi thứ bạn đã chọn ở trên vào một tệp để chia sẻ, hoặc nhập tệp của người khác. Tệp có cả hình và âm thanh bạn đã nhập.';
+  @override
+  String get lookImport => 'Nhập giao diện';
+  @override
+  String get lookShare => 'Chia sẻ giao diện';
+  @override
+  String get lookMine => 'Giao diện của tôi';
+  @override
+  String lookUsed(String name) => 'Đang dùng $name.';
+  @override
+  String get lookShareFailed => 'Không tạo được tệp. Thử lại nhé.';
+  @override
+  String get lookNotALook =>
+      'tệp này không phải giao diện Find Me, hoặc bị lỗi.';
+  @override
+  String get lookBadMap => 'phần bản đồ trong tệp này không dùng được.';
+  @override
+  String get lookReset => 'Đưa giao diện về mặc định';
+  @override
+  String get lookResetAsk =>
+      'Đưa nhân vật, bản đồ, màu và âm thanh về mặc định? Những gì bạn đã nhập vẫn còn trong danh sách.';
+  @override
+  String get lookResetYes => 'Về mặc định';
+
+  @override
   String nearbyTitle(String name) => '🐾 $name đang ở gần';
   @override
   String nearbyBody(String name, int metres) =>

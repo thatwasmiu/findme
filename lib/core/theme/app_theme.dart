@@ -6,15 +6,16 @@ import 'package:flutter/material.dart';
 /// Vietnamese letter.
 const appFont = 'Nunito';
 
-const _outline = BorderSide(color: Palette.edge, width: 2);
+BorderSide get _outline => BorderSide(color: Palette.edge, width: 2);
 
 ThemeData buildTheme() {
+  final brightness = Palette.now.dark ? Brightness.dark : Brightness.light;
   final base = ThemeData(
     useMaterial3: true,
     fontFamily: appFont,
     colorScheme: ColorScheme.fromSeed(
       seedColor: Palette.panel,
-      brightness: Brightness.dark,
+      brightness: brightness,
       primary: Palette.accent,
       onPrimary: Palette.onGold,
       secondary: Palette.gold,
@@ -34,41 +35,41 @@ ThemeData buildTheme() {
       bodyColor: Palette.ink,
       displayColor: Palette.ink,
     ),
-    inputDecorationTheme: const InputDecorationTheme(
+    inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: Palette.field,
       hintStyle: TextStyle(color: Palette.muted),
-      contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      border: OutlineInputBorder(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      border: const OutlineInputBorder(
         borderRadius: BorderRadius.all(Radius.circular(3)),
         borderSide: BorderSide.none,
       ),
-      enabledBorder: OutlineInputBorder(
+      enabledBorder: const OutlineInputBorder(
         borderRadius: BorderRadius.all(Radius.circular(3)),
         borderSide: BorderSide.none,
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.all(Radius.circular(3)),
+        borderRadius: const BorderRadius.all(Radius.circular(3)),
         borderSide: BorderSide(color: Palette.gold, width: 1.5),
       ),
     ),
-    textSelectionTheme: const TextSelectionThemeData(
+    textSelectionTheme: TextSelectionThemeData(
       cursorColor: Palette.ink,
       selectionColor: Palette.tile,
       selectionHandleColor: Palette.gold,
     ),
-    bottomSheetTheme: const BottomSheetThemeData(
+    bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: Palette.panelDeep,
       surfaceTintColor: Colors.transparent,
       // The top edge tips up to the right, like the panels.
       shape: QuadBorder(
         side: _outline,
-        topLeft: Offset(0, 10),
+        topLeft: const Offset(0, 10),
         bottomRight: Offset.zero,
         bottomLeft: Offset.zero,
       ),
     ),
-    dialogTheme: const DialogThemeData(
+    dialogTheme: DialogThemeData(
       backgroundColor: Palette.panelDeep,
       surfaceTintColor: Colors.transparent,
       shape: QuadBorder(side: _outline),
@@ -103,20 +104,20 @@ ThemeData buildTheme() {
         ),
       ),
     ),
-    snackBarTheme: const SnackBarThemeData(
+    snackBarTheme: SnackBarThemeData(
       backgroundColor: Palette.ink,
       contentTextStyle: TextStyle(
         fontFamily: appFont,
         color: Palette.panelDeep,
       ),
       behavior: SnackBarBehavior.floating,
-      shape: SlantBorder(slant: 8),
+      shape: const SlantBorder(slant: 8),
     ),
-    progressIndicatorTheme: const ProgressIndicatorThemeData(
+    progressIndicatorTheme: ProgressIndicatorThemeData(
       color: Palette.accent,
       linearTrackColor: Palette.tile,
     ),
-    sliderTheme: const SliderThemeData(
+    sliderTheme: SliderThemeData(
       activeTrackColor: Palette.gold,
       inactiveTrackColor: Palette.tile,
       thumbColor: Palette.accent,
@@ -129,12 +130,12 @@ ThemeData buildTheme() {
         (s) => s.contains(WidgetState.selected) ? Palette.gold : null,
       ),
     ),
-    dividerTheme: const DividerThemeData(color: Palette.edge, thickness: 2),
+    dividerTheme: DividerThemeData(color: Palette.edge, thickness: 2),
     checkboxTheme: CheckboxThemeData(
       fillColor: WidgetStateProperty.resolveWith(
         (s) => s.contains(WidgetState.selected) ? Palette.gold : null,
       ),
-      checkColor: const WidgetStatePropertyAll(Palette.onGold),
+      checkColor: WidgetStatePropertyAll(Palette.onGold),
     ),
   );
 }

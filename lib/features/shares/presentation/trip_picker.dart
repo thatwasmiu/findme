@@ -70,13 +70,16 @@ class _TripPickerState extends State<TripPicker> {
               Expanded(
                 child: Text(
                   s.pickTrips,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: Palette.ink,
                     fontWeight: FontWeight.w900,
                     fontStyle: FontStyle.italic,
                     fontSize: 20,
                     shadows: [
-                      Shadow(color: Palette.edge, offset: Offset(3, 3)),
+                      Shadow(
+                        color: Palette.wordShadow,
+                        offset: const Offset(3, 3),
+                      ),
                     ],
                   ),
                 ),
@@ -208,7 +211,7 @@ class _TripCard extends StatelessWidget {
       excludeSemantics: true,
       child: Material(
         color: picked ? Palette.gold : Palette.tile,
-        shape: const QuadBorder(side: softOutline),
+        shape: QuadBorder(side: softOutline),
         child: InkWell(
           customBorder: const QuadBorder(),
           onTap: onTap,

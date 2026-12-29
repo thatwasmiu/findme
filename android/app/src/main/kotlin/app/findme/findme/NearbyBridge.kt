@@ -21,6 +21,7 @@ import io.flutter.plugin.common.MethodChannel
 object NearbyBridge {
     const val CHANNEL = "findme/notify"
     const val NEARBY = "nearby"
+    private const val NEARBY_OWN = "nearby_own_sound"
 
     fun attach(context: Context, engine: FlutterEngine) {
         val app = context.applicationContext
@@ -50,6 +51,9 @@ object NearbyBridge {
             channel.description = c.getString(R.string.nearby_channel_description)
             manager.createNotificationChannel(channel) // a no-op after the first time; the user's settings stay
         }
+        // A sound of the user's own: the app plays it, and the notification itself stays silent.
+        val sound = SoundBridge.ownFor(c, SoundBridge.NEARBY, NEARBY)
+        val own = sound != null && SoundBridge.play(c, sound, SoundBridge.Tone.NEARBY)
         val open = PendingIntent.getActivity(
             c,
             id.hashCode(),
@@ -58,7 +62,12 @@ object NearbyBridge {
         )
         @Suppress("DEPRECATION")
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            Notification.Builder(c, NEARBY)
+            val on = if (own) {
+                SoundBridge.channel(c, NEARBY_OWN, R.string.nearby_channel, NotificationManager.IMPORTANCE_DEFAULT)
+            } else {
+                NEARBY
+            }
+            Notification.Builder(c, on)
         } else {
             Notification.Builder(c)
         }

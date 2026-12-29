@@ -79,7 +79,7 @@ class WidgetMapColours {
   factory WidgetMapColours.fromJson(Object? json) {
     const d = WidgetMapColours();
     if (json is! Map) return d;
-    Color pick(String key, Color fallback) => _hex(json[key]) ?? fallback;
+    Color pick(String key, Color fallback) => hexColour(json[key]) ?? fallback;
     return WidgetMapColours(
       earth: pick('earth', d.earth),
       park: pick('park', d.park),
@@ -102,25 +102,27 @@ class WidgetMapColours {
   final Color highway;
 
   Map<String, String> toJson() => {
-    'earth': _toHex(earth),
-    'park': _toHex(park),
-    'water': _toHex(water),
-    'building': _toHex(building),
-    'shadow': _toHex(shadow),
-    'ink': _toHex(ink),
-    'road': _toHex(road),
-    'highway': _toHex(highway),
+    'earth': colourHex(earth),
+    'park': colourHex(park),
+    'water': colourHex(water),
+    'building': colourHex(building),
+    'shadow': colourHex(shadow),
+    'ink': colourHex(ink),
+    'road': colourHex(road),
+    'highway': colourHex(highway),
   };
 }
 
 final _hexColour = RegExp(r'^#([0-9a-fA-F]{6})$');
 
-Color? _hex(Object? v) {
+/// `#rrggbb`, or null.
+Color? hexColour(Object? v) {
   final m = v is String ? _hexColour.firstMatch(v) : null;
   return m == null ? null : Color(0xFF000000 | int.parse(m[1]!, radix: 16));
 }
 
-String _toHex(Color c) =>
+/// `#rrggbb`.
+String colourHex(Color c) =>
     '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
 
 /// A pack that passed the checks, ready to be saved.
@@ -255,6 +257,19 @@ Map<String, Uint8List> readSprite(Object? sprite) {
   return out;
 }
 
+/// The four files [readSprite] made, in [dir], as a pack's `sprite` again.
+Future<Map<String, Object?>> spriteFile(Directory dir) async => {
+  for (final (key, suffix) in [('1x', ''), ('2x', '@2x')])
+    key: {
+      'index': jsonDecode(
+        await File('${dir.path}/game$suffix.json').readAsString(),
+      ),
+      'png': base64Encode(
+        await File('${dir.path}/game$suffix.png').readAsBytes(),
+      ),
+    },
+};
+
 /// A PNG's width and height from its header, or null when it isn't a PNG.
 (int, int)? pngSize(Uint8List b) {
   const sig = [137, 80, 78, 71, 13, 10, 26, 10];
@@ -340,6 +355,26 @@ class MapStyleStore {
         await File('${(await _dir(id)).path}/pack.json').readAsString(),
       );
       return (meta as Map)['layers'] as List<Object?>;
+    } on Object {
+      return null;
+    }
+  }
+
+  /// The pack as a file again, for a look file; null when it's gone.
+  Future<Map<String, Object?>?> file(String id) async {
+    try {
+      final dir = await _dir(id);
+      final pack =
+          jsonDecode(await File('${dir.path}/pack.json').readAsString()) as Map;
+      return {
+        'findmeStyle': 1,
+        'name': pack['name'],
+        'style': {'version': 8, 'layers': pack['layers']},
+        if (File('${dir.path}/game.json').existsSync())
+          'sprite': await spriteFile(dir),
+        if (await widgetColours(id) case final colours?)
+          'widget': colours.toJson(),
+      };
     } on Object {
       return null;
     }

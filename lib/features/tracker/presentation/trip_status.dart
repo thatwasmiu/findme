@@ -81,7 +81,7 @@ class _PanelState extends ConsumerState<_Panel> {
     final now = ref.watch(trackerClockProvider)();
     final speed = m.speedAt(now);
     return DecoratedBox(
-      decoration: const ShapeDecoration(
+      decoration: ShapeDecoration(
         gradient: panelGradient,
         shape: panelShape,
         shadows: panelShadows,
@@ -120,7 +120,7 @@ class _Speed extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: const ShapeDecoration(
+    decoration: ShapeDecoration(
       color: Palette.gold,
       shape: SlantBorder(
         side: BorderSide(color: Palette.goldEdge, width: 2),
@@ -137,17 +137,17 @@ class _Speed extends StatelessWidget {
             FittedBox(
               child: Text(
                 number,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 32,
                   height: 1,
                   fontWeight: FontWeight.w900,
                   fontStyle: FontStyle.italic,
                   color: Palette.onGold,
-                  fontFeatures: [FontFeature.tabularFigures()],
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
             ),
-            const Text(
+            Text(
               'km/h',
               style: TextStyle(
                 fontSize: 12,
@@ -222,7 +222,7 @@ class _Cell extends StatelessWidget {
           alignment: Alignment.centerLeft,
           child: Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               height: 1.2,
               fontWeight: FontWeight.w700,
@@ -235,13 +235,13 @@ class _Cell extends StatelessWidget {
           alignment: Alignment.centerLeft,
           child: Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15,
               height: 1.25,
               fontWeight: FontWeight.w900,
               fontStyle: FontStyle.italic,
               color: Palette.ink,
-              fontFeatures: [FontFeature.tabularFigures()],
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
         ),

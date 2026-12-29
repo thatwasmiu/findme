@@ -88,6 +88,11 @@ void main() {
     await t.tap(find.bySemanticsLabel('Tài khoản'));
     await t.pump();
     await t.pump(const Duration(milliseconds: 500));
+    await t.scrollUntilVisible(
+      find.text('Đăng xuất'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     await t.tap(find.text('Đăng xuất'));
     await t.pump();
     await t.pump();

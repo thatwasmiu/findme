@@ -55,10 +55,7 @@ class BagHead extends StatelessWidget {
               style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
             ),
             if (sub != null)
-              Text(
-                sub!,
-                style: const TextStyle(color: Palette.muted, fontSize: 13),
-              ),
+              Text(sub!, style: TextStyle(color: Palette.muted, fontSize: 13)),
           ],
         ),
       ),

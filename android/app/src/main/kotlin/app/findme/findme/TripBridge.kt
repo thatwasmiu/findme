@@ -94,6 +94,7 @@ object TripBridge {
         NearbyBridge.attach(app, engine) // nearby buzz shows from whichever engine runs the tracker
         UploadBridge.attach(app, engine)
         CallBridge.attach(app, engine)
+        SoundBridge.attach(app, engine)
         MethodChannel(engine.dartExecutor.binaryMessenger, CHANNEL).setMethodCallHandler { call, result ->
             when (call.method) {
                 "sync" -> {

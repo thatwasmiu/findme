@@ -162,7 +162,7 @@ class _Row extends StatelessWidget {
               padding: const EdgeInsets.only(right: 8),
               child: Text(
                 when!,
-                style: const TextStyle(color: Palette.muted, fontSize: 12),
+                style: TextStyle(color: Palette.muted, fontSize: 12),
               ),
             ),
           Expanded(
@@ -171,10 +171,7 @@ class _Row extends StatelessWidget {
               style: TextStyle(color: muted ? Palette.muted : Palette.ink),
             ),
           ),
-          Text(
-            time,
-            style: const TextStyle(color: Palette.muted, fontSize: 12),
-          ),
+          Text(time, style: TextStyle(color: Palette.muted, fontSize: 12)),
         ],
       ),
     ),

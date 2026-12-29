@@ -4,4 +4,6 @@
     <exclude domain="file" path="widget/" />
     <!-- Photos waiting to go up, and where they were taken. -->
     <exclude domain="file" path="uploads/" />
+    <!-- Pictures and sounds people import: they stay on the phone. -->
+    <exclude domain="file" path="looks/" />
 </full-backup-content>

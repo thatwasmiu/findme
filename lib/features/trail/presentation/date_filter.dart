@@ -56,7 +56,7 @@ class DateFilter extends StatelessWidget {
   Widget build(BuildContext context) {
     final active = value.preset; // null: picked dates
     return DecoratedBox(
-      decoration: const ShapeDecoration(
+      decoration: ShapeDecoration(
         color: Palette.field,
         shape: SlantBorder(side: softOutline),
       ),
@@ -110,7 +110,7 @@ class _Segment extends StatelessWidget {
     final fg = selected ? Palette.accent : Palette.ink;
     final shape = SlantBorder(
       side: selected
-          ? const BorderSide(color: Palette.gold, width: 2)
+          ? BorderSide(color: Palette.gold, width: 2)
           : BorderSide.none,
     );
     return Semantics(

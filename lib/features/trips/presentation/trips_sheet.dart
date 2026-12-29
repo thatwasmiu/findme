@@ -377,7 +377,7 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
                   t.name,
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
-                Text(_when(t), style: const TextStyle(color: Palette.muted)),
+                Text(_when(t), style: TextStyle(color: Palette.muted)),
                 if (_meterOf(t, tracker) case final m?) ...[
                   const SizedBox(height: 6),
                   TripNumbers(

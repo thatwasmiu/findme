@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:findme/features/looks/domain/looks.dart';
 import 'package:findme/features/trail/domain/colors.dart';
@@ -43,11 +44,20 @@ List<int> pawsToDraw(
   return keep;
 }
 
+/// An imported print (looks/data/print_sheet.dart): one image, and where on it the picture is for each colour of the day.
+class PrintSheet {
+  const PrintSheet(this.image, this.at);
+
+  final ui.Image image;
+  final Map<Color, Rect> at;
+}
+
 /// Paints a trail on a canvas in [style]. A print points toward the next one, and feet step alternately left/right.
 /// [color]: one colour for all of it (a friend's trail); else coloured by time of day. Prints closer than most of a
 /// print to the last one drawn are left out ([pawsToDraw]).
 ///
 /// Every style costs about what the paws do or less: one print is one path, drawn twice (halo, then colour).
+/// [print]: an imported picture in place of the prints of [style], the whole trail in one call.
 void paintTrail(
   Canvas canvas,
   List<TrackPoint> points, {
@@ -56,7 +66,12 @@ void paintTrail(
   required double size,
   TrailStyle style = TrailStyle.paws,
   Color? color,
+  PrintSheet? print,
 }) {
+  if (print != null) {
+    _paintPictures(canvas, points, project, area, size, print);
+    return;
+  }
   if (style == TrailStyle.line) {
     _paintLine(canvas, points, project, area, size, color);
     return;
@@ -65,7 +80,7 @@ void paintTrail(
   // A white outline for the halo, not a blur: on iOS (Impeller) every blurred draw is its own offscreen pass, and
   // with thousands of prints repainted each frame while Furr hops, that made the UI lag.
   final glow = _halo(2.5);
-  final print = switch (style) {
+  final path = switch (style) {
     TrailStyle.paws || TrailStyle.line => _pawPath(size),
     TrailStyle.shoes => _shoePath(size),
     TrailStyle.arrows => _arrowPath(size),
@@ -105,10 +120,53 @@ void paintTrail(
     }
     paint.color = (color ?? pawColor(p.t)).withValues(alpha: 0.85);
     canvas
-      ..drawPath(print, glow)
-      ..drawPath(print, paint)
+      ..drawPath(path, glow)
+      ..drawPath(path, paint)
       ..restore();
   }
+}
+
+/// Pictures stand upright, like stickers: turned with the trail, a face would hang upside down.
+void _paintPictures(
+  Canvas canvas,
+  List<TrackPoint> points,
+  Offset Function(TrackPoint) project,
+  Size area,
+  double size,
+  PrintSheet print,
+) {
+  final drawn = pawsToDraw(
+    points,
+    project: project,
+    area: area,
+    minGap: size * 1.5,
+  );
+  if (drawn.isEmpty) return;
+  final cell = print.at.values.first;
+  final k = size * 1.9 / cell.width; // larger than a paw: there is more to see
+  final where = <RSTransform>[];
+  final which = <Rect>[];
+  for (final i in drawn) {
+    final at = project(points[i]);
+    where.add(
+      RSTransform(
+        k,
+        0,
+        at.dx - cell.width * k / 2,
+        at.dy - cell.height * k / 2,
+      ),
+    );
+    which.add(print.at[pawColor(points[i].t)] ?? cell);
+  }
+  canvas.drawAtlas(
+    print.image,
+    where,
+    which,
+    null,
+    null,
+    null,
+    Paint()..filterQuality = FilterQuality.medium,
+  );
 }
 
 Paint _halo(double width) => Paint()

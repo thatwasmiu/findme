@@ -31,7 +31,7 @@ class CallScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final call = ref.watch(callsControllerProvider);
     if (call == null) {
-      return const ColoredBox(color: Palette.panelDeep); // closing
+      return ColoredBox(color: Palette.panelDeep); // closing
     }
     final ctl = ref.read(callsControllerProvider.notifier);
     final p = call.person;
@@ -40,7 +40,7 @@ class CallScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: Palette.panelDeep,
       body: DecoratedBox(
-        decoration: const BoxDecoration(gradient: panelGradient),
+        decoration: BoxDecoration(gradient: panelGradient),
         child: SafeArea(
           child: LayoutBuilder(
             builder: (_, box) => SingleChildScrollView(
@@ -79,15 +79,15 @@ class CallScreen extends ConsumerWidget {
                             textAlign: TextAlign.center,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: Palette.ink,
                               fontSize: 28,
                               fontWeight: FontWeight.w900,
                               fontStyle: FontStyle.italic,
                               shadows: [
                                 Shadow(
-                                  color: Palette.edge,
-                                  offset: Offset(3, 3),
+                                  color: Palette.wordShadow,
+                                  offset: const Offset(3, 3),
                                 ),
                               ],
                             ),
@@ -100,7 +100,7 @@ class CallScreen extends ConsumerWidget {
                                 textAlign: TextAlign.center,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(color: Palette.accent),
+                                style: TextStyle(color: Palette.accent),
                               ),
                             ),
                           const SizedBox(height: 10),

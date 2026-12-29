@@ -3,30 +3,32 @@ import 'package:findme/core/widgets/shapes.dart';
 import 'package:flutter/material.dart';
 
 /// The 2 px dark outline around panels and tiles.
-const softOutline = BorderSide(color: Palette.edge, width: 2);
+BorderSide get softOutline => BorderSide(color: Palette.edge, width: 2);
 
 /// The hard drop under raised tiles, so they look pressable.
-const softShadow = BoxShadow(color: Palette.edge, offset: Offset(0, 3));
+BoxShadow get softShadow =>
+    BoxShadow(color: Palette.edge, offset: const Offset(0, 3));
 
 /// The hard drop under slanted buttons: down and to the right.
-const slantShadow = BoxShadow(color: Palette.edge, offset: Offset(3, 4));
+BoxShadow get slantShadow =>
+    BoxShadow(color: Palette.edge, offset: const Offset(3, 4));
 
 /// The drop under a panel: a hard edge down and to the right, plus a soft
 /// shadow on the map.
-const panelShadows = [
-  BoxShadow(color: Palette.edge, offset: Offset(4, 5)),
-  BoxShadow(color: Palette.shadow, blurRadius: 16, offset: Offset(0, 8)),
+List<BoxShadow> get panelShadows => [
+  BoxShadow(color: Palette.edge, offset: const Offset(4, 5)),
+  BoxShadow(color: Palette.shadow, blurRadius: 16, offset: const Offset(0, 8)),
 ];
 
 /// Navy, top to bottom, the fill of every panel.
-const panelGradient = LinearGradient(
+LinearGradient get panelGradient => LinearGradient(
   begin: Alignment.topCenter,
   end: Alignment.bottomCenter,
   colors: [Palette.panel, Palette.panelDeep],
 );
 
 /// The panel's outline: four straight edges, none of them quite level.
-const panelShape = QuadBorder(side: softOutline);
+QuadBorder get panelShape => QuadBorder(side: softOutline);
 
 /// A game panel in the slanted look: navy, an uneven four-sided outline, a
 /// hard drop to the lower right and a short gold tab on its left edge.
@@ -47,13 +49,13 @@ class CardBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: const ShapeDecoration(
+    decoration: ShapeDecoration(
       gradient: panelGradient,
       shape: panelShape,
       shadows: panelShadows,
     ),
     child: ClipPath(
-      clipper: const ShapeBorderClipper(shape: panelShape),
+      clipper: ShapeBorderClipper(shape: panelShape),
       child: Stack(
         fit: StackFit.passthrough,
         children: [
@@ -67,13 +69,13 @@ class CardBox extends StatelessWidget {
             child: Padding(padding: padding, child: child),
           ),
           if (tab)
-            const Positioned(
+            Positioned(
               left: 2,
               top: 14,
               child: ExcludeSemantics(
                 child: ColoredBox(
                   color: Palette.gold,
-                  child: SizedBox(width: 4, height: 24),
+                  child: const SizedBox(width: 4, height: 24),
                 ),
               ),
             ),

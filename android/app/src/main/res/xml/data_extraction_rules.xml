@@ -4,6 +4,7 @@
     <cloud-backup>
         <exclude domain="file" path="widget/" />
         <exclude domain="file" path="uploads/" /> <!-- photos waiting to go up -->
+        <exclude domain="file" path="looks/" /> <!-- imported pictures and sounds; they do move to a new phone -->
     </cloud-backup>
     <device-transfer>
         <exclude domain="file" path="widget/" />

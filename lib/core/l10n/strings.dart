@@ -559,6 +559,57 @@ abstract class Strings {
   String picturesMissing(String names);
   String get picturesBadImage;
 
+  // What people import of their own, and the whole look (features/looks)
+  String get characterTitle;
+  String get characterNote;
+  String get characterPhotoNote;
+  String get characterBuffalo;
+  String get characterDuckling;
+  String get characterFox;
+  String get importPicture;
+  String get importSound;
+  String get importBusy;
+  String importTooBig(int mb);
+  String get importNotAPicture;
+  String get importHugePicture;
+  String get importEmptyPicture;
+  String get importUnreadable;
+  String get trailOwnNote;
+  String get markersTitle;
+  String get markersNote;
+  String get markerStop;
+  String get markerPin;
+  String get markerNote;
+  String markersOwn(int n);
+  String get coloursTitle;
+  String get coloursNote;
+  String get coloursNotColours;
+  String coloursHardToRead(String words, String contrast);
+  String get wordsText;
+  String get wordsSmall;
+  String get wordsPicked;
+  String get wordsButton;
+  String get wordsProblem;
+  String get soundsTitle;
+  String get soundsNote;
+  String get soundNearby;
+  String get soundCall;
+  String get soundDefault;
+  String soundsOwn(int n);
+  String get soundNotASound;
+  String get lookTitle;
+  String get lookNote;
+  String get lookImport;
+  String get lookShare;
+  String get lookMine;
+  String lookUsed(String name);
+  String get lookShareFailed;
+  String get lookNotALook;
+  String get lookBadMap;
+  String get lookReset;
+  String get lookResetAsk;
+  String get lookResetYes;
+
   // Nearby buzz and together moments (features/nearby, features/together; guide 27)
   String nearbyTitle(String name);
   String nearbyBody(String name, int metres);
