@@ -34,6 +34,13 @@ class MainActivity : FlutterActivity() {
             }
     }
 
+    /**
+     * The engine outlives this screen, so Dart must not hear "detached" when Android destroys it (a while in the
+     * background, or Back): Flutter goes from detached straight to resumed, without the onShow that wakes the map
+     * (MapLibre sleeps from onHide to onShow) and the polling. Without it Dart stays "paused", and comes back normally.
+     */
+    override fun shouldDispatchAppLifecycleState(): Boolean = !isDestroyed
+
     override fun onCreate(savedInstanceState: Bundle?) {
         askPicker(intent)
         if (savedInstanceState == null) askAnswer(intent)

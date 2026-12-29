@@ -4,6 +4,10 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **The map froze after a while in the background** (2026-12-29; chapter 15, `MainActivity.kt`). Android destroys the hidden
+  screen but our engine lives on, and Flutter then came back without `onShow`: MapLibre slept on and showed its last picture,
+  and friends, pins and the trail stopped refreshing. `MainActivity` no longer tells Dart "detached". Android only. Reproduced
+  and fixed on the emulator (leave with Back, open again, drag). **Not yet seen** on a phone after a long time away.
 - **Plan overview** (2026-12-29, branch `claude/plan-overview`; chapter 24). A plan's sheet has one button that shows all
   its stops on the map at once. App only. Put off by the owner: joining trips and plans in one list, with stops on the
   running trip.

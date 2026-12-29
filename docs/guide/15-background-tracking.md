@@ -233,7 +233,9 @@ service shows its notification again. When you then open the app, `MainActivity`
 screen's own Dart starts, so only one copy ever writes the queue (the iPhone does the same in `AppDelegate`).
 
 **`MainActivity.kt`, the other job:** it gives Flutter one engine kept for the life of the process. Otherwise the engine
-dies with the screen when you swipe the app out of Recents, and recording stops with it (chapter 17, section 3).
+dies with the screen when you swipe the app out of Recents, and recording stops with it (chapter 17, section 3). Because the engine outlives the screen, `shouldDispatchAppLifecycleState`
+keeps Flutter from telling Dart "detached" when Android destroys the screen: coming back from "detached" skips `onShow`,
+and the map stayed asleep on its last picture. Dart stays "paused" instead and wakes up normally.
 
 ## 3. Run
 
