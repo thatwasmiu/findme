@@ -239,3 +239,21 @@ class FlyTo extends Notifier<(double, double)?> {
 }
 
 final flyToProvider = NotifierProvider<FlyTo, (double, double)?>(FlyTo.new);
+
+/// Places (lon, lat) the map should show all at once: a plan's stops.
+class FitTo extends Notifier<List<(double, double)>?> {
+  @override
+  List<(double, double)>? build() {
+    ref.watch(signedInProvider); // forgotten on sign-out, like [FlyTo]
+    return null;
+  }
+
+  void all(List<(double, double)> places) {
+    if (places.isEmpty) return;
+    state = [...places]; // a new list, so asking twice works
+  }
+}
+
+final fitToProvider = NotifierProvider<FitTo, List<(double, double)>?>(
+  FitTo.new,
+);

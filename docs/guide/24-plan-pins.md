@@ -13,7 +13,9 @@
 - **Tap a flag**: the same card for that stop: rename, change day, time or note, move it earlier or later among its
   day's stops, or remove it.
 - **🗂️ sheet, second tab "📌 Kế hoạch / Plans"**: a row for every plan, **Tạo kế hoạch** above them. Tap one
-  for its stops by day: show it on the map (one at a time), reorder, rename, delete; tap a stop to fly there.
+  for its stops by day. **Xem tất cả điểm trên bản đồ / See all stops on the map** closes the sheet, shows the plan (one
+  at a time) and zooms so every stop is in view (`fitToProvider`, `MapView._fitTo`). Also here: take it off the map,
+  reorder, rename, delete; tap a stop to fly there.
 
 ## The code (`lib/features/plans`)
 

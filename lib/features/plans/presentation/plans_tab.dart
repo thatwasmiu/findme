@@ -87,6 +87,15 @@ class _PlansTabState extends ConsumerState<PlansTab> {
     Navigator.maybePop(context);
   }
 
+  /// Shows the plan with all its stops in view.
+  void _overview(Plan p) {
+    _ctrl.show(p.id);
+    ref.read(fitToProvider.notifier).all([
+      for (final stop in p.stops) (stop.lon, stop.lat),
+    ]);
+    Navigator.maybePop(context);
+  }
+
   /// One plan in a sheet of its own; it closes with the thing to do next, if any.
   Future<void> _open(Plan p) async {
     final then = await openSetting<VoidCallback>(
@@ -97,6 +106,7 @@ class _PlansTabState extends ConsumerState<PlansTab> {
         id: p.id,
         onRename: () => _rename(p),
         onDelete: () => _delete(p),
+        onOverview: _overview,
         onGo: (stop) => _goTo(p, stop),
       ),
     );
@@ -154,10 +164,12 @@ class _PlanDetails extends ConsumerWidget {
     required this.id,
     required this.onRename,
     required this.onDelete,
+    required this.onOverview,
     required this.onGo,
   });
 
   final String id;
+  final void Function(Plan) onOverview;
   final VoidCallback onRename;
   final VoidCallback onDelete;
   final void Function(PlanStop) onGo;
@@ -177,13 +189,15 @@ class _PlanDetails extends ConsumerWidget {
           style: TextStyle(color: Palette.muted),
         ),
         const SizedBox(height: 12),
-        Pill(
-          label: shown ? s.planHide : s.planShow,
-          icon: Icons.map_rounded,
-          style: PillStyle.lav,
-          selected: shown,
-          onTap: () => ctrl.show(shown ? null : id),
-        ),
+        if (plan.stops.isEmpty)
+          Notice(s.planHowToAdd)
+        else
+          Pill(
+            label: s.planOverview,
+            icon: Icons.map_rounded,
+            style: PillStyle.on,
+            onTap: () => Navigator.pop(context, () => onOverview(plan)),
+          ),
         if (st.error != null) ...[
           const SizedBox(height: 12),
           Notice(planProblem(st.error!), error: true),
@@ -218,6 +232,13 @@ class _PlanDetails extends ConsumerWidget {
         const SizedBox(height: 20),
         MenuPanel(
           children: [
+            if (shown)
+              MenuRow(
+                icon: Icons.visibility_off_rounded,
+                title: s.planOff,
+                arrow: false,
+                onTap: () => ctrl.show(null),
+              ),
             MenuRow(
               icon: Icons.edit_rounded,
               title: s.rename,

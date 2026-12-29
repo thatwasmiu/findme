@@ -6,6 +6,7 @@ import 'package:findme/features/plans/presentation/plan_stop_sheet.dart';
 import 'package:findme/features/plans/presentation/plans_controller.dart';
 import 'package:findme/features/plans/presentation/plans_tab.dart';
 import 'package:findme/features/trail/presentation/map_view.dart';
+import 'package:findme/features/trail/presentation/trail_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -98,6 +99,29 @@ void main() {
     expect(tapped?.id, 'stop-0002');
   });
 
+  testWidgets('the overview: every stop in view, clear of the bar and diary', (
+    t,
+  ) async {
+    t.view
+      ..physicalSize = const Size(360, 640)
+      ..devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(
+      host(const MapView(points: [], stops: [], showTiles: false, plan: plan)),
+    );
+    await t.pumpAndSettle();
+    expect(find.text('1'), findsNothing); // the map opens far from Đà Lạt
+    ProviderScope.containerOf(t.element(find.byType(MapView)))
+        .read(fitToProvider.notifier)
+        .all([for (final x in plan.stops) (x.lon, x.lat)]);
+    await t.pumpAndSettle();
+    for (final n in ['1', '2', '3']) {
+      final at = t.getCenter(find.text(n));
+      expect(at.dy, inInclusiveRange(180, 500), reason: n);
+      expect(at.dx, inInclusiveRange(20, 290), reason: n);
+    }
+  });
+
   testWidgets('a long-press card puts the stop into a new plan', (t) async {
     var closed = false;
     tallView(t);
@@ -156,11 +180,23 @@ void main() {
     await t.tap(find.text('Đà Lạt'));
     await t.pumpAndSettle();
     expect(find.text('3. Đồi chè · 07:00'), findsOneWidget);
-    await t.tap(find.text('Hiện trên bản đồ'));
-    await t.pump();
-    expect(find.text('Đang hiện'), findsNWidgets(2)); // the button, the row
+    expect(find.text('Ẩn khỏi bản đồ'), findsNothing);
     final c = ProviderScope.containerOf(t.element(find.byType(PlansTab)));
+    c.listen(fitToProvider, (_, _) {});
+    await t.tap(find.text('Xem tất cả điểm trên bản đồ'));
+    await t.pumpAndSettle();
     expect(c.read(plansControllerProvider).open, plan.id);
+    expect(c.read(fitToProvider), [
+      (108.44, 11.94),
+      (108.45, 11.95),
+      (108.46, 11.96),
+    ]);
+    expect(find.text('Đang hiện'), findsOneWidget); // back in the list
+    await t.tap(find.text('Đà Lạt'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Ẩn khỏi bản đồ'));
+    await t.pumpAndSettle();
+    expect(c.read(plansControllerProvider).open, isNull);
     // Its order can be changed while it is open.
     await t.tap(find.byTooltip(s.planMoveLater).first);
     await t.pumpAndSettle();

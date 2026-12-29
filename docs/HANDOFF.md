@@ -4,6 +4,9 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **Plan overview** (2026-12-29, branch `claude/plan-overview`; chapter 24). A plan's sheet has one button that shows all
+  its stops on the map at once. App only. Put off by the owner: joining trips and plans in one list, with stops on the
+  running trip.
 - **Who sees new trips, and a smaller trip panel** (2026-12-29, branch `claude/new-trips-switch`, on top of
   `claude/live-while-using`; chapter 19). **Cả chuyến đi mới** sits on each link and friend instead of in the form for a new
   trip; what was ticked before stays ticked. An expired link no longer makes the phone forget the others. The running

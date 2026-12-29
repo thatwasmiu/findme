@@ -486,8 +486,9 @@ abstract class Strings {
   String get planMoveEarlier;
   String get planMoveLater;
   String get planRemoveStop;
-  String get planShow;
+  String get planOverview;
   String get planHide;
+  String get planOff;
   String planSummary(int stops, int days);
   String get planNotSynced;
   String deletePlanConfirm(String name);

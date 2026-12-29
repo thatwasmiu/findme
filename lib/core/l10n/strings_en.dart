@@ -996,9 +996,11 @@ class StringsEn implements Strings {
   @override
   String get planRemoveStop => 'Remove stop';
   @override
-  String get planShow => 'Show on map';
+  String get planOverview => 'See all stops on the map';
   @override
   String get planHide => 'On the map';
+  @override
+  String get planOff => 'Take off the map';
   @override
   String planSummary(int stops, int days) =>
       '$stops ${stops == 1 ? 'stop' : 'stops'} · $days ${days == 1 ? 'day' : 'days'}';

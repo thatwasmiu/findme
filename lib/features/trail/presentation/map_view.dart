@@ -23,7 +23,9 @@ import 'package:findme/features/trail/domain/models.dart';
 import 'package:findme/features/trail/domain/trail_math.dart';
 import 'package:findme/features/trail/presentation/furr_tiger.dart';
 import 'package:findme/features/trail/presentation/paw_layer.dart';
+import 'package:findme/features/trail/presentation/trail_controller.dart';
 import 'package:findme/features/trail/presentation/trail_painting.dart';
+import 'package:findme/features/trail/presentation/trail_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_maplibre/flutter_map_maplibre.dart';
@@ -156,6 +158,25 @@ class _MapViewState extends ConsumerState<MapView>
     _toFirstPhoneSpot(old);
   }
 
+  /// Zooms so every place shows, clear of the top bar, the diary and the buttons on the right.
+  // ponytail: room for the usual heights; measure them if the top bar or the diary grows.
+  void _fitTo(List<(double, double)>? places) {
+    if (!_ready || places == null) return;
+    _fitted = true; // the first data must not take the map away again
+    final view = MediaQuery.of(context);
+    final to = CameraFit.coordinates(
+      coordinates: [for (final (lon, lat) in places) LatLng(lat, lon)],
+      padding: EdgeInsets.fromLTRB(
+        40,
+        view.padding.top + 230,
+        90,
+        view.size.height * TrailSheet.initialExtent + 24,
+      ),
+      maxZoom: 16,
+    ).fit(_map.camera);
+    _fly(to.center, to.zoom);
+  }
+
   /// The replay starts: the map goes to its first print. Then it follows.
   void _onReplay(ReplayState? old, ReplayState? now) {
     if (!_ready || now == null) return;
@@ -273,6 +294,7 @@ class _MapViewState extends ConsumerState<MapView>
   @override
   Widget build(BuildContext context) {
     ref.listen<ReplayState?>(replayControllerProvider, _onReplay);
+    ref.listen(fitToProvider, (_, places) => _fitTo(places));
     final last = widget.last;
     // The app's own Vietnam map when MAP_URL is set; else OpenStreetMap's picture tiles. With MAP_URL set the map
     // never shows OpenStreetMap: while the style loads (or with no answer at all) it is plain parchment.

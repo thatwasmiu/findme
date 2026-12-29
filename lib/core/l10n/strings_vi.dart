@@ -991,9 +991,11 @@ class StringsVi implements Strings {
   @override
   String get planRemoveStop => 'Xoá điểm này';
   @override
-  String get planShow => 'Hiện trên bản đồ';
+  String get planOverview => 'Xem tất cả điểm trên bản đồ';
   @override
   String get planHide => 'Đang hiện';
+  @override
+  String get planOff => 'Ẩn khỏi bản đồ';
   @override
   String planSummary(int stops, int days) => '$stops điểm · $days ngày';
   @override
