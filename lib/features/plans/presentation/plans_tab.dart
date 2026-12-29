@@ -170,7 +170,7 @@ class _PlanCard extends StatelessWidget {
             s.planSummary(plan.stops.length, plan.days),
             if (waiting) s.planNotSynced,
           ].join(' · '),
-          style: const TextStyle(color: Palette.muted),
+          style: TextStyle(color: Palette.muted),
         ),
         for (final (day, stops) in plan.byDay) ...[
           Padding(

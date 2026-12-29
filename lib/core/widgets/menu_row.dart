@@ -17,8 +17,7 @@ class MenuPanel extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         for (final (i, row) in children.indexed) ...[
-          if (i > 0)
-            const Divider(height: 2, color: Palette.glow, thickness: 1),
+          if (i > 0) Divider(height: 2, color: Palette.glow, thickness: 1),
           row,
         ],
       ],
@@ -73,7 +72,7 @@ class MenuRow extends StatelessWidget {
                   Expanded(
                     child: Text(
                       title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
                         color: Palette.ink,

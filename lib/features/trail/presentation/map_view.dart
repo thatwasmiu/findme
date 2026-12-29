@@ -7,10 +7,12 @@ import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/storage/prefs.dart';
 import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/time/format.dart';
-import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/features/bag/presentation/bag_widgets.dart';
 import 'package:findme/features/looks/data/looks.dart';
+import 'package:findme/features/looks/data/print_sheet.dart';
+import 'package:findme/features/looks/domain/looks.dart';
 import 'package:findme/features/looks/presentation/furr_picture.dart';
+import 'package:findme/features/looks/presentation/spot_picture.dart';
 import 'package:findme/features/pins/domain/pin.dart';
 import 'package:findme/features/pins/presentation/pin_layer.dart';
 import 'package:findme/features/plans/domain/plan.dart';
@@ -283,6 +285,7 @@ class _MapViewState extends ConsumerState<MapView>
       PawLayer(
         points: widget.points,
         style: ref.watch(looksProvider.select((l) => l.trail)),
+        print: ref.watch(printSheetProvider).value,
       ),
       for (final f in widget.friends)
         PawLayer(points: f.points, color: f.color),
@@ -338,14 +341,18 @@ class _MapViewState extends ConsumerState<MapView>
                               n.who,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
                                 color: Palette.ink,
                               ),
                             ),
                           ),
                         ),
-                        const Text('💬', style: TextStyle(fontSize: 26)),
+                        const SpotPicture(
+                          MarkerSpot.note,
+                          size: 34,
+                          own: Text('💬', style: TextStyle(fontSize: 26)),
+                        ),
                       ],
                     ),
                   ),
@@ -357,7 +364,11 @@ class _MapViewState extends ConsumerState<MapView>
                   height: 40,
                   alignment: Alignment.topCenter, // the tip on the spot
                   child: const IgnorePointer(
-                    child: Text('📍', style: TextStyle(fontSize: 34)),
+                    child: SpotPicture(
+                      MarkerSpot.pin,
+                      size: 40,
+                      own: Text('📍', style: TextStyle(fontSize: 34)),
+                    ),
                   ),
                 ),
             ],
@@ -443,15 +454,10 @@ class _MapViewState extends ConsumerState<MapView>
         onTap: () => _say(
           '${stop.name ?? s.lovelySpot}\n${hhmmIso(stop.start)} – ${hhmmIso(stop.end)} · ${duration(stop.seconds)}',
         ),
-        child: Container(
-          decoration: const BoxDecoration(
-            color: Palette.tile,
-            shape: BoxShape.circle,
-            border: Border.fromBorderSide(softOutline),
-            boxShadow: [softShadow],
-          ),
-          alignment: Alignment.center,
-          child: Text('🐾', style: TextStyle(fontSize: d * 0.5)),
+        child: SpotPicture(
+          MarkerSpot.stop,
+          size: d,
+          own: StopDot(size: d),
         ),
       ),
     );
@@ -509,7 +515,7 @@ class _MapViewState extends ConsumerState<MapView>
         child: Semantics(
           label: label,
           child: Container(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               shape: BoxShape.circle,
               boxShadow: [
                 // a soft shadow, then a white edge around a pink ring
@@ -517,10 +523,10 @@ class _MapViewState extends ConsumerState<MapView>
                   color: Palette.shadow,
                   spreadRadius: 5,
                   blurRadius: 12,
-                  offset: Offset(0, 3),
+                  offset: const Offset(0, 3),
                 ),
-                BoxShadow(color: Colors.white, spreadRadius: 5),
-                BoxShadow(color: Palette.pink, spreadRadius: 3),
+                const BoxShadow(color: Colors.white, spreadRadius: 5),
+                const BoxShadow(color: Palette.pink, spreadRadius: 3),
               ],
             ),
             child: AvatarCircle(

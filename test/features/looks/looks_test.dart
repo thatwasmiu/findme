@@ -40,7 +40,7 @@ void main() {
       final c = container();
       await c.read(looksProvider.notifier).wear(FurrOutfit.raincoat);
       await c.read(looksProvider.notifier).draw(TrailStyle.line);
-      const both = (outfit: FurrOutfit.raincoat, trail: TrailStyle.line);
+      const both = Looks(outfit: FurrOutfit.raincoat, trail: TrailStyle.line);
       expect(c.read(looksProvider), both);
       expect(widget.refreshes, 2);
 
@@ -66,10 +66,7 @@ void main() {
         furrOutfitKey: 'spacesuit',
         trailStyleKey: 'stars',
       });
-      expect(await savedLooks(), (
-        outfit: FurrOutfit.plain,
-        trail: TrailStyle.stars,
-      ));
+      expect(await savedLooks(), const Looks(trail: TrailStyle.stars));
     },
   );
 

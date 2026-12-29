@@ -6,6 +6,7 @@ import 'package:findme/core/debug/debug_log.dart';
 import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/crash_labels.dart';
 import 'package:findme/features/calls/call_boot.dart';
+import 'package:findme/features/looks/data/colours.dart';
 import 'package:findme/features/pins/upload_boot.dart';
 import 'package:findme/features/tracker/boot.dart';
 import 'package:findme/features/tracker/data/geolocator_source.dart';
@@ -23,6 +24,7 @@ Future<void> main() async {
   debugPrint('Find Me $appVersion');
   if (debugConsoleEnabled) DebugLog.instance.hookErrors();
   await loadLang(); // the saved choice, else the phone's language
+  await loadColours(); // the picked ones, else navy and gold
   await withCrashReports(_runApp, screen: true);
 }
 

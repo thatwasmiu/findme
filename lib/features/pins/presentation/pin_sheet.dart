@@ -246,7 +246,7 @@ class _PinSheetState extends ConsumerState<PinSheet> {
                       tile: _Tile(
                         label: s.takeMorePhotos,
                         onTap: _more,
-                        child: const Center(
+                        child: Center(
                           child: Text(
                             '＋',
                             style: TextStyle(
@@ -481,7 +481,7 @@ class _PinVideoState extends ConsumerState<_PinVideo> {
         children: [
           if (widget.media.thumb != null)
             _Media(widget.media.thumb!, fit: BoxFit.contain),
-          const CircularProgressIndicator(color: Palette.accent),
+          CircularProgressIndicator(color: Palette.accent),
         ],
       );
     }
@@ -498,7 +498,7 @@ class _PinVideoState extends ConsumerState<_PinVideo> {
             VideoProgressIndicator(
               c,
               allowScrubbing: true,
-              colors: const VideoProgressColors(playedColor: Palette.gold),
+              colors: VideoProgressColors(playedColor: Palette.gold),
             ),
           ],
         ),

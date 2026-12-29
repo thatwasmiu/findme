@@ -113,9 +113,9 @@ class _FurrTigerState extends State<FurrTiger>
                       child: Container(
                         width: 24,
                         height: 8,
-                        decoration: const ShapeDecoration(
+                        decoration: ShapeDecoration(
                           color: Palette.shadow,
-                          shape: OvalBorder(),
+                          shape: const OvalBorder(),
                         ),
                       ),
                     ),
@@ -141,14 +141,14 @@ class _FurrTigerState extends State<FurrTiger>
                         border: Border.all(color: Palette.pink, width: 3),
                         // a white edge around the pink ring, with a soft
                         // shadow under it, so he stands out on the map
-                        boxShadow: const [
+                        boxShadow: [
                           BoxShadow(
                             color: Palette.shadow,
                             spreadRadius: 2,
                             blurRadius: 12,
-                            offset: Offset(0, 3),
+                            offset: const Offset(0, 3),
                           ),
-                          BoxShadow(color: Colors.white, spreadRadius: 2),
+                          const BoxShadow(color: Colors.white, spreadRadius: 2),
                         ],
                       ),
                       child: const ClipOval(

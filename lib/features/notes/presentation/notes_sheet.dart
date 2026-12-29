@@ -102,7 +102,7 @@ class _NotesSheetState extends ConsumerState<NotesSheet> {
         child: Text(
           s.notesEmpty,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: Palette.muted),
+          style: TextStyle(color: Palette.muted),
         ),
       );
     }
@@ -114,17 +114,14 @@ class _NotesSheetState extends ConsumerState<NotesSheet> {
             leading: Badge(
               isLabelVisible: c.unread > 0,
               label: Text('${c.unread}'),
-              child: const Icon(
-                Icons.chat_bubble_rounded,
-                color: Palette.accent,
-              ),
+              child: Icon(Icons.chat_bubble_rounded, color: Palette.accent),
             ),
             title: Text(s.noteFrom(c.name, c.label)),
             subtitle: Text(
               c.lines.last.text,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Palette.muted),
+              style: TextStyle(color: Palette.muted),
             ),
             onTap: () => setState(() => _open = c.key),
           ),
@@ -158,10 +155,7 @@ class _NotesSheetState extends ConsumerState<NotesSheet> {
       return [
         Padding(
           padding: const EdgeInsets.only(top: 8),
-          child: Text(
-            s.noReplyHere,
-            style: const TextStyle(color: Palette.muted),
-          ),
+          child: Text(s.noReplyHere, style: TextStyle(color: Palette.muted)),
         ),
       ];
     }
@@ -171,7 +165,7 @@ class _NotesSheetState extends ConsumerState<NotesSheet> {
       const SizedBox(height: 6),
       Text(
         s.replyOnlyLive,
-        style: const TextStyle(color: Palette.muted, fontSize: 12),
+        style: TextStyle(color: Palette.muted, fontSize: 12),
       ),
       const SizedBox(height: 4),
       Row(
@@ -242,7 +236,7 @@ class _Bubble extends StatelessWidget {
             if (line.mine)
               Text(
                 s.notesYou,
-                style: const TextStyle(
+                style: TextStyle(
                   color: Palette.muted,
                   fontSize: 12,
                   fontWeight: FontWeight.w900,
@@ -265,7 +259,7 @@ class _Bubble extends StatelessWidget {
                 onTap: onRetry,
                 child: Text(
                   s.replyFailed,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: Palette.error,
                     fontSize: 12,
                     decoration: TextDecoration.underline,
@@ -275,7 +269,7 @@ class _Bubble extends StatelessWidget {
             else if (state != null)
               Text(
                 state == ReplyState.sending ? s.replySending : s.replySent,
-                style: const TextStyle(color: Palette.muted, fontSize: 12),
+                style: TextStyle(color: Palette.muted, fontSize: 12),
               ),
           ],
         ),

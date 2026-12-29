@@ -192,7 +192,7 @@ class _AvatarCropState extends ConsumerState<AvatarCrop> {
             decoration: ring,
             clipBehavior: Clip.antiAlias,
             child: img == null || c == null
-                ? const Center(
+                ? Center(
                     child: Icon(
                       Icons.face_rounded,
                       size: 72,
@@ -207,7 +207,7 @@ class _AvatarCropState extends ConsumerState<AvatarCrop> {
           if (img != null) ...[
             Row(
               children: [
-                const Icon(Icons.zoom_in_rounded, color: Palette.muted),
+                Icon(Icons.zoom_in_rounded, color: Palette.muted),
                 Expanded(
                   child: Semantics(
                     label: s.zoom,

@@ -1145,6 +1145,119 @@ class StringsEn implements Strings {
       'the pictures in the file are broken or too large.';
 
   @override
+  String get characterTitle => 'Character';
+  @override
+  String get characterNote =>
+      'Who stands on the map, in the top bar and on the home screen widget. Only you see it, on this phone.';
+  @override
+  String get characterPhotoNote =>
+      'Your picture is on the map. The character still shows in the top bar and on the home screen widget.';
+  @override
+  String get characterBuffalo => 'Buffalo calf';
+  @override
+  String get characterDuckling => 'Duckling';
+  @override
+  String get characterFox => 'Fox';
+  @override
+  String get importPicture => 'Import a picture';
+  @override
+  String get importSound => 'Import a sound';
+  @override
+  String get importBusy => 'Importing…';
+  @override
+  String importTooBig(int mb) => 'the file is bigger than $mb MB.';
+  @override
+  String get importNotAPicture =>
+      "this file isn't a picture, or it is damaged.";
+  @override
+  String get importHugePicture =>
+      'the picture is too large. Make it smaller than 4000 pixels a side and try again.';
+  @override
+  String get importEmptyPicture =>
+      'the picture is see-through, there is nothing to draw.';
+  @override
+  String get importUnreadable => "this file can't be read.";
+  @override
+  String get trailOwnNote =>
+      'Or use a small picture of your own instead of the prints. Its edge still shows the time of day.';
+  @override
+  String get markersTitle => 'Map markers';
+  @override
+  String get markersNote =>
+      'Pictures for the places you stayed, a new pin and notes from your link. Only you see them, on this phone.';
+  @override
+  String get markerStop => 'Stops';
+  @override
+  String get markerPin => 'New pin';
+  @override
+  String get markerNote => 'Notes';
+  @override
+  String markersOwn(int n) => '$n of your own';
+  @override
+  String get coloursTitle => 'App colours';
+  @override
+  String get coloursNote =>
+      'Import a colour file. Colours that make text hard to read are refused. The map has its own colours, in Map style.';
+  @override
+  String get coloursNotColours =>
+      "this file isn't a set of Find Me app colours.";
+  @override
+  String coloursHardToRead(String words, String contrast) =>
+      '$words would be hard to read (contrast $contrast, at least 4.5 is needed).';
+  @override
+  String get wordsText => 'text';
+  @override
+  String get wordsSmall => 'small text';
+  @override
+  String get wordsPicked => 'the text of what is selected';
+  @override
+  String get wordsButton => 'text on buttons';
+  @override
+  String get wordsProblem => 'error messages';
+  @override
+  String get soundsTitle => 'Sounds';
+  @override
+  String get soundsNote =>
+      "For a friend nearby and for calls. Tap one to hear it. Your phone's silent mode still counts.";
+  @override
+  String get soundNearby => 'Friend nearby';
+  @override
+  String get soundCall => 'Calls';
+  @override
+  String get soundDefault => "The phone's own";
+  @override
+  String soundsOwn(int n) => '$n of your own';
+  @override
+  String get soundNotASound => "this phone can't play this file.";
+  @override
+  String get lookTitle => 'Whole look';
+  @override
+  String get lookNote =>
+      "Put everything picked above in one file to share, or import someone else's. The file holds the pictures and sounds you imported.";
+  @override
+  String get lookImport => 'Import a look';
+  @override
+  String get lookShare => 'Share my look';
+  @override
+  String get lookMine => 'My look';
+  @override
+  String lookUsed(String name) => 'Now using $name.';
+  @override
+  String get lookShareFailed => "Couldn't make the file. Try again.";
+  @override
+  String get lookNotALook =>
+      "this file isn't a Find Me look, or it is damaged.";
+  @override
+  String get lookBadMap => "the map part of this file can't be used.";
+  @override
+  String get lookReset => 'Reset looks to default';
+  @override
+  String get lookResetAsk =>
+      'Put the character, map, colours and sounds back to the default? What you imported stays in the lists.';
+  @override
+  String get lookResetYes => 'Reset';
+
+  @override
   String nearbyTitle(String name) => '🐾 $name is nearby';
   @override
   String nearbyBody(String name, int metres) =>

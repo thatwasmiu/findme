@@ -593,7 +593,7 @@ class _Gives extends StatelessWidget {
           if (count != null)
             Text(
               '$count',
-              style: const TextStyle(color: Palette.muted, fontSize: 12),
+              style: TextStyle(color: Palette.muted, fontSize: 12),
             ),
         ],
       ),

@@ -24,6 +24,14 @@ Color friendColor(String id) {
   return _friendColors[h % _friendColors.length];
 }
 
+/// The four colours [pawColor] gives, morning first.
+const dayColours = <Color>[
+  Color(0xFFFB923C),
+  Color(0xFFEC4899),
+  Color(0xFFF43F5E),
+  Color(0xFF8B5CF6),
+];
+
 /// Paw colour by the local hour: peach morning, pink afternoon, coral evening, lavender night.
 Color pawColor(int epochSec) {
   final h = DateTime.fromMillisecondsSinceEpoch(epochSec * 1000).hour;

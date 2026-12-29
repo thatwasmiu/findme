@@ -33,6 +33,8 @@ object CallBridge {
     const val ENGINE = "findme.calls"
     const val RINGING = "calls"
     const val ONGOING = "ongoing_call"
+    private const val RINGING_OWN = "calls_own_sound"
+    private val RING_PATTERN = longArrayOf(0, 900, 900)
     const val EXTRA_ANSWER = "findme.answerCall"
     const val ACTION_DECLINE = "app.findme.call.DECLINE"
     const val ACTION_HANG_UP = "app.findme.call.HANG_UP"
@@ -64,6 +66,10 @@ object CallBridge {
 
     /** The ring now, until Dart says it is over. Main thread only, as everything here. */
     var ring: Ring? = null
+        private set
+
+    /** This ring plays the user's own sound ([SoundBridge]), so its notification stays silent. */
+    var ownRing = false
         private set
 
     private val main = Handler(Looper.getMainLooper())
@@ -132,6 +138,9 @@ object CallBridge {
             return
         }
         ring = r
+        channels(app)
+        val sound = SoundBridge.ownFor(app, SoundBridge.CALL, RINGING)
+        ownRing = sound != null && SoundBridge.play(app, sound, SoundBridge.Tone.RING)
         main.postDelayed(late, left)
         RingService.start(app)
         if (engine != null) {
@@ -210,12 +219,19 @@ object CallBridge {
                 .build(),
         )
         rings.enableVibration(true)
-        rings.vibrationPattern = longArrayOf(0, 900, 900)
+        rings.vibrationPattern = RING_PATTERN
         rings.lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         val on = NotificationChannel(ONGOING, c.getString(R.string.ongoing_channel), NotificationManager.IMPORTANCE_LOW)
         on.setShowBadge(false)
         manager.createNotificationChannel(rings) // a no-op after the first time; the user's settings stay
         manager.createNotificationChannel(on)
+    }
+
+    /** Where the ring's notification goes. */
+    fun ringChannel(c: Context): String = if (ownRing) {
+        SoundBridge.channel(c, RINGING_OWN, R.string.calls_channel, NotificationManager.IMPORTANCE_HIGH, RING_PATTERN)
+    } else {
+        RINGING
     }
 
     fun builder(c: Context, channel: String): Notification.Builder {

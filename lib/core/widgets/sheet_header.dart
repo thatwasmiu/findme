@@ -29,12 +29,14 @@ class SheetHeader extends StatelessWidget {
           title,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
+          style: TextStyle(
             color: Palette.ink,
             fontWeight: FontWeight.w900,
             fontStyle: FontStyle.italic,
             fontSize: 20,
-            shadows: [Shadow(color: Palette.edge, offset: Offset(3, 3))],
+            shadows: [
+              Shadow(color: Palette.wordShadow, offset: const Offset(3, 3)),
+            ],
           ),
         ),
       ),
@@ -58,12 +60,14 @@ class SheetEmblem extends StatelessWidget {
     child: Transform.rotate(
       angle: -0.14,
       child: DecoratedBox(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: Palette.gold,
           border: Border.fromBorderSide(
             BorderSide(color: Palette.goldEdge, width: 2),
           ),
-          boxShadow: [BoxShadow(color: Palette.edge, offset: Offset(3, 4))],
+          boxShadow: [
+            BoxShadow(color: Palette.edge, offset: const Offset(3, 4)),
+          ],
         ),
         child: SizedBox.square(
           dimension: 36,

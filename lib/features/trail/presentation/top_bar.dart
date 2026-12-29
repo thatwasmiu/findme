@@ -169,7 +169,7 @@ class _Brand extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const FittedBox(
+                  FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
                       'Find Me',
@@ -180,7 +180,10 @@ class _Brand extends StatelessWidget {
                         height: 1.2,
                         color: Palette.ink,
                         shadows: [
-                          Shadow(color: Palette.edge, offset: Offset(2, 2)),
+                          Shadow(
+                            color: Palette.wordShadow,
+                            offset: const Offset(2, 2),
+                          ),
                         ],
                       ),
                     ),
@@ -191,7 +194,7 @@ class _Brand extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.my_location_rounded,
                             size: 14,
                             color: Palette.accent,
@@ -199,7 +202,7 @@ class _Brand extends StatelessWidget {
                           const SizedBox(width: 4),
                           Text(
                             seen,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
                               color: Palette.muted,
@@ -332,9 +335,9 @@ class _Badge extends StatelessWidget {
       child: Container(
         width: 38,
         height: 38,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.all(Radius.circular(2)),
+          borderRadius: const BorderRadius.all(Radius.circular(2)),
           border: Border.fromBorderSide(
             BorderSide(color: Palette.gold, width: 2),
           ),
@@ -342,7 +345,7 @@ class _Badge extends StatelessWidget {
             BoxShadow(color: Palette.edge, spreadRadius: 2),
             BoxShadow(
               color: Palette.edge,
-              offset: Offset(3, 4),
+              offset: const Offset(3, 4),
               spreadRadius: 2,
             ),
           ],

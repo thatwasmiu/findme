@@ -29,7 +29,7 @@ class CheckinButton extends ConsumerWidget {
         clipBehavior: Clip.none,
         children: [
           DecoratedBox(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               shape: BoxShape.circle,
               boxShadow: [softShadow],
             ),
@@ -37,7 +37,7 @@ class CheckinButton extends ConsumerWidget {
               color: done ? Palette.gold : Palette.tile,
               shape: CircleBorder(
                 side: done
-                    ? const BorderSide(color: Palette.goldEdge, width: 2)
+                    ? BorderSide(color: Palette.goldEdge, width: 2)
                     : softOutline,
               ),
               child: InkWell(
@@ -51,7 +51,7 @@ class CheckinButton extends ConsumerWidget {
                   dimension: 56,
                   child: Center(
                     child: st.busy
-                        ? const SizedBox.square(
+                        ? SizedBox.square(
                             dimension: 22,
                             child: CircularProgressIndicator(
                               strokeWidth: 2.5,
@@ -73,7 +73,7 @@ class CheckinButton extends ConsumerWidget {
               right: -8,
               top: -6,
               child: DecoratedBox(
-                decoration: const ShapeDecoration(
+                decoration: ShapeDecoration(
                   color: Palette.gold,
                   shape: SlantBorder(
                     side: BorderSide(color: Palette.goldEdge, width: 1.5),
@@ -85,7 +85,7 @@ class CheckinButton extends ConsumerWidget {
                   padding: const EdgeInsets.fromLTRB(8, 1, 8, 2),
                   child: Text(
                     '🔥$days',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Palette.onGold,
                       fontWeight: FontWeight.w900,
                       fontStyle: FontStyle.italic,

@@ -62,6 +62,53 @@ A new outfit: a function in `tool/furr/outfits.py` (three small SVG drawings: be
 line in `FurrOutfit`, a name in both `Strings`. A new trail style: a path in `trail_painting.dart`, a value in
 `TrailStyle`, a name in both `Strings`.
 
+## Looks of your own: characters, markers, prints, colours, sounds
+
+👤 also has Nhân vật, Hình đánh dấu, Màu ứng dụng, Âm thanh (Android) and Toàn bộ giao diện. Like the outfit, all of it is
+kept on the phone and seen only there; nothing is sent, and Android leaves `files/looks/` out of its cloud backup.
+
+| File | What |
+|---|---|
+| `lib/features/looks/domain/looks.dart` | `Looks`: the character, outfit, trail and markers picked; imported ones by id and path |
+| `lib/features/looks/data/import_store.dart` | The imported files, `files/looks/<kind>/<id>/`, and why a file is refused (`ImportProblem`) |
+| `lib/features/looks/data/own_picture.dart` | Checks a picture and redraws it as a small square PNG |
+| `lib/features/looks/data/print_sheet.dart` | An imported print as one image with a copy per colour of the day |
+| `lib/core/theme/colours.dart`, `looks/data/colours.dart` | The app's colours, the check that words can be read, the colour file |
+| `lib/features/looks/data/sounds.dart`, `SoundBridge.kt` | Own sounds for a friend nearby and for calls |
+| `lib/features/looks/data/look_file.dart` | A whole look in one file: save, use, and back to the default |
+| `tool/furr/characters.py` | Draws the buffalo calf, the duckling and the fox |
+
+- **Characters** take Furr's place on the map, in the top bar, the bag and the widget. He stays on the app icon and the
+  welcome screen. His outfits only fit him, so that row is there only while he is picked.
+- **A picture that comes in is never kept.** The app looks at its size first (a few KB can unpack to gigabytes), decodes it,
+  and saves a drawing of its own: 390 px for a character, 144 for a marker, 72 for a print. A see-through picture fills the
+  square whole; a photo is cut to its middle. So an odd file can't slow the map down, and nothing hidden in it is kept. A
+  file that goes missing or bad later shows the app's own picture.
+- **A print of your own** is drawn with one `canvas.drawAtlas` for the whole trail. The paws take two paths a print: with
+  20,000 points on a computer the screen took 48 ms a frame with paws and 9 ms with a picture. The time of day is the edge
+  around it.
+- **Colours** are getters on `Palette`, over `Palette.now`. Nothing listens to a static, so FindMeApp marks every widget on the
+  screen to be built again after a change (`_paintAgain`); a `const` widget must not use `Palette`, and a `static final`
+  must not keep one of its colours. A colour file needs two colours, the rest is worked out:
+
+  ```json
+  { "findmeColours": 1, "name": "Pine forest", "colours": { "panel": "#1f4d3a", "gold": "#f2a65a" } }
+  ```
+
+  The other names are in `AppColours.names`. Every kind of words must have a contrast of 4.5 on what is behind it (WCAG AA),
+  or the file is refused with the words that fail. The same check runs at each start, so a damaged file means navy and gold.
+- **Sounds**: Android fixes a notification channel's sound when the channel is made and plays it from another app. So the
+  app plays the file itself and puts the notification on a second, silent channel, only where the phone would have made a
+  sound anyway (ringer on, no Do Not Disturb, the usual channel not muted). In any other case the usual channel does it all.
+  A nearby sound stops after 8 seconds. ponytail: Android limits sound from apps in the background more with each version;
+  if a phone stays silent there, make a channel per sound with a FileProvider address instead.
+- **A look file** holds every row's pick, imported files included. All of it is checked before anything changes: it is taken
+  whole or not at all.
+- **Đưa giao diện về mặc định** is always in sight under the rows. It asks once, puts every row back (map style and map
+  pictures too) and keeps what was imported in the lists.
+
+A new character: a function in `tool/furr/characters.py`, a line in `Character`, a name in both `Strings`.
+
 ## Where Furr stands
 
 Furr stands where your phone is now, and on your last saved point when the phone won't say (`furrSpotProvider`,

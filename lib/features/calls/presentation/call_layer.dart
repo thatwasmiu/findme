@@ -103,14 +103,14 @@ class _Bar extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             child: Row(
               children: [
-                const Icon(Icons.call_rounded, size: 18, color: Palette.onGold),
+                Icon(Icons.call_rounded, size: 18, color: Palette.onGold),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     callName(call.person),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Palette.onGold,
                       fontWeight: FontWeight.w900,
                       fontStyle: FontStyle.italic,
@@ -130,15 +130,10 @@ class _Bar extends StatelessWidget {
 
 /// The call's state in words, or its running time.
 class CallLine extends StatelessWidget {
-  const CallLine(
-    this.call, {
-    super.key,
-    this.color = Palette.muted,
-    this.short = false,
-  });
+  const CallLine(this.call, {super.key, this.color, this.short = false});
 
   final CallView call;
-  final Color color;
+  final Color? color;
 
   /// Under another screen: one line.
   final bool short;
@@ -146,7 +141,7 @@ class CallLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = TextStyle(
-      color: color,
+      color: color ?? Palette.muted,
       fontSize: short ? 13 : 16,
       fontWeight: FontWeight.w700,
     );
@@ -181,16 +176,16 @@ class CallKey extends StatelessWidget {
     required this.label,
     required this.onTap,
     super.key,
-    this.color = Palette.tile,
-    this.ink = Palette.ink,
+    this.color,
+    this.ink,
     this.selected,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback? onTap;
-  final Color color;
-  final Color ink;
+  final Color? color;
+  final Color? ink;
 
   /// For a switch (mute, speaker): on or off.
   final bool? selected;
@@ -214,7 +209,7 @@ class CallKey extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Material(
-              color: color,
+              color: color ?? Palette.tile,
               shape: shape,
               child: InkWell(
                 customBorder: shape,
@@ -222,7 +217,11 @@ class CallKey extends StatelessWidget {
                 child: SizedBox(
                   width: 72,
                   height: 60,
-                  child: Icon(icon, size: 30, color: on ? Palette.accent : ink),
+                  child: Icon(
+                    icon,
+                    size: 30,
+                    color: on ? Palette.accent : ink ?? Palette.ink,
+                  ),
                 ),
               ),
             ),
@@ -231,7 +230,7 @@ class CallKey extends StatelessWidget {
               label,
               textAlign: TextAlign.center,
               maxLines: 2,
-              style: const TextStyle(
+              style: TextStyle(
                 color: Palette.ink,
                 fontSize: 13,
                 fontWeight: FontWeight.w700,

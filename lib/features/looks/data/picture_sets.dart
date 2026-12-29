@@ -195,6 +195,23 @@ class PictureSetStore {
     }
   }
 
+  /// The set as a file again, for a look file; null when it's gone.
+  Future<Map<String, Object?>?> file(String id) async {
+    try {
+      final dir = await _dir(id);
+      final meta = jsonDecode(
+        await File('${dir.path}/set.json').readAsString(),
+      );
+      return {
+        'findmePictures': 1,
+        'name': (meta as Map)['name'],
+        'sprite': await spriteFile(dir),
+      };
+    } on Object {
+      return null;
+    }
+  }
+
   /// The set's larger sheet and where each picture sits on it, for the picker; null when it's gone.
   Future<PictureSheet?> sheet(String id) async {
     try {

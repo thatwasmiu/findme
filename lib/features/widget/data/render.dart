@@ -21,6 +21,7 @@ Future<Uint8List> renderWidgetPng(
   Uint8List furrTiger, {
   bool tint = true,
   TrailStyle trail = TrailStyle.paws,
+  PrintSheet? print,
 }) async {
   final here = scene.here;
   final recorder = ui.PictureRecorder();
@@ -46,6 +47,7 @@ Future<Uint8List> renderWidgetPng(
     area: area,
     size: pawSize(widgetZoom),
     style: trail,
+    print: print,
   );
 
   final spot = toImage(

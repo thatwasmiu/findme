@@ -361,7 +361,7 @@ class _Chip extends StatelessWidget {
   final bool bad;
   final VoidCallback? onTap;
 
-  static const _shape = SlantBorder(side: softOutline, slant: 7);
+  static SlantBorder get _shape => SlantBorder(side: softOutline, slant: 7);
 
   @override
   Widget build(BuildContext context) => Material(
@@ -376,12 +376,12 @@ class _Chip extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (live) ...[
-              const DecoratedBox(
+              DecoratedBox(
                 decoration: BoxDecoration(
                   color: Palette.live,
                   shape: BoxShape.circle,
                 ),
-                child: SizedBox.square(dimension: 8),
+                child: const SizedBox.square(dimension: 8),
               ),
               const SizedBox(width: 6),
             ],

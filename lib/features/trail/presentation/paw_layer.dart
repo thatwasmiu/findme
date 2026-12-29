@@ -52,11 +52,15 @@ class PawLayer extends StatelessWidget {
     super.key,
     this.color,
     this.style = TrailStyle.paws,
+    this.print,
   });
 
   final List<TrackPoint> points;
   final Color? color;
   final TrailStyle style;
+
+  /// An imported picture in place of the prints of [style].
+  final PrintSheet? print;
 
   @override
   Widget build(BuildContext context) {
@@ -64,18 +68,19 @@ class PawLayer extends StatelessWidget {
     return IgnorePointer(
       child: CustomPaint(
         size: Size.infinite,
-        painter: _PawPainter(points, color, style, camera),
+        painter: _PawPainter(points, color, style, print, camera),
       ),
     );
   }
 }
 
 class _PawPainter extends CustomPainter {
-  _PawPainter(this.points, this.color, this.style, this.camera);
+  _PawPainter(this.points, this.color, this.style, this.print, this.camera);
 
   final List<TrackPoint> points;
   final Color? color;
   final TrailStyle style;
+  final PrintSheet? print;
   final MapCamera camera;
 
   @override
@@ -87,6 +92,7 @@ class _PawPainter extends CustomPainter {
     size: pawSize(camera.zoom),
     style: style,
     color: color,
+    print: print,
   );
 
   @override
@@ -94,5 +100,6 @@ class _PawPainter extends CustomPainter {
       old.camera != camera ||
       old.color != color ||
       old.style != style ||
+      old.print != print ||
       !samePoints(old.points, points);
 }
