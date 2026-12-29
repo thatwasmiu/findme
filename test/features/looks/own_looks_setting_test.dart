@@ -92,9 +92,15 @@ void main() {
     return ProviderScope.containerOf(t.element(find.byType(Scaffold)));
   }
 
-  /// Files and pictures are read for real: let them.
+  /// Files and pictures are read for real: let them. An import takes as long as the computer needs (a busy CI runner
+  /// is slow), so the turns are counted from when its button is ready again.
   Future<void> settle(WidgetTester t) async {
+    final since = Stopwatch()..start();
     for (var i = 0; i < 40; i++) {
+      if (find.text(s.importBusy).evaluate().isNotEmpty &&
+          since.elapsed < const Duration(seconds: 20)) {
+        i = 0;
+      }
       await t.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 4)),
       );
