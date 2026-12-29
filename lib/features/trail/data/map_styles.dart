@@ -182,32 +182,38 @@ StylePack parseStylePack(Uint8List bytes) {
       throw const StylePackError(StylePackProblem.notOurMap);
     }
   }
-  if (_hasAddress(layers)) {
+  if (hasAddress(layers)) {
     throw const StylePackError(StylePackProblem.outsideAddress);
   }
   return StylePack(
-    id: _idFor(bytes),
-    name: name.trim().length > 40 ? name.trim().substring(0, 40) : name.trim(),
+    id: packId(bytes),
+    name: packName(name),
     layers: layers,
-    sprite: _sprite(data['sprite']),
+    sprite: readSprite(data['sprite']),
     widget: data['widget'] == null
         ? null
         : WidgetMapColours.fromJson(data['widget']),
   );
 }
 
+/// A pack's name as the picker shows it.
+String packName(String name) {
+  final n = name.trim();
+  return n.length > 40 ? n.substring(0, 40) : n;
+}
+
 /// Any string in [value] that looks like an address (`https://…`, `file://…`, `//host`, …).
-bool _hasAddress(Object? value) => switch (value) {
+bool hasAddress(Object? value) => switch (value) {
   final String s => s.contains('://') || s.startsWith('//'),
-  final List<Object?> l => l.any(_hasAddress),
+  final List<Object?> l => l.any(hasAddress),
   final Map<Object?, Object?> m =>
-    m.keys.any(_hasAddress) || m.values.any(_hasAddress),
+    m.keys.any(hasAddress) || m.values.any(hasAddress),
   _ => false,
 };
 
 /// The sprite's four files, or empty when the pack has none. Each picture must be a PNG of at most 2048 px a side
 /// and every image in the index must sit inside it.
-Map<String, Uint8List> _sprite(Object? sprite) {
+Map<String, Uint8List> readSprite(Object? sprite) {
   if (sprite == null) return const {};
   if (sprite is! Map) throw const StylePackError(StylePackProblem.badImage);
   final out = <String, Uint8List>{};
@@ -240,7 +246,7 @@ Map<String, Uint8List> _sprite(Object? sprite) {
         throw const StylePackError(StylePackProblem.badImage);
       }
     }
-    if (_hasAddress(index)) {
+    if (hasAddress(index)) {
       throw const StylePackError(StylePackProblem.outsideAddress);
     }
     out['game$suffix.json'] = utf8.encode(jsonEncode(index));
@@ -261,7 +267,7 @@ Map<String, Uint8List> _sprite(Object? sprite) {
 }
 
 /// Hex digits from the bytes (two 32-bit FNV-1a hashes): a folder name, not a security measure.
-String _idFor(Uint8List bytes) {
+String packId(Uint8List bytes) {
   var a = 0x811c9dc5;
   var b = 0x01000193 ^ bytes.length;
   for (final x in bytes) {
@@ -443,3 +449,10 @@ class MapStyleChoice extends AsyncNotifier<String?> {
 final mapStyleChoiceProvider = AsyncNotifierProvider<MapStyleChoice, String?>(
   MapStyleChoice.new,
 );
+
+/// The picked style brings its own pictures, so a set picked in 👤 Hình trên bản đồ doesn't show on it.
+final styleHasPicturesProvider = FutureProvider<bool>((ref) async {
+  final picked = await ref.watch(mapStyleChoiceProvider.future);
+  return picked != null &&
+      await ref.watch(mapStyleStoreProvider).spriteUrl(picked) != null;
+});

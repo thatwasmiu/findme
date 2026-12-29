@@ -1,13 +1,11 @@
 import 'dart:math' as math;
 
 import 'package:findme/core/l10n/l10n.dart';
-import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/widgets/card_box.dart';
-import 'package:findme/core/widgets/shapes.dart';
 import 'package:findme/features/friends/presentation/friends_controller.dart';
 import 'package:findme/features/looks/data/looks.dart';
 import 'package:findme/features/looks/domain/looks.dart';
-import 'package:findme/features/trail/data/vector_map.dart' show ownMapLand;
+import 'package:findme/features/looks/presentation/look_tiles.dart';
 import 'package:findme/features/trail/domain/models.dart';
 import 'package:findme/features/trail/presentation/trail_painting.dart';
 import 'package:flutter/material.dart';
@@ -47,10 +45,10 @@ class OutfitSetting extends ConsumerWidget {
       children: [
         Notice(photo ? s.outfitPhotoNote : s.outfitNote),
         const SizedBox(height: 10),
-        _Tiles(
+        LookTiles(
           children: [
             for (final o in FurrOutfit.values)
-              _Tile(
+              LookTile(
                 label: outfitName(o),
                 selected: o == picked,
                 onTap: () => ref.read(looksProvider.notifier).wear(o),
@@ -78,10 +76,10 @@ class TrailStyleSetting extends ConsumerWidget {
       children: [
         Notice(s.trailStyleNote),
         const SizedBox(height: 10),
-        _Tiles(
+        LookTiles(
           children: [
             for (final t in TrailStyle.values)
-              _Tile(
+              LookTile(
                 label: trailStyleName(t),
                 selected: t == picked,
                 onTap: () => ref.read(looksProvider.notifier).draw(t),
@@ -93,94 +91,6 @@ class TrailStyleSetting extends ConsumerWidget {
           ],
         ),
       ],
-    );
-  }
-}
-
-/// Three tiles to a row, whatever the phone's width.
-class _Tiles extends StatelessWidget {
-  const _Tiles({required this.children});
-
-  final List<Widget> children;
-
-  static const double _gap = 10;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) {
-      // Room for the last tile's drop on the right.
-      final width = ((box.maxWidth - 4 - 2 * _gap) / 3).floorToDouble();
-      return Wrap(
-        spacing: _gap,
-        runSpacing: _gap,
-        children: [for (final c in children) SizedBox(width: width, child: c)],
-      );
-    },
-  );
-}
-
-/// One choice: its picture on the map's own land colour, its name under it, a gold rim when it is the one.
-class _Tile extends StatelessWidget {
-  const _Tile({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-    required this.child,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final shape = SlantBorder(
-      side: BorderSide(
-        color: selected ? Palette.gold : Palette.edge,
-        width: selected ? 3 : 2,
-      ),
-    );
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: label,
-      excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Column(
-          children: [
-            DecoratedBox(
-              decoration: const ShapeDecoration(
-                shape: SlantBorder(),
-                shadows: [slantShadow],
-              ),
-              child: AspectRatio(
-                aspectRatio: 1.08,
-                child: DecoratedBox(
-                  position: DecorationPosition.foreground,
-                  decoration: ShapeDecoration(shape: shape),
-                  child: ClipPath(
-                    clipper: const ShapeBorderClipper(shape: SlantBorder()),
-                    child: ColoredBox(color: ownMapLand, child: child),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 7),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: selected ? FontWeight.w900 : FontWeight.w700,
-                color: selected ? Palette.accent : Palette.ink,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

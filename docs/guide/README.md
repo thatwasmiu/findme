@@ -10,7 +10,7 @@ A step-by-step guide to the Find Me Flutter app (Android + iOS), written for som
 | 02 | [Running the app](02-running-the-app.md): config files, dev/prod builds, hot reload, debugging |
 | 03 | [Project structure](03-project-structure.md): folders, layers, Riverpod, how a request travels |
 | 04 | [Sign-in](04-auth.md): Cognito or Firebase, Google, and secure storage |
-| 05 | [The map and paw prints](05-map-and-paws.md): layers, Furr's outfits, trail styles, map styles |
+| 05 | [The map and paw prints](05-map-and-paws.md): layers, Furr's outfits, trail styles, map pictures, map styles |
 | 06 | [Date filter and live refresh](06-date-filter-and-live-refresh.md) |
 | 07 | [Trail panel](07-trail-panel.md): day diary, top places |
 | 08 | [Replay](08-replay.md) |

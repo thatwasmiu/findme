@@ -1,0 +1,227 @@
+{
+ "arrow": {
+  "height": 12,
+  "pixelRatio": 1,
+  "width": 12,
+  "x": 76,
+  "y": 102
+ },
+ "bar": {
+  "height": 32,
+  "pixelRatio": 1,
+  "width": 32,
+  "x": 68,
+  "y": 0
+ },
+ "block": {
+  "height": 32,
+  "pixelRatio": 1,
+  "width": 32,
+  "x": 204,
+  "y": 68
+ },
+ "cafe": {
+  "height": 32,
+  "pixelRatio": 1,
+  "width": 32,
+  "x": 0,
+  "y": 0
+ },
+ "dot": {
+  "height": 10,
+  "pixelRatio": 1,
+  "width": 10,
+  "x": 0,
+  "y": 102
+ },
+ "fuel": {
+  "height": 32,
+  "pixelRatio": 1,
+  "width": 32,
+  "x": 0,
+  "y": 68
+ },
+ "health": {
+  "height": 32,
+  "pixelRatio": 1,
+  "width": 32,
+  "x": 170,
+  "y": 0
+ },
+ "home1": {
+  "height": 32,
+  "pixelRatio": 1,
+  "width": 32,
+  "x": 102,
+  "y": 68
+ },
+ "home2": {
+  "height": 32,
+  "pixelRatio": 1,
+  "width": 32,
+  "x": 136,
+  "y": 68
+ },
+ "home3": {
+  "height": 32,
+  "pixelRatio": 1,
+  "width": 32,
+  "x": 170,
+  "y": 68
+ },
+ "hospital": {
+  "height": 32,
+  "pixelRatio": 1,
+  "width": 32,
+  "x": 68,
+  "y": 68
+ },
+ "hotel": {
+  "height": 32,
+  "pixelRatio": 1,
+  "width": 32,
+  "x": 68,
+  "y": 34
+ },
+ "label-box": {
+  "content": [
+   9,
+   4,
+   30,
+   19
+  ],
+  "height": 26,
+  "pixelRatio": 1,
+  "stretchX": [
+   [
+    15,
+    25
+   ]
+  ],
+  "stretchY": [
+   [
+    9,
+    14
+   ]
+  ],
+  "width": 40,
+  "x": 12,
+  "y": 102
+ },
+ "money": {
+  "height": 32,
+  "pixelRatio": 1,
+  "width": 32,
+  "x": 170,
+  "y": 34
+ },
+ "office": {
+  "height": 32,
+  "pixelRatio": 1,
+  "width": 32,
+  "x": 34,
+  "y": 68
+ },
+ "park": {
+  "height": 32,
+  "pixelRatio": 1,
+  "width": 32,
+  "x": 0,
+  "y": 34
+ },
+ "restaurant": {
+  "height": 32,
+  "pixelRatio": 1,
+  "width": 32,
+  "x": 34,
+  "y": 0
+ },
+ "school": {
+  "height": 32,
+  "pixelRatio": 1,
+  "width": 32,
+  "x": 136,
+  "y": 0
+ },
+ "shield": {
+  "content": [
+   4,
+   3,
+   16,
+   13
+  ],
+  "height": 16,
+  "pixelRatio": 1,
+  "stretchX": [
+   [
+    7,
+    13
+   ]
+  ],
+  "stretchY": [
+   [
+    6,
+    10
+   ]
+  ],
+  "width": 20,
+  "x": 54,
+  "y": 102
+ },
+ "shop": {
+  "height": 32,
+  "pixelRatio": 1,
+  "width": 32,
+  "x": 102,
+  "y": 0
+ },
+ "show": {
+  "height": 32,
+  "pixelRatio": 1,
+  "width": 32,
+  "x": 136,
+  "y": 34
+ },
+ "sight": {
+  "height": 32,
+  "pixelRatio": 1,
+  "width": 32,
+  "x": 102,
+  "y": 34
+ },
+ "sport": {
+  "height": 32,
+  "pixelRatio": 1,
+  "width": 32,
+  "x": 204,
+  "y": 34
+ },
+ "transit": {
+  "height": 32,
+  "pixelRatio": 1,
+  "width": 32,
+  "x": 34,
+  "y": 34
+ },
+ "trees": {
+  "height": 32,
+  "pixelRatio": 1,
+  "width": 32,
+  "x": 90,
+  "y": 102
+ },
+ "waves": {
+  "height": 32,
+  "pixelRatio": 1,
+  "width": 32,
+  "x": 124,
+  "y": 102
+ },
+ "worship": {
+  "height": 32,
+  "pixelRatio": 1,
+  "width": 32,
+  "x": 204,
+  "y": 0
+ }
+}

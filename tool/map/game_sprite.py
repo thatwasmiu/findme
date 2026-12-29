@@ -189,29 +189,28 @@ def images(k):
     return out
 
 
-def pack(k, folder):
-    imgs = images(k)
-    width = 256 * k
+def sheet(imgs, k, folder, name, width):
+    """Lays the images {name: (image, index entry)} on one sheet: <folder>/<name>[@2x].png + .json."""
     x = y = row = 0
     place = {}
-    for name, (im, extra) in imgs.items():
+    for key, (im, extra) in imgs.items():
         if x + im.width > width:
             x, y, row = 0, y + row + 2 * k, 0
-        place[name] = (x, y)
+        place[key] = (x, y)
         x += im.width + 2 * k; row = max(row, im.height)
     sheet = Image.new("RGBA", (width, y + row), (0, 0, 0, 0))
     index = {}
-    for name, (im, extra) in imgs.items():
-        px, py = place[name]
+    for key, (im, extra) in imgs.items():
+        px, py = place[key]
         sheet.paste(im, (px, py))
-        index[name] = {"x": px, "y": py, "width": im.width, "height": im.height, "pixelRatio": k, **extra}
+        index[key] = {"x": px, "y": py, "width": im.width, "height": im.height, "pixelRatio": k, **extra}
     suffix = "" if k == 1 else "@%dx" % k
-    sheet.save("%s/game%s.png" % (folder, suffix), optimize=True)
-    with open("%s/game%s.json" % (folder, suffix), "w") as f:
+    sheet.save("%s/%s%s.png" % (folder, name, suffix), optimize=True)
+    with open("%s/%s%s.json" % (folder, name, suffix), "w") as f:
         json.dump(index, f, indent=1, sort_keys=True)
         f.write("\n")
 
 
 if __name__ == "__main__":
     for k in (1, 2):
-        pack(k, sys.argv[1])
+        sheet(images(k), k, sys.argv[1], "game", width=256 * k)

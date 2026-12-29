@@ -546,6 +546,19 @@ abstract class Strings {
   String get trailFlowers;
   String get trailLine;
 
+  // The pictures on the map (looks/presentation/map_pictures_setting.dart)
+  String get picturesTitle;
+  String get picturesNote;
+  String get picturesHiddenNote;
+  String get picturesBadges;
+  String get picturesTown;
+  String get picturesOld;
+  String get picturesCats;
+  String get picturesNotASet;
+  String get picturesOutside;
+  String picturesMissing(String names);
+  String get picturesBadImage;
+
   // Nearby buzz and together moments (features/nearby, features/together; guide 27)
   String nearbyTitle(String name);
   String nearbyBody(String name, int metres);

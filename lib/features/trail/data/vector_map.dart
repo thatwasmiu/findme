@@ -4,6 +4,9 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:findme/core/config/app_config.dart';
+import 'package:findme/features/looks/data/map_pictures.dart';
+import 'package:findme/features/looks/data/picture_sets.dart';
+import 'package:findme/features/looks/domain/map_pictures.dart';
 import 'package:findme/features/trail/data/map_styles.dart';
 import 'package:findme/features/trail/data/offline_map.dart';
 import 'package:flutter/services.dart';
@@ -24,8 +27,14 @@ const ownMapLand = Color(0xFFFFF1D6);
 /// The map's own sprite (place badges, name boxes, tree and ripple patterns), drawn by `tool/map/game_sprite.py`.
 const mapSpriteFolder = 'assets/map/sprite';
 
-/// The sprite's files: MapLibre adds `.json` / `.png` (and `@2x`) to the sprite address itself.
-const mapSpriteFiles = ['game.json', 'game.png', 'game@2x.json', 'game@2x.png'];
+/// A sprite's files: MapLibre adds `.json` / `.png` (and `@2x`) to the sprite address itself. `game` = the round
+/// badges; the others are the sets of [MapPictures].
+List<String> mapSpriteFiles([String sprite = 'game']) => [
+  '$sprite.json',
+  '$sprite.png',
+  '$sprite@2x.json',
+  '$sprite@2x.png',
+];
 
 /// A map file's name: `vietnam-<yyyymmdd>.pmtiles`.
 final mapFileName = RegExp(r'^vietnam-(\d{8})\.pmtiles$');
@@ -69,8 +78,14 @@ Object? _decode(String text) {
 }
 
 /// [template] with its source pointed at the map file at [fileUrl] and its sprite at [spriteUrl]. With no sprite the
-/// style has none: the map still draws, without place badges, name boxes or the tree and ripple patterns.
-String fillMapStyle(String template, String fileUrl, {String? spriteUrl}) {
+/// style has none: the map still draws, without place badges, name boxes or the tree and ripple patterns. [pictures]
+/// are the drawn ones in the sprite at [spriteUrl]; none = the badges.
+String fillMapStyle(
+  String template,
+  String fileUrl, {
+  String? spriteUrl,
+  Set<String> pictures = const {},
+}) {
   final style = jsonDecode(
     template.replaceAll('{{PMTILES_URL}}', 'pmtiles://$fileUrl'),
   ) as Map<String, dynamic>;
@@ -79,17 +94,18 @@ String fillMapStyle(String template, String fileUrl, {String? spriteUrl}) {
   } else {
     style['sprite'] = spriteUrl;
   }
-  return jsonEncode(style);
+  return jsonEncode(spriteUrl == null ? style : withPictures(style, pictures));
 }
 
-/// Copies the sprite's files out of the app into [dir] (MapLibre reads a sprite from an address, and `file://` works
+/// Copies the files of [sprite] out of the app into [dir] (MapLibre reads a sprite from an address, and `file://` works
 /// with no signal) and returns the sprite's address. A file already there with the same bytes is left alone.
 Future<String> installMapSprite(
   Directory dir,
-  Future<ByteData> Function(String asset) load,
-) async {
+  Future<ByteData> Function(String asset) load, {
+  String sprite = 'game',
+}) async {
   await dir.create(recursive: true);
-  for (final name in mapSpriteFiles) {
+  for (final name in mapSpriteFiles(sprite)) {
     final data = await load('$mapSpriteFolder/$name');
     final bytes = data.buffer.asUint8List(
       data.offsetInBytes,
@@ -99,7 +115,7 @@ Future<String> installMapSprite(
     if (file.existsSync() && _same(file.readAsBytesSync(), bytes)) continue;
     await file.writeAsBytes(bytes, flush: true);
   }
-  return 'file://${dir.path}/game';
+  return 'file://${dir.path}/$sprite';
 }
 
 bool _same(List<int> a, List<int> b) {
@@ -110,13 +126,18 @@ bool _same(List<int> a, List<int> b) {
   return true;
 }
 
-/// The sprite's address on the phone, or null when it can't be copied (the map then draws without it).
-final mapSpriteProvider = FutureProvider<String?>((ref) async {
+/// A set's sprite address on the phone, or null when it can't be copied (the map then draws without it).
+// ignore: specify_nonobvious_property_types, the family's type isn't exported
+final mapSpriteProvider = FutureProvider.family<String?, MapPictures>((
+  ref,
+  set,
+) async {
   try {
     final support = await getApplicationSupportDirectory();
     return await installMapSprite(
       Directory('${support.path}/map-sprite'),
       rootBundle.load,
+      sprite: set.sprite,
     );
   } on Object {
     return null;
@@ -214,18 +235,31 @@ final vectorMapStyleProvider = FutureProvider<String?>((ref) async {
       url = '$base/$file';
     }
     var template = await rootBundle.loadString(mapStyleAsset);
-    var sprite = await ref.watch(mapSpriteProvider.future);
-    // An imported style (👤 Kiểu bản đồ) brings only its layers and maybe its sprite; sources and fonts stay ours.
+    final pictures = await ref.watch(mapPicturesProvider.future);
+    SavedPictures? drawn;
+    // An imported style (👤 Kiểu bản đồ) brings only its layers and maybe its sprite; sources and fonts stay ours. One
+    // with its own sprite was drawn to go together, so it keeps its pictures whatever set is picked.
     final picked = await ref.watch(mapStyleChoiceProvider.future);
     if (picked != null) {
       final store = ref.read(mapStyleStoreProvider);
       final layers = await store.layers(picked);
       if (layers != null) {
         template = withLayers(template, layers);
-        sprite = await store.spriteUrl(picked) ?? sprite;
+        final own = await store.spriteUrl(picked);
+        if (own != null) drawn = (spriteUrl: own, names: const {});
       }
     }
-    return fillMapStyle(template, url, spriteUrl: sprite);
+    if (pictures.file case final file? when drawn == null) {
+      drawn = await ref.read(pictureSetStoreProvider).load(file);
+    }
+    final set = pictures.set;
+    return fillMapStyle(
+      template,
+      url,
+      spriteUrl:
+          drawn?.spriteUrl ?? await ref.watch(mapSpriteProvider(set).future),
+      pictures: drawn?.names ?? set.names,
+    );
   } on Object {
     return null;
   }

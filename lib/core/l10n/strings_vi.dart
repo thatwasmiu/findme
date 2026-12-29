@@ -1110,6 +1110,33 @@ class StringsVi implements Strings {
   String get trailLine => 'Đường liền';
 
   @override
+  String get picturesTitle => 'Hình trên bản đồ';
+  @override
+  String get picturesNote =>
+      'Nhà, bệnh viện và các địa điểm trên bản đồ. Phóng to để thấy nhà. Chỉ mình bạn thấy, trên điện thoại này.';
+  @override
+  String get picturesHiddenNote =>
+      'Kiểu bản đồ bạn đang dùng có hình riêng, nên bộ hình chọn ở đây chưa hiện.';
+  @override
+  String get picturesBadges => 'Mặc định';
+  @override
+  String get picturesTown => 'Phố nhỏ';
+  @override
+  String get picturesOld => 'Phố cổ';
+  @override
+  String get picturesCats => 'Làng mèo';
+  @override
+  String get picturesNotASet =>
+      'tệp này không phải bộ hình bản đồ của Find Me.';
+  @override
+  String get picturesOutside =>
+      'bộ hình này gọi tới một địa chỉ bên ngoài, nên không dùng được.';
+  @override
+  String picturesMissing(String names) => 'bộ hình thiếu: $names.';
+  @override
+  String get picturesBadImage => 'hình trong tệp bị lỗi hoặc quá lớn.';
+
+  @override
   String nearbyTitle(String name) => '🐾 $name đang ở gần';
   @override
   String nearbyBody(String name, int metres) =>

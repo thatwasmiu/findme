@@ -19,6 +19,7 @@ import 'package:findme/features/friends/data/friends_repository.dart';
 import 'package:findme/features/friends/presentation/friends_controller.dart';
 import 'package:findme/features/looks/data/looks.dart';
 import 'package:findme/features/looks/presentation/looks_setting.dart';
+import 'package:findme/features/looks/presentation/map_pictures_setting.dart';
 import 'package:findme/features/pins/presentation/uploads_controller.dart';
 import 'package:findme/features/trail/data/map_styles.dart';
 import 'package:findme/features/trail/data/offline_map.dart';
@@ -32,6 +33,7 @@ enum _Setting {
   password,
   outfit,
   trailStyle,
+  mapPictures,
   offlineMap,
   mapStyle,
   reminder,
@@ -242,6 +244,13 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
                       const TrailStyleSetting(),
                     ),
                     if (ref.watch(appConfigProvider).map != null) ...[
+                      _setting(
+                        _Setting.mapPictures,
+                        Icons.location_city_rounded,
+                        s.picturesTitle,
+                        ref.watch(picturesPickNameProvider),
+                        const MapPicturesSetting(),
+                      ),
                       _setting(
                         _Setting.offlineMap,
                         Icons.download_for_offline_rounded,

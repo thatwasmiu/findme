@@ -213,6 +213,23 @@ void main() {
     expect(find.text('Nón lá'), findsNWidgets(2));
     await t.pumpWidget(const SizedBox());
   });
+
+  testWidgets('the map pictures say what is picked, only with our own map', (
+    t,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    await pump(t);
+    expect(find.text('Hình trên bản đồ'), findsNothing);
+    await t.pumpWidget(const SizedBox());
+    await pump(t, config: _everything);
+    await t.tap(find.text('Hình trên bản đồ'));
+    await t.pump();
+    await t.tap(find.text('Phố cổ'));
+    await t.pump();
+    // The row and the tile.
+    expect(find.text('Phố cổ'), findsNWidgets(2));
+    await t.pumpWidget(const SizedBox());
+  });
 }
 
 /// Every optional setting on: the longest account page.

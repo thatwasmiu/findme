@@ -1117,6 +1117,34 @@ class StringsEn implements Strings {
   String get trailLine => 'Line';
 
   @override
+  String get picturesTitle => 'Map pictures';
+  @override
+  String get picturesNote =>
+      'Houses, hospitals and other places on the map. Zoom in to see the houses. Only you see them, on this phone.';
+  @override
+  String get picturesHiddenNote =>
+      "The map style you use has its own pictures, so a set picked here doesn't show.";
+  @override
+  String get picturesBadges => 'Default';
+  @override
+  String get picturesTown => 'Little town';
+  @override
+  String get picturesOld => 'Old quarter';
+  @override
+  String get picturesCats => 'Cat village';
+  @override
+  String get picturesNotASet =>
+      "this file isn't a set of Find Me map pictures.";
+  @override
+  String get picturesOutside =>
+      "this set calls an outside address, so it can't be used.";
+  @override
+  String picturesMissing(String names) => 'the set has no picture for: $names.';
+  @override
+  String get picturesBadImage =>
+      'the pictures in the file are broken or too large.';
+
+  @override
   String nearbyTitle(String name) => '🐾 $name is nearby';
   @override
   String nearbyBody(String name, int metres) =>

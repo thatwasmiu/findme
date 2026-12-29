@@ -95,7 +95,7 @@ void main() {
 
     final url = await installMapSprite(dir, load);
     expect(url, 'file://${dir.path}/game');
-    for (final name in mapSpriteFiles) {
+    for (final name in mapSpriteFiles()) {
       expect(
         File('${dir.path}/$name').readAsBytesSync(),
         File('$mapSpriteFolder/$name').readAsBytesSync(),
@@ -105,6 +105,6 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 20));
     await installMapSprite(dir, load);
     expect(File('${dir.path}/game.png').lastModifiedSync(), written);
-    expect(loads, mapSpriteFiles.length * 2);
+    expect(loads, mapSpriteFiles().length * 2);
   });
 }

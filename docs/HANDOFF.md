@@ -4,7 +4,12 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
-- **Furr's outfits and trail styles** (2026-12-29, branch `claude/furr-trail-styles`; chapter 05). 👤 has two new rows:
+- **Map pictures** (2026-12-29, branch `claude/map-pictures`; chapter 05). 👤 → Hình trên bản đồ:
+  round badges as before, or one of three drawn sets (Phố nhỏ, Phố cổ, Làng mèo) with houses, a hospital of its own and
+  the other places as little buildings. Kept on the phone, seen only there. The sets come from
+  `tool/map/picture_sets.py`. A set can also be imported from a file made by `tool/map/make_picture_pack.py`. **Not yet seen** on a phone: how smooth a crowded quarter stays at zoom 17 and 18, and how
+  many buildings the real map file marks as 20 m or taller.
+- **Furr's outfits and trail styles** (2026-12-29, branch `claude/map-pictures`; chapter 05). 👤 has two new rows:
   Trang phục của Furr (5 outfits) and Kiểu đường đi (shoe prints, arrows, stars, flowers, a line). Kept on the phone and
   seen only there: friends, links and the website still show plain Furr and paws (the server would have to carry the
   choice). A profile picture still replaces Furr on the map; the outfit then shows in the top bar and the widget.
