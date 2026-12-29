@@ -10,8 +10,8 @@ Files: `lib/features/trail/presentation/map_view.dart`, `furr_spot.dart`, `paw_l
 ```
 FlutterMap
  ├─ TileLayer          OpenStreetMap tiles (pastel tint via ColorFiltered, like the web's CSS filter)
- ├─ PawLayer           your paw prints
- ├─ PawLayer × N       each shown friend's prints, in their colour
+ ├─ PawLayer           your trail, in the style you picked (paw prints by default)
+ ├─ PawLayer × N       each shown friend's paw prints, in their colour
  ├─ MarkerLayer        stops 🐾, friends' initials, Furr
  └─ RichAttributionWidget  "© OpenStreetMap contributors" (required by OSM's rules)
 ```
@@ -29,6 +29,38 @@ A widget per print would be slow with thousands of prints. `PawLayer` uses a **C
 - Size by zoom (`pawSize`): 14 / 11 / 8 / 6 px.
 - Prints more than 20 px off-screen are skipped.
 - `shouldRepaint` skips redraws when a poll hands back the same trail (`samePoints`), saving battery.
+
+## Furr's outfit and the trail's style
+
+👤 Tài khoản → **Trang phục của Furr** and **Kiểu đường đi**. Both are kept on the phone (SharedPreferences
+`findme.furrOutfit` and `findme.trailStyle`, the enum's name), change only what you see, and stay after a sign-out,
+like the map style. Friends, share links and the website still show plain Furr and paw prints: they would need the
+server to carry the choice.
+
+| File | Role |
+|---|---|
+| `lib/features/looks/domain/looks.dart` | `FurrOutfit` (each with its picture) and `TrailStyle`. The names are saved: add, never rename. |
+| `lib/features/looks/data/looks.dart` | `looksProvider`: reads, saves, and has the home screen widget drawn again |
+| `lib/features/looks/presentation/furr_picture.dart` | `FurrPicture`, used wherever the app shows Furr |
+| `lib/features/looks/presentation/looks_setting.dart` | The two pickers; the trail samples are painted by the map's own code |
+| `trail_painting.dart`, `paintTrail` | Draws a trail in a style |
+| `tool/furr/outfits.py` | Draws the outfits over Furr's own picture |
+
+- **Outfits** (Nón lá, Áo mưa, Phượt thủ, Nhà vua, Áo dài Tết) are finished pictures (about 25 KB each), not layers put
+  together on the phone, so a dressed Furr costs what plain Furr does.
+- **With a profile picture**, that picture stands on the map instead of Furr, outfit or not. The picker says so; the
+  outfit still shows in the top bar and in the home screen widget.
+- **Trail styles**: paw prints, shoe prints, arrows, stars, flowers, a line. The colours stay the time of day in all of
+  them. Friends' trails stay paw prints, one more way to tell yours apart.
+- **The line** leaves a hole where nothing was recorded for over 10 minutes and you turn up over 200 m away; anything
+  else would be a straight line through houses.
+- **Speed**: every print is one path drawn twice, as the paws are, and the line is at most five strokes for the whole
+  trail. Measured on a computer without a graphics chip (20,000 points on one screen), all of them drew faster than
+  the paws: shoes 0.6×, flowers 0.7×, stars 0.4×, arrows 0.3×, the line 0.1×. Not measured on a phone.
+
+A new outfit: a function in `tool/furr/outfits.py` (three small SVG drawings: behind him, on his body, on his head), a
+line in `FurrOutfit`, a name in both `Strings`. A new trail style: a path in `trail_painting.dart`, a value in
+`TrailStyle`, a name in both `Strings`.
 
 ## Where Furr stands
 
@@ -109,6 +141,51 @@ keeps the ones it has fetched). To change the look, edit the two scripts and run
 keeps every kind from its own `min_zoom` on. The album map pictures use the same map (`MapCaptureScreen` passes the
 style to `ShotMap`; MapLibre draws into a texture, which the picture includes), and the home screen widget paints it
 itself in the same colours (chapter 17).
+
+### Map pictures (houses, hospitals and other places)
+
+👤 Tài khoản → **Hình trên bản đồ** (shown only when `MAP_URL` is set) picks a set of little pictures: **Mặc định**
+(the round badges, houses as plain shapes), **Phố nhỏ**, **Phố cổ** or **Làng mèo**. Kept on the phone
+(SharedPreferences `findme.mapPictures`, the enum's name), seen only by you, and it stays after a sign-out.
+
+| File | Role |
+|---|---|
+| `lib/features/looks/domain/map_pictures.dart` | `MapPictures`, and `withPictures`, which changes the style's layers for a set. The names are saved: add, never rename. |
+| `lib/features/looks/data/map_pictures.dart` | `mapPicturesProvider`: reads and saves the pick, imports and deletes; `vectorMapStyleProvider` watches it |
+| `lib/features/looks/data/picture_sets.dart` | Imported sets: checks the file, keeps it on the phone |
+| `lib/features/looks/presentation/map_pictures_setting.dart` | The picker |
+| `tool/map/picture_sets.py` | Draws the sets: `assets/map/sprite/<set>[@2x].png` + `.json` and the picker's previews |
+
+- **A set is a whole sprite** with the badges' own names, so picking one swaps the sprite's address. It is in the app,
+  so it works with no signal. The default changes nothing in the style.
+- **Places:** the same 16 pictures as the badges have, as buildings, plus a hospital of its own (the badges share one with
+  clinics, dentists and pharmacies).
+- **Houses:** a new layer, `findme_homes`, puts one of three houses on each building from the app's zoom 17, or a block
+  of flats where OpenStreetMap knows the building is 20 m or taller. The map file doesn't say what a building is for, so a
+  factory or a school's back building gets a house too, unless a named place stands there.
+- **Names win:** it is the lowest symbol layer, and MapLibre places that one last and drops what doesn't fit. A house never
+  hides a street name, a place or a house number, and a crowded block shows as many houses as there is room for. The
+  places' pictures are kept near the badges' size (25 px at the app's zoom 17, a badge is 22) for the same reason: larger
+  ones pushed out the names of places next to them.
+- **Offline map:** the zoom 14 file has neighbouring buildings merged into blocks, so there is one house per block, not
+  per building.
+- **With an imported map style:** one without its own sprite gets the set; one with its own keeps its pictures (they were
+  drawn together), and the picker says so. The home screen widget draws no places or houses, so nothing changes there.
+- **Speed**, measured with MapLibre Native on a computer without a graphics chip, 9,200 narrow houses in about 1.5 km²:
+  at the app's zoom 17 a frame took about 33 ms instead of 30, at zoom 18 about 25 instead of 18; the map as it was takes
+  45 at zoom 16, so the pictures never make the heaviest view heavier. To get there, zoom 17 tries only one building in
+  three (all of them took 44). Not measured on a phone.
+
+**Import a set** (**Nhập từ tệp**, the same file picker as the map styles). The file is JSON: `findmePictures: 1`, a
+`name` and a `sprite` in the map styles' format. `tool/map/make_picture_pack.py` makes it from a folder of PNGs named
+after the pictures (cheatsheet); any left out keep the round badge, and `picture_sets.py --png` writes a set of ours to
+start from. The set is saved to `<app support>/map-pictures/<id>/`, picked at once, and drawn exactly like the app's own
+sets, so it also goes with an imported map style that has no pictures of its own. Checked before it is saved
+(`parsePictureSet`, each with its own message): at most 3 MB, no address anywhere, every picture the map's layers ask
+for is there (a missing name box would take the names off the map), no place picture over 48 px on the map, and both
+sheets open. It holds no layers, so it can't change the map's colours or call anyone.
+
+A new set in the app: a `Look` in `tool/map/picture_sets.py` (roof, colours), a value in `MapPictures`, a name in both `Strings`.
 
 ### Offline map
 

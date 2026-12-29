@@ -1,11 +1,15 @@
+import 'package:findme/features/looks/data/looks.dart';
+import 'package:findme/features/looks/domain/looks.dart';
 import 'package:findme/features/replay/presentation/replay_controller.dart';
 import 'package:findme/features/trail/domain/models.dart';
 import 'package:findme/features/trail/presentation/map_view.dart';
+import 'package:findme/features/trail/presentation/paw_layer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/fakes.dart';
 
@@ -141,5 +145,37 @@ void main() {
       ..move(const LatLng(21.03, 105.78), 22);
     await t.pump();
     expect(map.camera.zoom, 19);
+  });
+
+  testWidgets('the picked trail style is for your own trail only', (t) async {
+    SharedPreferences.setMockInitialValues({
+      trailStyleKey: 'stars',
+      furrOutfitKey: 'king',
+    });
+    await t.pumpWidget(
+      host(
+        const MapView(
+          points: pts,
+          stops: [],
+          last: LastPoint(lon: 105.78, lat: 21, ts: '2026-12-16T11:00:00Z'),
+          friends: [
+            MapFriend(id: 'f', name: 'B', color: Colors.teal, points: pts),
+          ],
+          showTiles: false,
+        ),
+        MemoryPrefs(),
+      ),
+    );
+    await t.pumpAndSettle();
+    final layers = t.widgetList<PawLayer>(find.byType(PawLayer)).toList();
+    expect(layers.map((l) => l.style), [TrailStyle.stars, TrailStyle.paws]);
+    final furr = find.descendant(
+      of: find.byKey(const Key('furr-face')),
+      matching: find.byType(Image),
+    );
+    expect(
+      (t.widget<Image>(furr).image as AssetImage).assetName,
+      FurrOutfit.king.asset,
+    );
   });
 }

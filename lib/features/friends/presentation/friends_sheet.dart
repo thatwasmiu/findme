@@ -16,6 +16,7 @@ import 'package:findme/features/calls/presentation/calls_controller.dart';
 import 'package:findme/features/friends/data/friends_repository.dart';
 import 'package:findme/features/friends/domain/friend_models.dart';
 import 'package:findme/features/friends/presentation/friends_controller.dart';
+import 'package:findme/features/looks/presentation/furr_picture.dart';
 import 'package:findme/features/nearby/presentation/nearby_watch.dart';
 import 'package:findme/features/together/domain/together.dart';
 import 'package:findme/features/together/presentation/together_controller.dart';
@@ -83,13 +84,11 @@ class _FriendsSheetState extends ConsumerState<FriendsSheet> {
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          ClipOval(
-            child: Image.asset(
-              'assets/images/furr_tiger.webp',
+          const ClipOval(
+            child: FurrPicture(
               width: 96,
               height: 96,
-              fit: BoxFit.cover,
-              alignment: const Alignment(0, -0.3),
+              alignment: Alignment(0, -0.3),
             ),
           ),
           const SizedBox(height: 12),

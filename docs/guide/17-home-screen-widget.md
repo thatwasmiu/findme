@@ -99,6 +99,11 @@ Those PNGs go through the same `TileCache` (folder `widget/map_tiles`, so the tw
 `render.dart`, without the pastel filter, since the style has its own colours. The **© OpenStreetMap** credit stays: the
 map's data is OpenStreetMap's.
 
+### Furr's outfit and the trail style
+
+The widget draws both as picked in 👤 (chapter 5). It reads them from the phone's settings at every picture, and a pick
+asks for a new picture at once. The empty widget ("nothing recorded yet") is an Android layout and keeps plain Furr.
+
 ### What iPhone would need
 
 The idea carries over, but the pieces differ: **WidgetKit** with a SwiftUI view instead of `RemoteViews`, and a

@@ -170,7 +170,11 @@ another account signs in, never by an expired session.
 | `adb shell run-as app.findme.mobile.dev ls -l files/widget` | The widget's files: `widget.png`, `day.jsonl`, `last.json`, `tiles/` (OSM) or `map_tiles/` (`MAP_URL` set) |
 | `adb shell run-as app.findme.mobile.dev ls -l files/maps` | The offline Vietnam map (👤 Bản đồ ngoại tuyến), read by the map, album pictures and widget |
 | `adb shell run-as app.findme.mobile.dev ls -l files/map-sprite` | The map's badges, name box and patterns, copied out of the app at start |
+| `python3 tool/furr/outfits.py` | Redraw Furr's outfits, `assets/images/furr/*.webp` (needs `pip install cairosvg Pillow`; add a name for just one) |
 | `python3 tool/map/game_sprite.py assets/map/sprite` | Redraw the map's sprite (needs Pillow) |
+| `python3 tool/map/picture_sets.py assets/map/sprite` | Redraw the sets of map pictures and their previews (needs `pip install cairosvg Pillow`; add a name for just one) |
+| `python3 tool/map/picture_sets.py --png my-set old` | A set's pictures as PNGs, to start your own from |
+| `python3 tool/map/make_picture_pack.py --name "Kẹo ngọt" --pictures my-set --out keo-ngot.json` | Pack a folder of PNGs for 👤 Hình trên bản đồ → Nhập từ tệp (needs Pillow; the names are in the script) |
 | `python3 tool/map/game_style.py assets/map/style.json` | Re-apply the game look to the style (safe to run again) |
 | `python3 tool/map/make_style_pack.py --name "Đêm" --style assets/map/style.json --out night.json` | Pack a style for 👤 Kiểu bản đồ (`--sprite`, `--widget`, `--recolour`) |
 | `"STYLES_URL": "https://find-me-styles.vercel.app"` in `config/dev.json` | Shows Kho kiểu in 👤 Kiểu bản đồ: the templates page in the app, Download installs the style (empty = hidden) |

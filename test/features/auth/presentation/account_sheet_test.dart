@@ -16,6 +16,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/fakes.dart';
 import '../../../helpers/tracker_fakes.dart';
@@ -190,6 +191,43 @@ void main() {
     await t.tap(find.text('Nhắc check-in'));
     await t.pump();
     expect(find.text('21:00'), findsNothing);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets("Furr's outfit and the trail style say what is picked", (
+    t,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    await pump(t);
+    expect(find.text('Chân mèo'), findsOneWidget);
+    await t.tap(find.text('Kiểu đường đi'));
+    await t.pump();
+    await t.tap(find.text('Ngôi sao'));
+    await t.pump();
+    // The row and the tile.
+    expect(find.text('Ngôi sao'), findsNWidgets(2));
+    await t.tap(find.text('Trang phục của Furr'));
+    await t.pump();
+    await t.tap(find.text('Nón lá'));
+    await t.pump();
+    expect(find.text('Nón lá'), findsNWidgets(2));
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the map pictures say what is picked, only with our own map', (
+    t,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    await pump(t);
+    expect(find.text('Hình trên bản đồ'), findsNothing);
+    await t.pumpWidget(const SizedBox());
+    await pump(t, config: _everything);
+    await t.tap(find.text('Hình trên bản đồ'));
+    await t.pump();
+    await t.tap(find.text('Phố cổ'));
+    await t.pump();
+    // The row and the tile.
+    expect(find.text('Phố cổ'), findsNWidgets(2));
     await t.pumpWidget(const SizedBox());
   });
 }

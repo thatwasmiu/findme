@@ -17,6 +17,9 @@ import 'package:findme/features/checkin/presentation/checkin_controller.dart';
 import 'package:findme/features/checkin/presentation/reminder_setting.dart';
 import 'package:findme/features/friends/data/friends_repository.dart';
 import 'package:findme/features/friends/presentation/friends_controller.dart';
+import 'package:findme/features/looks/data/looks.dart';
+import 'package:findme/features/looks/presentation/looks_setting.dart';
+import 'package:findme/features/looks/presentation/map_pictures_setting.dart';
 import 'package:findme/features/pins/presentation/uploads_controller.dart';
 import 'package:findme/features/trail/data/map_styles.dart';
 import 'package:findme/features/trail/data/offline_map.dart';
@@ -26,7 +29,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The account page's rows that unfold.
-enum _Setting { password, offlineMap, mapStyle, reminder, language }
+enum _Setting {
+  password,
+  outfit,
+  trailStyle,
+  mapPictures,
+  offlineMap,
+  mapStyle,
+  reminder,
+  language,
+}
 
 /// 👤 Tài khoản (the web's AccountPanel.tsx): your bag and avatar, your password, the app's settings as rows that say how each is set
 /// and unfold one at a time, then sign out, and delete the account for good (App Store 5.1.1(v)). Everything under the
@@ -174,6 +186,7 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
     final language = ref.watch(languageProvider);
     final info = ref.watch(passwordInfoProvider);
     final password = info.value?.offered ?? true;
+    final looks = ref.watch(looksProvider);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       child: Column(
@@ -216,7 +229,28 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
                 ],
                 MenuPanel(
                   children: [
+                    _setting(
+                      _Setting.outfit,
+                      Icons.checkroom_rounded,
+                      s.outfitTitle,
+                      outfitName(looks.outfit),
+                      const OutfitSetting(),
+                    ),
+                    _setting(
+                      _Setting.trailStyle,
+                      Icons.pets_rounded,
+                      s.trailStyleTitle,
+                      trailStyleName(looks.trail),
+                      const TrailStyleSetting(),
+                    ),
                     if (ref.watch(appConfigProvider).map != null) ...[
+                      _setting(
+                        _Setting.mapPictures,
+                        Icons.location_city_rounded,
+                        s.picturesTitle,
+                        ref.watch(picturesPickNameProvider),
+                        const MapPicturesSetting(),
+                      ),
                       _setting(
                         _Setting.offlineMap,
                         Icons.download_for_offline_rounded,

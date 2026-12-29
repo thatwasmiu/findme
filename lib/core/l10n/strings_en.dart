@@ -1080,6 +1080,71 @@ class StringsEn implements Strings {
       "Couldn't download this style. Check the connection and try again.";
 
   @override
+  String get outfitTitle => "Furr's outfit";
+  @override
+  String get outfitNote => 'Only you see it, on this phone.';
+  @override
+  String get outfitPhotoNote =>
+      'Your picture is on the map instead of Furr. His outfit still shows in the top bar and on the home screen widget.';
+  @override
+  String get outfitPlain => 'Default';
+  @override
+  String get outfitNonLa => 'Leaf hat';
+  @override
+  String get outfitRaincoat => 'Raincoat';
+  @override
+  String get outfitRider => 'Rider';
+  @override
+  String get outfitKing => 'King';
+  @override
+  String get outfitTet => 'Tết áo dài';
+  @override
+  String get trailStyleTitle => 'Trail style';
+  @override
+  String get trailStyleNote =>
+      'Colours still follow the time of day. Only you see it; friends and share links still get paw prints.';
+  @override
+  String get trailPaws => 'Paw prints';
+  @override
+  String get trailShoes => 'Shoe prints';
+  @override
+  String get trailArrows => 'Arrows';
+  @override
+  String get trailStars => 'Stars';
+  @override
+  String get trailFlowers => 'Flowers';
+  @override
+  String get trailLine => 'Line';
+
+  @override
+  String get picturesTitle => 'Map pictures';
+  @override
+  String get picturesNote =>
+      'Houses, hospitals and other places on the map. Zoom in to see the houses. Only you see them, on this phone.';
+  @override
+  String get picturesHiddenNote =>
+      "The map style you use has its own pictures, so a set picked here doesn't show.";
+  @override
+  String get picturesBadges => 'Default';
+  @override
+  String get picturesTown => 'Little town';
+  @override
+  String get picturesOld => 'Old quarter';
+  @override
+  String get picturesCats => 'Cat village';
+  @override
+  String get picturesNotASet =>
+      "this file isn't a set of Find Me map pictures.";
+  @override
+  String get picturesOutside =>
+      "this set calls an outside address, so it can't be used.";
+  @override
+  String picturesMissing(String names) => 'the set has no picture for: $names.';
+  @override
+  String get picturesBadImage =>
+      'the pictures in the file are broken or too large.';
+
+  @override
   String nearbyTitle(String name) => '🐾 $name is nearby';
   @override
   String nearbyBody(String name, int metres) =>

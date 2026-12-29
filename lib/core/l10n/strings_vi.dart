@@ -1073,6 +1073,70 @@ class StringsVi implements Strings {
       'Không tải được kiểu này. Kiểm tra mạng rồi thử lại.';
 
   @override
+  String get outfitTitle => 'Trang phục của Furr';
+  @override
+  String get outfitNote => 'Chỉ mình bạn thấy, trên điện thoại này.';
+  @override
+  String get outfitPhotoNote =>
+      'Trên bản đồ là ảnh đại diện của bạn thay cho Furr. Trang phục vẫn hiện ở thanh trên cùng và tiện ích màn hình chính.';
+  @override
+  String get outfitPlain => 'Mặc định';
+  @override
+  String get outfitNonLa => 'Nón lá';
+  @override
+  String get outfitRaincoat => 'Áo mưa';
+  @override
+  String get outfitRider => 'Phượt thủ';
+  @override
+  String get outfitKing => 'Nhà vua';
+  @override
+  String get outfitTet => 'Áo dài Tết';
+  @override
+  String get trailStyleTitle => 'Kiểu đường đi';
+  @override
+  String get trailStyleNote =>
+      'Màu vẫn theo giờ trong ngày. Chỉ mình bạn thấy; bạn bè và link chia sẻ vẫn là dấu chân mèo.';
+  @override
+  String get trailPaws => 'Chân mèo';
+  @override
+  String get trailShoes => 'Dấu giày';
+  @override
+  String get trailArrows => 'Mũi tên';
+  @override
+  String get trailStars => 'Ngôi sao';
+  @override
+  String get trailFlowers => 'Bông hoa';
+  @override
+  String get trailLine => 'Đường liền';
+
+  @override
+  String get picturesTitle => 'Hình trên bản đồ';
+  @override
+  String get picturesNote =>
+      'Nhà, bệnh viện và các địa điểm trên bản đồ. Phóng to để thấy nhà. Chỉ mình bạn thấy, trên điện thoại này.';
+  @override
+  String get picturesHiddenNote =>
+      'Kiểu bản đồ bạn đang dùng có hình riêng, nên bộ hình chọn ở đây chưa hiện.';
+  @override
+  String get picturesBadges => 'Mặc định';
+  @override
+  String get picturesTown => 'Phố nhỏ';
+  @override
+  String get picturesOld => 'Phố cổ';
+  @override
+  String get picturesCats => 'Làng mèo';
+  @override
+  String get picturesNotASet =>
+      'tệp này không phải bộ hình bản đồ của Find Me.';
+  @override
+  String get picturesOutside =>
+      'bộ hình này gọi tới một địa chỉ bên ngoài, nên không dùng được.';
+  @override
+  String picturesMissing(String names) => 'bộ hình thiếu: $names.';
+  @override
+  String get picturesBadImage => 'hình trong tệp bị lỗi hoặc quá lớn.';
+
+  @override
   String nearbyTitle(String name) => '🐾 $name đang ở gần';
   @override
   String nearbyBody(String name, int metres) =>

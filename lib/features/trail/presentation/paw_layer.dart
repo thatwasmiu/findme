@@ -1,3 +1,4 @@
+import 'package:findme/features/looks/domain/looks.dart';
 import 'package:findme/features/trail/domain/models.dart';
 import 'package:findme/features/trail/presentation/trail_painting.dart';
 import 'package:flutter/material.dart';
@@ -43,12 +44,19 @@ TrackPoint? nearestPrint(
   return best;
 }
 
-/// Thousands of paw prints in one painter (no widget per print). [color]: one colour for every print (a friend's trail); else coloured by time of day.
+/// Thousands of prints in one painter (no widget per print). [color]: one colour for every print (a friend's trail);
+/// else coloured by time of day. [style]: how your own trail is drawn (👤 Kiểu đường đi).
 class PawLayer extends StatelessWidget {
-  const PawLayer({required this.points, super.key, this.color});
+  const PawLayer({
+    required this.points,
+    super.key,
+    this.color,
+    this.style = TrailStyle.paws,
+  });
 
   final List<TrackPoint> points;
   final Color? color;
+  final TrailStyle style;
 
   @override
   Widget build(BuildContext context) {
@@ -56,26 +64,28 @@ class PawLayer extends StatelessWidget {
     return IgnorePointer(
       child: CustomPaint(
         size: Size.infinite,
-        painter: _PawPainter(points, color, camera),
+        painter: _PawPainter(points, color, style, camera),
       ),
     );
   }
 }
 
 class _PawPainter extends CustomPainter {
-  _PawPainter(this.points, this.color, this.camera);
+  _PawPainter(this.points, this.color, this.style, this.camera);
 
   final List<TrackPoint> points;
   final Color? color;
+  final TrailStyle style;
   final MapCamera camera;
 
   @override
-  void paint(Canvas canvas, Size size) => paintPaws(
+  void paint(Canvas canvas, Size size) => paintTrail(
     canvas,
     points,
     project: (p) => camera.latLngToScreenOffset(LatLng(p.lat, p.lon)),
     area: size,
     size: pawSize(camera.zoom),
+    style: style,
     color: color,
   );
 
@@ -83,5 +93,6 @@ class _PawPainter extends CustomPainter {
   bool shouldRepaint(_PawPainter old) =>
       old.camera != camera ||
       old.color != color ||
+      old.style != style ||
       !samePoints(old.points, points);
 }

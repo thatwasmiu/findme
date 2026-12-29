@@ -15,6 +15,7 @@ import 'package:findme/features/bag/presentation/avatar_crop.dart';
 import 'package:findme/features/bag/presentation/bag_icons.dart';
 import 'package:findme/features/bag/presentation/bag_widgets.dart';
 import 'package:findme/features/friends/presentation/friends_controller.dart';
+import 'package:findme/features/looks/presentation/furr_picture.dart';
 import 'package:findme/features/pins/presentation/pins_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -281,10 +282,7 @@ class _BagEditorState extends ConsumerState<BagEditor> {
                 onTap: () => AvatarCrop.open(context),
                 child: AvatarCircle(
                   media: me?.avatar,
-                  fallback: Image.asset(
-                    'assets/images/furr_tiger.webp',
-                    fit: BoxFit.cover,
-                  ),
+                  fallback: const FurrPicture(),
                 ),
               ),
             ),
