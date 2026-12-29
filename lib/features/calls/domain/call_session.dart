@@ -158,7 +158,7 @@ class CallSession {
 
   Future<void> _startOut() async {
     try {
-      await _media.mic();
+      await _openMic();
       if (over) return;
       final r = await _ring!();
       if (over) return;
@@ -240,7 +240,7 @@ class CallSession {
     final j = _in!;
     _wire.hurry();
     try {
-      await _media.mic();
+      await _openMic();
       if (over) return;
       final sdp = await _media.offer(j.ice, relayOnly: _relayOnly);
       if (over) return;
@@ -264,6 +264,18 @@ class CallSession {
       _finish(e.why);
     } on Object {
       _finish(CallEnd.failed, tell: true);
+    }
+  }
+
+  /// The microphone, and the sound where the speaker button says it is: at first the earpiece, or a headset. Left alone,
+  /// Android's side starts every call on the loudspeaker, and the other one hears an echo.
+  Future<void> _openMic() async {
+    await _media.mic();
+    if (over) return;
+    try {
+      await _media.speaker(on: speaker);
+    } on Object {
+      // No reason to lose the call: the button still works.
     }
   }
 

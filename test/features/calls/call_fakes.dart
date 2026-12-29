@@ -48,6 +48,7 @@ class FakeWire implements CallWire {
 /// WebRTC in memory: offers and answers are numbered words.
 class FakeMedia implements CallMedia {
   bool allowed = true;
+  bool speakerFails = false;
   bool? relayOnly;
   List<CallRelay>? ice;
   int offers = 0;
@@ -98,7 +99,11 @@ class FakeMedia implements CallMedia {
   @override
   Future<void> mute({required bool on}) async => log.add('mute $on');
   @override
-  Future<void> speaker({required bool on}) async => log.add('speaker $on');
+  Future<void> speaker({required bool on}) async {
+    log.add('speaker $on');
+    if (speakerFails) throw StateError('no such output');
+  }
+
   @override
   Future<void> close() async => closed = true;
 }

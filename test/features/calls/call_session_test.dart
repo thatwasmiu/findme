@@ -85,7 +85,7 @@ void main() {
         expect(wire.renewed, ['long pass']);
         expect(wire.hurried, isTrue);
         expect(media.relayOnly, isFalse); // a friend: direct first
-        expect(media.log, ['mic', 'take their offer']);
+        expect(media.log, ['mic', 'speaker false', 'take their offer']);
         expect(wire.sent.last.toJson(), {
           'k': 'answer',
           'sdp': 'answer to their offer',
@@ -183,7 +183,13 @@ void main() {
         a.flushMicrotasks();
         wire.say(const CallIce(CallCandidate('late')));
         a.flushMicrotasks();
-        expect(media.log, ['mic', 'take their offer', 'add early', 'add late']);
+        expect(media.log, [
+          'mic',
+          'speaker false',
+          'take their offer',
+          'add early',
+          'add late',
+        ]);
         media.found(const CallCandidate('mine', mid: '0', line: 0));
         expect(wire.kinds.last, 'ice');
       });
@@ -256,7 +262,7 @@ void main() {
         expect(media.log, isEmpty); // no microphone while it only rings
         pick(a);
         expect(call.step, CallStep.connecting);
-        expect(media.log, ['mic']);
+        expect(media.log, ['mic', 'speaker false']);
         expect(wire.sent.last.toJson(), {
           'k': 'accept',
           'sdp': 'offer 0',
@@ -268,7 +274,12 @@ void main() {
           ..say(const CallIce(CallCandidate('theirs')))
           ..say(const CallAnswer('their answer', 0));
         a.flushMicrotasks();
-        expect(media.log, ['mic', 'set their answer', 'add theirs']);
+        expect(media.log, [
+          'mic',
+          'speaker false',
+          'set their answer',
+          'add theirs',
+        ]);
         media.sound(CallSound.up);
         wire.say(const CallBye());
         expect(call.end, CallEnd.hungUp);
@@ -437,6 +448,48 @@ void main() {
         });
       },
     );
+  });
+
+  group('the sound starts where the button says', () {
+    test('at the ear, calling and called', () {
+      run((a) {
+        out(a);
+        go(a);
+        expect(call.speaker, isFalse);
+        expect(media.log, ['mic', 'speaker false']);
+      });
+      media = FakeMedia();
+      wire = FakeWire();
+      run((a) {
+        into(a);
+        go(a);
+        pick(a);
+        expect(call.speaker, isFalse);
+        expect(media.log.take(2), ['mic', 'speaker false']);
+      });
+    });
+
+    test('on the loudspeaker when it was pressed before picking up', () {
+      run((a) {
+        into(a);
+        go(a);
+        unawaited(call.loud(on: true));
+        pick(a);
+        expect(media.log.last, 'speaker true');
+        expect(media.log, isNot(contains('speaker false')));
+      });
+    });
+
+    test('a phone that refuses still has its call', () {
+      run((a) {
+        media.speakerFails = true;
+        into(a);
+        go(a);
+        pick(a);
+        expect(call.over, isFalse);
+        expect(wire.kinds.last, 'accept');
+      });
+    });
   });
 
   test('mute and speaker', () {
