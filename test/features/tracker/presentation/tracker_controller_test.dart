@@ -130,6 +130,7 @@ void main() {
         fakeTracker: false,
         powerSaving: () => saving,
         gpsMayStart: () => shown,
+        onScreen: () => shown,
       ),
       pointQueueProvider.overrideWith((_) async => queue),
       locationSourceProvider.overrideWithValue(gps),
@@ -416,6 +417,93 @@ void main() {
     await ctl().resume();
     expect(gps.listening, isFalse);
     expect(st().problem, TrackerProblem.needAlways);
+  });
+
+  group('live with "While using the app"', () {
+    setUp(
+      () => gps
+        ..granted = LocationAccess.denied
+        ..afterRequest = LocationAccess.whileInUse,
+    );
+
+    test('live runs, and "Always" is not asked for', () async {
+      await ctl().setLive(on: true);
+      expect(gps.lastAlways, isFalse);
+      expect(gps.listening, isTrue);
+      expect(st().on, isTrue);
+      expect(st().problem, TrackerProblem.none);
+    });
+
+    test('refused altogether: says location, not "Always"', () async {
+      gps.afterRequest = LocationAccess.denied;
+      await ctl().setLive(on: true);
+      expect(st().live, isFalse);
+      expect(st().problem, TrackerProblem.needLocation);
+    });
+
+    test('recording or a trip on top is refused, live goes on; the status says '
+        'it for a minute', () async {
+      await ctl().setLive(on: true);
+      await ctl().setRecord(on: true);
+      expect(gps.lastAlways, isTrue);
+      expect(st().record, isFalse);
+      expect(st().problem, TrackerProblem.needAlways);
+      await ctl().startTrip(TripPreset.h1);
+      expect(st().onTrip, isFalse);
+      expect(st().on, isTrue);
+      expect(gps.listens, 1);
+      await ctl().recover(); // back from the permission box
+      expect(st().problem, TrackerProblem.needAlways);
+      now = now.add(const Duration(minutes: 1));
+      await ctl().recover();
+      expect(st().problem, TrackerProblem.none);
+      expect(st().live, isTrue);
+    });
+
+    test(
+      '"Always" allowed after a refusal: recording starts, no red',
+      () async {
+        await ctl().setLive(on: true);
+        await ctl().setRecord(on: true);
+        gps.afterRequest = LocationAccess.always;
+        await ctl().setRecord(on: true);
+        expect(st().record, isTrue);
+        expect(st().problem, TrackerProblem.none);
+      },
+    );
+
+    test('after a reboot nothing starts off the screen; opening the app '
+        'does', () async {
+      gps.granted = LocationAccess.whileInUse;
+      store
+        ..on = true
+        ..liveSaved = true
+        ..recordSaved = false;
+      shown = false;
+      await ctl().resume();
+      expect(gps.listens, 0);
+      shown = true;
+      await ctl().recover();
+      expect(gps.listens, 1);
+      expect(st().on, isTrue);
+      expect(st().problem, TrackerProblem.none);
+    });
+
+    test('location off and on again off the screen: live comes back', () async {
+      await ctl().setLive(on: true);
+      gps.emit(fx());
+      await settle();
+      shown = false;
+      gps
+        ..serviceOn = false
+        ..fail();
+      await settle();
+      expect(st().problem, TrackerProblem.locationOff);
+      gps.serviceOn = true;
+      await ctl().recover();
+      expect(gps.listens, 1); // the kept stream
+      expect(st().on, isTrue);
+    });
   });
 
   test('review: access lost, then both switches off: no red chip, the tile is told GPS is off', () async {
@@ -920,6 +1008,17 @@ void main() {
           ),
         ],
       );
+    });
+
+    test('recording without live: uploaded, never a word to MQTT', () async {
+      await ctl().resume();
+      await ctl().setRecord(on: true);
+      await emit(1);
+      await ctl().sendNow();
+      await ctl().idle();
+      verify(() => ingest.send(any(), any(), any())).called(greaterThan(0));
+      expect(link.connects, isEmpty);
+      expect(link.sent, isEmpty);
     });
 
     test('live only, no token yet: live connects once it comes', () async {

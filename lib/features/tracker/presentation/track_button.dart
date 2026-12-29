@@ -88,6 +88,11 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
     }
     if (!await trackerDisclosed(context)) return;
     await _run(() => _ctl.setLive(on: true));
+    await _sheetIfRefused();
+  }
+
+  /// The sheet says what is missing and leads to the settings.
+  Future<void> _sheetIfRefused() async {
     if (mounted && ref.read(trackerControllerProvider).problem.gps) {
       await TrackerSheet.open(context);
     }
@@ -97,6 +102,7 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
   Future<void> _record(TrackerState st) async {
     unawaited(HapticFeedback.selectionClick());
     await _run(() => _ctl.setRecord(on: !st.record));
+    if (!st.record) await _sheetIfRefused();
   }
 
   Future<void> _trip(TrackerState st) async {
@@ -124,6 +130,7 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
     if (p == null) return;
     if (!mounted || !await trackerDisclosed(context)) return;
     await _run(() => _ctl.startTrip(p));
+    await _sheetIfRefused();
   }
 
   /// Spinner only while the controller works (GPS prompt, server), not while a sheet or dialog is open.

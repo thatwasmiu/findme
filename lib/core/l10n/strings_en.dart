@@ -800,6 +800,11 @@ class StringsEn implements Strings {
   @override
   String get needAlwaysLocation => 'Missing "Always" location access';
   @override
+  String get needLocation => 'Missing location access';
+  @override
+  String get liveStopsAtRestart =>
+      'Stops if the phone restarts, until you open Find Me. To avoid that, allow location "Always".';
+  @override
   String get locationSwitchedOff => "The phone's location is off";
   @override
   String get gpsWontStart => "GPS isn't starting, trying again";

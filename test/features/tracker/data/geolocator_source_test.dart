@@ -41,7 +41,10 @@ void main() {
       LocationPermission.whileInUse,
     ]);
     GeolocatorPlatform.instance = g;
-    expect(await GeolocatorSource().request(), LocationAccess.always);
+    expect(
+      await GeolocatorSource().request(always: true),
+      LocationAccess.always,
+    );
     expect(g.requests, 0);
   });
 
@@ -51,9 +54,23 @@ void main() {
     ]);
     GeolocatorPlatform.instance = g;
     // The user picks "all the time" in the second prompt, but the answer still says whileInUse.
-    final r = GeolocatorSource().request().then((r) => r);
+    final r = GeolocatorSource().request(always: true).then((r) => r);
     g.granted = LocationPermission.always;
     expect(await r, LocationAccess.always);
+  });
+
+  test('for live alone: asked once, and not at all when allowed', () async {
+    final g = FakeGeolocator(LocationPermission.denied, [
+      LocationPermission.whileInUse,
+    ]);
+    GeolocatorPlatform.instance = g;
+    final r = GeolocatorSource().request(always: false);
+    g.granted = LocationPermission.whileInUse;
+    expect(await r, LocationAccess.whileInUse);
+    final asked = g.requests;
+    expect(asked, lessThanOrEqualTo(1));
+    await GeolocatorSource().request(always: false);
+    expect(g.requests, asked);
   });
 
   test('only while using: whileInUse after asking twice', () async {
@@ -61,7 +78,7 @@ void main() {
       LocationPermission.whileInUse,
     ]);
     GeolocatorPlatform.instance = g;
-    final r = GeolocatorSource().request();
+    final r = GeolocatorSource().request(always: true);
     g.granted = LocationPermission.whileInUse;
     expect(await r, LocationAccess.whileInUse);
     expect(g.requests, 2);

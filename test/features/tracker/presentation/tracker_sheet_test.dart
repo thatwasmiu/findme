@@ -102,6 +102,16 @@ void main() {
     });
   }
 
+  testWidgets('live with "While using": says it stops at a restart', (t) async {
+    await pump(t, const TrackerState(on: true, live: true));
+    await t.pump();
+    expect(find.textContaining('khởi động lại'), findsNothing); // "Always"
+    gps.granted = LocationAccess.whileInUse;
+    await t.pump(const Duration(seconds: 30)); // the sheet's clock
+    await t.pump();
+    expect(find.textContaining('khởi động lại'), findsOneWidget);
+  });
+
   testWidgets('needAlways offers the settings screen', (t) async {
     await pump(t, const TrackerState(problem: TrackerProblem.needAlways));
     await t.tap(find.text('Mở cài đặt').first);

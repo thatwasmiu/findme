@@ -10,8 +10,9 @@ abstract interface class LocationSource {
   /// Whether the phone's own location switch is on. True also when the phone could not say: trying tells.
   Future<bool> enabled();
 
-  /// Asks the user; may return less than [LocationAccess.always] (Android 11+ only grants that in settings).
-  Future<LocationAccess> request();
+  /// Asks the user, for "Always" too when [always]; may return less than [LocationAccess.always] (Android 11+ only grants
+  /// that in settings).
+  Future<LocationAccess> request({required bool always});
 
   /// Background-capable stream of fixes, until cancelled. [indicator]: iPhone shows its blue location indicator
   /// while recording in the background (Overland's "App using location" switch); ignored on Android.

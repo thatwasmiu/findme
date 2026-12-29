@@ -46,6 +46,7 @@ Future<bool> trackerDisclosed(BuildContext context) async {
 /// The status line and whether it is a problem, shared by the sheet and the map's track button.
 (String, bool) trackerStatus(TrackerState st, DateTime now) =>
     switch (st.problem) {
+      TrackerProblem.needLocation => (s.needLocation, true),
       TrackerProblem.needAlways => (s.needAlwaysLocation, true),
       TrackerProblem.locationOff => (s.locationSwitchedOff, true),
       TrackerProblem.gpsFailed => (s.gpsWontStart, true),
@@ -165,6 +166,17 @@ class _TrackerSheetState extends ConsumerState<TrackerSheet> {
           if (st.on && st.saving) Text(s.batterySaverOn),
           // Any combination: live = friends see you now (MQTT); record = your own trail (/ingest).
           _row('live', s.liveLocation, value: st.live, set: ctl.setLive),
+          // Asked again with every rebuild: it may change in the phone's settings.
+          if (st.live && !st.problem.gps)
+            FutureBuilder(
+              future: gps.access(),
+              builder: (_, a) => a.data == LocationAccess.whileInUse
+                  ? Text(
+                      s.liveStopsAtRestart,
+                      style: TextStyle(fontSize: 13, color: Palette.muted),
+                    )
+                  : const SizedBox.shrink(),
+            ),
           _row('record', s.recordJourney, value: st.record, set: ctl.setRecord),
           // A trip: a named window that ends by itself; its route is uploaded while it runs, whatever the switches.
           const SizedBox(height: 8),
@@ -204,7 +216,8 @@ class _TrackerSheetState extends ConsumerState<TrackerSheet> {
                 ),
               ],
             ),
-          if (st.problem == TrackerProblem.needAlways)
+          if (st.problem == TrackerProblem.needAlways ||
+              st.problem == TrackerProblem.needLocation)
             Align(
               alignment: Alignment.centerLeft,
               child: Pill(

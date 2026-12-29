@@ -39,10 +39,25 @@ Phones free memory by terminating background apps. Two survival tricks:
 - **Android: restart after reboot.** The foreground service is rarely killed, but a reboot ends everything. A
   **boot receiver** (Android calls it when the phone has started) checks "was tracking on?" and starts it again.
 
+### Which permission for what (2026-12-29)
+
+| Turned on | Needs | After a restart |
+|---|---|---|
+| **Vị trí trực tiếp** alone | "While using the app" (one normal box) | Off until the app is opened; with "Always" it comes back by itself. The 📍 sheet says so |
+| **Ghi hành trình**, a trip (also from the tile or the widget) | "Always" | Comes back by itself |
+
+GPS that starts while the app is on the screen goes on with the screen off, "While using" or not. What "Always" adds is a
+start with no screen, and a trail without holes needs that. Android 14 stops an app that tries it without "Always", so
+`TrackerController._missing` lets "While using" start GPS only on the screen (`onScreenProvider`); else live waits for
+`recover()`. Recording refused while live runs leaves live alone; the status says what is missing for a minute.
+
+The two are independent: recording without live uploads to `/ingest` and never connects to MQTT, live without recording
+keeps nothing. On the map ⏺ shows only beside a live 📍, so recording alone is switched on in the 📍 sheet.
+
 ### When location is switched off
 
 The plugin's error does not say why GPS stopped ("location is off" can be untrue), so `TrackerController._gpsFailed` asks
-the phone: no "Always" → `needAlways`; the switch off → `locationOff`; both fine → `gpsFailed`. Each has its own words
+the phone: no permission → `needLocation`; no "Always" where it is needed → `needAlways`; the switch off → `locationOff`; both fine → `gpsFailed`. Each has its own words
 and a button to the right settings page. Live stops meanwhile, so friends do not see an old spot as if it were now.
 `recover()` starts both again when the app is back in front (the phone's quick settings count: they take the focus) and
 every minute.
@@ -227,7 +242,7 @@ flutter run --flavor dev --dart-define-from-file=config/dev.json
 ```
 
 1. Sign in, tap the status chip above 📷 (**Vị trí: tắt**).
-2. Turn **Ghi hành trình** (or **Vị trí trực tiếp**) on. Read the explanation, **Đồng ý**. Allow location; on Android 11+ the app shows
+2. Turn **Ghi hành trình** on. Read the explanation, **Đồng ý**. Allow location (for **Vị trí trực tiếp** alone that is all); on Android 11+ the app shows
    **Thiếu quyền vị trí "Luôn luôn"**: tap **Mở cài đặt** → Permissions → Location → **Allow all the time**, come
    back, switch on again.
 
@@ -292,6 +307,7 @@ Play reviews apps that read location in the background. What it needs, and where
 | Symptom | Fix |
 |---|---|
 | **Thiếu quyền vị trí "Luôn luôn"** | Settings → Apps → Find Me → Permissions → Location → Allow all the time (iPhone: Settings → Find Me → Location → Always, Precise on). |
+| **Thiếu quyền vị trí** | Location is refused altogether: the same page → Allow only while using the app is enough for live, all the time for recording and trips. |
 | **Điện thoại đang tắt vị trí** | The phone's own location switch is off; the permission is fine. **Mở cài đặt vị trí**, or the switch in the phone's quick settings. GPS and live start again by themselves: at once when the app is back in front, else within a minute. |
 | **GPS chưa chạy được, đang thử lại** | Location is on and allowed, and GPS stopped all the same. On Android most likely Google's **Location Accuracy** is off (the button leads there): Google's service then refuses to start, and the plugin calls that "location is off" too. Tried again every minute. 🐞 → GPS has the error's kind. |
 | **Tiết kiệm pin: vị trí sẽ lệch** (Android) | Power saving is on. With the screen off Android switches the GPS chip off for every app, foreground service or not: fixes then come from Wi-Fi / cell towers (30-70 m, hopping hundreds of metres) or not at all for minutes. No app can override it; turn power saving off while recording. Checked when GPS starts and every minute (`powerSavingProvider`). The 🐞 GPS tab shows it as `acc 40 m` lines and `+300 s` gaps. |

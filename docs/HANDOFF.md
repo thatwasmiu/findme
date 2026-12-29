@@ -4,6 +4,10 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **Live position with "While using the app"** (2026-12-29, branch `claude/live-while-using`, on top of
+  `claude/looks-gallery`; chapter 15 "Which permission for what"). Live alone asks once and never for "Always"; recording
+  and trips still need it. App only. **Not yet seen** on a phone: live with the screen off for an hour, a restart with
+  live on (nothing until the app is opened, no crash), and all of it on an iPhone.
 - **Kho kiểu for every look, a calmer 👤, level boards** (2026-12-29, branch `claude/looks-gallery`, with travel-heatmap's
   branch of the same name; chapter 05). 👤 is one rounded card per category; a row shows a little picture of what is picked
   and opens its choices in a sheet of its own (`openSetting`). Kho kiểu moved to the top and installs any look: map styles

@@ -81,6 +81,18 @@ void main() {
     expect(find.text('Vị trí'), findsOneWidget);
   });
 
+  testWidgets('live on, ⏺ without "Always" opens the sheet', (t) async {
+    await pump(
+      t,
+      const TrackerState(on: true, live: true),
+      make: _NoPermission.new,
+    );
+    await t.tap(find.bySemanticsLabel('Ghi hành trình').last);
+    await t.pumpAndSettle();
+    expect(find.text('Thiếu quyền vị trí "Luôn luôn"'), findsWidgets);
+    expect(find.text('Vị trí'), findsOneWidget);
+  });
+
   testWidgets('live: "Ghi lại vị trí" beside ⏺ for a few seconds', (t) async {
     await pump(t, const TrackerState(on: true, live: true));
     expect(find.text('Ghi lại vị trí'), findsOneWidget);
@@ -215,4 +227,7 @@ class _NoPermission extends FakeTracker {
   @override
   Future<void> setLive({required bool on}) async =>
       state = state.copyWith(problem: TrackerProblem.needAlways);
+
+  @override
+  Future<void> setRecord({required bool on}) => setLive(on: on);
 }

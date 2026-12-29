@@ -151,7 +151,14 @@ class FakeLocation implements LocationSource {
   @override
   Future<bool> enabled() async => serviceOn;
   @override
-  Future<LocationAccess> request() async => granted = afterRequest;
+  Future<LocationAccess> request({required bool always}) async {
+    lastAlways = always;
+    return granted = afterRequest;
+  }
+
+  /// Whether the last [request] was for "Always".
+  bool? lastAlways;
+
   @override
   Stream<Fix> fixes({bool indicator = false, bool keepWhenStill = false}) {
     listens++;

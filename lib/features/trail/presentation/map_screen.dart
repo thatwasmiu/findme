@@ -87,6 +87,12 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       onResume: () =>
           unawaited(ref.read(trackerControllerProvider.notifier).recover()),
     );
+    // The tracker may have resumed before the app counted as on the screen, where GPS can start with "While using".
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        unawaited(ref.read(trackerControllerProvider.notifier).recover());
+      }
+    });
     // A push that arrives while the app is open: the system shows nothing, so the map says it.
     _pushShown = ref.read(pushServiceProvider).foreground.listen(_pushArrived);
     // Opened by tapping a push before the map was up (the app was closed).

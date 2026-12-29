@@ -32,15 +32,18 @@ class GeolocatorSource implements LocationSource {
   }
 
   @override
-  Future<LocationAccess> request() async {
+  Future<LocationAccess> request({required bool always}) async {
     // Already "all the time": asking again is pointless, and geolocator_android 5.2.1 would answer whileInUse
     // (it re-asks only FINE/COARSE, and reads "no background in the answer" as no background).
-    if (await Geolocator.checkPermission() == LocationPermission.always) {
-      return LocationAccess.always;
+    final had = await access();
+    if (had == LocationAccess.always ||
+        (!always && had == LocationAccess.whileInUse)) {
+      return had;
     }
     // The second ask is the "always" step (iOS, Android 10). Android 11+ answers whileInUse: the user has to pick
     // "Allow all the time" in settings, which the tracker sheet sends them to.
-    if (await Geolocator.requestPermission() == LocationPermission.whileInUse) {
+    if (await Geolocator.requestPermission() == LocationPermission.whileInUse &&
+        always) {
       await Geolocator.requestPermission();
     }
     // What the phone now has decides, not what a request answered.
