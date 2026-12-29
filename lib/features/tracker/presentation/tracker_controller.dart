@@ -25,12 +25,27 @@ import 'package:findme/features/trips/data/trips_repository.dart';
 import 'package:findme/features/trips/domain/trip.dart';
 import 'package:findme/features/widget/domain/trail_widget.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// What the status line says is wrong, if anything. needAlways wins over token problems.
+/// What the status line says is wrong, if anything. The ones that stop GPS ([gps]) win over token problems.
+/// needAlways: no "Always" permission; locationOff: the phone's own location switch; gpsFailed: both are fine and
+/// GPS stopped all the same.
 /// noToken: none yet (signed out, offline…); badToken: even a fresh one was refused; noAccount: the server will not
 /// give this login one (403), asked again only by "Gửi ngay" or the switch.
-enum TrackerProblem { none, noToken, badToken, noAccount, needAlways }
+enum TrackerProblem {
+  none,
+  noToken,
+  badToken,
+  noAccount,
+  needAlways,
+  locationOff,
+  gpsFailed;
+
+  /// GPS does not run because of it.
+  bool get gps =>
+      this == needAlways || this == locationOff || this == gpsFailed;
+}
 
 @immutable
 class TrackerState {
@@ -143,6 +158,20 @@ const _keep = Object();
 /// The time, replaceable in tests.
 final trackerClockProvider = Provider<DateTime Function()>((_) => DateTime.now);
 
+/// Whether GPS can be started from nothing now. Android lets an app begin a foreground service only while it is on the
+/// screen (or just after a reboot, where there is no screen: null); refused, the plugin's stream stays silent.
+final gpsMayStartProvider = Provider<bool Function()>(
+  (_) =>
+      () =>
+          defaultTargetPlatform != TargetPlatform.android ||
+          switch (WidgetsBinding.instance.lifecycleState) {
+            null ||
+            AppLifecycleState.resumed ||
+            AppLifecycleState.inactive => true,
+            _ => false,
+          },
+);
+
 /// Records fixes into the queue and uploads them to `/ingest`. Deliberately not tied to the sign-in session
 /// (`signedInProvider`): a lapsed session must not stop tracking. Only [forget] (a deliberate sign-out, or another
 /// account signing in) ends it.
@@ -169,6 +198,14 @@ class TrackerController extends Notifier<TrackerState> {
   LiveSender? _live;
   bool _liveOn = false; // the live sender is running
   bool _gpsLive = false; // the running GPS stream was started for live (iPhone: no pause when still)
+
+  /// GPS gave an error; [_fixes] may still be there ([_gpsFailed]).
+  bool _gpsDown = false;
+  bool _hadFix = false; // the running GPS stream gave a fix
+
+  /// GPS came back while the app was off the screen, where nothing says whether it really runs: the next time the app
+  /// is on the screen it starts afresh.
+  bool _unsure = false;
 
   @override
   TrackerState build() {
@@ -316,13 +353,29 @@ class TrackerController extends Notifier<TrackerState> {
   }
 
   /// GPS is wanted but died (location was switched off) or could not start: starts it, and live, again once the
-  /// phone's location is on. Asked every minute, on an iOS wake and when the app is opened.
+  /// phone's location is on; until then the status says what is missing now. Asked every minute, on an iOS wake and
+  /// when the app is opened.
   // ponytail: polled; listen to Geolocator.getServiceStatusStream if a minute's wait matters.
   Future<void> recover() async {
-    if (_fixes != null || !_wanted) return;
+    if (!_needsGps) return;
     try {
-      if (!await _gps.enabled()) return;
-      if (_fixes != null || !_wanted) return; // changed meanwhile
+      final why = await _whyNoGps();
+      if (!_needsGps) return; // changed meanwhile
+      if (why != TrackerProblem.gpsFailed) {
+        // The permission or the switch is off: no use trying.
+        state = state.copyWith(on: false, problem: why);
+        return;
+      }
+      final mayStart = ref.read(gpsMayStartProvider)();
+      _unsure = !mayStart;
+      if (_fixes != null && !mayStart) {
+        // Location is back on, and the stream kept for this goes on by itself.
+        _gpsDown = false;
+        state = state.copyWith(on: true, problem: TrackerProblem.none);
+      } else {
+        unawaited(_fixes?.cancel());
+        _fixes = null;
+      }
       await _apply();
     } on Object catch (e, st) {
       reportQuiet(
@@ -331,6 +384,67 @@ class TrackerController extends Notifier<TrackerState> {
         st,
       ); // next time; the tick's upload still runs
     }
+  }
+
+  /// GPS should run and does not, or nobody knows and now it can be started for sure.
+  bool get _needsGps =>
+      _wanted &&
+      (_fixes == null ||
+          _gpsDown ||
+          (_unsure && ref.read(gpsMayStartProvider)()));
+
+  /// What keeps GPS from running, as the phone says now. gpsFailed: nothing it knows of.
+  Future<TrackerProblem> _whyNoGps() async {
+    if (await _gps.access() != LocationAccess.always) {
+      return TrackerProblem.needAlways;
+    }
+    return await _gps.enabled()
+        ? TrackerProblem.gpsFailed
+        : TrackerProblem.locationOff;
+  }
+
+  /// The GPS stream gave an error: live stops, and the status says why.
+  Future<void> _gpsFailed(Object e, StackTrace st) async {
+    _gpsDown = true;
+    // Live goes too (clears the position): its heartbeat would keep sending the old spot as if it were now.
+    if (_liveOn) {
+      _liveOn = false;
+      unawaited(_live?.stop());
+    }
+    state = state.copyWith(on: false);
+    final failed = _fixes;
+    var why = TrackerProblem.gpsFailed;
+    try {
+      why = await _whyNoGps();
+    } on Object catch (e, st) {
+      reportQuiet('tracker: why GPS stopped is unknown', e, st);
+    }
+    if (debugConsoleEnabled) {
+      DebugLog.instance.gps(
+        'stopped: ${describe(e)}, ${why.name}',
+        failed: true,
+      );
+    }
+    reportQuiet(
+      'tracker: GPS stopped',
+      // "Location is off" is an everyday thing only when it is true.
+      why == TrackerProblem.gpsFailed ? QuietFailure('GPS', describe(e)) : e,
+      st,
+    );
+    // Stopped, or started again, meanwhile.
+    if (!_gpsDown || !identical(_fixes, failed)) return;
+    // Android, location switched off while GPS ran: the stream is kept, and with it the foreground service, which
+    // Android would not let the app start again from the background. Google's service goes on by itself once location is
+    // back. Anything else: dropped, so [recover] or the next switch-on starts a new one.
+    final keep =
+        why == TrackerProblem.locationOff &&
+        _hadFix &&
+        defaultTargetPlatform == TargetPlatform.android;
+    if (!keep) {
+      unawaited(_fixes?.cancel());
+      _fixes = null;
+    }
+    state = state.copyWith(problem: why);
   }
 
   Future<void> _checkSaving() async {
@@ -557,8 +671,9 @@ class TrackerController extends Notifier<TrackerState> {
       await _store.setEnabled(
         on: true,
       ); // the tile and the widget read it as "GPS running"
-      if (_fixes != null && _gpsLive != state.live) {
-        // Live switched while GPS runs: restart it with the matching pause setting (iPhone).
+      if (_fixes != null && (_gpsDown || _gpsLive != state.live)) {
+        // Live switched while GPS runs: restart it with the matching pause setting (iPhone). Or GPS is down, and a
+        // switch was just used: try now.
         unawaited(_fixes!.cancel());
         _fixes = null;
         await _start();
@@ -583,9 +698,7 @@ class TrackerController extends Notifier<TrackerState> {
     await _store.setTripUntil(null);
     state = state.copyWith(
       on: false,
-      problem: state.problem == TrackerProblem.needAlways
-          ? TrackerProblem.none
-          : null,
+      problem: state.problem.gps ? TrackerProblem.none : null,
       tripUntil: null,
     );
     await _trip.sync(null);
@@ -687,28 +800,14 @@ class TrackerController extends Notifier<TrackerState> {
     // Checked again after the await, so two starts at once never subscribe twice.
     if (_fixes == null) {
       _gpsLive = state.live;
+      _gpsDown = _hadFix = false;
       state = state.copyWith(held: null); // a new stream judges afresh
     }
     _fixes ??= _gps
         .fixes(indicator: indicator, keepWhenStill: state.live)
         .listen(
           _onFix,
-          onError: (Object e, StackTrace st) {
-            reportQuiet('tracker: GPS stopped', e, st);
-            // The stream is dead (location off, permission taken): drop it, so [recover] or the next switch-on starts
-            // a new one.
-            unawaited(_fixes?.cancel());
-            _fixes = null;
-            // Live goes too (clears the position): its heartbeat would keep sending the old spot as if it were now.
-            if (_liveOn) {
-              _liveOn = false;
-              unawaited(_live?.stop());
-            }
-            state = state.copyWith(
-              on: false,
-              problem: TrackerProblem.needAlways,
-            );
-          },
+          onError: (Object e, StackTrace st) => unawaited(_gpsFailed(e, st)),
         );
     // Standing still sends no fixes; this still uploads what waits once its time is up.
     _tick ??= Timer.periodic(movingEvery, (_) => unawaited(_onTick()));
@@ -730,6 +829,8 @@ class TrackerController extends Notifier<TrackerState> {
     _widget.start();
     await ref.read(wakeChannelProvider).start();
     final token = await _readToken();
+    // GPS refused while this waited: [_gpsFailed] has said so.
+    if (_fixes == null || _gpsDown) return;
     state = state.copyWith(
       on: true,
       // Live only: its token is fetched by the first upload run, so no
@@ -746,6 +847,7 @@ class TrackerController extends Notifier<TrackerState> {
   void _stop() {
     unawaited(_fixes?.cancel());
     _fixes = null;
+    _gpsDown = _unsure = false;
     _tick?.cancel();
     _tick = null;
     unawaited(_power?.cancel());
@@ -760,6 +862,8 @@ class TrackerController extends Notifier<TrackerState> {
   /// Fixes are written one after another, in order; the upload they may start runs beside them, so fixes keep
   /// landing in the queue while a slow upload is in flight.
   void _onFix(Fix f) {
+    _hadFix = true;
+    if (_gpsDown) unawaited(recover()); // location is back
     if (debugConsoleEnabled) {
       final b = _prev;
       DebugLog.instance.fix(
@@ -871,7 +975,7 @@ class TrackerController extends Notifier<TrackerState> {
     if (token != _refused) {
       _refused = token;
       if (token == _issued) {
-        if (state.problem != TrackerProblem.needAlways) {
+        if (!state.problem.gps) {
           state = state.copyWith(problem: TrackerProblem.badToken);
         }
         _failed();
@@ -883,7 +987,7 @@ class TrackerController extends Notifier<TrackerState> {
   /// Asks the server for this account's ingest token and keeps it (the old one stops working). null: none now,
   /// [TrackerState.problem] says why.
   Future<String?> _issue() async {
-    final keep = state.problem == TrackerProblem.needAlways;
+    final keep = state.problem.gps;
     try {
       final sub = subOf(
         await ref.read(authRepositoryProvider).getAccessToken() ?? '',

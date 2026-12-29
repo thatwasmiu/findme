@@ -18,6 +18,7 @@ import 'package:findme/features/tracker/domain/trip_meter.dart';
 import 'package:findme/features/tracker/presentation/tracker_controller.dart';
 import 'package:findme/features/trips/domain/trip.dart';
 import 'package:findme/features/widget/domain/trail_widget.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -88,6 +89,7 @@ void main() {
   late StreamController<bool> power;
   late List<Override> base;
   var saving = false;
+  var shown = true; // the app is on the screen
 
   TrackerController ctl() => c.read(trackerControllerProvider.notifier);
   TrackerState st() => c.read(trackerControllerProvider);
@@ -109,6 +111,7 @@ void main() {
     wake = FakeWake();
     ingest = MockIngest();
     now = DateTime.utc(2026, 11, 4, 12);
+    shown = true;
     answer(IngestResult.ok);
     when(() => ingest.newToken()).thenAnswer((_) async => 'issued');
     trail = FakeTrailWidget();
@@ -126,6 +129,7 @@ void main() {
         charging: power.stream,
         fakeTracker: false,
         powerSaving: () => saving,
+        gpsMayStart: () => shown,
       ),
       pointQueueProvider.overrideWith((_) async => queue),
       locationSourceProvider.overrideWithValue(gps),
@@ -462,6 +466,149 @@ void main() {
       expect(st().problem, TrackerProblem.none);
     },
   );
+
+  group('GPS stops: the status names what is really missing', () {
+    test('location is off, "Always" allowed', () async {
+      gps.serviceOn = false;
+      await ctl().resume();
+      await ctl().startTrip(TripPreset.h1);
+      gps.fail();
+      await settle();
+      expect(st().problem, TrackerProblem.locationOff);
+      expect(st().on, isFalse);
+      expect(st().onTrip, isTrue);
+      expect(gps.listening, isFalse); // never ran: nothing to keep
+    });
+
+    test('the permission is gone, whatever the switch says', () async {
+      await ctl().turnOn();
+      gps
+        ..granted = LocationAccess.whileInUse
+        ..serviceOn = false
+        ..fail();
+      await settle();
+      expect(st().problem, TrackerProblem.needAlways);
+    });
+
+    test(
+      'allowed and on, stopped all the same: tried again each time',
+      () async {
+        await ctl().turnOn();
+        gps.fail();
+        await settle();
+        expect(st().problem, TrackerProblem.gpsFailed);
+        expect(gps.listening, isFalse);
+        await ctl().recover();
+        expect(gps.listens, 2);
+        expect(st().problem, TrackerProblem.none);
+        expect(st().on, isTrue);
+      },
+    );
+
+    test('the switch goes off after the permission came back: the status '
+        'follows', () async {
+      store.on = true;
+      gps.granted = LocationAccess.whileInUse;
+      await ctl().resume();
+      expect(st().problem, TrackerProblem.needAlways);
+      gps
+        ..granted = LocationAccess.always
+        ..serviceOn = false;
+      await ctl().recover();
+      expect(st().problem, TrackerProblem.locationOff);
+      gps.serviceOn = true;
+      await ctl().recover();
+      expect(st().problem, TrackerProblem.none);
+      expect(gps.listening, isTrue);
+    });
+
+    test('refused while the start still waits: not shown as running', () async {
+      gps.serviceOn = false;
+      await ctl().resume();
+      wake.onStart = () async {
+        gps.fail();
+        await settle();
+      };
+      await ctl().setLive(on: true);
+      expect(st().on, isFalse);
+      expect(st().problem, TrackerProblem.locationOff);
+    });
+
+    test(
+      'switched off, then everything turned off: no red line stays',
+      () async {
+        gps.serviceOn = false;
+        await ctl().turnOn();
+        gps.fail();
+        await settle();
+        await ctl().turnOff();
+        expect(st().problem, TrackerProblem.none);
+        expect(gps.listening, isFalse);
+      },
+    );
+  });
+
+  group('location off while the app is off the screen', () {
+    setUp(() => debugDefaultTargetPlatformOverride = TargetPlatform.android);
+    tearDown(() => debugDefaultTargetPlatformOverride = null);
+
+    /// Running with a fix, then location goes off.
+    Future<void> off() async {
+      await ctl().turnOn();
+      await emit(1);
+      shown = false;
+      gps
+        ..serviceOn = false
+        ..fail();
+      await settle();
+      expect(st().problem, TrackerProblem.locationOff);
+      // Kept: with it the foreground service, which Android would not let the app start again from there.
+      expect(gps.listening, isTrue);
+      expect(gps.listens, 1);
+    }
+
+    test(
+      'back on: goes on with the same stream; opened: starts afresh',
+      () async {
+        await off();
+        await ctl().recover();
+        expect(st().on, isFalse); // still off
+        gps.serviceOn = true;
+        await ctl().recover();
+        expect(st().on, isTrue);
+        expect(st().problem, TrackerProblem.none);
+        expect(gps.listens, 1);
+        await ctl().recover(); // the next minute: nothing to do
+        expect(gps.listens, 1);
+        shown = true;
+        await ctl().recover();
+        expect(gps.listens, 2);
+        expect(gps.listening, isTrue);
+        await ctl().recover();
+        expect(gps.listens, 2);
+      },
+    );
+
+    test('a fix comes before the minute is up: back at once', () async {
+      await off();
+      gps.serviceOn = true;
+      await emit(1);
+      expect(st().on, isTrue);
+      expect(st().problem, TrackerProblem.none);
+      expect(await queue.count(), 1); // kept; the first one is sent
+    });
+
+    test('opened before location is on, then switched on there', () async {
+      await off();
+      shown = true;
+      await ctl().recover();
+      expect(st().problem, TrackerProblem.locationOff);
+      gps.serviceOn = true;
+      await ctl().recover();
+      expect(gps.listens, 2);
+      expect(st().on, isTrue);
+    });
+  });
 
   test('review: off and on at the same moment: GPS ends up running', () async {
     await ctl().resume();
@@ -830,6 +977,7 @@ void main() {
         expect(st().live, isTrue); // the switch stays on
         await ctl().recover();
         expect(gps.listens, 1); // still off: not even tried
+        expect(st().problem, TrackerProblem.locationOff);
         gps.serviceOn = true;
         await ctl().recover();
         await settle();

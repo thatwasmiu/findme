@@ -10,6 +10,8 @@ import 'package:findme/features/tracker/domain/fix.dart';
 import 'package:findme/features/tracker/domain/location_source.dart';
 import 'package:findme/features/tracker/domain/trip.dart';
 import 'package:findme/features/tracker/presentation/tracker_controller.dart';
+import 'package:geolocator/geolocator.dart'
+    show LocationServiceDisabledException;
 import 'package:mocktail/mocktail.dart';
 
 class MockIngest extends Mock implements IngestClient;
@@ -141,6 +143,9 @@ class FakeLocation implements LocationSource {
 
   void emit(Fix f) => ctl.add(f);
 
+  /// How the plugin says GPS does not run, whatever the reason.
+  void fail() => ctl.addError(const LocationServiceDisabledException());
+
   @override
   Future<LocationAccess> access() async => granted;
   @override
@@ -163,6 +168,9 @@ class FakeLocation implements LocationSource {
 
   @override
   Future<void> openSettings() async => settingsOpened++;
+  int locationSettingsOpened = 0;
+  @override
+  Future<void> openLocationSettings() async => locationSettingsOpened++;
 }
 
 /// The tracker as other features see it: counts [forget] calls, does nothing else.
@@ -226,8 +234,15 @@ class FakeWake implements WakeChannel {
 
   void fire() => _onWake?.call();
 
+  /// Runs while the tracker waits for [start].
+  Future<void> Function()? onStart;
+
   @override
-  Future<void> start() async => starts++;
+  Future<void> start() async {
+    starts++;
+    await onStart?.call();
+  }
+
   @override
   Future<void> stop() async => stops++;
   @override

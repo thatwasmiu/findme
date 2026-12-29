@@ -233,7 +233,7 @@ class DebugSheet extends ConsumerWidget {
     ),
   );
 
-  /// Red: too rough for the server to keep as a new place.
+  /// Red: too rough for the server to keep as a new place, or GPS stopped.
   static Widget _fixRow(FixEntry e) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 4),
     child: Text(

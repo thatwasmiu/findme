@@ -110,6 +110,7 @@ another account signs in, never by an expired session.
 | GPS | Android: every 5 s if moved 10 m; iPhone: ~100 m accuracy, pauses when still unless live is on (switching live restarts GPS) |
 | Drift (`DriftGuard`) | a step is held at the last spot when the GPS measures < 0.3 m/s at both ends, or the step is faster than 1.5 x the speed + 1 m/s; 🐞 GPS shows `held, 85 m off` |
 | Jump (`DriftGuard`) | over 70 m/s, or over 300 m and faster than the measured speed allows: held until 3 GPS steps out there agree with the speed, or 3 more fixes over a minute; none after 10 min without a fix |
+| GPS stopped | the status says why: no "Always", the phone's location is off, or neither; starts again when the app is in front and every minute; 🐞 GPS shows `GPS stopped: …` in red |
 | Power saving (Android) | GPS chip off with the screen off → tower fixes or none. The tracker warns "Tiết kiệm pin: vị trí sẽ lệch"; only fix is turning it off |
 
 ## Tracker (chapter 15)

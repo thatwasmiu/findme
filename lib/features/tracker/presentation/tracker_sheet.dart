@@ -47,6 +47,8 @@ Future<bool> trackerDisclosed(BuildContext context) async {
 (String, bool) trackerStatus(TrackerState st, DateTime now) =>
     switch (st.problem) {
       TrackerProblem.needAlways => (s.needAlwaysLocation, true),
+      TrackerProblem.locationOff => (s.locationSwitchedOff, true),
+      TrackerProblem.gpsFailed => (s.gpsWontStart, true),
       TrackerProblem.badToken => (s.badToken, true),
       TrackerProblem.noToken => (s.noToken, true),
       TrackerProblem.noAccount => (s.accountCantRecord, true),
@@ -145,7 +147,8 @@ class _TrackerSheetState extends ConsumerState<TrackerSheet> {
     final now = ref.watch(nowProvider)();
     String when(DateTime? t) =>
         t == null ? s.notYet : ago(t.toIso8601String(), now: now);
-    final openSettings = ref.read(locationSourceProvider).openSettings;
+    final gps = ref.read(locationSourceProvider);
+    final openSettings = gps.openSettings;
     final (status, bad) = trackerStatus(st, now);
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -207,6 +210,14 @@ class _TrackerSheetState extends ConsumerState<TrackerSheet> {
               child: Pill(
                 label: s.openSettings,
                 onTap: () => unawaited(openSettings()),
+              ),
+            )
+          else if (st.problem.gps)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Pill(
+                label: s.openLocationSettings,
+                onTap: () => unawaited(gps.openLocationSettings()),
               ),
             ),
           const SizedBox(height: 8),

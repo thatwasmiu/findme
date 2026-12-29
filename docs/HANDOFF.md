@@ -4,6 +4,10 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **GPS stopped: the real reason** (2026-12-29, branch `claude/gps-start`; chapter 15 "When location is switched off").
+  With the phone's location off the app said "Always" was missing. Now it names what is missing, with a button to that
+  settings page, and GPS and live start again by themselves once location is on. App only. **Not yet seen** on a phone:
+  location off and on from the quick settings with the app open, and with another app open.
 - **Looks of your own** (2026-12-29, branch `claude/import-looks`; chapter 05). 👤 → Nhân vật (three new characters beside Furr, or
   your own picture), Hình đánh dấu (stops, new pin, notes), a print of your own under Kiểu đường đi, Màu ứng dụng (a colour
   file; one that makes words hard to read is refused), Âm thanh (nearby and calls, Android), Toàn bộ giao diện (one file with

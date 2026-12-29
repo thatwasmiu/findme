@@ -77,7 +77,7 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
 
   TrackerController get _ctl => ref.read(trackerControllerProvider.notifier);
 
-  /// 📍: live on (the sheet opens if the phone then lacks "Luôn luôn"), or live off and recording with it.
+  /// 📍: live on (the sheet opens if GPS then cannot run), or live off and recording with it.
   Future<void> _live(TrackerState st) async {
     unawaited(HapticFeedback.selectionClick());
     if (st.live) {
@@ -88,9 +88,7 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
     }
     if (!await trackerDisclosed(context)) return;
     await _run(() => _ctl.setLive(on: true));
-    if (mounted &&
-        ref.read(trackerControllerProvider).problem ==
-            TrackerProblem.needAlways) {
+    if (mounted && ref.read(trackerControllerProvider).problem.gps) {
       await TrackerSheet.open(context);
     }
   }

@@ -39,6 +39,18 @@ Phones free memory by terminating background apps. Two survival tricks:
 - **Android: restart after reboot.** The foreground service is rarely killed, but a reboot ends everything. A
   **boot receiver** (Android calls it when the phone has started) checks "was tracking on?" and starts it again.
 
+### When location is switched off
+
+The plugin's error does not say why GPS stopped ("location is off" can be untrue), so `TrackerController._gpsFailed` asks
+the phone: no "Always" → `needAlways`; the switch off → `locationOff`; both fine → `gpsFailed`. Each has its own words
+and a button to the right settings page. Live stops meanwhile, so friends do not see an old spot as if it were now.
+`recover()` starts both again when the app is back in front (the phone's quick settings count: they take the focus) and
+every minute.
+
+Off the screen Android does not let an app start a foreground service. So when location goes off while GPS runs, the
+stream and its notification are kept, and Google's location service goes on by itself once location is back. The next
+time the app is on the screen, GPS starts afresh once, in case it did not.
+
 ### The blue indicator (iPhone)
 
 The tracker sheet (tap the status chip next to 📍, or long-press 📍) on an iPhone has **Hiện chỉ báo vị trí** (Overland calls it "App using location"). On, iOS shows a
@@ -280,6 +292,8 @@ Play reviews apps that read location in the background. What it needs, and where
 | Symptom | Fix |
 |---|---|
 | **Thiếu quyền vị trí "Luôn luôn"** | Settings → Apps → Find Me → Permissions → Location → Allow all the time (iPhone: Settings → Find Me → Location → Always, Precise on). |
+| **Điện thoại đang tắt vị trí** | The phone's own location switch is off; the permission is fine. **Mở cài đặt vị trí**, or the switch in the phone's quick settings. GPS and live start again by themselves: at once when the app is back in front, else within a minute. |
+| **GPS chưa chạy được, đang thử lại** | Location is on and allowed, and GPS stopped all the same. On Android most likely Google's **Location Accuracy** is off (the button leads there): Google's service then refuses to start, and the plugin calls that "location is off" too. Tried again every minute. 🐞 → GPS has the error's kind. |
 | **Tiết kiệm pin: vị trí sẽ lệch** (Android) | Power saving is on. With the screen off Android switches the GPS chip off for every app, foreground service or not: fixes then come from Wi-Fi / cell towers (30-70 m, hopping hundreds of metres) or not at all for minutes. No app can override it; turn power saving off while recording. Checked when GPS starts and every minute (`powerSavingProvider`). The 🐞 GPS tab shows it as `acc 40 m` lines and `+300 s` gaps. |
 | **Chưa có token** | Signed out (sign in again) or offline / server busy (it retries; **Gửi ngay** asks now). Fixes are kept meanwhile. |
 | **Token sai hoặc đã đổi** | `/ingest` refused even a fresh token: the account is probably switched off. Check it on the admin page. |
