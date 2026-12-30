@@ -2,8 +2,10 @@ import 'package:findme/features/looks/data/looks.dart';
 import 'package:findme/features/looks/domain/looks.dart';
 import 'package:findme/features/replay/presentation/replay_controller.dart';
 import 'package:findme/features/trail/domain/models.dart';
+import 'package:findme/features/trail/presentation/furr_tiger.dart';
 import 'package:findme/features/trail/presentation/map_view.dart';
 import 'package:findme/features/trail/presentation/paw_layer.dart';
+import 'package:findme/features/trail/presentation/trail_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -145,6 +147,55 @@ void main() {
       ..move(const LatLng(21.03, 105.78), 22);
     await t.pump();
     expect(map.camera.zoom, 19);
+  });
+
+  testWidgets('asked twice for the same spot, the map goes there twice', (
+    t,
+  ) async {
+    await t.pumpWidget(
+      host(
+        const MapView(points: pts, stops: [stop], showTiles: false),
+        MemoryPrefs(),
+      ),
+    );
+    await t.pumpAndSettle();
+    final map = t.widget<FlutterMap>(find.byType(FlutterMap)).mapController!;
+    final fly = ProviderScope.containerOf(t.element(find.byType(MapView)))
+        .read(flyToProvider.notifier);
+    for (var i = 0; i < 2; i++) {
+      map.move(const LatLng(16, 107), 3); // zoomed all the way out, elsewhere
+      fly.go(105.78, 21.03);
+      await t.pumpAndSettle();
+      expect(map.camera.zoom, 17, reason: 'tap ${i + 1}');
+      expect(map.camera.center.latitude, closeTo(21.03, 1e-6));
+    }
+  });
+
+  testWidgets("a friend's trip: they walk it, not Ferr", (t) async {
+    await t.pumpWidget(
+      host(
+        const MapView(points: pts, stops: [], showTiles: false),
+        MemoryPrefs(),
+      ),
+    );
+    await t.pumpAndSettle();
+    final c = ProviderScope.containerOf(t.element(find.byType(MapView)));
+    c
+        .read(replayControllerProvider.notifier)
+        .startFriend(
+          const MapFriend(
+            id: 'd',
+            name: 'Dũng',
+            color: Colors.teal,
+            points: pts,
+          ),
+        );
+    await t.pumpAndSettle();
+    expect(find.bySemanticsLabel('Dũng'), findsOneWidget);
+    expect(find.byType(FurrTiger), findsNothing);
+    c.read(replayControllerProvider.notifier).stop();
+    await t.pumpAndSettle();
+    expect(find.bySemanticsLabel('Dũng'), findsNothing);
   });
 
   testWidgets('the picked trail style is for your own trail only', (t) async {

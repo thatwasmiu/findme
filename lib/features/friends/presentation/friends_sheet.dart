@@ -7,6 +7,7 @@ import 'package:findme/core/perf/screen_watch.dart';
 import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/time/format.dart';
 import 'package:findme/core/widgets/card_box.dart';
+import 'package:findme/core/widgets/menu_row.dart';
 import 'package:findme/core/widgets/pill.dart';
 import 'package:findme/core/widgets/sheet_header.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
@@ -18,10 +19,14 @@ import 'package:findme/features/friends/domain/friend_models.dart';
 import 'package:findme/features/friends/presentation/friends_controller.dart';
 import 'package:findme/features/looks/presentation/furr_picture.dart';
 import 'package:findme/features/nearby/presentation/nearby_watch.dart';
+import 'package:findme/features/replay/presentation/replay_controller.dart';
 import 'package:findme/features/together/domain/together.dart';
 import 'package:findme/features/together/presentation/together_controller.dart';
 import 'package:findme/features/tracker/data/tracker_store.dart';
+import 'package:findme/features/trail/data/track_repository.dart';
 import 'package:findme/features/trail/domain/colors.dart';
+import 'package:findme/features/trail/domain/date_range.dart';
+import 'package:findme/features/trail/presentation/map_view.dart';
 import 'package:findme/features/trail/presentation/trail_controller.dart';
 import 'package:findme/features/trips/data/trips_repository.dart';
 import 'package:findme/features/trips/domain/trip.dart';
@@ -225,6 +230,65 @@ class _FriendsSheetState extends ConsumerState<FriendsSheet> {
       ),
     ],
   );
+
+  /// Pick one of the trips [f] shares with you; the sheet closes and they walk it on the map.
+  Future<void> _replayTrip(Friend f) async {
+    final t = await openSetting<TripView>(
+      context,
+      icon: Icons.play_arrow_rounded,
+      title: '${s.replay} · ${f.name}',
+      child: Builder(
+        builder: (context) => MenuPanel(
+          children: [
+            for (final t in f.gives.trips)
+              MenuRow(
+                title: t.name,
+                subtitle: tripWhen(t),
+                arrow: false,
+                onTap: () => Navigator.pop(context, t),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (t == null || !mounted) return;
+    await _act(() async {
+      // Asked like a shown friend, from the trip's start: the answer holds all their shared trips since then. Your
+      // own part is not needed, so only a second of it.
+      final got = await ref
+          .read(trackRepositoryProvider)
+          .fetch(
+            DateRange(
+              from: isoMs(t.from),
+              to: isoMs(t.from.add(const Duration(seconds: 1))),
+            ),
+            friends: '${f.id}~${isoMs(t.from)}~',
+          );
+      int sec(DateTime d) => d.millisecondsSinceEpoch ~/ 1000;
+      final points = [
+        for (final part in got.friends.where((p) => p.id == f.id))
+          for (final p in part.points)
+            if (p.t >= sec(t.from) && (t.until == null || p.t <= sec(t.until!)))
+              p,
+      ];
+      if (points.length < 2) return s.tripNoPoints;
+      if (!mounted) return null;
+      ref
+          .read(replayControllerProvider.notifier)
+          .startFriend(
+            MapFriend(
+              id: f.id,
+              name: f.name,
+              color: friendColor(f.id),
+              points: points,
+              avatar: f.avatar,
+            ),
+          );
+      Navigator.pop(context);
+      return null;
+    }, '');
+  }
+
   String _err = '';
   String _note = '';
 
@@ -457,6 +521,15 @@ class _FriendsSheetState extends ConsumerState<FriendsSheet> {
                       },
                     ),
                   ),
+                if (f.gives.trips.isNotEmpty)
+                  _ActionRow([
+                    Pill(
+                      label:
+                          '${s.replay} · ${s.tripCount(f.gives.trips.length)}',
+                      icon: Icons.play_arrow_rounded,
+                      onTap: _busy ? null : () => unawaited(_replayTrip(f)),
+                    ),
+                  ]),
                 // One row, icon over word, so nothing wraps on its own line.
                 _ActionRow([
                   if (f.gives.bag)

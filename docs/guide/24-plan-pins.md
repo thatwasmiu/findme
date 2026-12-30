@@ -5,8 +5,8 @@
 
 ## What you see
 
-- **Long-press the map**: a card opens where you pressed, with the place's name filled in (a named stop close by, else
-  the server's `/place-name`). Pick the plan (or ➕ a new one), the day (− / +), an optional time and a note, then
+- **⚑ on the map** (bottom left, above ⌖): a card opens with a 📍 in the middle of the map; tap the map to move it. The
+  place's name is filled in (a named stop close by, else the server's `/place-name`). Pick the plan (or ➕ a new one), the day (− / +), an optional time and a note, then
   **Thêm vào kế hoạch / Add to plan**.
 - **The open plan on the map**: numbered gold flags (`PlanFlag`, slanted like the pills) joined by dashed lines, one
   line and one shade of gold per day. Straight lines: no road directions.
@@ -25,8 +25,8 @@
 | `data/plans_repository.dart` | The three routes; 400 / 409 → `PlanError` (`limit`, `name`, `stops`, `id`) |
 | `data/plan_store.dart` | The copy on the phone (`findme.plans`), for one account only; cleared at sign-out |
 | `presentation/plans_controller.dart` | State + sync: every change shows at once, is saved on the phone, marked `dirty`, then sent; offline it waits for the next sync (app back in front, the next change). The server's list wins for plans not changed here |
-| `presentation/plan_layer.dart` | `planLayers()`: the dashed lines and flags for `MapView` |
-| `presentation/plan_stop_sheet.dart` | The map's card: `.add` (long-press) and `.edit` (flag) |
+| `presentation/plan_layer.dart` | `planLayers()`: the dashed lines and flags for `MapView`. Flags shrink as you zoom out (`core/widgets/zoom_sized.dart`) |
+| `presentation/plan_stop_sheet.dart` | The map's card: `.add` (⚑) and `.edit` (flag) |
 | `presentation/plans_tab.dart` | The Kế hoạch tab |
 
 The phone makes plan and stop ids, so a plan made offline keeps its id when it reaches the server. Caps come from the

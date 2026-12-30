@@ -954,8 +954,9 @@ class StringsVi implements Strings {
   @override
   String get noPlansYet => 'Chưa có kế hoạch nào.';
   @override
-  String get planHowToAdd =>
-      'Nhấn giữ trên bản đồ để thêm một điểm vào kế hoạch.';
+  String get planHowToAdd => 'Bấm ⚑ trên bản đồ để thêm một điểm vào kế hoạch.';
+  @override
+  String get planTapToMove => 'Chạm vào bản đồ để dời 📍.';
   @override
   String get newPlan => 'Tạo kế hoạch';
   @override

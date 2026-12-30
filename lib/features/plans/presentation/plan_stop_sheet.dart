@@ -19,7 +19,7 @@ String planProblem(String code) => switch (code) {
   _ => s.cantDoTryAgain,
 };
 
-/// A stop of a plan, on the map's card: a new one where you long-pressed ([at]), or one you tapped ([stopId]).
+/// A stop of a plan, on the map's card: a new one ([at], moved by tapping the map), or one you tapped ([stopId]).
 class PlanStopSheet extends ConsumerStatefulWidget {
   const PlanStopSheet.add({
     required Spot this.at,
@@ -41,7 +41,7 @@ class PlanStopSheet extends ConsumerStatefulWidget {
   final String? planId;
   final String? stopId;
 
-  /// Your stops with names: a long-press close to one takes its name, no need to ask the server.
+  /// Your stops with names: a spot close to one takes its name, no need to ask the server.
   final List<Stop> stops;
   final VoidCallback onClose;
 
@@ -85,6 +85,12 @@ class _PlanStopSheetState extends ConsumerState<PlanStopSheet> {
   }
 
   @override
+  void didUpdateWidget(PlanStopSheet old) {
+    super.didUpdateWidget(old);
+    if (_adding && widget.at != old.at && !_typed) unawaited(_findName());
+  }
+
+  @override
   void dispose() {
     _name.dispose();
     _note.dispose();
@@ -102,14 +108,17 @@ class _PlanStopSheetState extends ConsumerState<PlanStopSheet> {
     final at = widget.at!;
     final near = nameNear(widget.stops, at.lat, at.lon);
     if (near.isNotEmpty) {
+      _naming = false; // an earlier spot may still be asking
       _name.text = near;
       return;
     }
+    _name.clear(); // the name of the spot before
     setState(() => _naming = true);
     final found = await ref
         .read(pinsRepositoryProvider)
         .placeName(at.lat, at.lon);
-    if (!mounted) return;
+    // Moved on meanwhile: the new spot asks for itself.
+    if (!mounted || at != widget.at) return;
     setState(() {
       _naming = false;
       if (!_typed) _name.text = found;
@@ -211,6 +220,10 @@ class _PlanStopSheetState extends ConsumerState<PlanStopSheet> {
                 ],
               ),
               if (_adding) ...[
+                Text(
+                  s.planTapToMove,
+                  style: TextStyle(fontSize: 13, color: Palette.muted),
+                ),
                 DropdownButton<String>(
                   key: const Key('planPick'),
                   isExpanded: true,

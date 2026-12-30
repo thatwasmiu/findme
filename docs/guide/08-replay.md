@@ -3,16 +3,21 @@
 Files: `lib/features/replay/presentation/replay_controller.dart`, `replay_bar.dart`,
 `lib/features/replay/domain/replay_math.dart`. Web twin: `ReplayBar.tsx` (`useReplay`) and `replayAll` in `App.tsx`.
 
-## Two modes
+## Three modes
 
 | Mode | When | How it plays |
 |---|---|---|
 | Alone | no friends shown, or a past range | Print by print, 120 ms per print at 1× (at least 10 s), so long days don't rush |
 | Together | friends shown **and** the range reaches today | By the clock, from the earliest print of anyone to the latest, in about a minute at 1×; you and every shown friend stand where you were at that moment |
+| A friend's trip | **▶ Phát lại · n chuyến đi** on their row in 👥 | Print by print, in their colour; their marker walks (`startFriend`) |
+
+One of **your trips** (🗂️ → a trip → **Phát lại**) plays Alone: the map's range becomes the trip's time, and stays after ✕.
+A friend's trip is read with `GET /track?friends=<id>~<trip start>~` (the server sends only what they share) and cut to
+the trip's window. The share page on the web has had its own replay button since links show trips.
 
 While replaying, the top bar is replaced by the **replay bar**: ⏸/▶️, the current time, the span (`dd/MM HH:mm` when
 it spans days), the speed (0,5× → 1× → 2× → 4× → 8×), ✕, and a slider to scrub. Ferr walks along the trail; the
-map follows her when she nears the edge.
+map follows him when she nears the edge.
 
 ## The clock
 

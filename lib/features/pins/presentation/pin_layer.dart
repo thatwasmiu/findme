@@ -2,6 +2,7 @@ import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/picture.dart';
+import 'package:findme/core/widgets/zoom_sized.dart';
 import 'package:findme/features/pins/data/pins_repository.dart';
 import 'package:findme/features/pins/domain/pin.dart';
 import 'package:findme/features/pins/presentation/local_photo.dart';
@@ -10,6 +11,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart' show LatLng;
+
+/// A bubble's size far out: about 17 px.
+const _far = 0.35;
 
 /// Photo bubbles on the map, re-merged whenever the zoom changes (the web's PinLayer.ts).
 class PinBubbles extends ConsumerWidget {
@@ -26,7 +30,10 @@ class PinBubbles extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final zoom = MapCamera.of(context).zoom.round();
+    final camera = MapCamera.of(context);
+    final zoom = camera.zoom.round();
+    // Smaller than this the count and signs are specks nobody can read.
+    final signs = markerScale(camera.zoom, _far) >= 0.6;
     return MarkerLayer(
       markers: [
         for (final b in mergePins(pins, zoom))
@@ -35,20 +42,24 @@ class PinBubbles extends ConsumerWidget {
             width: 48,
             height: 48,
             child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
               onTap: () => b.pins.length == 1
                   ? onOpen(b.pins.single)
                   : onZoomIn(
                       LatLng(b.lat, b.lon),
                       (zoom + 2).clamp(0, pinMaxZoom).toDouble(),
                     ),
-              child: _bubble(b, ref.read(pinsRepositoryProvider)),
+              child: ZoomSized(
+                far: _far,
+                child: _bubble(b, ref.read(pinsRepositoryProvider), signs),
+              ),
             ),
           ),
       ],
     );
   }
 
-  Widget _bubble(Bubble b, PinsRepository repo) {
+  Widget _bubble(Bubble b, PinsRepository repo, bool signs) {
     final only = b.pins.length == 1 && b.pins.single.media.length == 1
         ? b.pins.single.media.single
         : null;
@@ -87,7 +98,7 @@ class PinBubbles extends ConsumerWidget {
                     ),
             ),
           ),
-          if (only?.isVideo ?? false)
+          if (signs && (only?.isVideo ?? false))
             const Center(
               child: Text(
                 '▶',
@@ -97,13 +108,13 @@ class PinBubbles extends ConsumerWidget {
                 ),
               ),
             ),
-          if (shared)
+          if (signs && shared)
             const Positioned(
               bottom: -8,
               right: -8,
               child: Text('💗', style: TextStyle(fontSize: 14)),
             ),
-          if (b.count > 1)
+          if (signs && b.count > 1)
             Positioned(
               top: -9,
               right: -9,

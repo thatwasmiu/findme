@@ -4,7 +4,6 @@ import 'package:findme/core/errors/app_errors.dart';
 import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/perf/screen_watch.dart';
 import 'package:findme/core/theme/palette.dart';
-import 'package:findme/core/time/format.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/menu_row.dart';
 import 'package:findme/core/widgets/pill.dart';
@@ -13,6 +12,7 @@ import 'package:findme/features/friends/domain/friend_models.dart';
 import 'package:findme/features/pins/domain/pin.dart';
 import 'package:findme/features/pins/presentation/pins_controller.dart';
 import 'package:findme/features/plans/presentation/plans_tab.dart';
+import 'package:findme/features/replay/presentation/replay_controller.dart';
 import 'package:findme/features/shares/data/shares_repository.dart';
 import 'package:findme/features/shares/domain/share.dart';
 import 'package:findme/features/tracker/data/tracker_store.dart';
@@ -22,6 +22,7 @@ import 'package:findme/features/tracker/presentation/tracker_controller.dart';
 import 'package:findme/features/tracker/presentation/trip_status.dart';
 import 'package:findme/features/trail/data/track_repository.dart';
 import 'package:findme/features/trail/domain/date_range.dart';
+import 'package:findme/features/trail/domain/models.dart';
 import 'package:findme/features/trail/presentation/trail_controller.dart';
 import 'package:findme/features/trip_albums/data/trip_albums_repository.dart';
 import 'package:findme/features/trip_albums/domain/trip_album.dart';
@@ -81,8 +82,8 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
   /// Your Look Back trip albums; null = unknown (Look Back away or not set up): no 📖, nothing else changes.
   List<TripAlbum>? _albums;
 
-  /// The numbers of the finished trips opened so far, by trip id; kept while the sheet is open.
-  final _stats = <String, TripMeter>{};
+  /// The points of the finished trips opened so far, by trip id; kept while the sheet is open.
+  final _points = <String, List<TrackPoint>>{};
 
   DateTime _now() => ref.read(nowProvider)();
   TripsRepository get _repo => ref.read(tripsRepositoryProvider);
@@ -239,16 +240,43 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
     await _loadAlbums();
   }
 
-  /// The trip's own part of your trail, read once and counted here; null: no points in it.
+  DateRange _window(TripView t) =>
+      DateRange(from: isoMs(t.from), to: isoMs(t.until ?? _now()));
+
+  /// The trip's own part of your trail, read once when it is finished; empty: nothing to count or replay.
+  Future<List<TrackPoint>> _pointsOf(TripView t) async {
+    if (_points[t.id] case final known?) return known;
+    final got = await ref.read(trackRepositoryProvider).fetch(_window(t));
+    if (got.track.points.length < 2) return const [];
+    if (!t.running) _points[t.id] = got.track.points;
+    return got.track.points;
+  }
+
+  /// Its numbers, counted here; null: no points in it.
   Future<TripMeter?> _statsOf(TripView t) async {
-    if (_stats[t.id] case final known?) return known;
-    final got = await ref
-        .read(trackRepositoryProvider)
-        .fetch(DateRange(from: isoMs(t.from), to: isoMs(t.until ?? _now())));
-    if (got.track.points.length < 2) return null;
-    final m = TripMeter.ofPoints(got.track.points, t.from);
-    if (!t.running) _stats[t.id] = m;
-    return m;
+    final points = await _pointsOf(t);
+    return points.isEmpty ? null : TripMeter.ofPoints(points, t.from);
+  }
+
+  /// The map goes to the trip's time, the sheet closes and Ferr walks it. After ✕ the trip stays on the map.
+  Future<void> _replay(TripView t) async {
+    setState(() {
+      _err = '';
+      _busy = true;
+    });
+    try {
+      final points = await _pointsOf(t);
+      if (!mounted) return;
+      if (points.isEmpty) return setState(() => _err = s.tripNoPoints);
+      // The range first: changing it stops a replay.
+      ref.read(trailControllerProvider.notifier).setRange(_window(t));
+      ref.read(replayControllerProvider.notifier).start(points);
+      Navigator.pop(context);
+    } on Object catch (e) {
+      if (mounted) setState(() => _err = _message(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   Duration _elapsed(TripView t, TripMeter m) =>
@@ -285,7 +313,7 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(_when(t), style: TextStyle(color: Palette.muted)),
+              Text(tripWhen(t), style: TextStyle(color: Palette.muted)),
               const SizedBox(height: 12),
               if (stats != null) ...[
                 _TripStats(stats, elapsed: (m) => _elapsed(t, m)),
@@ -293,6 +321,7 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
               ],
               MenuPanel(
                 children: [
+                  row(Icons.play_arrow_rounded, s.replay, () => _replay(t)),
                   if (_canAlbum(t, pins))
                     row(
                       Icons.photo_album_rounded,
@@ -349,22 +378,6 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
       links: _picked,
       friends: _pickedFriends,
     );
-  }
-
-  /// "07:56 → 08:56 · 1 giờ"; with the day when the name doesn't say it, and with both when it ended on another day.
-  String _when(TripView t) {
-    final day = dm(ymd(t.from.toLocal()));
-    final until = t.until;
-    if (t.running || until == null) return '$day ${hhmm(t.from)}';
-    final lastDay = dm(ymd(until.toLocal()));
-    // From the minutes shown, so it always adds up with the two times.
-    int minute(DateTime d) => d.millisecondsSinceEpoch ~/ 60000;
-    final long = duration((minute(until) - minute(t.from)) * 60);
-    if (lastDay != day) {
-      return '$day ${hhmm(t.from)} → $lastDay ${hhmm(until)} · $long';
-    }
-    final shown = t.name.contains(day) ? '' : '$day ';
-    return '$shown${hhmm(t.from)} → ${hhmm(until)} · $long';
   }
 
   @override
@@ -460,7 +473,7 @@ class _TripsSheetState extends ConsumerState<TripsSheet> {
               for (final t in past)
                 MenuRow(
                   title: t.name,
-                  subtitle: _when(t),
+                  subtitle: tripWhen(t),
                   value: _albumOf(t) == null ? '' : 'Album',
                   preview: _albumOf(t) == null
                       ? null

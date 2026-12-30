@@ -5,6 +5,7 @@ import 'package:findme/features/plans/domain/plan.dart';
 import 'package:findme/features/plans/presentation/plan_stop_sheet.dart';
 import 'package:findme/features/plans/presentation/plans_controller.dart';
 import 'package:findme/features/plans/presentation/plans_tab.dart';
+import 'package:findme/features/trail/presentation/map_screen.dart';
 import 'package:findme/features/trail/presentation/map_view.dart';
 import 'package:findme/features/trail/presentation/trail_controller.dart';
 import 'package:flutter/material.dart';
@@ -122,7 +123,40 @@ void main() {
     }
   });
 
-  testWidgets('a long-press card puts the stop into a new plan', (t) async {
+  testWidgets('⚑ starts a stop mid-map; a tap on the map moves it', (t) async {
+    tallView(t);
+    await t.pumpWidget(host(const MapScreen(showTiles: false)));
+    Future<void> settle() async {
+      for (var i = 0; i < 5; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    await settle();
+    final map = find.byType(MapView);
+    // Press and hold no longer opens the card.
+    await t.longPressAt(t.getCenter(map));
+    await settle();
+    expect(find.byType(PlanStopSheet), findsNothing);
+
+    await t.tap(find.bySemanticsLabel(s.addToPlan));
+    await settle();
+    final middle = t.widget<PlanStopSheet>(find.byType(PlanStopSheet)).at!;
+    expect(middle.lat, closeTo(home.latitude, 1e-6));
+    expect(middle.lon, closeTo(home.longitude, 1e-6));
+    await t.enterText(find.byKey(const Key('planStopName')), 'Chỗ của tôi');
+
+    await t.tapAt(t.getCenter(map) + const Offset(-80, -60));
+    await settle();
+    final moved = t.widget<PlanStopSheet>(find.byType(PlanStopSheet)).at!;
+    expect(moved.lat, greaterThan(middle.lat));
+    expect(moved.lon, lessThan(middle.lon));
+    expect(find.text('Chỗ của tôi'), findsOneWidget); // what you typed stays
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('the add card puts the stop into a new plan', (t) async {
     var closed = false;
     tallView(t);
     // A server that keeps what it is sent.

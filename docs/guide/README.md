@@ -29,7 +29,7 @@ A step-by-step guide to the Find Me Flutter app (Android + iOS), written for som
 | 21 | [Debugging a real phone](21-debugging-a-real-phone.md): adb over Wi-Fi, logs, crash vs freeze, memory, the Dart stack of a frozen app, GPS and permissions, Sentry: crashes, slow screens, hidden failures |
 | 22 | [Push notifications](22-push-notifications.md): trip ended and link expired notices through FCM; config without google-services.json; sign-out order |
 | 23 | [Languages](23-languages.md): Vietnamese and English; `Strings` in `lib/core/l10n`, the global `s`, the account sheet's switch, Android's `strings.xml` |
-| 24 | [Plan pins](24-plan-pins.md): long-press the map to plan stops by day; gold flags, the Kế hoạch tab, offline edits sent later |
+| 24 | [Plan pins](24-plan-pins.md): ⚑ on the map plans stops by day; gold flags, the Kế hoạch tab, offline edits sent later |
 | 25 | [Check-ins](25-checkins.md): the ✅ button (a point in your trail, then today's count), pin pictures count, 🔥 streak, evening reminder; the service is on Google Cloud |
 | 26 | [Updates through Google Play](26-play-internal-testing.md): CI signs a release `.aab` of Find Me Dev and uploads it to internal testing; upload key, secrets, service account, testers |
 | 27 | [Nearby buzz and together moments](27-nearby-and-together.md): a notification when a ticked friend comes within 500 m (read on the live connection, all on the phone); 🐾 Đi cùng keeps a moment when both tap |

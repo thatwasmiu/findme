@@ -960,7 +960,9 @@ class StringsEn implements Strings {
   @override
   String get noPlansYet => 'No plans yet.';
   @override
-  String get planHowToAdd => 'Long-press the map to add a stop to a plan.';
+  String get planHowToAdd => 'Tap ⚑ on the map to add a stop to a plan.';
+  @override
+  String get planTapToMove => 'Tap the map to move 📍.';
   @override
   String get newPlan => 'New plan';
   @override

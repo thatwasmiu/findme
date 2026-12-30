@@ -4,6 +4,17 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **Replay a trip** (2026-12-30, branch `claude/smaller-markers`): **Phát lại** in a trip's sheet, and on a friend's row for
+  the trips they share with you (guide 08). No server change: the web's share page already replays the trip it shows.
+- **A ⚑ button adds a plan stop** (2026-12-30, branch `claude/smaller-markers`), above ⌖ bottom left; press and hold on
+  the map is gone. The stop starts in the middle of the map; a tap on the map moves it, keeping what you typed. App only.
+- **The ⌖ button always goes to you** (2026-12-30, branch `claude/smaller-markers`). A second tap for the same spot did
+  nothing after you had moved the map; the same for the top bar's chip, diary rows, plan stops and notes (`FlyTo`). App
+  only.
+- **Photo bubbles and plan flags shrink as you zoom out** (2026-12-30, branch `claude/smaller-markers`). Whole from zoom 15 in;
+  from 11 out photos are 35 % and flags 60 %, even in between (`markerScale`). Far out a bubble hides its count, 💗 and
+  ▶. The area to tap stays whole. App only, the web keeps one size. **Not yet
+  seen** on a phone.
 - **The mascot is called Ferr** (2026-12-30, was Furr; both repos). Texts, comments and docs only: code names, file names
   and the saved `furr` stay, because phones and look files hold it.
 - **The map froze after a while in the background** (2026-12-29; chapter 15, `MainActivity.kt`). Android destroys the hidden

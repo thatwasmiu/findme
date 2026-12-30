@@ -469,6 +469,7 @@ abstract class Strings {
   String get plansTitle;
   String get noPlansYet;
   String get planHowToAdd;
+  String get planTapToMove;
   String get newPlan;
   String get newPlanName;
   String get newPlanOption;

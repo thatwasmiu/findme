@@ -41,6 +41,7 @@ import 'package:findme/features/trail/presentation/trail_controller.dart';
 import 'package:findme/features/trail/presentation/trail_sheet.dart';
 import 'package:findme/features/trips/presentation/trips_sheet.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The signed-in screen: map, top bar (or the replay bar), trail sheet. Pauses polling in the background.
@@ -112,6 +113,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     _life.dispose();
     unawaited(_pushShown.cancel());
     _sheetExtent.dispose();
+    _map.dispose();
     super.dispose();
   }
 
@@ -196,7 +198,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   bool _adding = false;
   Spot? _spot; // where a new pin will go, while adding
   String? _openPinId;
-  Spot? _planAt; // a long-press: where a new plan stop goes
+  Spot? _planAt; // where a new plan stop goes
+  final _map = MapController();
   String? _planStopId; // a plan flag tapped
 
   /// The trail sheet's height (fraction of the screen): the round buttons ride just above it.
@@ -210,6 +213,12 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     _planAt = null;
     _planStopId = null;
   });
+
+  /// A new plan stop starts in the middle of the map; a tap on the map moves it.
+  void _planHere() {
+    final at = _map.camera.center;
+    setState(() => _planAt = (lat: at.latitude, lon: at.longitude));
+  }
 
   void _fly(double lon, double lat) =>
       ref.read(flyToProvider.notifier).go(lon, lat);
@@ -306,7 +315,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
           )
         : _planAt != null
         ? PlanStopSheet.add(
-            key: ValueKey(_planAt),
+            key: const ValueKey('add'), // kept while the spot moves
             at: _planAt!,
             stops: trail.track.stops,
             onClose: _closeSheets,
@@ -363,15 +372,11 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                             _planAt = null;
                             _planStopId = stop.id;
                           }),
-                    onLongPress: replaying
+                    controller: _map,
+                    onPickAt: _planAt == null
                         ? null
-                        : (lat, lon) => setState(() {
-                            _adding = false;
-                            _spot = null;
-                            _openPinId = null;
-                            _planStopId = null;
-                            _planAt = (lat: lat, lon: lon);
-                          }),
+                        : (lat, lon) =>
+                              setState(() => _planAt = (lat: lat, lon: lon)),
                     myAvatar: ref.watch(
                       friendsControllerProvider.select((s) => s.me?.avatar),
                     ),
@@ -387,7 +392,6 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                     last: last,
                     lastIsNow: spot?.now ?? false,
                     friends: friends,
-                    flyTo: ref.watch(flyToProvider),
                     showTiles: widget.showTiles,
                   ),
                 ),
@@ -440,14 +444,29 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                       ],
                     ),
                   ),
-                // Where Ferr stands, on the left, like the top bar's chip.
-                if (!replaying && sheet == null && last != null)
+                // On the left: a new plan stop, and to where Ferr stands, like the top bar's chip.
+                if (!replaying && sheet == null)
                   _AboveSheet(
                     extent: _sheetExtent,
                     height: height,
-                    child: _LastPointButton(
-                      now: spot?.now ?? false,
-                      onTap: () => _fly(last.lon, last.lat),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 12,
+                      children: [
+                        _RoundButton(
+                          label: s.addToPlan,
+                          icon: Icons.flag_rounded,
+                          onTap: _planHere,
+                        ),
+                        if (last != null)
+                          _RoundButton(
+                            label: spot?.now ?? false
+                                ? s.toYourLocation
+                                : s.toYourLastPoint,
+                            icon: Icons.my_location_rounded,
+                            onTap: () => _fly(last.lon, last.lat),
+                          ),
+                      ],
                     ),
                   ),
                 NotificationListener<DraggableScrollableNotification>(
@@ -519,20 +538,22 @@ class _AboveSheet extends StatelessWidget {
   );
 }
 
-/// The crosshair on the left: takes the map to where Ferr stands (where the
-/// phone is now, else your last point), like the top bar's chip. Round, like
-/// the other map buttons.
-class _LastPointButton extends StatelessWidget {
-  const _LastPointButton({required this.now, required this.onTap});
+/// A round map button with an [icon], on the left: ⚑ adds a plan stop, the crosshair goes to where Ferr stands.
+class _RoundButton extends StatelessWidget {
+  const _RoundButton({
+    required this.label,
+    required this.icon,
+    required this.onTap,
+  });
 
-  /// Ferr stands where the phone is now, not on a saved point.
-  final bool now;
+  final String label;
+  final IconData icon;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    label: now ? s.toYourLocation : s.toYourLastPoint,
+    label: label,
     excludeSemantics: true,
     child: DecoratedBox(
       decoration: BoxDecoration(
@@ -547,11 +568,7 @@ class _LastPointButton extends StatelessWidget {
           onTap: onTap,
           child: SizedBox.square(
             dimension: 56,
-            child: Icon(
-              Icons.my_location_rounded,
-              color: Palette.gold,
-              size: 26,
-            ),
+            child: Icon(icon, color: Palette.gold, size: 26),
           ),
         ),
       ),

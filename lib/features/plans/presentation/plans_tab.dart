@@ -11,7 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Kế hoạch: your plans, a row each. A tap opens one: show it on the map, rename, delete, put its stops in order. Stops
-/// are added by long-pressing the map.
+/// are added with the map's ⚑ button.
 class PlansTab extends ConsumerStatefulWidget {
   const PlansTab({super.key});
 

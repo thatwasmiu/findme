@@ -2,6 +2,7 @@ import 'package:findme/features/auth/presentation/auth_controller.dart';
 import 'package:findme/features/replay/domain/replay_math.dart';
 import 'package:findme/features/trail/domain/models.dart';
 import 'package:findme/features/trail/domain/trail_math.dart';
+import 'package:findme/features/trail/presentation/map_view.dart';
 import 'package:findme/features/trail/presentation/trail_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -13,6 +14,7 @@ class ReplayState {
     required this.track,
     required this.totalMs,
     this.own = const [],
+    this.friend,
     this.clock = false,
     this.pos = 0,
     this.playing = true,
@@ -26,13 +28,16 @@ class ReplayState {
   final List<TrackPoint> own;
   final bool clock;
 
+  /// Whose trip it is, with its prints; null: yours.
+  final MapFriend? friend;
+
   /// Fractional index into [track].
   final double pos;
   final bool playing;
   final double speed;
   final int totalMs;
 
-  /// The clock time (epoch s) when replaying together.
+  /// The clock time (epoch s) at [pos].
   double get clockAt => at(track, pos).$3;
 
   /// Where you are at [pos] (lon, lat); by the clock, null before your first print.
@@ -47,6 +52,7 @@ class ReplayState {
         track: track,
         totalMs: totalMs,
         own: own,
+        friend: friend,
         clock: clock,
         pos: pos ?? this.pos,
         playing: playing ?? this.playing,
@@ -85,6 +91,13 @@ class ReplayController extends Notifier<ReplayState?> {
             clock: true,
           );
   }
+
+  /// A trip a friend shares with you, print by print: they walk it, not Ferr.
+  void startFriend(MapFriend friend) => state = ReplayState(
+    track: friend.points,
+    totalMs: replayMs(friend.points.length),
+    friend: friend,
+  );
 
   void stop() => state = null;
 

@@ -3,7 +3,9 @@ import 'package:findme/core/theme/app_theme.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
 import 'package:findme/features/friends/domain/friend_models.dart';
 import 'package:findme/features/friends/presentation/friends_sheet.dart';
+import 'package:findme/features/replay/presentation/replay_controller.dart';
 import 'package:findme/features/trail/domain/date_range.dart';
+import 'package:findme/features/trail/domain/models.dart';
 import 'package:findme/features/trail/presentation/trail_controller.dart';
 import 'package:findme/features/trips/domain/trip.dart';
 import 'package:flutter/material.dart';
@@ -20,7 +22,7 @@ void main() {
   late MockFriends repo;
   late MemoryTrackerStore store;
 
-  Future<void> pump(WidgetTester t, Relations rel) async {
+  Future<void> pump(WidgetTester t, Relations rel, {MockTrack? track}) async {
     tallView(t);
     repo = MockFriends();
     store = MemoryTrackerStore();
@@ -34,6 +36,7 @@ void main() {
           ...baseOverrides(
             auth: fakeAuth(),
             friends: repo,
+            track: track,
             trackerStore: store,
           ),
           nowProvider.overrideWithValue(() => now),
@@ -86,6 +89,77 @@ void main() {
       find.text('Bạn đã đủ số bạn tối đa (tính cả lời mời đang chờ).'),
       findsOneWidget,
     );
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets("▶ replays a friend's shared trip, only its own points", (
+    t,
+  ) async {
+    registerFallbackValue(const DateRange(from: '', to: ''));
+    final from = DateTime.utc(2026, 10, 20, 1);
+    final track = MockTrack();
+    await pump(
+      t,
+      Relations(
+        friends: [
+          Friend(
+            id: 'd',
+            name: 'Dũng',
+            since: 'S',
+            gives: FriendGives(
+              live: false,
+              trips: [
+                TripView(
+                  id: 't',
+                  name: 'Huế',
+                  from: from,
+                  until: from.add(const Duration(hours: 1)),
+                  running: false,
+                ),
+              ],
+              pins: false,
+              bag: false,
+            ),
+          ),
+        ],
+      ),
+      track: track,
+    );
+    final c = ProviderScope.containerOf(t.element(find.byType(FriendsSheet)))
+      ..listen(replayControllerProvider, (_, _) {});
+    final s0 = from.millisecondsSinceEpoch ~/ 1000;
+    var points = <TrackPoint>[];
+    when(() => track.fetch(any(), friends: any(named: 'friends'))).thenAnswer(
+      (_) async => TrackAnswer(
+        Track.empty,
+        friends: [FriendPart(id: 'd', points: points)],
+      ),
+    );
+    Future<void> replay() async {
+      await t.tap(find.text('Phát lại · 1 chuyến đi'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Huế'));
+      await t.pumpAndSettle();
+    }
+
+    await replay();
+    expect(find.text('Chuyến đi này chưa có điểm nào.'), findsOneWidget);
+    expect(c.read(replayControllerProvider), isNull);
+
+    points = [
+      TrackPoint(107.6, 16.46, s0, 8),
+      TrackPoint(107.61, 16.47, s0 + 60, 8),
+      TrackPoint(105.8, 21, s0 + 90000, 8), // another trip, the day after
+    ];
+    await replay();
+    final asked = verify(
+      () => track.fetch(any(), friends: captureAny(named: 'friends')),
+    ).captured.last;
+    expect(asked, 'd~2026-10-20T01:00:00.000Z~');
+    final r = c.read(replayControllerProvider)!;
+    expect(r.friend?.name, 'Dũng');
+    expect(r.track.map((p) => p.t), [s0, s0 + 60]);
+    expect(find.byType(FriendsSheet), findsNothing);
     await t.pumpWidget(const SizedBox());
   });
 

@@ -66,7 +66,6 @@ class MapView extends ConsumerStatefulWidget {
     this.last,
     this.lastIsNow = false,
     this.friends = const [],
-    this.flyTo,
     this.showTiles = true,
     this.pins = const [],
     this.onPin,
@@ -75,7 +74,8 @@ class MapView extends ConsumerStatefulWidget {
     this.onFriend,
     this.plan,
     this.onPlanStop,
-    this.onLongPress,
+    this.controller,
+    this.onPickAt,
     this.noteAt,
     this.onNoteAt,
   });
@@ -90,8 +90,11 @@ class MapView extends ConsumerStatefulWidget {
   /// Tapping one of [plan]'s flags.
   final void Function(PlanStop)? onPlanStop;
 
-  /// A long-press on the map (a new plan stop goes there).
-  final void Function(double lat, double lon)? onLongPress;
+  /// Lets the screen ask where the map is; without one the map makes its own.
+  final MapController? controller;
+
+  /// While set, a tap on the map moves [pickAt] there instead of telling a print's time.
+  final void Function(double lat, double lon)? onPickAt;
 
   /// Your avatar (Look Back media id): replaces Ferr, live and in replay, once it has loaded.
   final String? myAvatar;
@@ -102,7 +105,7 @@ class MapView extends ConsumerStatefulWidget {
   final List<Pin> pins;
   final void Function(Pin)? onPin;
 
-  /// Where a new pin will go (your fix): a 📍 there, not draggable.
+  /// Where a new pin (your fix) or plan stop will go: a 📍 there, not draggable.
   final Spot? pickAt;
 
   final List<TrackPoint> points;
@@ -115,9 +118,6 @@ class MapView extends ConsumerStatefulWidget {
   final bool lastIsNow;
   final List<MapFriend> friends;
 
-  /// (lon, lat) to fly to; a new value starts a new flight.
-  final (double, double)? flyTo;
-
   /// Tests switch the network tiles off.
   final bool showTiles;
 
@@ -127,7 +127,7 @@ class MapView extends ConsumerStatefulWidget {
 
 class _MapViewState extends ConsumerState<MapView>
     with TickerProviderStateMixin {
-  final _map = MapController();
+  late final MapController _map = widget.controller ?? MapController();
   bool _ready = false;
   bool _fitted = false;
 
@@ -151,9 +151,6 @@ class _MapViewState extends ConsumerState<MapView>
   void didUpdateWidget(MapView old) {
     super.didUpdateWidget(old);
     if (!_ready) return;
-    if (widget.flyTo != null && widget.flyTo != old.flyTo) {
-      _fly(LatLng(widget.flyTo!.$2, widget.flyTo!.$1), 17);
-    }
     _fitFirstData();
     _toFirstPhoneSpot(old);
   }
@@ -270,7 +267,10 @@ class _MapViewState extends ConsumerState<MapView>
       SnackBar(content: Text(text), duration: const Duration(seconds: 3)),
     );
 
-  void _onTap(TapPosition tap, LatLng _) {
+  void _onTap(TapPosition tap, LatLng at) {
+    if (widget.onPickAt case final pick?) {
+      return pick(at.latitude, at.longitude);
+    }
     final camera = _map.camera;
     final p = nearestPrint(
       widget.points,
@@ -287,13 +287,16 @@ class _MapViewState extends ConsumerState<MapView>
   @override
   void dispose() {
     _flight?.dispose();
-    _map.dispose();
+    if (widget.controller == null) _map.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     ref.listen<ReplayState?>(replayControllerProvider, _onReplay);
+    ref.listen(flyToProvider, (_, at) {
+      if (_ready && at != null) _fly(LatLng(at.$2, at.$1), 17);
+    });
     ref.listen(fitToProvider, (_, places) => _fitTo(places));
     final last = widget.last;
     // The app's own Vietnam map when MAP_URL is set; else OpenStreetMap's picture tiles. With MAP_URL set the map
@@ -311,6 +314,17 @@ class _MapViewState extends ConsumerState<MapView>
       ),
       for (final f in widget.friends)
         PawLayer(points: f.points, color: f.color),
+      // A friend's trip being replayed: its prints, gone with the replay.
+      Consumer(
+        builder: (context, ref, _) {
+          final f = ref.watch(
+            replayControllerProvider.select((r) => r?.friend),
+          );
+          return f == null
+              ? const SizedBox.shrink()
+              : PawLayer(points: f.points, color: f.color);
+        },
+      ),
       MarkerLayer(
         markers: [for (final stop in widget.stops) _stopMarker(stop)],
       ),
@@ -326,16 +340,19 @@ class _MapViewState extends ConsumerState<MapView>
         builder: (context, ref, _) {
           final replay = ref.watch(replayControllerProvider);
           final here = replay?.here;
+          final walker = replay?.friend;
           final clock = (replay?.clock ?? false) ? replay!.clockAt : null;
           return MarkerLayer(
             markers: [
-              for (final f in widget.friends) ?_friendMarker(f, clock),
+              for (final f in widget.friends)
+                if (f.id != walker?.id) ?_friendMarker(f, clock),
+              if (walker != null) ?_friendMarker(walker, replay!.clockAt),
               if (replay == null && last != null)
                 _furrTiger(
                   LatLng(last.lat, last.lon),
                   widget.lastIsNow ? s.hereNow : s.lastSeenHere,
                 ),
-              if (replay != null && here != null)
+              if (replay != null && walker == null && here != null)
                 _furrTiger(LatLng(here.$2, here.$1), s.replay),
               if (widget.noteAt case final n?)
                 Marker(
@@ -416,9 +433,6 @@ class _MapViewState extends ConsumerState<MapView>
         // OSM has no tiles past 19: beyond it the map would be grey. Leaflet (the web) caps this by itself.
         maxZoom: 19,
         onTap: _onTap,
-        onLongPress: widget.onLongPress == null
-            ? null
-            : (_, at) => widget.onLongPress!(at.latitude, at.longitude),
         // A move can come from didUpdateWidget, in the middle of a build: tell the listeners right after it.
         onMapReady: () {
           _ready = true;

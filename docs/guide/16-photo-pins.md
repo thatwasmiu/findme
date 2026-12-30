@@ -81,7 +81,7 @@ asks Find Me: its cache, else its naming queue, so the app asks again every 3 s,
 | `presentation/local_photo.dart` | How a photo on its way looks: ring, cloud or ❗. |
 | `presentation/pins_controller.dart` | Your list. Polls every 5 s while a file is processing. Location (`pinFixProvider`) and camera as replaceable providers. |
 | `presentation/friend_pins_controller.dart` | Friends' shared pins, every 5 min; `visibleFriendPins`, `grantDue`. |
-| `presentation/pin_layer.dart` | Bubbles (friend ring, 💗). Reads `MapCamera.of(context)`, so it re-merges as you zoom. |
+| `presentation/pin_layer.dart` | Bubbles (friend ring, 💗). Reads `MapCamera.of(context)`, so it re-merges as you zoom. Bubbles shrink as you zoom out (`core/widgets/zoom_sized.dart`). |
 | `presentation/add_pin_sheet.dart`, `pin_sheet.dart` | The two cards. Plain widgets in `MapScreen`'s `Stack`, not modal sheets: the map must stay draggable. |
 
 **Why tus by hand?** It is three requests: `POST` to create, `PATCH` per chunk, `HEAD` to ask how far it got after a

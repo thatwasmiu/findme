@@ -235,6 +235,11 @@ class FlyTo extends Notifier<(double, double)?> {
     return null;
   }
 
+  /// Asking twice for the same place works: you may have moved the map in between.
+  @override
+  bool updateShouldNotify((double, double)? previous, (double, double)? next) =>
+      true;
+
   void go(double lon, double lat) => state = (lon, lat);
 }
 

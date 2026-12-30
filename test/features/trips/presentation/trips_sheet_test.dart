@@ -3,6 +3,7 @@ import 'package:findme/core/theme/app_theme.dart';
 import 'package:findme/core/time/format.dart';
 import 'package:findme/core/widgets/pill.dart';
 import 'package:findme/features/friends/domain/friend_models.dart';
+import 'package:findme/features/replay/presentation/replay_controller.dart';
 import 'package:findme/features/shares/domain/share.dart';
 import 'package:findme/features/tracker/domain/trip_meter.dart';
 import 'package:findme/features/tracker/presentation/tracker_controller.dart';
@@ -181,6 +182,32 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('10,0 km'), findsOneWidget);
     verifyNever(() => track.fetch(any()));
+  });
+
+  testWidgets('▶ replays the trip: its time on the map, the sheet closed', (
+    t,
+  ) async {
+    await pump(t, [done]);
+    final c = ProviderScope.containerOf(t.element(find.byType(TripsSheet)))
+      ..listen(trailControllerProvider, (_, _) {})
+      ..listen(replayControllerProvider, (_, _) {});
+    final s0 = done.from.millisecondsSinceEpoch ~/ 1000;
+    final points = [
+      TrackPoint(107.6, 16.46, s0, 8),
+      TrackPoint(107.61, 16.47, s0 + 60, 8),
+    ];
+    when(() => track.fetch(any()))
+        .thenAnswer((_) async => TrackAnswer(Track(points: points)));
+    await t.tap(find.text('Huế'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Phát lại'));
+    await t.pumpAndSettle();
+    expect(c.read(replayControllerProvider)?.track, points);
+    final shown = c.read(trailControllerProvider).range;
+    expect(shown.from, isoMs(done.from));
+    expect(shown.to, isoMs(done.until!));
+    expect(find.byType(TripsSheet), findsNothing);
+    await t.pumpWidget(const SizedBox());
   });
 
   testWidgets('a trip with no points, or no connection, says so', (t) async {

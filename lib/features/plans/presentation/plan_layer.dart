@@ -1,5 +1,6 @@
 import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/theme/palette.dart';
+import 'package:findme/core/widgets/zoom_sized.dart';
 import 'package:findme/features/plans/domain/plan.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -65,37 +66,42 @@ class PlanFlag extends StatelessWidget {
     label: s.planStopLabel(number, label),
     excludeSemantics: true,
     child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Transform(
-            transform: Matrix4.skewX(-0.18),
-            alignment: Alignment.center,
-            child: Container(
-              width: 34,
-              height: 32,
+      child: ZoomSized(
+        far: 0.6, // its number must stay readable
+        alignment: Alignment.bottomCenter,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Transform(
+              transform: Matrix4.skewX(-0.18),
               alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: color,
-                border: Border.all(color: Palette.edge, width: 2),
-                boxShadow: [
-                  BoxShadow(color: Palette.edge, offset: const Offset(2, 3)),
-                ],
-              ),
-              child: Text(
-                '$number',
-                style: TextStyle(
-                  color: Palette.onGold,
-                  fontWeight: FontWeight.w900,
-                  fontStyle: FontStyle.italic,
-                  fontSize: 16,
+              child: Container(
+                width: 34,
+                height: 32,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: color,
+                  border: Border.all(color: Palette.edge, width: 2),
+                  boxShadow: [
+                    BoxShadow(color: Palette.edge, offset: const Offset(2, 3)),
+                  ],
+                ),
+                child: Text(
+                  '$number',
+                  style: TextStyle(
+                    color: Palette.onGold,
+                    fontWeight: FontWeight.w900,
+                    fontStyle: FontStyle.italic,
+                    fontSize: 16,
+                  ),
                 ),
               ),
             ),
-          ),
-          CustomPaint(size: const Size(12, 12), painter: _Tip(color)),
-        ],
+            CustomPaint(size: const Size(12, 12), painter: _Tip(color)),
+          ],
+        ),
       ),
     ),
   );
