@@ -133,6 +133,17 @@ void main() {
       expect(e.failed, isFalse);
     });
 
+    test('a streamed download still arrives, its body unread', () async {
+      final res = await dio.get<ResponseBody>(
+        'https://x.vn/looks/a.json',
+        options: Options(responseType: ResponseType.stream),
+      );
+      final chunks = await res.data!.stream.toList();
+      expect(String.fromCharCodes(chunks.expand((c) => c)), '{"ok":true}');
+      expect(log.http.single.status, 200);
+      expect(log.http.single.response, '"(not JSON)"');
+    });
+
     test(
       "a Cognito error: the action and Cognito's code, never the body",
       () async {

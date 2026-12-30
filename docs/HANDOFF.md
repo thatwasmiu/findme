@@ -17,6 +17,9 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   trip's numbers on the map are one line until tapped. The red ⏺ is always on the map and works without live (the trail
   goes to `/ingest`, nothing to MQTT); 📍 off no longer stops recording. App only. **Not yet seen** on a phone: a trip
   running, and recording alone for a while with the screen off.
+- **Kho kiểu downloads in dev builds** (2026-12-30). Every "Tải về" said "Couldn't download this style": the 🐞 console's
+  HTTP log tried to write the download's stream as JSON, and its error failed the request. The offline map file downloads
+  the same way. Only builds with the console (dev, CI's `.ipa`) had it. App only. **Not yet seen** on a phone.
 - **Live position with "While using the app"** (2026-12-29, branch `claude/live-while-using`, on top of
   `claude/looks-gallery`; chapter 15 "Which permission for what"). Live alone asks once and never for "Always"; recording
   and trips still need it. App only. **Not yet seen** on a phone: live with the screen off for an hour, a restart with

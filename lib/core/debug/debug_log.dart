@@ -279,7 +279,9 @@ String? showBody(Object? data, {int maxChars = 20000}) {
       return _cut(data as String, maxChars);
     }
   }
-  return _cut(const JsonEncoder.withIndent('  ').convert(_redact(v)), maxChars);
+  // A download's stream (or a form) is no JSON: named, never read. Throwing here would fail the request itself.
+  final json = JsonEncoder.withIndent('  ', (_) => '(not JSON)');
+  return _cut(json.convert(_redact(v)), maxChars);
 }
 
 Object? _redact(Object? v) => switch (v) {
