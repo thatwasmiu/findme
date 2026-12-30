@@ -25,7 +25,7 @@ findme/
   integration_test/         ← a full-app test that runs on the emulator
   android/  ios/            ← native project shells (rarely touched)
   config/                   ← example.json (committed), dev.json / prod.json (yours, not committed)
-  assets/images/            ← Furr (the mascot) and the logo
+  assets/images/            ← Ferr (the mascot) and the logo
   assets/fonts/             ← Nunito, the app's rounded font (open licence beside it)
   docs/                     ← this guide, the design, the plan, HANDOFF.md
 ```
@@ -49,7 +49,7 @@ so the navy stands well clear of it:
 | `rec`, `recDot` | red `#D92D20`, `#FF7A6E` | the record button's fill while recording (white ■ on it) and friend-request counts; the record dot on a navy tile |
 | `live` | green `#7CE0A0` | the dot while live sharing runs |
 | `error` | `#FF8A80` | problem text, readable on navy |
-| `pink` | `#F48FB1`, Furr's camera | only Furr and the rings around faces |
+| `pink` | `#F48FB1`, Ferr's camera | only Ferr and the rings around faces |
 | `land` | `#FFFFF6` | what is drawn under the map tiles (the home-screen widget) |
 
 **Shapes (the slanted look, 2026-12-15; level boards, 2026-12-29).** Small parts lean, in the manner of a stylish game
@@ -62,7 +62,7 @@ live, 📷) stay round on purpose: the owner wanted them kept as circles.
 
 `card_box.dart` holds the pieces: `CardBox` (the panel, with a short gold tab on its left edge), `panelShape`,
 `softOutline` (the 2 px outline), `softShadow` (the straight-down drop the round buttons keep), `slantShadow` and
-`panelShadows`. The top bar (`top_bar.dart`) shows the look in one place: Furr's face in a gold frame, tipped a
+`panelShadows`. The top bar (`top_bar.dart`) shows the look in one place: Ferr's face in a gold frame, tipped a
 little, beside the name and your last point (a tap takes the map there), a big gold Chia sẻ, three slanted tiles that
 open a page (Bạn bè, Chuyến đi, Tài khoản; the icon beside the word, or over it with large phone text), and the days
 in one sunken track (`date_filter.dart`), so choosing days never looks like a button that opens something. `Pill`

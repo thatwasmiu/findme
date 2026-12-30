@@ -542,7 +542,7 @@ abstract class Strings {
   String mapStyleInstalled(String name);
   String get mapStyleGalleryFailed;
 
-  // Furr's outfit and the trail's style (looks/presentation/looks_setting.dart)
+  // Ferr's outfit and the trail's style (looks/presentation/looks_setting.dart)
   String get outfitTitle;
   String get outfitNote;
   String get outfitPhotoNote;

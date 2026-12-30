@@ -377,7 +377,7 @@ class StringsEn implements Strings {
   @override
   String get dragToPosition => 'Drag the photo to place it in the circle';
   @override
-  String get backToFurr => 'Remove photo, use Furr again';
+  String get backToFurr => 'Remove photo, use Ferr again';
   @override
   String get savePhoto => 'Save photo';
 
@@ -1115,12 +1115,12 @@ class StringsEn implements Strings {
       "Couldn't download this style. Check the connection and try again.";
 
   @override
-  String get outfitTitle => "Furr's outfit";
+  String get outfitTitle => "Ferr's outfit";
   @override
   String get outfitNote => 'Only you see it, on this phone.';
   @override
   String get outfitPhotoNote =>
-      'Your picture is on the map instead of Furr. His outfit still shows in the top bar and on the home screen widget.';
+      'Your picture is on the map instead of Ferr. His outfit still shows in the top bar and on the home screen widget.';
   @override
   String get outfitPlain => 'Default';
   @override

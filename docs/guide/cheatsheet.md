@@ -172,7 +172,7 @@ another account signs in, never by an expired session.
 | `adb shell run-as app.findme.mobile.dev ls -l files/maps` | The offline Vietnam map (👤 Bản đồ ngoại tuyến), read by the map, album pictures and widget |
 | `adb shell run-as app.findme.mobile.dev ls -l files/map-sprite` | The map's badges, name box and patterns, copied out of the app at start |
 | `python3 tool/furr/characters.py` | Redraw the other characters, `assets/images/characters/*.webp` (needs `pip install cairosvg Pillow`; add a name for just one) |
-| `python3 tool/furr/outfits.py` | Redraw Furr's outfits, `assets/images/furr/*.webp` (needs `pip install cairosvg Pillow`; add a name for just one) |
+| `python3 tool/furr/outfits.py` | Redraw Ferr's outfits, `assets/images/furr/*.webp` (needs `pip install cairosvg Pillow`; add a name for just one) |
 | `python3 tool/map/game_sprite.py assets/map/sprite` | Redraw the map's sprite (needs Pillow) |
 | `python3 tool/map/picture_sets.py assets/map/sprite` | Redraw the sets of map pictures and their previews (needs `pip install cairosvg Pillow`; add a name for just one) |
 | `python3 tool/map/picture_sets.py --png my-set old` | A set's pictures as PNGs, to start your own from |

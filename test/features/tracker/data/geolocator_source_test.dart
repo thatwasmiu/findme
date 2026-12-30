@@ -99,7 +99,7 @@ void main() {
   });
 
   // The plugin looks the icon up by name when the notification shows, so a wrong name builds fine and fails there.
-  test("the location notification uses Furr's one-colour icon", () async {
+  test("the location notification uses Ferr's one-colour icon", () async {
     final g = FakeGeolocator(LocationPermission.always, [
       LocationPermission.always,
     ]);

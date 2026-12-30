@@ -54,7 +54,7 @@ void main() {
     return c;
   }
 
-  testWidgets('a tapped outfit is worn everywhere Furr is shown', (t) async {
+  testWidgets('a tapped outfit is worn everywhere Ferr is shown', (t) async {
     final c = await pump(
       t,
       const Column(

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Every notification's small icon: Furr's face. Android keeps only the shape and colours it itself, so the features
+<!-- Every notification's small icon: Ferr's face. Android keeps only the shape and colours it itself, so the features
      are holes (evenOdd) in a white face; a full-colour picture here would show as a solid blob. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"

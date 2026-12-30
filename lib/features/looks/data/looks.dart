@@ -8,7 +8,7 @@ import 'package:findme/features/widget/domain/trail_widget.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// SharedPreferences keys: the enum's name; absent = Furr, plain, paw prints.
+/// SharedPreferences keys: the enum's name; absent = Ferr, plain, paw prints.
 const characterKey = 'findme.character';
 const furrOutfitKey = 'findme.furrOutfit';
 const trailStyleKey = 'findme.trailStyle';

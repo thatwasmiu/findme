@@ -57,7 +57,7 @@ class MapFriend {
   final String? avatar;
 }
 
-/// The map (port of the web's MapView.tsx): OSM tiles, paw prints, stops, friends, Furr.
+/// The map (port of the web's MapView.tsx): OSM tiles, paw prints, stops, friends, Ferr.
 class MapView extends ConsumerStatefulWidget {
   const MapView({
     required this.points,
@@ -93,7 +93,7 @@ class MapView extends ConsumerStatefulWidget {
   /// A long-press on the map (a new plan stop goes there).
   final void Function(double lat, double lon)? onLongPress;
 
-  /// Your avatar (Look Back media id): replaces Furr, live and in replay, once it has loaded.
+  /// Your avatar (Look Back media id): replaces Ferr, live and in replay, once it has loaded.
   final String? myAvatar;
 
   /// Tapping a friend's marker (opens their bag) instead of showing their name.
@@ -108,7 +108,7 @@ class MapView extends ConsumerStatefulWidget {
   final List<TrackPoint> points;
   final List<Stop> stops;
 
-  /// Where Furr stands: the phone's position, else your last saved point.
+  /// Where Ferr stands: the phone's position, else your last saved point.
   final LastPoint? last;
 
   /// [last] is where the phone is now, not a saved point.
@@ -515,7 +515,7 @@ class _MapViewState extends ConsumerState<MapView>
     );
   }
 
-  /// Furr stands with his feet on the point (bottom centre); your avatar, when you set one and it has
+  /// Ferr stands with his feet on the point (bottom centre); your avatar, when you set one and it has
   /// loaded, is a circle centred on it.
   Marker _furrTiger(LatLng at, String label) {
     final furrTiger = FurrTiger(label: label);
@@ -556,7 +556,7 @@ class _MapViewState extends ConsumerState<MapView>
               size: 56,
               border: Colors.white,
               borderWidth: 4,
-              // until the picture loads: Furr's face
+              // until the picture loads: Ferr's face
               fallback: const FurrPicture(),
             ),
           ),

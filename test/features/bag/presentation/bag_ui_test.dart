@@ -222,7 +222,7 @@ void main() {
     await t.pump();
     final c = ProviderScope.containerOf(t.element(find.byType(AvatarCrop)))
       ..listen(friendsControllerProvider, (_, _) {});
-    await t.tap(find.text('Bỏ ảnh, dùng lại Furr'));
+    await t.tap(find.text('Bỏ ảnh, dùng lại Ferr'));
     await t.pump();
     await closeSheet<AvatarCrop>(t);
     saved.complete(null);

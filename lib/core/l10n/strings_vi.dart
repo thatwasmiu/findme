@@ -372,7 +372,7 @@ class StringsVi implements Strings {
   @override
   String get dragToPosition => 'Kéo ảnh để chỉnh vị trí trong vòng tròn';
   @override
-  String get backToFurr => 'Bỏ ảnh, dùng lại Furr';
+  String get backToFurr => 'Bỏ ảnh, dùng lại Ferr';
   @override
   String get savePhoto => 'Lưu ảnh';
 
@@ -1108,12 +1108,12 @@ class StringsVi implements Strings {
       'Không tải được kiểu này. Kiểm tra mạng rồi thử lại.';
 
   @override
-  String get outfitTitle => 'Trang phục của Furr';
+  String get outfitTitle => 'Trang phục của Ferr';
   @override
   String get outfitNote => 'Chỉ mình bạn thấy, trên điện thoại này.';
   @override
   String get outfitPhotoNote =>
-      'Trên bản đồ là ảnh đại diện của bạn thay cho Furr. Trang phục vẫn hiện ở thanh trên cùng và tiện ích màn hình chính.';
+      'Trên bản đồ là ảnh đại diện của bạn thay cho Ferr. Trang phục vẫn hiện ở thanh trên cùng và tiện ích màn hình chính.';
   @override
   String get outfitPlain => 'Mặc định';
   @override

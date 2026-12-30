@@ -12,7 +12,7 @@ import 'package:findme/features/trips/presentation/trips_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// The map's menu: Furr and when you were last seen, the gold Chia sẻ, three
+/// The map's menu: Ferr and when you were last seen, the gold Chia sẻ, three
 /// tiles that open a page (Bạn bè, Chuyến đi, Tài khoản) and, apart from them
 /// in a sunken track, the days shown on the map. Buttons that open something
 /// and the choice of days look different on purpose, and every word keeps its
@@ -59,7 +59,7 @@ class TopBar extends ConsumerWidget {
           children: [
             Row(
               children: [
-                // Furr, the name and how long ago: a tap takes the map there.
+                // Ferr, the name and how long ago: a tap takes the map there.
                 Expanded(
                   child: _Brand(
                     seen: seen,
@@ -141,7 +141,7 @@ class TopBar extends ConsumerWidget {
   }
 }
 
-/// Furr's face, the name and, under it, when you were last seen.
+/// Ferr's face, the name and, under it, when you were last seen.
 class _Brand extends StatelessWidget {
   const _Brand({required this.seen, this.semanticLabel, this.onTap});
 
@@ -323,7 +323,7 @@ class _Action extends StatelessWidget {
   }
 }
 
-/// Furr's face in a gold frame, tipped a little, the panel's badge beside the
+/// Ferr's face in a gold frame, tipped a little, the panel's badge beside the
 /// name (like a player portrait in a game).
 class _Badge extends StatelessWidget {
   const _Badge();

@@ -257,7 +257,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       (_, _) => unawaited(TrackerSheet.open(context)),
     );
     final trail = ref.watch(trailControllerProvider);
-    // Where Furr stands: the phone's GPS, else your last saved point.
+    // Where Ferr stands: the phone's GPS, else your last saved point.
     final spot = ref.watch(furrSpotProvider);
     final last = spot?.point;
     // Only on or off: the frames of a replay are for the map's walker and the replay bar.
@@ -440,7 +440,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                       ],
                     ),
                   ),
-                // Where Furr stands, on the left, like the top bar's chip.
+                // Where Ferr stands, on the left, like the top bar's chip.
                 if (!replaying && sheet == null && last != null)
                   _AboveSheet(
                     extent: _sheetExtent,
@@ -519,13 +519,13 @@ class _AboveSheet extends StatelessWidget {
   );
 }
 
-/// The crosshair on the left: takes the map to where Furr stands (where the
+/// The crosshair on the left: takes the map to where Ferr stands (where the
 /// phone is now, else your last point), like the top bar's chip. Round, like
 /// the other map buttons.
 class _LastPointButton extends StatelessWidget {
   const _LastPointButton({required this.now, required this.onTap});
 
-  /// Furr stands where the phone is now, not on a saved point.
+  /// Ferr stands where the phone is now, not on a saved point.
   final bool now;
   final VoidCallback onTap;
 

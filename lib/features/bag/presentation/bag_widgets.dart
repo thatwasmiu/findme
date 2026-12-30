@@ -78,7 +78,7 @@ class BagHead extends StatelessWidget {
 }
 
 /// A round picture (`.avatar-pin`). Until the picture has loaded, or if it never does, [fallback] stays (the
-/// initial, or Furr), like the web's useLoadedAvatars.
+/// initial, or Ferr), like the web's useLoadedAvatars.
 class AvatarCircle extends ConsumerWidget {
   const AvatarCircle({
     required this.media,

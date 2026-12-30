@@ -12,7 +12,7 @@ FlutterMap
  ├─ TileLayer          OpenStreetMap tiles (pastel tint via ColorFiltered, like the web's CSS filter)
  ├─ PawLayer           your trail, in the style you picked (paw prints by default)
  ├─ PawLayer × N       each shown friend's paw prints, in their colour
- ├─ MarkerLayer        stops 🐾, friends' initials, Furr
+ ├─ MarkerLayer        stops 🐾, friends' initials, Ferr
  └─ RichAttributionWidget  "© OpenStreetMap contributors" (required by OSM's rules)
 ```
 
@@ -30,25 +30,25 @@ A widget per print would be slow with thousands of prints. `PawLayer` uses a **C
 - Prints more than 20 px off-screen are skipped.
 - `shouldRepaint` skips redraws when a poll hands back the same trail (`samePoints`), saving battery.
 
-## Furr's outfit and the trail's style
+## Ferr's outfit and the trail's style
 
-👤 Tài khoản → **Trang phục của Furr** and **Kiểu đường đi**. Both are kept on the phone (SharedPreferences
+👤 Tài khoản → **Trang phục của Ferr** and **Kiểu đường đi**. Both are kept on the phone (SharedPreferences
 `findme.furrOutfit` and `findme.trailStyle`, the enum's name), change only what you see, and stay after a sign-out,
-like the map style. Friends, share links and the website still show plain Furr and paw prints: they would need the
+like the map style. Friends, share links and the website still show plain Ferr and paw prints: they would need the
 server to carry the choice.
 
 | File | Role |
 |---|---|
 | `lib/features/looks/domain/looks.dart` | `FurrOutfit` (each with its picture) and `TrailStyle`. The names are saved: add, never rename. |
 | `lib/features/looks/data/looks.dart` | `looksProvider`: reads, saves, and has the home screen widget drawn again |
-| `lib/features/looks/presentation/furr_picture.dart` | `FurrPicture`, used wherever the app shows Furr |
+| `lib/features/looks/presentation/furr_picture.dart` | `FurrPicture`, used wherever the app shows Ferr |
 | `lib/features/looks/presentation/looks_setting.dart` | The two pickers; the trail samples are painted by the map's own code |
 | `trail_painting.dart`, `paintTrail` | Draws a trail in a style |
-| `tool/furr/outfits.py` | Draws the outfits over Furr's own picture |
+| `tool/furr/outfits.py` | Draws the outfits over Ferr's own picture |
 
 - **Outfits** (Nón lá, Áo mưa, Phượt thủ, Nhà vua, Áo dài Tết) are finished pictures (about 25 KB each), not layers put
-  together on the phone, so a dressed Furr costs what plain Furr does.
-- **With a profile picture**, that picture stands on the map instead of Furr, outfit or not. The picker says so; the
+  together on the phone, so a dressed Ferr costs what plain Ferr does.
+- **With a profile picture**, that picture stands on the map instead of Ferr, outfit or not. The picker says so; the
   outfit still shows in the top bar and in the home screen widget.
 - **Trail styles**: paw prints, shoe prints, arrows, stars, flowers, a line. The colours stay the time of day in all of
   them. Friends' trails stay paw prints, one more way to tell yours apart.
@@ -78,7 +78,7 @@ kept on the phone and seen only there; nothing is sent, and Android leaves `file
 | `lib/features/looks/data/look_file.dart` | A whole look in one file: save, use, and back to the default |
 | `tool/furr/characters.py` | Draws the buffalo calf, the duckling and the fox |
 
-- **Characters** take Furr's place on the map, in the top bar, the bag and the widget. He stays on the app icon and the
+- **Characters** take Ferr's place on the map, in the top bar, the bag and the widget. He stays on the app icon and the
   welcome screen. His outfits only fit him, so that row is there only while he is picked.
 - **A picture that comes in is never kept.** The app looks at its size first (a few KB can unpack to gigabytes), decodes it,
   and saves a drawing of its own: 390 px for a character, 144 for a marker, 72 for a print. A see-through picture fills the
@@ -109,16 +109,16 @@ kept on the phone and seen only there; nothing is sent, and Android leaves `file
 
 A new character: a function in `tool/furr/characters.py`, a line in `Character`, a name in both `Strings`.
 
-## Where Furr stands
+## Where Ferr stands
 
-Furr stands where your phone is now, and on your last saved point when the phone won't say (`furrSpotProvider`,
+Ferr stands where your phone is now, and on your last saved point when the phone won't say (`furrSpotProvider`,
 `furr_spot.dart`):
 
 1. **The phone's GPS.** While the app is open and you are signed in, the map asks the phone where it is every 20 s
    (`PhoneSpot`, one-shot `getCurrentPosition` reads, never a position stream, which would take the tracker's
    foreground service away). It never asks for permission: with location off or not allowed it reads nothing. A
    rough answer (over 100 m) or a failed read keeps the last good reading for up to 2 minutes; older, it no longer
-   counts. Nothing is read in the background, and a stale reading goes as soon as the app comes back. Furr's label
+   counts. Nothing is read in the background, and a stale reading goes as soon as the app comes back. Ferr's label
    is "Đang ở đây", the chip reads "vừa xong".
 2. **Your last saved point** (`last` from `GET /track`), saved only while recording or on a trip. Label "Lần cuối
    thấy ở đây".
@@ -127,7 +127,7 @@ Live sharing plays no part: the app sends live positions to friends and share li
 
 
 - First time on this phone: Hà Nội (Hoàn Kiếm), zoom 13.
-- When data arrives with a spot for Furr: there, zoom 16, and that point is remembered (`Prefs.rememberStart`, 4
+- When data arrives with a spot for Ferr: there, zoom 16, and that point is remembered (`Prefs.rememberStart`, 4
   decimals) so next time the map opens there at zoom 15. If it opened on your last saved point and the phone's
   position comes a moment later, it flies there once, unless you have moved the map since.
 - No last point but some prints: the map fits all prints.
@@ -142,7 +142,7 @@ These show as a small bar at the bottom of the screen (a SnackBar) instead of Le
 
 ## Flying
 
-Tapping Furr's spot on the top bar (the crosshair chip, "12 phút trước" or "vừa xong"), the round gold crosshair at the bottom left of the map ("Về vị trí của bạn", or "Về điểm cuối của bạn" on a saved point; shown once Furr has a spot, hidden with the 📷 when the sheet is high), or a row in the diary sets `flyToProvider`; `MapView` animates there (zoom 17, 0.8 s).
+Tapping Ferr's spot on the top bar (the crosshair chip, "12 phút trước" or "vừa xong"), the round gold crosshair at the bottom left of the map ("Về vị trí của bạn", or "Về điểm cuối của bạn" on a saved point; shown once Ferr has a spot, hidden with the 📷 when the sheet is high), or a row in the diary sets `flyToProvider`; `MapView` animates there (zoom 17, 0.8 s).
 
 ## The app's own Vietnam map (trial)
 
@@ -151,7 +151,7 @@ asking OpenStreetMap for picture tiles. `vectorMapStyleProvider` (`lib/features/
 `<MAP_URL>/latest.json`, which travel-heatmap's Map publish workflow writes next to each `vietnam-<date>.pmtiles`, fills
 that file's address into `assets/map/style.json` and hands the style to a `MapLibreLayer`
 (`flutter_map_maplibre`). MapLibre draws the map natively and fetches only the parts of the file it needs; the paw
-prints, pins and Furr stay `flutter_map` layers on top. MapLibre draws on its own thread, a frame or two behind `flutter_map`'s
+prints, pins and Ferr stay `flutter_map` layers on top. MapLibre draws on its own thread, a frame or two behind `flutter_map`'s
 camera, so those layers sit in the `MapLibreLayer`'s `children`, each wrapped in a `FlutterMapAdapter`: they are
 then drawn at the camera of the map frame on screen and stay put during a drag instead of shaking above the map. Online the map streams the zoom 15 file that `latest.json` names under `stream` (`vietnam-<date>-z15.pmtiles`,
 about 526 MB on R2, with the places and building names Protomaps keeps for zoom 15; Cloudflare caches it once a Cache Rule makes `maps.daste.io.vn` eligible, since it doesn't cache `.pmtiles` by default); the zoom 14 file
@@ -296,7 +296,7 @@ phone's browser, anything else nowhere. Without `STYLES_URL` the button is hidde
 ## Tests
 
 `test/features/trail/presentation/paw_layer_test.dart` (sizes, same-trail check, nearest print) and
-`map_view_test.dart` (markers, Furr, replay walker; tiles switched off with `showTiles: false` so tests never
+`map_view_test.dart` (markers, Ferr, replay walker; tiles switched off with `showTiles: false` so tests never
 touch the network). `test/features/trail/data/vector_map_test.dart` checks `latest.json` parsing and the style
 asset's source; `map_sprite_test.dart` checks that every image the style asks for is in both sprite sheets and that
 the sprite is copied out once; `map_styles_test.dart` checks the pack checks (the app's own style passes, addresses,

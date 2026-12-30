@@ -11,7 +11,7 @@ import 'package:findme/features/looks/data/import_store.dart';
 /// - see-through around the edges: the empty border is cut off and the rest fills the square, whole;
 /// - a photo: its middle, with round corners.
 
-/// A character's side: Furr's own picture has 390.
+/// A character's side: Ferr's own picture has 390.
 const characterSide = 390;
 const markerSide = 144;
 const printSide = 72;

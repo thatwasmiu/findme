@@ -20,7 +20,7 @@ Two small friend features, ideas taken from location-sharing apps:
 | `lib/features/tracker/data/live_sender.dart` | `WatchLink` (subscribe on the live connection) and `FriendWatch`; `LiveSender` subscribes after every connect |
 | `android/.../NearbyBridge.kt` | the Android end: the "Bạn bè ở gần" notification channel, one notification per friend |
 | `lib/features/together/` | `Moment`, `TogetherAsk`, `TogetherState`; the repository; `TogetherController` (load, tap) |
-| `lib/features/friends/presentation/friends_sheet.dart` | the switch, the 🐾 Đi cùng button, the count line, the ask line, Furr's cheer |
+| `lib/features/friends/presentation/friends_sheet.dart` | the switch, the 🐾 Đi cùng button, the count line, the ask line, Ferr's cheer |
 
 Hooks elsewhere: `friends_controller.dart` (each refresh hands the friends who share live to `NearbyWatch.sync`),
 `auth_controller.dart` (sign-out forgets the ticked list), `push_config.dart` + `map_screen.dart` (the `together`
@@ -44,7 +44,7 @@ friends' messages costs next to nothing, and no extra GPS runs.
 ## 3. Together: how a moment is kept
 
 `POST /friends/{id}/together` with your last known position (`Geolocator.getLastKnownPosition`: no prompt, no GPS
-start; none = a moment without a place). If they asked you within 30 minutes, the answer is `200 {moment}` and Furr
+start; none = a moment without a place). If they asked you within 30 minutes, the answer is `200 {moment}` and Ferr
 cheers; otherwise `202 {asked}` and they get a push ("🐾 Minh nói hai bạn đang đi chơi cùng nhau…"). Tapping again
 within 10 minutes sends no second push. `GET /friends/together` fills the cards when 👥 opens and when a together
 push arrives: the count and last date per friend, and "Minh nói hai bạn đang đi cùng" on a friend whose ask is open
@@ -56,7 +56,7 @@ push arrives: the count and last date per friend, and "Minh nói hai bạn đang
 2. Phone A: 👥 → tick "Báo khi ở gần" on B. Walk within 500 m (or, on the emulator, set the location next to B):
    one notification on A. Android 13+: notifications must be allowed (the app asks when push starts).
 3. Phone A: 👥 → 🐾 Đi cùng on B. Phone B gets the push; tapping it opens 👥, B's card for A shows the ask; B taps
-   🐾 Đi cùng: B sees Furr's cheer, A gets "🐾 Bạn và B".
+   🐾 Đi cùng: B sees Ferr's cheer, A gets "🐾 Bạn và B".
 
 ponytail: no iOS notification yet (`ChannelNearbyNotifier` does nothing off Android); tapping the nearby
 notification opens the app, not 👥; the moments are listed only as a count and a date, not on the map.

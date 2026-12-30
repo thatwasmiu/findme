@@ -1,19 +1,19 @@
-"""Draws Furr's outfits (assets/images/furr/<name>.webp) from his own picture, assets/images/furr_tiger.webp.
+"""Draws Ferr's outfits (assets/images/furr/<name>.webp) from his own picture, assets/images/furr_tiger.webp.
 
     pip install cairosvg Pillow
     python tool/furr/outfits.py            # all of them
     python tool/furr/outfits.py raincoat   # one
 
-Each outfit is three small SVG drawings on Furr's 390 x 390 square, stacked with his picture:
+Each outfit is three small SVG drawings on Ferr's 390 x 390 square, stacked with his picture:
 
     back    behind him (a cape)
-    (Furr)
+    (Ferr)
     body    his clothes, over his body
-    (Furr's head again, so a collar sits under his chin)
+    (Ferr's head again, so a collar sits under his chin)
     front   what he wears on his head
 
 The outlines use his own brown and width, so the clothes look drawn with him. The app shows the finished pictures: an
-outfit costs the phone the same as plain Furr. A new outfit: add it to OUTFITS here and to FurrOutfit in
+outfit costs the phone the same as plain Ferr. A new outfit: add it to OUTFITS here and to FurrOutfit in
 lib/features/looks/domain/looks.dart.
 """
 
@@ -29,11 +29,11 @@ ROOT = Path(__file__).resolve().parents[2]
 SIZE = 390
 SCALE = 3  # drawn larger, then made smaller: smooth edges
 
-INK = "#4a3530"  # Furr's outline
+INK = "#4a3530"  # Ferr's outline
 LINE = f'stroke="{INK}" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"'
 THIN = f'stroke="{INK}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"'
 
-# Furr's head (outer edge of its outline) and body (middle of its outline), measured on his picture.
+# Ferr's head (outer edge of its outline) and body (middle of its outline), measured on his picture.
 HEAD = (182, 185.5, 118.5, 94.5)
 BODY = (
     "M127 262 C118 282 117 297 116.5 312 C116 336 126 352 148 361 C166 367 198 367 216 361"

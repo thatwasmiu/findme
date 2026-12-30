@@ -4,8 +4,8 @@ import 'package:findme/core/theme/colours.dart';
 
 /// The app's colours: a game panel over the OpenStreetMap tiles. Deep navy
 /// panels with a dark outline and a bright inner edge, raised navy tiles for
-/// buttons, gold for the main action, light text, and Furr's pink kept only on
-/// Furr himself. The map stays in its own light colours, so the panels stand
+/// buttons, gold for the main action, light text, and Ferr's pink kept only on
+/// Ferr himself. The map stays in its own light colours, so the panels stand
 /// out over it (the navy is 11:1 against the tinted land).
 ///
 /// The colours below are the app's own; a colour file (👤 Màu ứng dụng) swaps
@@ -47,7 +47,7 @@ abstract final class Palette {
   /// Light gold for accent icons and links on a panel (7.8:1 on [panel]).
   static Color get accent => now.accent;
 
-  /// Furr's camera pink: only on Furr and the rings around faces, never on
+  /// Ferr's camera pink: only on Ferr and the rings around faces, never on
   /// buttons, where it would look like the map's pink motorways.
   static const pink = Color(0xFFF48FB1);
 

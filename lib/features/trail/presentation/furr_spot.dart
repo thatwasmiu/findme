@@ -13,7 +13,7 @@ import 'package:geolocator/geolocator.dart';
 /// How often the map asks the phone where it is, while the app is open.
 const phoneEveryMs = 20000;
 
-/// A phone reading older than this no longer counts: Furr goes back to your
+/// A phone reading older than this no longer counts: Ferr goes back to your
 /// last saved point until a new one comes.
 const phoneFreshMs = 120000;
 
@@ -43,7 +43,7 @@ Future<Fix?> readPhone({Duration limit = const Duration(seconds: 15)}) async {
 final phoneReadProvider = Provider<Future<Fix?> Function()>((_) => readPhone);
 
 /// The phone's own GPS, read by the map every [phoneEveryMs] while the app is
-/// open and you are signed in. Separate from the tracker: Furr follows the
+/// open and you are signed in. Separate from the tracker: Ferr follows the
 /// phone even with recording and live sharing off. null: no current reading.
 class PhoneSpot extends Notifier<Fix?> {
   Timer? _timer;
@@ -125,7 +125,7 @@ class PhoneSpot extends Notifier<Fix?> {
 
 final phoneSpotProvider = NotifierProvider<PhoneSpot, Fix?>(PhoneSpot.new);
 
-/// Where Furr stands: the phone's GPS first, then your last saved point
+/// Where Ferr stands: the phone's GPS first, then your last saved point
 /// (`GET /track`). `now`: a phone reading, not a saved point. The app never
 /// receives live positions, so they play no part. While the tracker sees the
 /// GPS drift, a reading only says "now"; the place is the tracker's.

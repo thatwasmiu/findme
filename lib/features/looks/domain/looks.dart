@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 ///
 /// The names are saved on the phone: never rename one, only add.
 enum Character {
+  /// Ferr. Saved on phones and in look files as `furr`, his old name: never rename it.
   furr('assets/images/furr_tiger.webp'),
   buffalo('assets/images/characters/buffalo.webp'),
   duckling('assets/images/characters/duckling.webp'),
@@ -15,7 +16,7 @@ enum Character {
   final String asset;
 }
 
-/// What Furr wears. Each one is a finished picture, drawn over his own by `tool/furr/outfits.py`, so they fit nobody
+/// What Ferr wears. Each one is a finished picture, drawn over his own by `tool/furr/outfits.py`, so they fit nobody
 /// else.
 ///
 /// The names are saved on the phone: never rename one, only add.
@@ -70,7 +71,7 @@ class Looks {
   /// The markers with a picture of your own; the others are the app's.
   final Map<MarkerSpot, Imported> markers;
 
-  /// Furr is on the map, so his outfit shows.
+  /// Ferr is on the map, so his outfit shows.
   bool get isFurr => ownCharacter == null && character == Character.furr;
 
   /// The app's own picture of who is picked; also shown should [ownCharacter]'s file be gone.

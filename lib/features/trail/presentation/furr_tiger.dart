@@ -5,7 +5,7 @@ import 'package:findme/core/theme/palette.dart';
 import 'package:findme/features/looks/presentation/furr_picture.dart';
 import 'package:flutter/material.dart';
 
-/// The web's `.me` marker (travel-heatmap `web/src/styles.css`): Furr the white tiger in a pink-ringed, glowing circle,
+/// The web's `.me` marker (travel-heatmap `web/src/styles.css`): Ferr the white tiger in a pink-ringed, glowing circle,
 /// hopping on the spot (one 1.6 s hop, then [furrRest] standing still), a shadow that shrinks as he jumps and a pink
 /// ripple when he lands. 56 × 66, feet (the shadow) at the bottom centre. Still when the phone asks for reduced motion.
 ///
@@ -121,7 +121,7 @@ class _FurrTigerState extends State<FurrTiger>
                     ),
                   ),
                 ),
-                // Furr, scaled and turned around his feet (transform-origin 50% 100%)
+                // Ferr, scaled and turned around his feet (transform-origin 50% 100%)
                 Positioned(
                   left: 4,
                   bottom: 10,
@@ -171,7 +171,7 @@ class _FurrTigerState extends State<FurrTiger>
   );
 }
 
-/// How long Furr stands still between two hops.
+/// How long Ferr stands still between two hops.
 const furrRest = Duration(seconds: 4);
 
 typedef Hop = ({double dy, double sx, double sy, double turnDeg});

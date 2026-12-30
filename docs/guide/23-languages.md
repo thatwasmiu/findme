@@ -87,7 +87,7 @@ Rules of thumb:
 
 - **Same English as the web.** The web app has the same English; the glossary there and here: dấu chân = paw prints,
   hành trình = journey, Vị trí trực tiếp = Live location, chuyến đi = trip, link chia sẻ = share link, bạn bè =
-  friends, lời mời = request, túi = bag, ghim = pin. *Find Me* and *Furr* are never translated.
+  friends, lời mời = request, túi = bag, ghim = pin. *Find Me* and *Ferr* are never translated.
 - **Tone:** warm, light, short, sentence case; keep the emoji. "…nhé" is a friendly tone, not "please".
 - **Numbers:** dates stay `dd/MM` and times 24 h in both languages; decimals go through `s.decimal('1.5')`, which
   gives `1,5` in Vietnamese and `1.5` in English.

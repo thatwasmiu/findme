@@ -27,7 +27,7 @@ String outfitName(FurrOutfit o) => switch (o) {
 };
 
 String characterName(Character c) => switch (c) {
-  Character.furr => 'Furr',
+  Character.furr => 'Ferr',
   Character.buffalo => s.characterBuffalo,
   Character.duckling => s.characterDuckling,
   Character.fox => s.characterFox,
@@ -128,7 +128,7 @@ class OwnPicture extends ConsumerWidget {
   }
 }
 
-/// In 👤, under the row Trang phục của Furr: what he wears, on this phone. The row is there while Furr is picked: the
+/// In 👤, under the row Trang phục của Ferr: what he wears, on this phone. The row is there while Ferr is picked: the
 /// outfits are drawn to fit him.
 class OutfitSetting extends ConsumerWidget {
   const OutfitSetting({super.key});
@@ -136,7 +136,7 @@ class OutfitSetting extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final picked = ref.watch(looksProvider.select((l) => l.outfit));
-    // Your picture stands where Furr would on the map: say so, or picking an outfit looks broken.
+    // Your picture stands where Ferr would on the map: say so, or picking an outfit looks broken.
     final photo = ref.watch(
       friendsControllerProvider.select((s) => s.me?.avatar != null),
     );

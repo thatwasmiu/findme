@@ -27,7 +27,7 @@ void main() {
     return c;
   }
 
-  test('nothing saved: plain Furr and paw prints', () async {
+  test('nothing saved: plain Ferr and paw prints', () async {
     SharedPreferences.setMockInitialValues({});
     expect(await savedLooks(), plainLooks);
     expect(container().read(looksProvider), plainLooks);
@@ -60,7 +60,7 @@ void main() {
   });
 
   test(
-    'a name this version does not know is plain Furr, not a crash',
+    'a name this version does not know is plain Ferr, not a crash',
     () async {
       SharedPreferences.setMockInitialValues({
         furrOutfitKey: 'spacesuit',

@@ -205,7 +205,7 @@ void main() {
     await t.pumpWidget(const SizedBox());
   });
 
-  testWidgets("Furr's outfit and the trail style say what is picked", (
+  testWidgets("Ferr's outfit and the trail style say what is picked", (
     t,
   ) async {
     SharedPreferences.setMockInitialValues({});
@@ -215,10 +215,10 @@ void main() {
     await t.tap(find.text('Ngôi sao'));
     await _close(t);
     expect(_value(t, 'Kiểu đường đi'), 'Ngôi sao');
-    await _open(t, 'Trang phục của Furr');
+    await _open(t, 'Trang phục của Ferr');
     await t.tap(find.text('Nón lá'));
     await _close(t);
-    expect(_value(t, 'Trang phục của Furr'), 'Nón lá');
+    expect(_value(t, 'Trang phục của Ferr'), 'Nón lá');
     await t.pumpWidget(const SizedBox());
   });
 

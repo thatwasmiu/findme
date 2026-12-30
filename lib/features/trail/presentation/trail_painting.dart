@@ -78,7 +78,7 @@ void paintTrail(
   }
   final paint = Paint();
   // A white outline for the halo, not a blur: on iOS (Impeller) every blurred draw is its own offscreen pass, and
-  // with thousands of prints repainted each frame while Furr hops, that made the UI lag.
+  // with thousands of prints repainted each frame while Ferr hops, that made the UI lag.
   final glow = _halo(2.5);
   final path = switch (style) {
     TrailStyle.paws || TrailStyle.line => _pawPath(size),
@@ -223,7 +223,7 @@ void _paintLine(
       continue;
     }
     final step = (at - from).distanceSquared;
-    // The end of a stretch is always reached, else the line stops short of Furr.
+    // The end of a stretch is always reached, else the line stops short of Ferr.
     final end = last || _hole(p, points[i + 1]);
     if (step >= gap2 || (end && !alone && step > 0)) {
       if (Rect.fromPoints(from, at).inflate(1).overlaps(screen)) {

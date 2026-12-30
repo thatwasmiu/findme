@@ -1,11 +1,11 @@
-"""Draws the characters people can pick instead of Furr: assets/images/characters/<name>.webp.
+"""Draws the characters people can pick instead of Ferr: assets/images/characters/<name>.webp.
 
     pip install cairosvg Pillow
     python tool/furr/characters.py          # all of them
     python tool/furr/characters.py buffalo  # one
 
-They live on Furr's 390 x 390 square, with his outline, head and feet in the same place, so every spot in the app that
-shows him (the map, the top bar, the bag, the home screen widget) can show them. Furr himself stays on the app's icon
+They live on Ferr's 390 x 390 square, with his outline, head and feet in the same place, so every spot in the app that
+shows him (the map, the top bar, the bag, the home screen widget) can show them. Ferr himself stays on the app's icon
 and the welcome screen. A new one: add it to CHARACTERS here and to Character in lib/features/looks/domain/looks.dart.
 """
 
@@ -18,7 +18,7 @@ X, Y, RX, RY = HEAD
 
 
 def head(fill, art=""):
-    """Furr's head shape in [fill], with [art] inside it and the outline on top."""
+    """Ferr's head shape in [fill], with [art] inside it and the outline on top."""
     e = f'<ellipse cx="{X}" cy="{Y}" rx="{RX - 4.5}" ry="{RY - 4.5}"'
     return (
         f'<defs><clipPath id="h">{e}/></clipPath></defs>'

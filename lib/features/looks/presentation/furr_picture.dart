@@ -4,8 +4,8 @@ import 'package:findme/features/looks/data/looks.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Who is picked in 👤: Furr in his outfit, another of the app's characters, or an imported one. Used everywhere the app
-/// shows Furr, save for the welcome screen.
+/// Who is picked in 👤: Ferr in his outfit, another of the app's characters, or an imported one. Used everywhere the app
+/// shows Ferr, save for the welcome screen.
 class FurrPicture extends ConsumerWidget {
   const FurrPicture({
     super.key,

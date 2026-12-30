@@ -13,7 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/fakes.dart';
 
-/// Reduced motion: Furr's endless hop would keep pumpAndSettle from ever settling (furr_tiger_test covers it).
+/// Reduced motion: Ferr's endless hop would keep pumpAndSettle from ever settling (furr_tiger_test covers it).
 Widget host(Widget map, MemoryPrefs prefs) => ProviderScope(
   overrides: baseOverrides(auth: fakeAuth(), prefs: prefs),
   child: MaterialApp(
@@ -38,7 +38,7 @@ void main() {
     seconds: 3600,
   );
 
-  testWidgets('draws stops and Furr on the last point, remembers it', (
+  testWidgets('draws stops and Ferr on the last point, remembers it', (
     t,
   ) async {
     final prefs = MemoryPrefs();
@@ -63,7 +63,7 @@ void main() {
     expect(prefs.start, (105.781, 21.031));
   });
 
-  testWidgets('Furr on where the phone is now says so', (t) async {
+  testWidgets('Ferr on where the phone is now says so', (t) async {
     await t.pumpWidget(
       host(
         const MapView(

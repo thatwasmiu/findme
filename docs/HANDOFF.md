@@ -4,6 +4,8 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **The mascot is called Ferr** (2026-12-30, was Furr; both repos). Texts, comments and docs only: code names, file names
+  and the saved `furr` stay, because phones and look files hold it.
 - **The map froze after a while in the background** (2026-12-29; chapter 15, `MainActivity.kt`). Android destroys the hidden
   screen but our engine lives on, and Flutter then came back without `onShow`: MapLibre slept on and showed its last picture,
   and friends, pins and the trail stopped refreshing. `MainActivity` no longer tells Dart "detached". Android only. Reproduced
@@ -36,7 +38,7 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   With the phone's location off the app said "Always" was missing. Now it names what is missing, with a button to that
   settings page, and GPS and live start again by themselves once location is on. App only. **Not yet seen** on a phone:
   location off and on from the quick settings with the app open, and with another app open.
-- **Looks of your own** (2026-12-29, branch `claude/import-looks`; chapter 05). 👤 → Nhân vật (three new characters beside Furr, or
+- **Looks of your own** (2026-12-29, branch `claude/import-looks`; chapter 05). 👤 → Nhân vật (three new characters beside Ferr, or
   your own picture), Hình đánh dấu (stops, new pin, notes), a print of your own under Kiểu đường đi, Màu ứng dụng (a colour
   file; one that makes words hard to read is refused), Âm thanh (nearby and calls, Android), Toàn bộ giao diện (one file with
   the whole look) and a button back to the default. Kept on the phone and seen only there. `Palette`'s colours are getters
@@ -49,10 +51,10 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   the other places as little buildings. Kept on the phone, seen only there. The sets come from
   `tool/map/picture_sets.py`. A set can also be imported from a file made by `tool/map/make_picture_pack.py`. **Not yet seen** on a phone: how smooth a crowded quarter stays at zoom 17 and 18, and how
   many buildings the real map file marks as 20 m or taller.
-- **Furr's outfits and trail styles** (2026-12-29, branch `claude/map-pictures`; chapter 05). 👤 has two new rows:
-  Trang phục của Furr (5 outfits) and Kiểu đường đi (shoe prints, arrows, stars, flowers, a line). Kept on the phone and
-  seen only there: friends, links and the website still show plain Furr and paws (the server would have to carry the
-  choice). A profile picture still replaces Furr on the map; the outfit then shows in the top bar and the widget.
+- **Ferr's outfits and trail styles** (2026-12-29, branch `claude/map-pictures`; chapter 05). 👤 has two new rows:
+  Trang phục của Ferr (5 outfits) and Kiểu đường đi (shoe prints, arrows, stars, flowers, a line). Kept on the phone and
+  seen only there: friends, links and the website still show plain Ferr and paws (the server would have to carry the
+  choice). A profile picture still replaces Ferr on the map; the outfit then shows in the top bar and the widget.
   The pictures come from `tool/furr/outfits.py`. **Not yet seen** on a phone: the widget changing right after a pick.
 - **Voice calls** (2026-12-28, branch `claude/voice-calls`; chapter 29, server: travel-heatmap chapter 35). Friends call each
   other; someone with a share link calls its owner (never the other way, the owner's words). Hidden until the server says
@@ -97,7 +99,7 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   many fixes it holds instead of reading the whole file about three times per GPS fix, and sending a batch no longer
   parses the fixes that stay. Dragging the trail sheet moves only the round buttons above it, and a replay frame draws
   only the walker's layer again, not the whole screen. App only, nothing looks different. **Not yet seen** on a phone.
-- **Notification icon** (2026-12-25, merged to main the same day; chapter 22). Furr's face in one colour
+- **Notification icon** (2026-12-25, merged to main the same day; chapter 22). Ferr's face in one colour
   (`ic_notify.xml`) on every notification, navy behind it in the shade. Before: a plain dot (`ic_trip`, still the Quick
   Settings tile's) for reminders, trips and friends nearby, and the app icon as a blob for the location one. Android only.
   **Not yet seen** on a phone.
@@ -117,7 +119,7 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
     saved one; `CheckinPoint` asks for one).
   - Check on two phones or a slow network: sign out in flight mode, close the app, open it: the sign-in form. Start a trip
     in flight mode, turn it off, end: 🗂️ shows it ended.
-- **Clearer menu** (2026-12-24, branch `claude/menu-redesign`; chapters 03, 04, 06). Top bar: Furr with
+- **Clearer menu** (2026-12-24, branch `claude/menu-redesign`; chapters 03, 04, 06). Top bar: Ferr with
   "12 phút trước" under the name, a big gold Chia sẻ, three wide tiles for the pages, and the days in one track that
   also shows picked dates. Words are upright and never cut (checked at 320 px with 1.5× text). Tài khoản: rows that say
   how each setting is set and unfold one at a time (`menu_row.dart`), and the page scrolls: before, with the offline
@@ -313,10 +315,10 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   Material icon over a word: **Chia sẻ** (filled; gold since the game panel look), **Bạn bè** (red count for requests), **Chuyến đi** (folder),
   **Tài khoản**; then the date filter, whose 📅 is now a calendar icon (`Pill` gained `icon`). **Not yet seen** on a
   phone; tests not run locally (CI runs them). The privacy page (web repo) still says "nút 👤" for account deletion.
-- **Furr follows the phone** (2026-12-16, branch `claude/furr-follows-gps`, not pushed). The owner saw Furr stay at
-  a spot from 23 hours earlier with live sharing on, while 📷 found where they were. Furr stood on the last *saved*
+- **Ferr follows the phone** (2026-12-16, branch `claude/furr-follows-gps`, not pushed). The owner saw Ferr stay at
+  a spot from 23 hours earlier with live sharing on, while 📷 found where they were. Ferr stood on the last *saved*
   point, and only recording or a trip saves points; live positions go to friends and links and never come back to
-  the app. Now Furr (and the top chip and the left crosshair) uses the phone's GPS first, read by the map every 20 s
+  the app. Now Ferr (and the top chip and the left crosshair) uses the phone's GPS first, read by the map every 20 s
   while the app is open (`furr_spot.dart`, one-shot reads, never asks for permission), then the last saved point,
   the order the owner picked. Guide 05. **Not yet seen** on a phone.
 - **Live waits less for its token** (2026-12-16, branch `claude/debug-sheet-text`, not pushed). The owner saw "no
@@ -343,10 +345,10 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   Thu hồi; the owner asked for them inside Sửa. The row is now Sao chép, Gửi, Sửa, Thu hồi, and Sửa adds "Cho xem
   thêm" with Túi đồ 🎒 and Ảnh chia sẻ 🖼️ boxes (same asks before turning on, same notes).
 - **App icon in the slanted look** (2026-12-15, branch `claude/icon-and-trip-label`, not pushed). The owner asked for the icon
-  in the new style: the same Furr with the camera, now on a navy night map (navy roads), standing on an uneven gold
+  in the new style: the same Ferr with the camera, now on a navy night map (navy roads), standing on an uneven gold
   panel with a dark rim and a hard shadow, with gold slashes in two corners. Updated `logo.png` (welcome screen), the
   five mipmaps, every iOS AppIcon size and both adaptive layers (`ic_launcher_background.png` map,
-  `ic_launcher_foreground.png` panel and Furr in the safe zone). Furr was cut from the old 1024 icon, so the drawing
+  `ic_launcher_foreground.png` panel and Ferr in the safe zone). Ferr was cut from the old 1024 icon, so the drawing
   is unchanged; the generator script lives outside the repo. **Not yet seen** on a phone's home screen.
 - **Sheets tidy, app-wide** (2026-12-22, branch `claude/tidy-sheets`, not pushed). After the Share sheet the owner asked to
   tidy "any similar UI in app and web". `Pill(selected: true)` is now the quiet choice everywhere (gold rim and words
@@ -379,11 +381,11 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   not "a generic app"): navy panels (`#1E3A6E` to `#15294D`) with a 2 px dark outline, a bright inner edge and gold
   corner rivets (`CardBox`); raised navy tiles with a hard drop under them for buttons and pills; gold `#F5B83D` for
   the main action (Chia sẻ, selected pills, live sharing on, switches) with dark text on it; light text; a dark
-  `buildTheme()`, so sheets and dialogs are navy too; Furr's face in a gold frame beside the name on the top bar.
+  `buildTheme()`, so sheets and dialogs are navy too; Ferr's face in a gold frame beside the name on the top bar.
   The Chia sẻ sheet is laid out as panels too: a gold link badge, gold name plates ("Link mới", "Link đang chia sẻ"
   with the live count), the form in one panel, each link a panel with a status gem, gold Sao chép and a red-rimmed
   Thu hồi (`PillStyle.danger`); trip and option boxes are compact, the two options side by side. Same words and steps.
-  The map, paw and friend colours, Furr's pink and the bag drawings are unchanged; so is the home-screen widget's
+  The map, paw and friend colours, Ferr's pink and the bag drawings are unchanged; so is the home-screen widget's
   frame. See guide 03, "The look". **Not yet seen** on a phone; tests not run locally (CI runs them).
 - **Clearer map buttons** (2026-12-15, PR 4, merged). The live button showed the
   usual "go to where I am" crosshair; it is now a share-location pin (`Icons.share_location_rounded`), and its chip
@@ -396,15 +398,15 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   (merged with PR 1) read too much like Discord and its pinks blended with OpenStreetMap's pink motorways and peach
   roads. Now: slate blue `#3F6390` for what you press (white text on it), `#2F4C70` for blue text, warm greys
   (ink `#2E2A28`, muted `#6B645E`, stone `#F1EEEA`), a 1 px `#E2DCD4` edge and a soft blurred shadow on cards, pills
-  and buttons so they stay apart from the near-white map. Furr's pink `#F48FB1` stays only on Furr and face rings.
+  and buttons so they stay apart from the near-white map. Ferr's pink `#F48FB1` stays only on Ferr and face rings.
   The welcome map (`MapBackdrop`) uses OSM's own colours through the tiles' pastel tint; the home widget's frame and
   text match. Nunito, paw and friend colours unchanged. See guide 03, "The look". **Not yet seen** on a phone; tests
   not run locally (CI runs them).
-- **Furr replaces Hachiware** (2026-12-15, PR 1, merged). Hachiware belongs to Chiikawa's
-  creator, so the mascot is now Furr, an original white tiger: `assets/images/furr_tiger.webp` (map marker, replay
+- **Ferr replaces Hachiware** (2026-12-15, PR 1, merged). Hachiware belongs to Chiikawa's
+  creator, so the mascot is now Ferr, an original white tiger: `assets/images/furr_tiger.webp` (map marker, replay
   walker, bag avatar fallback), `drawable-nodpi/widget_furr_tiger.webp` (home-screen widget), `FurrTiger` in
-  `trail/presentation/furr_tiger.dart`. New app icon, Furr taking a picture on a map: `logo.png`, mipmaps, iOS
-  AppIcon, and a real adaptive icon (`ic_launcher_background.png` map + `ic_launcher_foreground.png` Furr in the safe
+  `trail/presentation/furr_tiger.dart`. New app icon, Ferr taking a picture on a map: `logo.png`, mipmaps, iOS
+  AppIcon, and a real adaptive icon (`ic_launcher_background.png` map + `ic_launcher_foreground.png` Ferr in the safe
   zone). Source SVGs live outside the repo. **Not yet seen** on a phone; tests not run locally (CI runs them).
 - **Dev build froze ("isn't responding"), black screen on reopen** (2026-12-10, Galaxy A12, found with the Dart stack
   over the VM service). An error during a build went through `hookErrors` into `DebugLog.add`, whose
@@ -589,7 +591,7 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   code, no Cognito SignUp (`SignupApi`). Unit + widget tested only. **Needs the server deployed first:** until
   travel-heatmap's Deploy runs with the mail settings, `/signup` doesn't exist and sign-up fails.
 - **Bag and avatar** (2026-11-11, follows `travel-heatmap` 233087b, guide chapter 18, on `main` and pushed 2026-11-12): 8-pocket bag
-  (edit yours from 👥, open a friend's from their marker or row), avatar cropped on the phone replaces Furr /
+  (edit yours from 👥, open a friend's from their marker or row), avatar cropped on the phone replaces Ferr /
   the initial, share links get the 🎒 option behind a warning. Pictures go to Look Back with receipts. New
   dependencies: `flutter_svg` (pocket icons), `url_launcher` (tel:, mailto:, links). Unit + widget tested only:
   the server side is deployed (owner, 2026-11-25); not yet tried from the app on an emulator or a phone. Not ported: the web's public share page (links open in the browser).
@@ -618,8 +620,8 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   reopen / share / delete, video by HLS. Files live on Look Back behind `<WEB_ORIGIN>/lb`; the cookie is kept by hand, in
   memory. Seen working on the Android emulator against the live server (a real account, 2026-11-10): bubble, pin card,
   full-size photo, the add sheet, Android back. **Not yet run on a device:** a real upload (camera, gallery), video
-  playback, sharing, deleting, anything on iPhone. The friend's page stays on the web. Furr logo (Furr taking a picture on a map): launcher icons (Android adaptive, iOS) and the welcome card.
-- All features of the design are implemented for normal users: sign-in, map with paw prints / stops / Furr,
+  playback, sharing, deleting, anything on iPhone. The friend's page stays on the web. Ferr logo (Ferr taking a picture on a map): launcher icons (Android adaptive, iOS) and the welcome card.
+- All features of the design are implemented for normal users: sign-in, map with paw prints / stops / Ferr,
   date filter + live refresh with backoff, day diary / top places, replay alone and together, share links, friends.
   No admin screen (by design).
 - Follows the web up to `travel-heatmap` e66386f (2026-11-03): one `/track` request a minute carries your trail
@@ -684,11 +686,11 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   `run build_runner`, `analyze`, and `… flutter_tools.snapshot test` for tests.
 - Viewing a past range, shown friends are not refreshed (same as the web); pick Hôm nay to follow them.
 - iOS has no dev/prod schemes (needs a Mac) and has never been built; CI's macOS job is the first check.
-- iPhone UI lag (2026-11-14): Furr's endless hop repainted the whole map (tile colour filter + every paw
+- iPhone UI lag (2026-11-14): Ferr's endless hop repainted the whole map (tile colour filter + every paw
   print) each frame; now in its own `RepaintBoundary`. Still a bit laggy with him on screen (2026-11-24): Impeller has
   no raster cache, so each hop frame re-rasters the map anyway, and each paw's white glow was a `MaskFilter.blur`
   (one offscreen pass per print). Glow is now a white outline. Not yet checked on the iPhone. If still laggy: draw the
-  prints with `drawAtlas` from one pre-rendered paw, or let Furr rest between hops.
+  prints with `drawAtlas` from one pre-rendered paw, or let Ferr rest between hops.
 - iOS privacy manifest `ios/Runner/PrivacyInfo.xcprivacy` added (chapter 13; `feda214`, `271e535`, pushed 2026-11-12, so the
   iOS CI job on main is its first build); not yet seen in an Xcode privacy
   report. Privacy policy link under the welcome card opens `<WEB_ORIGIN>/privacy.html` (page lives in travel-heatmap
