@@ -14,8 +14,9 @@ The server side, the relay on the VPS and how to switch it on are travel-heatmap
 - **Calling**: "Đang gọi…", then "Đang đổ chuông…" once their phone really rings (with a tone), then the time.
 - **Being called**: the phone rings like for a phone call, also with the app closed: a notification with **Từ chối** and
   **Nghe máy**. 45 seconds, then a quiet "Cuộc gọi nhỡ".
-- **During a call**: mute, speaker, hang up. Back leaves the page, not the call: a gold bar at the top brings it back, and
-  the notification hangs up from anywhere. Held to the ear, the screen goes dark.
+- **During a call**: mute, speaker, hang up. The call is a small panel at the left edge, so the app stays
+  usable; ‹ folds it to a gold tab (with the time) and a tap brings it back. Ringing and the end always show whole. The
+  notification hangs up from anywhere. Held to the ear, the screen goes dark.
 - **A link's call** says which link, and has **Tắt cuộc gọi từ link này** right there.
 - A second caller hears "busy".
 
@@ -81,7 +82,7 @@ If a closed phone doesn't ring: battery settings that "restrict" the app hold ba
 |---|---|
 | `lib/features/calls/domain/` | the messages, the types, `CallSession` |
 | `lib/features/calls/data/` | the API, the broker connection, WebRTC (`call_media.dart`), Android's channel |
-| `lib/features/calls/presentation/` | `CallsController` (the one call), the page, the gold bar |
+| `lib/features/calls/presentation/` | `CallsController` (the one call), `CallPanel`, and `CallLayer` with its gold tab |
 | `lib/features/calls/call_boot.dart` | ringing with the app closed |
 | `android/…/CallBridge.kt`, `CallServices.kt` | the push, the ringing, the notifications, the services |
 

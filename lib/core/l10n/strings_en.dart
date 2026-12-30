@@ -416,13 +416,13 @@ class StringsEn implements Strings {
   @override
   String get friendGone => "Someone isn't a friend any more, pick again.";
   @override
-  String friendSetupChanged(String name) => 'Changed what $name can see.';
-  @override
   String shareWith(String name) => 'Share with $name';
   @override
   String get liveLocation => 'Live location';
   @override
   String get tripsTheySee => 'Trips they can see';
+  @override
+  String tripsShared(int shared, int all) => 'Sharing $shared of $all trips';
   @override
   String get noTripsYet => 'No trips yet.';
   @override

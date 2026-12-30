@@ -229,7 +229,8 @@ void main() {
         ),
       )
       ..add(ErrorEntry('StateError', 'Bad state: boom'))
-      ..mqtt('connected');
+      ..mqtt('connected')
+      ..add(LagEntry('Map · 5 of 16 frames late', LagCause.phone));
     final nav = GlobalKey<NavigatorState>();
     await t.pumpWidget(
       ProviderScope(
@@ -256,6 +257,12 @@ void main() {
     await t.tap(find.text('MQTT (1)'));
     await t.pumpAndSettle();
     expect(find.textContaining('connected'), findsOneWidget);
+    await t.ensureVisible(find.text('Lag (1)'));
+    await t.tap(find.text('Lag (1)'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('PHONE is slow'), findsOneWidget);
+    expect(find.text('Map · 5 of 16 frames late'), findsOneWidget);
+    expect(find.textContaining('Phone speed now'), findsOneWidget);
     await t.tap(find.text('Env'));
     await t.pumpAndSettle();
     expect(find.text('https://api.test'), findsOneWidget);

@@ -48,6 +48,10 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
   bool _recNamed = true;
   Timer? _recNameOff;
 
+  /// Back from the background: what ⏺ and 🧳 start is said again. Not onResume: a permission box or the phone's quick
+  /// settings over the app is not leaving it.
+  late final AppLifecycleListener _life;
+
   void _showRecName() {
     _recNameOff?.cancel();
     _recNameOff = Timer(const Duration(seconds: 4), () {
@@ -65,6 +69,12 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
     );
     _showName();
     _showRecName();
+    _life = AppLifecycleListener(
+      onShow: () {
+        _showRecName(); // drawn only while not recording
+        if (!ref.read(trackerControllerProvider).onTrip) _showName();
+      },
+    );
   }
 
   @override
@@ -72,6 +82,7 @@ class _TrackButtonState extends ConsumerState<TrackButton> {
     _clock.cancel();
     _nameOff?.cancel();
     _recNameOff?.cancel();
+    _life.dispose();
     super.dispose();
   }
 

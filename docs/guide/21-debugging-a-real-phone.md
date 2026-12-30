@@ -364,6 +364,25 @@ On issues they are tags, on spans attributes that start with `findme.`.
 - The two frame counts differ on fast phones: Sentry's own, on `ui.load`, calls a frame slow against the phone's own
   refresh rate (8 ms at 120 Hz) and counts the building only.
 
+## 14. Lag: the app or the phone?
+
+🐞 → **Lag** (dev builds, also the ones on Play's test track). Use the app until it stutters, then look: each stutter is
+one entry, **APP is slow** (red, ours to fix), **PHONE is slow** (orange) or **DRAWING is slow** (purple), e.g.
+`Map · 14 of 90 frames late · worst 84 ms · mostly drawing · phone speed 38%`.
+
+- **How it decides** (`lib/core/perf/lag_check.dart`): when frames come late, it times the same bit of arithmetic every
+  time, away from the app's own thread. 100 % is an ordinary phone (2.4 GHz). A late frame that such a phone would have
+  drawn in time (16.7 ms) is the phone's, any other the app's; the majority names the stutter.
+- **mostly …**: *building widgets* and *other work on the app thread* are Dart code; *drawing* is the graphics side
+  (many shadows, big pictures, the map).
+- **Phone speed now**, on top: low while the phone is weak, hot, busy with other apps or saving power. ↻ measures again.
+- Fewer than 3 late frames, none over 100 ms, are not listed. A slow answer from the server is not lag: see **HTTP**.
+- A debug build (`flutter run`) is slower than a real one: judge on a release or profile build.
+- **DRAWING is slow**: `ponytail:` only the processor is timed, not the graphics chip, so on a phone with a good processor
+  this is either the app drawing too much or weak graphics (the emulator always). Compare with another phone.
+
+Nothing leaves the phone, and a build without the console has none of this.
+
 ## Files
 
 `tool/vm_stack.dart` (stack and 🐞 errors over the VM service), `lib/core/debug/debug_log.dart` (the 🐞 lists,

@@ -203,10 +203,10 @@ abstract class Strings {
   String get friendPending;
   String get friendLimit;
   String get friendGone;
-  String friendSetupChanged(String name);
   String shareWith(String name);
   String get liveLocation;
   String get tripsTheySee;
+  String tripsShared(int shared, int all);
   String get noTripsYet;
   String get sharedPhotos;
   String get bagItems;

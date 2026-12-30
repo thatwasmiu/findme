@@ -4,6 +4,7 @@ import 'package:findme/core/crash/crash_reports.dart';
 import 'package:findme/core/debug/debug_console.dart';
 import 'package:findme/core/debug/debug_log.dart';
 import 'package:findme/core/l10n/l10n.dart';
+import 'package:findme/core/perf/lag_check.dart';
 import 'package:findme/core/perf/screen_watch.dart';
 import 'package:findme/core/theme/app_theme.dart';
 import 'package:findme/core/theme/palette.dart';
@@ -37,14 +38,24 @@ class _FindMeAppState extends ConsumerState<FindMeApp> {
   AppLang? _lang;
   late final AppLifecycleListener _life;
 
-  /// Null in a build without Sentry.
-  final ScreenWatch? _screens = crashReportsOn ? ScreenWatch() : null;
+  /// Null in a build without Sentry or the 🐞 console. Without Sentry nothing is sent: the console only asks which
+  /// screen is on top.
+  final ScreenWatch? _screens = crashReportsOn
+      ? ScreenWatch()
+      : debugConsoleEnabled
+      ? ScreenWatch(send: (_) {})
+      : null;
+
+  /// 🐞 Lag: was it the app or the phone?
+  late final LagCheck? _lag = debugConsoleEnabled
+      ? LagCheck(screen: () => _screens?.current)
+      : null;
   late List<NavigatorObserver> _observers = _watchRoutes();
 
   /// A navigator takes its own observers: a new one (another language) gets new ones.
   List<NavigatorObserver> _watchRoutes() => [
     if (_screens case final screens?) ...[
-      SentryNavigatorObserver(), // times how long each named route takes to open
+      if (crashReportsOn) SentryNavigatorObserver(), // times how long each named route takes to open
       screens.observer(),
     ],
   ];
@@ -53,6 +64,7 @@ class _FindMeAppState extends ConsumerState<FindMeApp> {
   void initState() {
     super.initState();
     _screens?.start();
+    _lag?.start();
     watchLabels(ProviderScope.containerOf(context, listen: false));
     // Also runs when iOS relaunches the app in the background: tracking that was on carries on.
     unawaited(ref.read(trackerControllerProvider.notifier).resume());
@@ -78,6 +90,7 @@ class _FindMeAppState extends ConsumerState<FindMeApp> {
   @override
   void dispose() {
     _life.dispose();
+    _lag?.stop();
     _screens?.stop();
     super.dispose();
   }
@@ -150,7 +163,7 @@ class _FindMeAppState extends ConsumerState<FindMeApp> {
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
       builder: (_, child) {
-        final app = CallLayer(navigator: _navigator, child: child!);
+        final app = CallLayer(child: child!);
         return debugConsoleEnabled
             ? DebugOverlay(navigator: _navigator, child: app)
             : app;

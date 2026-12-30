@@ -17,7 +17,6 @@ enum Screen {
   bag('Bag'),
   bagEditor('Bag editor'),
   bagItem('Bag item'),
-  call('Call'),
   friends('Friends'),
   mapCapture('Map capture'),
   notes('Notes'),
@@ -100,6 +99,9 @@ class ScreenWatch {
   ScreenVisit? _open;
   Screen _home = Screen.start;
   bool _hidden = false;
+
+  /// The screen on top now; null in the background.
+  String? get current => _open?.screen;
 
   void start() {
     if (_life != null) return;

@@ -113,6 +113,48 @@ void main() {
     expect(find.bySemanticsLabel('Ghi hành trình'), findsOneWidget);
   });
 
+  /// Leaves the app and comes back.
+  Future<void> awayAndBack(WidgetTester t) async {
+    [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ].forEach(t.binding.handleAppLifecycleStateChanged);
+    await t.pump();
+  }
+
+  testWidgets('back in the app: the two start names again, for a moment', (
+    t,
+  ) async {
+    await pump(t, const TrackerState());
+    final names = [find.text('Ghi lại vị trí'), find.text('Bắt đầu chuyến đi')];
+    await t.pump(const Duration(seconds: 5));
+    for (final n in names) {
+      expect(n, findsNothing);
+    }
+    await awayAndBack(t);
+    for (final n in names) {
+      expect(n, findsOneWidget);
+    }
+    await t.pump(const Duration(seconds: 5));
+    for (final n in names) {
+      expect(n, findsNothing);
+    }
+  });
+
+  testWidgets('back while recording on a trip: no names', (t) async {
+    await pump(t, const TrackerState(on: true, record: true, tripId: 't1'));
+    await t.pump(const Duration(seconds: 5));
+    await awayAndBack(t);
+    expect(find.text('Ghi lại vị trí'), findsNothing);
+    expect(find.text('Dừng ghi hành trình'), findsNothing);
+    expect(find.text('Bắt đầu chuyến đi'), findsNothing);
+    expect(find.text('Kết thúc chuyến đi'), findsNothing);
+  });
+
   testWidgets('recording: no name beside ⏺', (t) async {
     await pump(t, const TrackerState(on: true, live: true, record: true));
     expect(find.text('Ghi lại vị trí'), findsNothing);

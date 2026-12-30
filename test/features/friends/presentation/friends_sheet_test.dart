@@ -22,7 +22,12 @@ void main() {
   late MockFriends repo;
   late MemoryTrackerStore store;
 
-  Future<void> pump(WidgetTester t, Relations rel, {MockTrack? track}) async {
+  Future<void> pump(
+    WidgetTester t,
+    Relations rel, {
+    MockTrack? track,
+    MockTrips? trips,
+  }) async {
     tallView(t);
     repo = MockFriends();
     store = MemoryTrackerStore();
@@ -37,6 +42,7 @@ void main() {
             auth: fakeAuth(),
             friends: repo,
             track: track,
+            trips: trips,
             trackerStore: store,
           ),
           nowProvider.overrideWithValue(() => now),
@@ -250,6 +256,10 @@ void main() {
     await t.tap(find.text('Chia sẻ'));
     await t.pumpAndSettle();
     expect(find.text('Chia sẻ với Bình'), findsOneWidget);
+    expect(
+      find.byType(Checkbox),
+      findsNWidgets(2),
+    ); // the card keeps its own two
     await t.tap(find.text('Túi đồ'));
     await t.pumpAndSettle();
     verify(() => repo.setSetup('b', {'bag': true})).called(1);
@@ -261,5 +271,45 @@ void main() {
     await t.pumpAndSettle();
     expect(store.friendIds, isEmpty);
     verifyNever(() => repo.setSetup(any(), any()));
+  });
+
+  testWidgets('Chia sẻ: only the newest trips until asked for more', (t) async {
+    final trips = MockTrips();
+    when(trips.list).thenAnswer(
+      (_) async => [
+        for (var i = 1; i <= 5; i++)
+          TripView(
+            id: 't$i',
+            name: 'Chuyến $i',
+            from: DateTime(2026, 12, 20 - i, 9),
+            until: DateTime(2026, 12, 20 - i, 10),
+            running: false,
+          ),
+      ],
+    );
+    await pump(
+      t,
+      const Relations(
+        friends: [
+          Friend(
+            id: 'b',
+            name: 'Bình',
+            since: 'S',
+            mine: FriendSetup(live: true, trips: ['t5'], pins: true, bag: true),
+          ),
+        ],
+      ),
+      trips: trips,
+    );
+    await t.tap(find.text('Chia sẻ'));
+    await t.pumpAndSettle();
+    expect(find.text('Chuyến 3'), findsOneWidget);
+    expect(find.text('Chuyến 4'), findsNothing);
+    // The old one that is still shared is not hidden without a word.
+    expect(find.text('Đang chia sẻ 1/5 chuyến đi'), findsOneWidget);
+    await t.tap(find.text('Xem thêm'));
+    await t.pumpAndSettle();
+    expect(find.text('Chuyến 5'), findsOneWidget);
+    expect(find.text('Xem thêm'), findsNothing);
   });
 }

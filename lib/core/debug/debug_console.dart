@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:findme/core/config/app_config.dart';
 import 'package:findme/core/config/version.dart';
 import 'package:findme/core/debug/debug_log.dart';
+import 'package:findme/core/perf/lag_check.dart';
 import 'package:findme/features/auth/data/auth_repository.dart';
 import 'package:findme/features/auth/presentation/auth_controller.dart';
-
+import 'package:findme/features/tracker/data/charging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -124,19 +126,20 @@ class DebugSheet extends ConsumerWidget {
     return ListenableBuilder(
       listenable: log,
       builder: (context, _) => DefaultTabController(
-        length: 5,
+        length: 6,
         child: Column(
           children: [
             Row(
               children: [
                 Expanded(
                   child: TabBar(
-                    isScrollable: true, // five tabs do not fit a phone
+                    isScrollable: true, // six tabs do not fit a phone
                     tabs: [
                       Tab(text: 'HTTP (${log.http.length})'),
                       Tab(text: 'Errors (${log.errors.length})'),
                       Tab(text: 'MQTT (${log.live.length})'),
                       Tab(text: 'GPS (${log.fixes.length})'),
+                      Tab(text: 'Lag (${log.lag.length})'),
                       const Tab(text: 'Env'),
                     ],
                   ),
@@ -160,6 +163,18 @@ class DebugSheet extends ConsumerWidget {
                   _list(
                     log.fixes.map(_fixRow).toList(),
                     'No fixes yet (GPS starts with the tracker)',
+                  ),
+                  Column(
+                    children: [
+                      const _PhoneNow(),
+                      const Divider(height: 1),
+                      Expanded(
+                        child: _list(
+                          log.lag.map(_lagRow).toList(),
+                          'No lag seen yet. Use the app, then look here.',
+                        ),
+                      ),
+                    ],
                   ),
                   const _Env(),
                 ],
@@ -242,6 +257,32 @@ class DebugSheet extends ConsumerWidget {
     ),
   );
 
+  /// Red: the app was too slow, ours to fix. Orange: the phone was. Purple: either, see [LagCause.drawing].
+  static Widget _lagRow(LagEntry e) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '${_hms(e.at)}  ${switch (e.cause) {
+            LagCause.app => 'APP is slow',
+            LagCause.phone => 'PHONE is slow',
+            LagCause.drawing => 'DRAWING is slow: app, or weak graphics',
+          }}',
+          style: _mono.copyWith(
+            color: switch (e.cause) {
+              LagCause.app => Colors.red.shade700,
+              LagCause.phone => Colors.orange.shade900,
+              LagCause.drawing => Colors.purple.shade700,
+            },
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        SelectableText(e.what, style: _mono),
+      ],
+    ),
+  );
+
   static Widget _errorRow(ErrorEntry e) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 4),
     child: Column(
@@ -255,6 +296,56 @@ class DebugSheet extends ConsumerWidget {
           ),
         ),
         SelectableText(e.message, style: _mono),
+      ],
+    ),
+  );
+}
+
+/// Lag's top line: how fast the phone is now, and whether it saves power (which slows it down).
+class _PhoneNow extends ConsumerStatefulWidget {
+  const _PhoneNow();
+
+  @override
+  ConsumerState<_PhoneNow> createState() => _PhoneNowState();
+}
+
+class _PhoneNowState extends ConsumerState<_PhoneNow> {
+  late Future<(double, bool)> _now = _measure();
+
+  Future<(double, bool)> _measure() async => (
+    await phoneSpeed(),
+    await ref.read(powerSavingProvider)().catchError((_) => false),
+  );
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(12, 8, 0, 8),
+    child: Row(
+      children: [
+        Expanded(
+          child: FutureBuilder(
+            future: _now,
+            builder: (_, got) => Text(
+              [
+                switch (got.data) {
+                  null => 'Phone speed now: …',
+                  (final speed, final saving) =>
+                    'Phone speed now: ${(speed * 100).round()}%'
+                        '${saving ? ' · battery saver is ON' : ''}',
+                },
+                '100% = an ordinary phone. Low = weak, hot or busy phone.',
+                if (kDebugMode)
+                  'Debug build: the app itself runs slower than a real one.',
+              ].join('\n'),
+              style: _mono,
+            ),
+          ),
+        ),
+        IconButton(
+          tooltip: 'Measure again',
+          icon: const Icon(Icons.refresh),
+          onPressed: () => setState(() => _now = _measure()),
+        ),
       ],
     ),
   );

@@ -411,13 +411,14 @@ class StringsVi implements Strings {
   @override
   String get friendGone => 'Có người không còn là bạn bè, chọn lại nhé.';
   @override
-  String friendSetupChanged(String name) => 'Đã đổi những gì $name được xem.';
-  @override
   String shareWith(String name) => 'Chia sẻ với $name';
   @override
   String get liveLocation => 'Vị trí trực tiếp';
   @override
   String get tripsTheySee => 'Chuyến đi được xem';
+  @override
+  String tripsShared(int shared, int all) =>
+      'Đang chia sẻ $shared/$all chuyến đi';
   @override
   String get noTripsYet => 'Chưa có chuyến đi nào.';
   @override

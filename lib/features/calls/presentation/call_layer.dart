@@ -5,17 +5,19 @@ import 'package:findme/core/theme/palette.dart';
 import 'package:findme/core/widgets/shapes.dart';
 import 'package:findme/features/calls/domain/call.dart';
 import 'package:findme/features/calls/domain/call_message.dart';
-import 'package:findme/features/calls/presentation/call_screen.dart';
+import 'package:findme/features/calls/presentation/call_panel.dart';
 import 'package:findme/features/calls/presentation/calls_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Over the whole app: opens the call's page when a call begins, closes it at its end, and keeps a gold bar at the top
-/// while a call goes on under another screen (Android's back leaves the page, not the call).
-class CallLayer extends ConsumerStatefulWidget {
-  const CallLayer({required this.navigator, required this.child, super.key});
+/// The left edge's panel and tab: square against the edge, round on the app's side.
+const callTabRadius = BorderRadius.horizontal(right: Radius.circular(16));
 
-  final GlobalKey<NavigatorState> navigator;
+/// Over the whole app: a call's panel at the left edge, which folds to a small gold tab. Everything beside it can still
+/// be used, on any page or sheet.
+class CallLayer extends ConsumerStatefulWidget {
+  const CallLayer({required this.child, super.key});
+
   final Widget child;
 
   @override
@@ -23,65 +25,50 @@ class CallLayer extends ConsumerStatefulWidget {
 }
 
 class _CallLayerState extends ConsumerState<CallLayer> {
-  Route<void>? _page;
+  bool _folded = false;
 
-  void _open() {
-    if (_page != null) return;
-    final nav = widget.navigator.currentState;
-    if (nav == null) return;
-    final page = _page = CallScreen.route();
-    unawaited(
-      nav.push(page).whenComplete(() {
-        if (mounted && identical(_page, page)) setState(() => _page = null);
-      }),
-    );
-    setState(() {});
-  }
-
-  void _close() {
-    final page = _page;
-    if (page == null || !page.isActive) return;
-    widget.navigator.currentState?.removeRoute(page);
-    setState(() => _page = null);
-  }
+  void _fold({required bool on}) => setState(() => _folded = on);
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(callsControllerProvider, (before, now) {
-      // After this frame: a call that is there when the app opens has no navigator yet.
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        final call = ref.read(callsControllerProvider);
-        if (call == null) {
-          _close();
-        } else if (before == null) {
-          _open();
-        }
-      });
-      WidgetsBinding.instance.ensureVisualUpdate();
+    ref.listen(callsControllerProvider, (before, _) {
+      if (before == null) _fold(on: false); // every call begins open
     });
     final call = ref.watch(callsControllerProvider);
-    final bar = call != null && _page == null;
-    final media = MediaQuery.of(context);
-    return Column(
-      // Bottom first: the bar is on top, and still read aloud while a sheet is open (a sheet hides what comes before it).
-      verticalDirection: VerticalDirection.up,
+    // Ringing and the end are always shown whole: there is something to press, or to read.
+    final canFold =
+        call != null && !call.ended && call.step != CallStep.incoming;
+    return Stack(
       children: [
-        // The same widgets with and without the bar: the app under it keeps its state.
-        Expanded(
-          child: MediaQuery(
-            data: bar ? media.removePadding(removeTop: true) : media,
-            child: widget.child,
+        widget.child,
+        // Last: it is still read aloud while a sheet is open (a sheet hides what comes before it).
+        if (call != null)
+          Positioned.fill(
+            child: SafeArea(
+              left: false,
+              child: Align(
+                // Above the middle, clear of the map's own buttons and of the keyboard.
+                alignment: const Alignment(-1, -0.3),
+                child: AnimatedSize(
+                  duration: const Duration(milliseconds: 150),
+                  alignment: Alignment.centerLeft,
+                  child: _folded && canFold
+                      ? _Tab(call, onTap: () => _fold(on: false))
+                      : CallPanel(
+                          call,
+                          onFold: canFold ? () => _fold(on: true) : null,
+                        ),
+                ),
+              ),
+            ),
           ),
-        ),
-        if (bar) _Bar(call, onTap: _open),
       ],
     );
   }
 }
 
-class _Bar extends StatelessWidget {
-  const _Bar(this.call, {required this.onTap});
+class _Tab extends StatelessWidget {
+  const _Tab(this.call, {required this.onTap});
 
   final CallView call;
   final VoidCallback onTap;
@@ -95,30 +82,24 @@ class _Bar extends StatelessWidget {
     onTap: onTap,
     child: Material(
       color: Palette.gold,
+      elevation: 8,
+      borderRadius: callTabRadius,
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        child: SafeArea(
-          bottom: false,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 64),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            child: Row(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.call_rounded, size: 18, color: Palette.onGold),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    callName(call.person),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: Palette.onGold,
-                      fontWeight: FontWeight.w900,
-                      fontStyle: FontStyle.italic,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                CallLine(call, color: Palette.onGold, short: true),
+                Icon(Icons.call_rounded, size: 22, color: Palette.onGold),
+                if (call.step == CallStep.talking) ...[
+                  const SizedBox(height: 4),
+                  CallLine(call, color: Palette.onGold),
+                ],
               ],
             ),
           ),
@@ -130,19 +111,16 @@ class _Bar extends StatelessWidget {
 
 /// The call's state in words, or its running time.
 class CallLine extends StatelessWidget {
-  const CallLine(this.call, {super.key, this.color, this.short = false});
+  const CallLine(this.call, {super.key, this.color});
 
   final CallView call;
   final Color? color;
-
-  /// Under another screen: one line.
-  final bool short;
 
   @override
   Widget build(BuildContext context) {
     final style = TextStyle(
       color: color ?? Palette.muted,
-      fontSize: short ? 13 : 16,
+      fontSize: 13,
       fontWeight: FontWeight.w700,
     );
     final since = call.since;
@@ -159,12 +137,7 @@ class CallLine extends StatelessWidget {
     }
     return Semantics(
       liveRegion: true,
-      child: Text(
-        callWords(call),
-        textAlign: TextAlign.center,
-        maxLines: short ? 1 : null,
-        style: style,
-      ),
+      child: Text(callWords(call), style: style),
     );
   }
 }
@@ -204,7 +177,7 @@ class CallKey extends StatelessWidget {
       excludeSemantics: true,
       onTap: onTap,
       child: SizedBox(
-        width: 96,
+        width: 68,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -215,24 +188,24 @@ class CallKey extends StatelessWidget {
                 customBorder: shape,
                 onTap: onTap,
                 child: SizedBox(
-                  width: 72,
-                  height: 60,
+                  width: 60,
+                  height: 48,
                   child: Icon(
                     icon,
-                    size: 30,
+                    size: 24,
                     color: on ? Palette.accent : ink ?? Palette.ink,
                   ),
                 ),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 4),
             Text(
               label,
               textAlign: TextAlign.center,
               maxLines: 2,
               style: TextStyle(
                 color: Palette.ink,
-                fontSize: 13,
+                fontSize: 12,
                 fontWeight: FontWeight.w700,
               ),
             ),

@@ -10,7 +10,7 @@ import 'package:findme/features/calls/data/calls_repository.dart';
 import 'package:findme/features/calls/domain/call.dart';
 import 'package:findme/features/calls/domain/call_message.dart';
 import 'package:findme/features/calls/domain/call_session.dart';
-import 'package:findme/features/calls/presentation/call_screen.dart';
+import 'package:findme/features/calls/presentation/call_panel.dart';
 import 'package:findme/features/calls/presentation/calls_controller.dart';
 import 'package:findme/features/friends/domain/friend_models.dart';
 import 'package:findme/features/friends/presentation/friends_sheet.dart';
@@ -131,16 +131,14 @@ void main() {
     await t.pump(const Duration(seconds: 5));
   }
 
-  testWidgets('a friend: rings, talks, the bar under another page, hangs up', (
-    t,
-  ) async {
+  testWidgets('a friend: rings, talks, folds to a tab, hangs up', (t) async {
     tallView(t);
     final c = await pumpApp(t);
     unawaited(FriendsSheet.open(t.element(find.byType(MapScreen))));
     await settle(t);
     await t.tap(find.bySemanticsLabel('Gọi Bình'));
     await settle(t);
-    expect(find.byType(CallScreen), findsOneWidget);
+    expect(find.byType(CallPanel), findsOneWidget);
     expect(find.text('Đang gọi…'), findsOneWidget);
     verify(() => calls.ringFriend('binh')).called(1);
     wires.single.say(const CallRings());
@@ -165,14 +163,17 @@ void main() {
     await settle(t);
     expect(medias.single.log, containsAll(['mute true', 'speaker true']));
 
-    // Leaving the page leaves the call on.
+    // It stands beside the app, not over it; folded away, the call goes on.
+    expect(t.getSize(find.byType(CallPanel)).width, lessThan(300));
     await t.tap(find.bySemanticsLabel('Thu nhỏ'));
     await settle(t);
-    expect(find.byType(CallScreen), findsNothing);
+    expect(find.byType(CallPanel), findsNothing);
     expect(wires.single.closed, isFalse);
+    await t.tap(find.text('Hiện trên bản đồ')); // the sheet still answers
+    await settle(t);
     await t.tap(find.bySemanticsLabel('Về cuộc gọi'));
     await settle(t);
-    expect(find.byType(CallScreen), findsOneWidget);
+    expect(find.byType(CallPanel), findsOneWidget);
 
     await t.tap(find.bySemanticsLabel('Kết thúc'));
     await settle(t);
@@ -180,7 +181,7 @@ void main() {
     expect(channel.calls.last, 'ended');
     await t.pump(CallsController.endShown);
     await settle(t);
-    expect(find.byType(CallScreen), findsNothing);
+    expect(find.byType(CallPanel), findsNothing);
     expect(c.read(callsControllerProvider), isNull);
     await end(t);
   });
@@ -220,7 +221,7 @@ void main() {
     await end(t);
   });
 
-  testWidgets('declining from the page, and closing the link to calls', (
+  testWidgets('declining from the panel, and closing the link to calls', (
     t,
   ) async {
     when(() => shares.edit('L', calls: false)).thenAnswer(
@@ -262,7 +263,7 @@ void main() {
     channel.waiting = (act: CallAct.answer, ring: aRing());
     await pumpApp(t);
     await settle(t);
-    expect(find.byType(CallScreen), findsOneWidget);
+    expect(find.byType(CallPanel), findsOneWidget);
     expect(wires.single.kinds, ['hi', 'ring', 'accept']);
     await end(t);
   });
@@ -279,7 +280,7 @@ void main() {
     expect(find.text('Mở cài đặt'), findsOneWidget);
     await t.tap(find.bySemanticsLabel('Đóng'));
     await settle(t);
-    expect(find.byType(CallScreen), findsNothing);
+    expect(find.byType(CallPanel), findsNothing);
     await end(t);
   });
 

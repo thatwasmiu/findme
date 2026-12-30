@@ -75,6 +75,17 @@ class FixEntry extends DebugEntry {
   final bool rough;
 }
 
+/// Whose fault a stutter was. [drawing]: the graphics side was late on a phone with a good processor, so it is the app
+/// drawing too much or a phone with weak graphics; only another phone can tell.
+enum LagCause { app, phone, drawing }
+
+/// One stutter (`LagCheck`): the screen, how many frames came late and why, and how fast the phone was just then.
+class LagEntry extends DebugEntry {
+  LagEntry(this.what, this.cause);
+  final String what;
+  final LagCause cause;
+}
+
 /// What the console shows, newest first. In memory only: nothing leaves the phone or survives a restart.
 // ponytail: one global log, not a provider; the dio interceptor and the error hooks live outside Riverpod.
 class DebugLog extends ChangeNotifier {
@@ -88,6 +99,7 @@ class DebugLog extends ChangeNotifier {
   final errors = <ErrorEntry>[];
   final live = <MqttEntry>[];
   final fixes = <FixEntry>[];
+  final lag = <LagEntry>[];
 
   void add(DebugEntry e) {
     final list = switch (e) {
@@ -95,6 +107,7 @@ class DebugLog extends ChangeNotifier {
       ErrorEntry() => errors,
       MqttEntry() => live,
       FixEntry() => fixes,
+      LagEntry() => lag,
     };
     list.insert(0, e);
     if (list.length > (e is FixEntry ? maxFixes : max)) list.removeLast();
@@ -120,6 +133,7 @@ class DebugLog extends ChangeNotifier {
     errors.clear();
     live.clear();
     fixes.clear();
+    lag.clear();
     _lastFix = null;
     notifyListeners();
   }

@@ -4,6 +4,15 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **A friend's "Chia sẻ" is its own sheet** (2026-12-30), no longer a long list of checkboxes inside their card: live
+  location, photos and bag on top, then the 3 newest trips with their dates and "Xem thêm" for the rest (`_FriendSetup` in `friends_sheet.dart`; `MenuSwitch`
+  in `menu_row.dart` is the shared on/off row).
+- **A call no longer takes the whole screen** (2026-12-30): a panel at the left edge (`CallPanel`), foldable to a gold tab
+  (`CallLayer`; guide 29). Checked in tests and rendered pictures only, **not in a real call**.
+- **🐞 Lag: the app or the phone?** (2026-12-30): a new tab in the console names each stutter as the app's or the phone's
+  (guide 21 §14). **Not yet tried** on a real phone: an ordinary one should read about 100 %.
+- **"Ghi lại vị trí" and "Bắt đầu chuyến đi" again on return** (2026-12-30): both names show for 4 s each time the app
+  comes back from the background, unless you are recording or on a trip.
 - **Replay a trip** (2026-12-30, branch `claude/smaller-markers`): **Phát lại** in a trip's sheet, and on a friend's row for
   the trips they share with you (guide 08). No server change: the web's share page already replays the trip it shows.
 - **A ⚑ button adds a plan stop** (2026-12-30, branch `claude/smaller-markers`), above ⌖ bottom left; press and hold on

@@ -45,9 +45,10 @@ class MenuPanel extends StatelessWidget {
                   height: 1,
                   thickness: 1,
                   // From the words on, so the icons read as one column.
-                  indent: row is MenuRow && row.icon == null
-                      ? _side
-                      : _side + _iconSize + _gap,
+                  indent: switch (row) {
+                    MenuRow(icon: null) || MenuSwitch(icon: null) => _side,
+                    _ => _side + _iconSize + _gap,
+                  },
                   color: Palette.glow.withAlpha(0x80),
                 ),
               row,
@@ -226,3 +227,47 @@ Future<T?> openSetting<T>(
     ),
   ),
 );
+
+/// One line of a menu that is on or off.
+class MenuSwitch extends StatelessWidget {
+  const MenuSwitch({
+    required this.title,
+    required this.value,
+    required this.onChanged,
+    super.key,
+    this.icon,
+    this.subtitle = '',
+  });
+
+  final IconData? icon;
+  final String title;
+  final String subtitle;
+  final bool value;
+
+  /// Null: cannot be changed now.
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) => SwitchListTile(
+    contentPadding: const EdgeInsets.only(left: _side, right: 10),
+    horizontalTitleGap: _gap,
+    visualDensity: VisualDensity.compact,
+    activeThumbColor: Palette.onGold,
+    secondary: icon == null
+        ? null
+        : Icon(icon, size: _iconSize, color: Palette.accent),
+    title: Text(
+      title,
+      style: TextStyle(
+        fontSize: 15,
+        fontWeight: FontWeight.w700,
+        color: Palette.ink,
+      ),
+    ),
+    subtitle: subtitle.isEmpty
+        ? null
+        : Text(subtitle, style: TextStyle(fontSize: 13, color: Palette.muted)),
+    value: value,
+    onChanged: onChanged,
+  );
+}

@@ -118,37 +118,6 @@ class _FriendsSheetState extends ConsumerState<FriendsSheet> {
           ms.length,
           dayMonth(ms.first.at.millisecondsSinceEpoch / 1000),
         );
-  String _setupOf = ''; // the friend whose "Chia sẻ" panel is open
-  List<TripView> _myTrips = [];
-
-  /// The friends who get every new trip, kept on this phone (trips start here).
-  List<String> _autoFriends = [];
-
-  Future<void> _openSetup(String id) async {
-    setState(() => _setupOf = _setupOf == id ? '' : id);
-    if (_setupOf.isEmpty) return;
-    final auto = await ref.read(trackerStoreProvider).lastFriends();
-    if (!mounted) return;
-    setState(() => _autoFriends = auto);
-    try {
-      final trips = await ref.read(tripsRepositoryProvider).list();
-      if (mounted) setState(() => _myTrips = trips);
-    } on Object {
-      // no trips to pick: the other switches still work
-    }
-  }
-
-  Future<void> _newTripsFor(Friend f, {required bool on}) => _act(() async {
-    final store = ref.read(trackerStoreProvider);
-    final ids = [
-      for (final id in await store.lastFriends())
-        if (id != f.id) id,
-      if (on) f.id,
-    ];
-    await store.setLastFriends(ids);
-    if (mounted) setState(() => _autoFriends = ids);
-    return null;
-  }, on ? s.newTripsOnFor(f.name) : s.newTripsOffFor(f.name));
 
   /// Gone, and with them "Cả chuyến đi mới".
   Future<void> _remove(Friend f) async {
@@ -159,12 +128,6 @@ class _FriendsSheetState extends ConsumerState<FriendsSheet> {
         if (id != f.id) id,
     ]);
   }
-
-  Future<void> _change(Friend f, Map<String, Object> edit) => _act(() async {
-    await ref.read(friendsRepositoryProvider).setSetup(f.id, edit);
-    await ref.read(friendsControllerProvider.notifier).refresh();
-    return null;
-  }, s.friendSetupChanged(f.name));
 
   /// One tappable switch row (a CheckboxListTile cannot sit inside the friend card's decoration).
   Widget _check(
@@ -184,51 +147,6 @@ class _FriendsSheetState extends ConsumerState<FriendsSheet> {
         Flexible(child: Text(label)),
       ],
     ),
-  );
-
-  /// "Chia sẻ với {name}" (the web's FriendsPanel): what this friend sees of you.
-  Widget _setupPanel(Friend f) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        s.shareWith(f.name),
-        style: const TextStyle(fontWeight: FontWeight.w700),
-      ),
-      _check(
-        s.liveLocation,
-        value: f.mine.live,
-        onChanged: (v) => unawaited(_change(f, {'live': v})),
-      ),
-      Text(s.tripsTheySee),
-      for (final t in _myTrips)
-        _check(
-          t.name,
-          value: f.mine.trips.contains(t.id),
-          onChanged: (_) => unawaited(
-            _change(f, {
-              'trips': f.mine.trips.contains(t.id)
-                  ? f.mine.trips.where((x) => x != t.id).toList()
-                  : [...f.mine.trips, t.id],
-            }),
-          ),
-        ),
-      if (_myTrips.isEmpty) Notice(s.noTripsYet),
-      _check(
-        s.newTripsToo,
-        value: _autoFriends.contains(f.id),
-        onChanged: (v) => unawaited(_newTripsFor(f, on: v)),
-      ),
-      _check(
-        s.sharedPhotos,
-        value: f.mine.pins,
-        onChanged: (v) => unawaited(_change(f, {'pins': v})),
-      ),
-      _check(
-        s.bagItems,
-        value: f.mine.bag,
-        onChanged: (v) => unawaited(_change(f, {'bag': v})),
-      ),
-    ],
   );
 
   /// Pick one of the trips [f] shares with you; the sheet closes and they walk it on the map.
@@ -561,8 +479,14 @@ class _FriendsSheetState extends ConsumerState<FriendsSheet> {
                     icon: Icons.share_rounded,
                     compact: true,
                     style: PillStyle.lav,
-                    selected: _setupOf == f.id,
-                    onTap: () => unawaited(_openSetup(f.id)),
+                    onTap: () => unawaited(
+                      openSetting<void>(
+                        context,
+                        icon: Icons.share_rounded,
+                        title: s.shareWith(f.name),
+                        child: _FriendSetup(f.id),
+                      ),
+                    ),
                   ),
                   Pill(
                     label: s.removeFriend,
@@ -581,7 +505,6 @@ class _FriendsSheetState extends ConsumerState<FriendsSheet> {
                           },
                   ),
                 ]),
-                if (_setupOf == f.id) _setupPanel(f),
               ],
             ),
           if (rel.friends.isEmpty) Notice(s.noFriendsYet),
@@ -726,4 +649,172 @@ class _ActionRow extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// "Chia sẻ với {name}" (the web's FriendsPanel): what this friend sees of you, one switch at a time.
+class _FriendSetup extends ConsumerStatefulWidget {
+  const _FriendSetup(this.id);
+
+  final String id;
+
+  @override
+  ConsumerState<_FriendSetup> createState() => _FriendSetupState();
+}
+
+class _FriendSetupState extends ConsumerState<_FriendSetup> {
+  /// Yours, newest first; null until they are in.
+  List<TripView>? _trips;
+
+  /// The list grows with every trip: only the newest [_few] until "Xem thêm", which says how many are shared, so an
+  /// older one that is still shared does not go unnoticed.
+  static const _few = 3;
+  bool _all = false;
+
+  /// The friends who get every new trip, kept on this phone (trips start here).
+  List<String> _auto = [];
+  bool _busy = false;
+  String _err = '';
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_load());
+  }
+
+  Future<void> _load() async {
+    final auto = await ref.read(trackerStoreProvider).lastFriends();
+    if (!mounted) return;
+    setState(() => _auto = auto);
+    try {
+      final trips = await ref.read(tripsRepositoryProvider).list();
+      if (mounted) setState(() => _trips = trips);
+    } on Object {
+      // no trips to pick: the other switches still work
+    }
+  }
+
+  Future<void> _change(Map<String, Object> edit) async {
+    setState(() {
+      _busy = true;
+      _err = '';
+    });
+    try {
+      await ref.read(friendsRepositoryProvider).setSetup(widget.id, edit);
+      await ref.read(friendsControllerProvider.notifier).refresh();
+    } on AuthExpired {
+      ref.read(authControllerProvider.notifier).expired();
+    } on AccountMissing {
+      ref.read(authControllerProvider.notifier).noAccount();
+    } on Object catch (e) {
+      if (mounted) {
+        setState(
+          () => _err = e is FriendError
+              ? (_why(e.code) ?? s.cantDoTryAgain)
+              : s.cantConnect,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _newTrips({required bool on}) async {
+    final store = ref.read(trackerStoreProvider);
+    final ids = [
+      for (final id in await store.lastFriends())
+        if (id != widget.id) id,
+      if (on) widget.id,
+    ];
+    await store.setLastFriends(ids);
+    if (mounted) setState(() => _auto = ids);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final f = ref
+        .watch(friendsControllerProvider)
+        .relations
+        .friends
+        .where((x) => x.id == widget.id)
+        .firstOrNull;
+    if (f == null) return Notice(s.friendGone, error: true);
+    final mine = f.mine;
+    ValueChanged<bool>? edit(String field) =>
+        _busy ? null : (on) => unawaited(_change({field: on}));
+    final trips = _trips ?? const <TripView>[];
+    final all = _all || trips.length <= _few;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (_err.isNotEmpty) ...[
+          Notice(_err, error: true),
+          const SizedBox(height: 12),
+        ],
+        MenuPanel(
+          children: [
+            MenuSwitch(
+              icon: Icons.share_location_rounded,
+              title: s.liveLocation,
+              value: mine.live,
+              onChanged: edit('live'),
+            ),
+            MenuSwitch(
+              icon: Icons.photo_library_rounded,
+              title: s.sharedPhotos,
+              value: mine.pins,
+              onChanged: edit('pins'),
+            ),
+            MenuSwitch(
+              icon: Icons.backpack_rounded,
+              title: s.bagItems,
+              value: mine.bag,
+              onChanged: edit('bag'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 20),
+        MenuPanel(
+          title: s.tripsTheySee,
+          children: [
+            MenuSwitch(
+              title: s.newTripsToo,
+              value: _auto.contains(f.id),
+              onChanged: (on) => unawaited(_newTrips(on: on)),
+            ),
+            for (final t in all ? trips : trips.take(_few))
+              MenuSwitch(
+                title: t.name,
+                subtitle: tripWhen(t),
+                value: mine.trips.contains(t.id),
+                onChanged: _busy
+                    ? null
+                    : (on) => unawaited(
+                        _change({
+                          'trips': [
+                            for (final id in mine.trips)
+                              if (id != t.id) id,
+                            if (on) t.id,
+                          ],
+                        }),
+                      ),
+              ),
+            if (!all)
+              MenuRow(
+                title: s.tripMore,
+                subtitle: s.tripsShared(
+                  trips.where((t) => mine.trips.contains(t.id)).length,
+                  trips.length,
+                ),
+                arrow: false,
+                onTap: () => setState(() => _all = true),
+              ),
+          ],
+        ),
+        if (_trips?.isEmpty ?? false) ...[
+          const SizedBox(height: 12),
+          Notice(s.noTripsYet),
+        ],
+      ],
+    );
+  }
 }
