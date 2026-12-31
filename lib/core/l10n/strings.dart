@@ -692,4 +692,11 @@ abstract class Strings {
   String get callsCheck;
   String callsOnFor(String label);
   String callsOffFor(String label);
+
+  // Stores on the map.
+  String storeLabel(String name);
+  String get storeOpen;
+  String get storeCantOpen;
+  String get openInBrowser;
+  String get storeBack;
 }

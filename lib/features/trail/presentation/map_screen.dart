@@ -27,6 +27,10 @@ import 'package:findme/features/push/presentation/push_controller.dart';
 import 'package:findme/features/replay/presentation/replay_bar.dart';
 import 'package:findme/features/replay/presentation/replay_controller.dart';
 import 'package:findme/features/shares/presentation/shares_sheet.dart';
+import 'package:findme/features/stores/domain/map_store.dart';
+import 'package:findme/features/stores/presentation/store_card.dart';
+import 'package:findme/features/stores/presentation/store_screen.dart';
+import 'package:findme/features/stores/presentation/stores_controller.dart';
 import 'package:findme/features/together/presentation/together_controller.dart';
 import 'package:findme/features/tracker/data/trip_channel.dart';
 import 'package:findme/features/tracker/presentation/track_button.dart';
@@ -79,6 +83,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         ref.read(friendPinsControllerProvider.notifier).resumed();
         ref.read(phoneSpotProvider.notifier).resumed();
         ref.read(plansControllerProvider.notifier).resumed();
+        ref.read(storesControllerProvider.notifier).resumed();
         unawaited(ref.read(checkinControllerProvider.notifier).refresh());
         // A trip ended elsewhere (the web, its timer) stops GPS here too.
         unawaited(ref.read(trackerControllerProvider.notifier).syncTrip());
@@ -201,6 +206,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   Spot? _planAt; // where a new plan stop goes
   final _map = MapController();
   String? _planStopId; // a plan flag tapped
+  String? _storeId; // a store tapped
 
   /// The trail sheet's height (fraction of the screen): the round buttons ride just above it.
   /// Not setState: a drag changes it every frame, and only those buttons may follow.
@@ -212,12 +218,16 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     _openPinId = null;
     _planAt = null;
     _planStopId = null;
+    _storeId = null;
   });
 
   /// A new plan stop starts in the middle of the map; a tap on the map moves it.
   void _planHere() {
     final at = _map.camera.center;
-    setState(() => _planAt = (lat: at.latitude, lon: at.longitude));
+    setState(() {
+      _storeId = null;
+      _planAt = (lat: at.latitude, lon: at.longitude);
+    });
   }
 
   void _fly(double lon, double lat) =>
@@ -300,6 +310,11 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               .where((f) => f.id == openPin!.sub)
               .firstOrNull
               ?.name;
+    // Not in a replay: that is about the trail. A store no longer in the list closes its card.
+    final stores = replaying
+        ? const <MapStore>[]
+        : ref.watch(storesControllerProvider);
+    final store = stores.where((s) => s.id == _storeId).firstOrNull;
     final sheet = _adding
         ? AddPinSheet(
             stops: trail.track.stops,
@@ -325,6 +340,12 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             key: ValueKey(_planStopId),
             planId: plan.id,
             stopId: _planStopId!,
+            onClose: _closeSheets,
+          )
+        : store != null
+        ? StoreCard(
+            store: store,
+            onOpen: () => unawaited(StoreScreen.open(context, store)),
             onClose: _closeSheets,
           )
         : openPin == null
@@ -354,7 +375,17 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                       _spot = null;
                       _planAt = null;
                       _planStopId = null;
+                      _storeId = null;
                       _openPinId = p.id;
+                    }),
+                    stores: stores,
+                    onStore: (store) => setState(() {
+                      _adding = false;
+                      _spot = null;
+                      _planAt = null;
+                      _planStopId = null;
+                      _openPinId = null;
+                      _storeId = store.id;
                     }),
                     pickAt: _adding ? _spot : _planAt,
                     noteAt: switch (ref.watch(noteSpotProvider)) {
@@ -370,6 +401,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                             _spot = null;
                             _openPinId = null;
                             _planAt = null;
+                            _storeId = null;
                             _planStopId = stop.id;
                           }),
                     controller: _map,
@@ -438,6 +470,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                             _openPinId = null;
                             _planAt = null;
                             _planStopId = null;
+                            _storeId = null;
                             _adding = true;
                           }),
                         ),

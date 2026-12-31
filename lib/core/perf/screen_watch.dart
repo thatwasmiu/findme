@@ -21,6 +21,7 @@ enum Screen {
   mapCapture('Map capture'),
   notes('Notes'),
   shares('Shares'),
+  store('Store'),
   styleGallery('Style gallery'),
   tracker('Tracker'),
   tripAlbum('Trip album'),
