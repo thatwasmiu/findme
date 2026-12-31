@@ -35,5 +35,6 @@ A step-by-step guide to the Find Me Flutter app (Android + iOS), written for som
 | 27 | [Nearby buzz and together moments](27-nearby-and-together.md): a notification when a ticked friend comes within 500 m (read on the live connection, all on the phone); 🐾 Đi cùng keeps a moment when both tap |
 | 28 | [Update prompt from Google Play](28-in-app-updates.md): Play's own "Update available" box when a newer Play build is out; download in the background, then Restart |
 | 29 | [Voice calls](29-calls.md): friends call each other, and someone with your share link can call you; WebRTC, ringing with the app closed, what Play Console asks for |
+| 30 | [Stores on the map](30-map-stores.md): places the admin puts on the map; a card, then the store's web page inside the app, which gets nothing from Find Me |
 
 Every command and config key in one place: [cheatsheet.md](cheatsheet.md).

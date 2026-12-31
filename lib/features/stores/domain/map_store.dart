@@ -56,6 +56,20 @@ class MapStore {
   };
 }
 
+/// What a store's page may do with an address.
+enum StoreLink { stay, phone, block }
+
+/// [mainFrame]: the whole page, not a frame inside it.
+StoreLink storeLink(String url, {required bool mainFrame}) {
+  final uri = Uri.tryParse(url);
+  return switch (uri?.scheme) {
+    'https' when uri!.host.isNotEmpty => StoreLink.stay,
+    'tel' || 'mailto' when mainFrame => StoreLink.phone,
+    'about' || 'blob' || 'data' when !mainFrame => StoreLink.stay,
+    _ => StoreLink.block,
+  };
+}
+
 /// The good ones of a `{stores: [...]}` body: one bad store does not hide the others.
 List<MapStore> parseStores(Object? body) => [
   if (body case {'stores': final List<dynamic> list})

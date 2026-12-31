@@ -696,4 +696,6 @@ abstract class Strings {
   // Stores on the map.
   String storeLabel(String name);
   String get storeOpen;
+  String get storeCantOpen;
+  String get openInBrowser;
 }

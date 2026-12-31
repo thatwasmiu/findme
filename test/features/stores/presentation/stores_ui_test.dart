@@ -10,6 +10,7 @@ import 'package:findme/features/trail/presentation/map_screen.dart';
 import 'package:findme/features/trail/presentation/map_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -27,26 +28,33 @@ final shogi = MapStore(
 
 final Finder marker = find.bySemanticsLabel('Cửa hàng: Shogi house');
 
-void main() {
-  Widget host(Widget child, {MockStores? stores}) => ProviderScope(
-    overrides: [
-      ...baseOverrides(auth: fakeAuth(), stores: stores),
-      authControllerProvider.overrideWith(FakeSignedIn.new),
-    ],
-    child: MaterialApp(
-      theme: buildTheme(),
-      builder: (c, child) => MediaQuery(
-        data: MediaQuery.of(c).copyWith(disableAnimations: true),
-        child: child!,
-      ),
-      home: child,
+Widget storesHost(
+  Widget child, {
+  MockStores? stores,
+  List<Override> more = const [],
+}) => ProviderScope(
+  overrides: [
+    ...baseOverrides(auth: fakeAuth(), stores: stores),
+    authControllerProvider.overrideWith(FakeSignedIn.new),
+    ...more,
+  ],
+  child: MaterialApp(
+    theme: buildTheme(),
+    builder: (c, child) => MediaQuery(
+      data: MediaQuery.of(c).copyWith(disableAnimations: true),
+      child: child!,
     ),
-  );
+    home: child,
+  ),
+);
 
+void main() {
   Future<ProviderContainer> openMap(WidgetTester t) async {
     final repo = quietStores();
     when(repo.list).thenAnswer((_) async => [shogi]);
-    await t.pumpWidget(host(const MapScreen(showTiles: false), stores: repo));
+    await t.pumpWidget(
+      storesHost(const MapScreen(showTiles: false), stores: repo),
+    );
     await t.pump();
     await t.pump(const Duration(milliseconds: 100));
     return ProviderScope.containerOf(t.element(find.byType(MapScreen)));
@@ -60,7 +68,7 @@ void main() {
   testWidgets('a store on the map, and a tap tells which', (t) async {
     MapStore? tapped;
     await t.pumpWidget(
-      host(
+      storesHost(
         MapView(
           points: const [],
           stops: const [],
@@ -80,7 +88,7 @@ void main() {
     MapStore? store;
     Pin? pin;
     await t.pumpWidget(
-      host(
+      storesHost(
         MapView(
           points: const [],
           stops: const [],

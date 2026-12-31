@@ -29,6 +29,7 @@ import 'package:findme/features/replay/presentation/replay_controller.dart';
 import 'package:findme/features/shares/presentation/shares_sheet.dart';
 import 'package:findme/features/stores/domain/map_store.dart';
 import 'package:findme/features/stores/presentation/store_card.dart';
+import 'package:findme/features/stores/presentation/store_screen.dart';
 import 'package:findme/features/stores/presentation/stores_controller.dart';
 import 'package:findme/features/together/presentation/together_controller.dart';
 import 'package:findme/features/tracker/data/trip_channel.dart';
@@ -342,7 +343,11 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             onClose: _closeSheets,
           )
         : store != null
-        ? StoreCard(store: store, onOpen: () {}, onClose: _closeSheets)
+        ? StoreCard(
+            store: store,
+            onOpen: () => unawaited(StoreScreen.open(context, store)),
+            onClose: _closeSheets,
+          )
         : openPin == null
         ? null
         : PinSheet(

@@ -1428,4 +1428,8 @@ class StringsEn implements Strings {
   String storeLabel(String name) => 'Store: $name';
   @override
   String get storeOpen => 'Open';
+  @override
+  String get storeCantOpen => "Couldn't open this page, try again in a bit.";
+  @override
+  String get openInBrowser => 'Open in browser';
 }

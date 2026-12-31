@@ -76,6 +76,7 @@ Privacy policy URL: `<WEB_ORIGIN>/privacy.html` (welcome card link).
 | `findme:start` | shared_preferences | last point shown `[lon, lat]`, 4 decimals |
 | `findme.shownFriends` | shared_preferences | ids of friends shown on the map |
 | `findme.today` | shared_preferences | today's trail (yours + shown friends'), for one account (`sub`) and one day |
+| `findme.stores` | shared_preferences | the last list of stores on the map; cleared at sign-out |
 | `findme.ingest` | secure storage | the ingest token from `POST /me/ingest-token` + the account (`sub`) it belongs to (chapter 15) |
 | `findme.tracking` | shared_preferences | tracking on/off (Android's boot receiver reads it as `flutter.findme.tracking`) |
 | `findme.trackerDisclosure` | shared_preferences | the location explanation was accepted once |
@@ -301,3 +302,10 @@ adb logcat -s FindMeCalls           # when Android refused to ring or to keep th
 - Channel `findme/calls`; engine without a screen: `callRing`; notification channels `calls` (rings) and `ongoing_call`.
 - Links: always through the relay. Friends: direct first.
 
+## Stores on the map (chapter 30)
+
+```powershell
+flutter test test/features/stores
+```
+
+- `GET /stores` at start and on return after 10 minutes. Placed at `/admin` → Cửa hàng (server: travel-heatmap chapter 36).

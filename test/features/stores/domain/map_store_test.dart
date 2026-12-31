@@ -47,4 +47,26 @@ void main() {
     });
     expect(list.map((s) => s.id), ['store-aaaa']);
   });
+
+  // The whole page: only https here, the phone and mail apps for theirs. A frame inside it may also be made by the page.
+  for (final (url, main, out) in [
+    ('https://shogi.example/a', true, StoreLink.stay),
+    ('https://pay.example/', true, StoreLink.stay),
+    ('tel:+84900000000', true, StoreLink.phone),
+    ('mailto:a@b.vn', true, StoreLink.phone),
+    ('http://shogi.example/', true, StoreLink.block),
+    ('intent://x', true, StoreLink.block),
+    ('javascript:alert(1)', true, StoreLink.block),
+    ('file:///etc/hosts', true, StoreLink.block),
+    ('about:blank', true, StoreLink.block),
+    ('::not a url::', true, StoreLink.block),
+    ('https://ads.example/', false, StoreLink.stay),
+    ('about:blank', false, StoreLink.stay),
+    ('blob:https://shogi.example/1', false, StoreLink.stay),
+    ('data:text/html,x', false, StoreLink.stay),
+    ('http://ads.example/', false, StoreLink.block),
+    ('tel:1', false, StoreLink.block),
+  ]) {
+    test('$url main=$main', () => expect(storeLink(url, mainFrame: main), out));
+  }
 }

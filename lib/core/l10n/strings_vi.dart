@@ -1418,4 +1418,8 @@ class StringsVi implements Strings {
   String storeLabel(String name) => 'Cửa hàng: $name';
   @override
   String get storeOpen => 'Mở';
+  @override
+  String get storeCantOpen => 'Chưa mở được trang này, thử lại sau chút nhé.';
+  @override
+  String get openInBrowser => 'Mở bằng trình duyệt';
 }
