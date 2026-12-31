@@ -410,6 +410,10 @@ abstract class Strings {
   String get recordJourney;
   String get startTrip;
   String get showIndicator;
+  String get preciseLocation;
+  String get preciseHint;
+  String get preciseRefused;
+  String get preciseNoAir;
   String get openSettings;
   String pointsWaiting(int n);
   String lastSent(String when);

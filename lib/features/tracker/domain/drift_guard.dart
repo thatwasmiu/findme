@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:findme/features/tracker/domain/fix.dart';
+import 'package:findme/features/tracker/domain/motion_sense.dart';
 import 'package:findme/features/tracker/domain/still_hold.dart';
 import 'package:findme/features/trail/domain/colors.dart';
 
@@ -35,6 +36,9 @@ const quietGap = Duration(minutes: 10);
 /// A jump to a place the phone cannot have reached ([_jumped]) is held too, whatever its rating, until the fixes after
 /// it confirm the place ([_confirmed]) or are back where they were.
 ///
+/// With "More accurate location" on, the phone's sensors have a say too ([Stay]): what they keep in place stays, whatever
+/// speed the GPS measures.
+///
 /// When unsure it lets the fix through: no speed measured, a first fix, a long gap. One per GPS stream, fixes in order.
 class DriftGuard {
   Fix? _raw; // the last fix as the phone gave it
@@ -56,8 +60,9 @@ class DriftGuard {
   /// Fixes in a row without a jump. One alone (the first, often an old position) is no better than what contradicts it.
   int _agreed = 0;
 
-  /// [f] as it came, or taken back to the last believed spot. [stillSince]: `MotionChannel.stillSince`.
-  Fix add(Fix f, {DateTime? stillSince}) {
+  /// [f] as it came, or taken back to the last believed spot. [stillSince]: `MotionChannel.stillSince`;
+  /// [stay]: `MotionSense.read`.
+  Fix add(Fix f, {DateTime? stillSince, Stay stay = Stay.no}) {
     final raw = _raw;
     final spot = _spot;
     if ((f.speed ?? 0) >= ridingMs) _deaf = false;
@@ -74,7 +79,7 @@ class DriftGuard {
     if (raw != null && spot != null) {
       if (far != null && _metres(far, f) < _metres(raw, f)) {
         if (_jumped(far, f)) return _land(f);
-        if (!_confirmed(far, f)) return f.heldAt(spot);
+        if (!_confirmed(far, f, stay)) return f.heldAt(spot);
         _raw = f;
         return _pass(f);
       }
@@ -98,6 +103,9 @@ class DriftGuard {
     if (away > farM) {
       _deaf = _holding && f.at.difference(raw.at) <= longGap;
       return _pass(f);
+    }
+    if (stay == Stay.here || (stay == Stay.upstairs && away <= buildingM)) {
+      return _hold(f);
     }
     final v = f.speed;
     final before = raw.speed;
@@ -136,12 +144,17 @@ class DriftGuard {
 
   /// [f] stayed around where the jump landed. That place is real after [jumpProof] GPS steps the measured speed
   /// accounts for. Without them (no speed, or one stuck at 0) it takes as many steps and [longGap], and the first jump
-  /// away from there is believed again.
-  bool _confirmed(Fix far, Fix f) {
+  /// away from there is believed again. Steps the sensors deny ([stay]) speak for nothing.
+  bool _confirmed(Fix far, Fix f, Stay stay) {
     _far = f;
     _steps++;
     final top = max(far.speed ?? standingMs, f.speed ?? standingMs);
-    if (f.acc <= roughM && top >= standingMs && !_tooFast(far, f)) _proof++;
+    if (stay == Stay.no &&
+        f.acc <= roughM &&
+        top >= standingMs &&
+        !_tooFast(far, f)) {
+      _proof++;
+    }
     final proven = _proof >= jumpProof;
     final insists = _steps >= jumpProof && f.at.difference(_landed) >= longGap;
     if (!proven && !insists) return false;

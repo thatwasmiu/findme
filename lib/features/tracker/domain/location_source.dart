@@ -18,8 +18,13 @@ abstract interface class LocationSource {
   /// while recording in the background (Overland's "App using location" switch); ignored on Android.
   /// [keepWhenStill]: iPhone keeps GPS on while you stand still (live: friends watch now, and the heartbeat needs the
   /// app awake) instead of pausing it to save battery; ignored on Android, which never pauses.
+  /// [precise]: the motion and air pressure sensors help to tell drift from moving (Android; the 📍 sheet's switch).
   /// An error means no more fixes for now, not why: ask [access] and [enabled].
-  Stream<Fix> fixes({bool indicator = false, bool keepWhenStill = false});
+  Stream<Fix> fixes({
+    bool indicator = false,
+    bool keepWhenStill = false,
+    bool precise = false,
+  });
 
   /// The app's own page in the phone's settings (its permissions).
   Future<void> openSettings();

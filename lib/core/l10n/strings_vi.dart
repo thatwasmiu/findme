@@ -842,6 +842,17 @@ class StringsVi implements Strings {
   @override
   String get showIndicator => 'Hiện chỉ báo vị trí';
   @override
+  String get preciseLocation => 'Vị trí chính xác hơn';
+  @override
+  String get preciseHint =>
+      'Dùng cảm biến của điện thoại để giữ yên vị trí khi bạn đứng một chỗ hoặc lên xuống tầng. Dữ liệu này không rời khỏi máy.';
+  @override
+  String get preciseRefused =>
+      'Cần quyền "Hoạt động thể chất" để bật. Nếu máy không hỏi nữa, hãy cho phép trong cài đặt.';
+  @override
+  String get preciseNoAir =>
+      'Máy này không có cảm biến áp suất, nên không biết bạn lên hay xuống tầng.';
+  @override
   String get openSettings => 'Mở cài đặt';
   @override
   String pointsWaiting(int n) => 'Điểm chờ gửi: $n';

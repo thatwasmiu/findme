@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:findme/features/tracker/data/ingest_client.dart';
 import 'package:findme/features/tracker/data/live_sender.dart';
+import 'package:findme/features/tracker/data/sense_channel.dart';
 import 'package:findme/features/tracker/data/tracker_store.dart';
 import 'package:findme/features/tracker/data/trip_channel.dart';
 import 'package:findme/features/tracker/data/wake_channel.dart';
@@ -27,12 +28,17 @@ class MemoryTrackerStore implements TrackerStore {
   String? owned;
   bool on = false;
   bool indicatorOn = false;
+  bool preciseOn = false;
   int forgets = 0;
 
   @override
   Future<bool> indicator() async => indicatorOn;
   @override
   Future<void> setIndicator({required bool on}) async => indicatorOn = on;
+  @override
+  Future<bool> precise() async => preciseOn;
+  @override
+  Future<void> setPrecise({required bool on}) async => preciseOn = on;
 
   @override
   Future<String?> owner() async => saved?.sub ?? owned;
@@ -160,12 +166,20 @@ class FakeLocation implements LocationSource {
   bool? lastAlways;
 
   @override
-  Stream<Fix> fixes({bool indicator = false, bool keepWhenStill = false}) {
+  Stream<Fix> fixes({
+    bool indicator = false,
+    bool keepWhenStill = false,
+    bool precise = false,
+  }) {
+    lastPrecise = precise;
     listens++;
     lastIndicator = indicator;
     lastKeepWhenStill = keepWhenStill;
     return ctl.stream;
   }
+
+  /// What the last [fixes] call asked for (the sensors' help).
+  bool? lastPrecise;
 
   /// What the last [fixes] call asked for (iOS blue location indicator).
   bool? lastIndicator;
@@ -178,6 +192,22 @@ class FakeLocation implements LocationSource {
   int locationSettingsOpened = 0;
   @override
   Future<void> openLocationSettings() async => locationSettingsOpened++;
+}
+
+/// "More accurate location"'s sensors: [allow] is what the person answers.
+class FakeSenseChannel extends SenseChannel {
+  bool allow = true;
+  int asked = 0;
+  SenseParts has = (allowed: true, steps: true, air: true);
+
+  @override
+  Future<bool> ask() async {
+    asked++;
+    return allow;
+  }
+
+  @override
+  Future<SenseParts> parts() async => has;
 }
 
 /// The tracker as other features see it: counts [forget] calls, does nothing else.
@@ -219,6 +249,9 @@ class FakeTracker extends TrackerController {
   @override
   Future<void> setIndicator({required bool on}) async =>
       calls.add('setIndicator:$on');
+  @override
+  Future<void> setPrecise({required bool on}) async =>
+      calls.add('setPrecise:$on');
   @override
   Future<void> flush() async => calls.add('flush');
   @override

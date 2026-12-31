@@ -11,6 +11,7 @@ class Fix {
     required this.acc,
     this.speed,
     this.offM,
+    this.sense,
   });
 
   factory Fix.fromJson(Map<String, dynamic> j) => Fix(
@@ -34,7 +35,20 @@ class Fix {
   /// Taken back to an earlier spot ([heldAt]): how far from it the phone claimed to be. Neither queued nor sent.
   final double? offM;
 
+  /// What the motion and pressure sensors said (`MotionSense.note`), for the 🐞 GPS tab. Neither queued nor sent.
+  final String? sense;
+
   bool get held => offM != null;
+
+  Fix sensed(String note) => Fix(
+    at: at,
+    lat: lat,
+    lon: lon,
+    acc: acc,
+    speed: speed,
+    offM: offM,
+    sense: note,
+  );
 
   /// This fix's time at [spot]'s place: "still there".
   Fix heldAt(Fix spot) => Fix(
@@ -43,6 +57,7 @@ class Fix {
     lon: spot.lon,
     acc: spot.acc,
     speed: speed,
+    sense: sense,
     offM: distanceM((lat: lat, lon: lon), (lat: spot.lat, lon: spot.lon)),
   );
 

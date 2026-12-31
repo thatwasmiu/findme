@@ -20,8 +20,12 @@ void main() {
   late FakeTracker tracker;
   late FakeLocation gps;
   late MemoryTrackerStore store;
+  late FakeSenseChannel sense;
 
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    sense = FakeSenseChannel();
+  });
 
   Future<void> pump(WidgetTester t, TrackerState s) async {
     tallView(t);
@@ -34,6 +38,7 @@ void main() {
           ...baseOverrides(
             auth: fakeAuth(),
             trackerStore: store,
+            sense: sense,
             fakeTracker: false,
           ),
           trackerControllerProvider.overrideWith(() => tracker),
@@ -224,6 +229,53 @@ void main() {
     debugDefaultTargetPlatformOverride = null;
   });
 
+  testWidgets('iPhone: no "more accurate" switch', (t) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    await pump(t, const TrackerState(on: true));
+    expect(find.byKey(const Key('precise')), findsNothing);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('Android: "more accurate" is off, and a tap turns it on', (
+    t,
+  ) async {
+    SharedPreferences.setMockInitialValues({'findme.trackerDisclosure': true});
+    await pump(t, const TrackerState(on: true));
+    await t.pump();
+    final sw = find.byKey(const Key('precise'));
+    expect(t.widget<Switch>(sw).value, isFalse);
+    expect(find.textContaining('không rời khỏi máy'), findsOneWidget);
+    expect(find.textContaining('cảm biến áp suất'), findsNothing);
+    expect(find.byKey(const Key('preciseSettings')), findsNothing);
+    await t.tap(sw);
+    await t.pumpAndSettle();
+    expect(tracker.calls, ['setPrecise:true']);
+  });
+
+  testWidgets('no air pressure sensor: says floors are out of reach', (
+    t,
+  ) async {
+    sense.has = (allowed: true, steps: true, air: false);
+    await pump(t, const TrackerState(precise: true));
+    await t.pump();
+    expect(find.textContaining('không có cảm biến áp suất'), findsOneWidget);
+  });
+
+  testWidgets('permission refused, or taken back later: the way to settings', (
+    t,
+  ) async {
+    await pump(t, const TrackerState(preciseRefused: true));
+    await t.pump();
+    expect(find.textContaining('Hoạt động thể chất'), findsOneWidget);
+    await t.tap(find.byKey(const Key('preciseSettings')));
+    expect(gps.settingsOpened, 1);
+    sense.has = (allowed: false, steps: true, air: true);
+    await pump(t, const TrackerState(precise: true));
+    await t.pump();
+    expect(find.textContaining('Hoạt động thể chất'), findsOneWidget);
+  });
+
   testWidgets('Android: no indicator switch', (t) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
@@ -244,7 +296,8 @@ void main() {
     'no trip: the two switches and the presets (after the disclosure)',
     (t) async {
       await pump(t, const TrackerState());
-      expect(find.byType(Switch), findsNWidgets(2));
+      // And "more accurate", a setting.
+      expect(find.byType(Switch), findsNWidgets(3));
       expect(find.text('Vị trí: tắt'), findsOneWidget);
       expect(find.text('Bắt đầu chuyến đi'), findsOneWidget);
       expect(find.text('Kết thúc'), findsNothing);

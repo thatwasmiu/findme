@@ -95,4 +95,6 @@ flutter {
 dependencies {
     // Photo uploads that go on without the app (UploadWorker.kt). home_widget brings the same library and version.
     implementation("androidx.work:work-runtime:2.11.2")
+    // Still, on foot or riding (MotionSense.kt). geolocator_android brings the same library and version.
+    implementation("com.google.android.gms:play-services-location:21.2.0")
 }

@@ -2,7 +2,9 @@ import 'dart:io';
 
 import 'package:findme/features/tracker/data/geolocator_source.dart';
 import 'package:findme/features/tracker/data/motion_channel.dart';
+import 'package:findme/features/tracker/data/sense_channel.dart';
 import 'package:findme/features/tracker/domain/location_source.dart';
+import 'package:findme/features/tracker/domain/motion_sense.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
@@ -133,6 +135,22 @@ class FakeMotion extends MotionChannel {
   Future<DateTime?> stillSince() async => since;
 }
 
+/// The other sensors, by hand: [now] is what they say. [log]: the calls in order.
+class FakeSense extends SenseChannel {
+  Sensed now = const Sensed();
+  final log = <String>[];
+
+  @override
+  Future<void> start() async => log.add('start');
+  @override
+  Future<void> stop() async => log.add('stop');
+  @override
+  Future<Sensed> read() async {
+    log.add('read');
+    return now;
+  }
+}
+
 /// Hands out [positions] as the GPS stream.
 class ListGeolocator extends FakeGeolocator {
   ListGeolocator(this.positions)
@@ -205,5 +223,40 @@ void stillTests() {
     ]);
     final got = await GeolocatorSource(motion: FakeMotion()).fixes().toList();
     expect(got.map((f) => (f.lat, f.acc)), [(21.03, 6.0), (21.033, 60.0)]);
+  });
+
+  test('more accurate: a walk the steps deny stays at the last spot', () async {
+    final walk = [
+      pos(0, 21.03, 6, 0.1, 0.3),
+      pos(5, 21.0301, 9, 2.2, 0.3),
+      pos(10, 21.0302, 9, 2.2, 0.3),
+      pos(15, 21.0303, 9, 2.2, 0.3),
+    ];
+    GeolocatorPlatform.instance = ListGeolocator(walk);
+    final sense = FakeSense()
+      ..now = Sensed(lastStep: DateTime.utc(2026, 12, 23, 9, 59));
+    final source = GeolocatorSource(motion: FakeMotion(), sensors: sense);
+    final plain = await source.fixes().toList();
+    expect(plain.map((f) => f.held), everyElement(isFalse));
+    expect(sense.log, isEmpty, reason: 'off: the sensors stay off');
+
+    final got = await source.fixes(precise: true).toList();
+    expect(got.map((f) => f.lat), everyElement(21.03));
+    expect(got.last.sense, 'standing');
+    expect(sense.log.first, 'start');
+    expect(sense.log.last, 'stop');
+  });
+
+  test('a restart stops the old watch before the new one starts', () async {
+    GeolocatorPlatform.instance = ListGeolocator([pos(0, 21.03, 6)]);
+    final sense = FakeSense();
+    final source = GeolocatorSource(motion: FakeMotion(), sensors: sense);
+    final old = source.fixes(precise: true).listen((_) {});
+    final gone = old.cancel();
+    final next = source.fixes(precise: true).listen((_) {});
+    expect(sense.log, ['start', 'stop', 'start']);
+    await gone;
+    expect(sense.log.where((x) => x == 'stop'), hasLength(1));
+    await next.cancel();
   });
 }

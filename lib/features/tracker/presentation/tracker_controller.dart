@@ -14,6 +14,7 @@ import 'package:findme/features/tracker/data/charging.dart';
 import 'package:findme/features/tracker/data/ingest_client.dart';
 import 'package:findme/features/tracker/data/live_sender.dart';
 import 'package:findme/features/tracker/data/point_queue.dart';
+import 'package:findme/features/tracker/data/sense_channel.dart';
 import 'package:findme/features/tracker/data/tracker_store.dart';
 import 'package:findme/features/tracker/data/trip_channel.dart';
 import 'package:findme/features/tracker/data/wake_channel.dart';
@@ -65,6 +66,8 @@ class TrackerState {
     this.lastFix,
     this.sending = false,
     this.indicator = false,
+    this.precise = false,
+    this.preciseRefused = false,
     this.tripId,
     this.live = false,
     this.record = false,
@@ -118,6 +121,12 @@ class TrackerState {
   /// iPhone shows its blue location indicator while recording.
   final bool indicator;
 
+  /// "More accurate location": the motion and air pressure sensors help the GPS (Android).
+  final bool precise;
+
+  /// Asked for with [precise], the physical activity permission was not given.
+  final bool preciseRefused;
+
   TrackerState copyWith({
     bool? on,
     TrackerProblem? problem,
@@ -127,6 +136,8 @@ class TrackerState {
     DateTime? lastFix,
     bool? sending,
     bool? indicator,
+    bool? precise,
+    bool? preciseRefused,
     Object? tripId = _keep,
     bool? live,
     bool? record,
@@ -154,6 +165,8 @@ class TrackerState {
     lastFix: lastFix ?? this.lastFix,
     sending: sending ?? this.sending,
     indicator: indicator ?? this.indicator,
+    precise: precise ?? this.precise,
+    preciseRefused: preciseRefused ?? this.preciseRefused,
   );
 }
 
@@ -272,6 +285,18 @@ class TrackerController extends Notifier<TrackerState> {
     await wake();
   }
 
+  /// "More accurate location": on only with the physical activity permission, asked for here; a running GPS stream
+  /// restarts with it.
+  Future<void> setPrecise({required bool on}) async {
+    if (on && !await ref.read(senseChannelProvider).ask()) {
+      state = state.copyWith(preciseRefused: true);
+      return;
+    }
+    await _store.setPrecise(on: on);
+    state = state.copyWith(precise: on, preciseRefused: false);
+    if (_fixes != null) await wake();
+  }
+
   /// At app start (also a background relaunch): carry on if tracking was left on, unless the trip is over; then
   /// ask the server whether a trip is still on.
   Future<void> resume() async {
@@ -280,6 +305,7 @@ class TrackerController extends Notifier<TrackerState> {
     final enabled = await _store
         .enabled(); // an app from before the switches: "on" meant both
     final indicator = await _store.indicator();
+    final precise = await _store.precise();
     final tripId = await _store.tripId();
     final tripUntil = await _store.tripUntil();
     final meter = TripMeter.decode(await _store.tripMeter());
@@ -287,6 +313,7 @@ class TrackerController extends Notifier<TrackerState> {
     final record = await _store.record() ?? enabled;
     state = state.copyWith(
       indicator: indicator,
+      precise: precise,
       tripId: tripId,
       tripUntil: tripUntil,
       meter: tripId == null ? null : meter,
@@ -875,12 +902,13 @@ class TrackerController extends Notifier<TrackerState> {
     _refused = _issued = null;
     _failures = 0;
     _notBefore = null;
-    state = TrackerState(indicator: state.indicator);
+    state = TrackerState(indicator: state.indicator, precise: state.precise);
     await _trip.sync(null);
   }
 
   Future<void> _start() async {
     final indicator = await _store.indicator();
+    final precise = await _store.precise();
     if (!_wanted) return; // switched off meanwhile
     // Checked again after the await, so two starts at once never subscribe twice.
     if (_fixes == null) {
@@ -889,7 +917,11 @@ class TrackerController extends Notifier<TrackerState> {
       state = state.copyWith(held: null); // a new stream judges afresh
     }
     _fixes ??= _gps
-        .fixes(indicator: indicator, keepWhenStill: state.live)
+        .fixes(
+          indicator: indicator,
+          keepWhenStill: state.live,
+          precise: precise,
+        )
         .listen(
           _onFix,
           onError: (Object e, StackTrace st) => unawaited(_gpsFailed(e, st)),
@@ -959,6 +991,7 @@ class TrackerController extends Notifier<TrackerState> {
             : distanceM((lat: b.lat, lon: b.lon), (lat: f.lat, lon: f.lon)),
         speed: f.speed,
         heldOffM: f.offM,
+        sense: f.sense,
         rough: f.acc > maxAccuracyM,
       );
     }
