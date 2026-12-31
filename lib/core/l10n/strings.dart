@@ -698,4 +698,5 @@ abstract class Strings {
   String get storeOpen;
   String get storeCantOpen;
   String get openInBrowser;
+  String get storeBack;
 }

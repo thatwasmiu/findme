@@ -19,7 +19,10 @@ server side: travel-heatmap chapter 36). A new game or shop needs no app release
 - `storeLink` decides each address: https stays, `tel:` and `mailto:` go to the phone, everything else is refused.
 - Camera and microphone are refused (`onPermissionRequest`). Android also refuses location. **On iPhone, WebKit asks the
   person itself** when a page wants the location, and the plugin has no way to refuse for them.
-- Android back walks the page's history and then leaves; ✕ always leaves.
+- ← and Android back walk the page's history and then leave; ✕ always leaves. Leaving stops the page (its sound too).
+- A file Android can only download (a PDF menu) opens in the phone's browser (`StorePage.decide`).
+- Signing out clears the WebView's cookies, so the next person is not signed in to a shop as the last one.
+- A game for iPhone must draw its own dialogs: `alert()` and `confirm()` do nothing there.
 
 ## Try it
 

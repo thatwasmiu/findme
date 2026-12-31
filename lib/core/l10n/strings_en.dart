@@ -1432,4 +1432,6 @@ class StringsEn implements Strings {
   String get storeCantOpen => "Couldn't open this page, try again in a bit.";
   @override
   String get openInBrowser => 'Open in browser';
+  @override
+  String get storeBack => 'Back';
 }

@@ -5,7 +5,9 @@ import 'package:findme/core/perf/screen_watch.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/features/bag/presentation/bag_sheet.dart';
 import 'package:findme/features/stores/domain/map_store.dart';
+import 'package:findme/features/stores/domain/store_page.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
@@ -16,6 +18,15 @@ final storeWebProvider =
       (_) =>
           (url, {required onUrl}) => StoreWebView(url: url, onUrl: onUrl),
     );
+
+/// Hands [uri] to the phone. No app for it: nothing happens (the error would carry the address to the crash reports).
+Future<void> _outside(WidgetRef ref, Uri uri) async {
+  try {
+    await ref.read(linkOpenerProvider)(uri);
+  } on PlatformException {
+    // Nothing to open it with.
+  }
+}
 
 /// A store's web page inside the app, under a bar with the store's name and the website shown now. The page is someone
 /// else's: it gets the store's own link and nothing from Find Me.
@@ -60,10 +71,16 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
         ],
       ),
       actions: [
+        // iPhone has no back button of its own. maybePop: the page answers (its PopScope).
+        IconButton(
+          icon: const Icon(Icons.arrow_back),
+          tooltip: s.storeBack,
+          onPressed: () => Navigator.of(context).maybePop(),
+        ),
         IconButton(
           icon: const Icon(Icons.open_in_browser),
           tooltip: s.openInBrowser,
-          onPressed: () => unawaited(ref.read(linkOpenerProvider)(_at)),
+          onPressed: () => unawaited(_outside(ref, _at)),
         ),
       ],
     ),
@@ -90,13 +107,9 @@ class StoreWebView extends ConsumerStatefulWidget {
 }
 
 class _StoreWebViewState extends ConsumerState<StoreWebView> {
-  /// iPhone reports these when a page is left for another one or a link is refused: nothing failed.
-  static const _notFailures = {-999, 102};
-
   late final WebViewController _web;
   late Uri _last = widget.url;
-  bool _loading = true;
-  bool _failed = false;
+  final _page = StorePage();
 
   @override
   void initState() {
@@ -113,31 +126,47 @@ class _StoreWebViewState extends ConsumerState<StoreWebView> {
       NavigationDelegate(
         onNavigationRequest: _decide,
         onUrlChange: (c) {
-          final url = _page(c.url);
+          _page.moved();
+          final url = _https(c.url);
           if (url == null || !mounted) return;
           _last = url;
           widget.onUrl(url);
         },
-        onPageStarted: (_) => _show(loading: true, failed: false),
-        onPageFinished: (_) => _show(loading: false, failed: _failed),
+        onPageStarted: (_) => _tell(_page.started),
+        onPageFinished: (_) => _tell(_page.finished),
         onWebResourceError: (e) {
-          if (e.isForMainFrame != true || _notFailures.contains(e.errorCode)) {
-            return;
-          }
-          _last = _page(e.url) ?? _last;
-          _show(loading: false, failed: true);
+          final main = e.isForMainFrame ?? false;
+          _tell(() => _page.error(e.errorCode, mainFrame: main));
+          if (main && _page.failed) _last = _https(e.url) ?? _last;
         },
       ),
     );
-    await _web.loadRequest(widget.url);
+    if (mounted) await _web.loadRequest(widget.url);
+  }
+
+  /// The page goes with the screen: the WebView itself lives on for a while, and a game's music with it.
+  @override
+  void dispose() {
+    unawaited(_stop(_web));
+    super.dispose();
+  }
+
+  static Future<void> _stop(WebViewController web) async {
+    await web.setNavigationDelegate(
+      NavigationDelegate(),
+    ); // ours refuses about:blank
+    await web.loadRequest(Uri.parse('about:blank'));
   }
 
   NavigationDecision _decide(NavigationRequest r) {
-    switch (storeLink(r.url, mainFrame: r.isMainFrame)) {
+    if (!mounted) return NavigationDecision.prevent;
+    late final StoreLink link;
+    _tell(() => link = _page.decide(r.url, mainFrame: r.isMainFrame));
+    switch (link) {
       case StoreLink.stay:
         return NavigationDecision.navigate;
       case StoreLink.phone:
-        unawaited(ref.read(linkOpenerProvider)(Uri.parse(r.url)));
+        unawaited(_outside(ref, Uri.parse(r.url)));
         return NavigationDecision.prevent;
       case StoreLink.block:
         return NavigationDecision.prevent;
@@ -145,21 +174,17 @@ class _StoreWebViewState extends ConsumerState<StoreWebView> {
   }
 
   /// [url] when it is one the page may be on.
-  Uri? _page(String? url) =>
+  Uri? _https(String? url) =>
       url != null && storeLink(url, mainFrame: true) == StoreLink.stay
       ? Uri.parse(url)
       : null;
 
-  void _show({required bool loading, required bool failed}) {
-    if (!mounted) return;
-    setState(() {
-      _loading = loading;
-      _failed = failed;
-    });
+  void _tell(void Function() change) {
+    if (mounted) setState(change);
   }
 
   void _again() {
-    _show(loading: true, failed: false);
+    _tell(_page.started);
     unawaited(_web.loadRequest(_last));
   }
 
@@ -180,9 +205,9 @@ class _StoreWebViewState extends ConsumerState<StoreWebView> {
     child: Stack(
       children: [
         WebViewWidget(controller: _web),
-        if (_loading) const Center(child: CircularProgressIndicator()),
+        if (_page.loading) const Center(child: CircularProgressIndicator()),
         // Over the WebView, which stays: its own error page is not for people.
-        if (_failed)
+        if (_page.failed)
           Positioned.fill(
             child: ColoredBox(
               color: Theme.of(context).scaffoldBackgroundColor,

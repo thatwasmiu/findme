@@ -2,6 +2,7 @@ import 'package:findme/features/bag/presentation/bag_sheet.dart';
 import 'package:findme/features/stores/presentation/store_screen.dart';
 import 'package:findme/features/trail/presentation/map_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -10,10 +11,15 @@ import 'stores_ui_test.dart' show marker, shogi, storesHost;
 
 void main() {
   late List<Uri> outside;
+  late bool noApp; // nothing on the phone opens the link
   late Uri loaded;
   late ValueChanged<Uri> goTo;
+  var backs = 0;
 
-  setUp(() => outside = []);
+  setUp(() {
+    outside = [];
+    noApp = false;
+  });
 
   Widget host(Widget child, {MockStores? stores}) => storesHost(
     child,
@@ -22,9 +28,15 @@ void main() {
       storeWebProvider.overrideWithValue((url, {required onUrl}) {
         loaded = url;
         goTo = onUrl;
-        return const Text('page');
+        // Holds back like the real page does.
+        return PopScope(
+          canPop: false,
+          onPopInvokedWithResult: (didPop, _) => didPop ? null : backs++,
+          child: const Text('page'),
+        );
       }),
       linkOpenerProvider.overrideWithValue((uri) async {
+        if (noApp) throw PlatformException(code: 'ACTIVITY_NOT_FOUND');
         outside.add(uri);
         return true;
       }),
@@ -63,6 +75,22 @@ void main() {
 
     await t.tap(find.byTooltip('Mở bằng trình duyệt'));
     expect(outside, [Uri.parse('https://pay.example/x')]);
+  });
+
+  testWidgets('no app for a link: nothing happens, no error', (t) async {
+    noApp = true;
+    await t.pumpWidget(host(StoreScreen(store: shogi)));
+    await t.tap(find.byTooltip('Mở bằng trình duyệt'));
+    await t.pump();
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('← asks the page to go back, it does not leave', (t) async {
+    await t.pumpWidget(host(StoreScreen(store: shogi)));
+    await t.tap(find.byTooltip('Quay lại'));
+    await t.pump();
+    expect(backs, 1);
+    expect(find.byType(StoreScreen), findsOneWidget);
   });
 
   testWidgets('✕ closes it', (t) async {

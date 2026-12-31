@@ -19,6 +19,7 @@ import 'package:findme/features/plans/data/plans_repository.dart';
 import 'package:findme/features/plans/domain/plan.dart';
 import 'package:findme/features/push/data/push_service.dart';
 import 'package:findme/features/shares/data/shares_repository.dart';
+import 'package:findme/features/stores/data/store_logins.dart';
 import 'package:findme/features/stores/data/stores_cache.dart';
 import 'package:findme/features/stores/data/stores_repository.dart';
 import 'package:findme/features/stores/domain/map_store.dart';
@@ -330,6 +331,7 @@ List<Override> baseOverrides({
   MemoryPlanStore? planStore,
   MockStores? stores,
   MemoryStoresCache? storesCache,
+  Future<void> Function()? forgetStoreLogins,
   MemoryPrefs? prefs,
   MemoryTrackerStore? trackerStore,
   FakeTripChannel? trip,
@@ -377,6 +379,7 @@ List<Override> baseOverrides({
   planStoreProvider.overrideWithValue(planStore ?? MemoryPlanStore()),
   storesRepositoryProvider.overrideWithValue(stores ?? quietStores()),
   storesCacheProvider.overrideWithValue(storesCache ?? MemoryStoresCache()),
+  forgetStoreLoginsProvider.overrideWithValue(forgetStoreLogins ?? () async {}),
   nearbyStoreProvider.overrideWithValue(MemoryNearbyStore()),
   trackerStoreProvider.overrideWithValue(trackerStore ?? MemoryTrackerStore()),
   if (fakeTracker) trackerControllerProvider.overrideWith(FakeTracker.new),

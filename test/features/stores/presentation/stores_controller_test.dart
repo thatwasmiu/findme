@@ -25,17 +25,24 @@ void main() {
   late MockStores repo;
   late MemoryStoresCache cache;
   late DateTime now;
+  late int loginsForgotten;
 
   setUp(() {
     repo = quietStores();
     cache = MemoryStoresCache();
+    loginsForgotten = 0;
     now = DateTime.utc(2026, 12, 31, 5);
   });
 
   Future<ProviderContainer> started() async {
     final c = ProviderContainer(
       overrides: [
-        ...baseOverrides(auth: fakeAuth(), stores: repo, storesCache: cache),
+        ...baseOverrides(
+          auth: fakeAuth(),
+          stores: repo,
+          storesCache: cache,
+          forgetStoreLogins: () async => loginsForgotten++,
+        ),
         authControllerProvider.overrideWith(FakeSignedIn.new),
         nowProvider.overrideWithValue(() => now),
       ],
@@ -108,6 +115,7 @@ void main() {
       expect(ids(c), isEmpty);
       expect(cache.stores, isEmpty);
       expect(cache.clears, 1);
+      expect(loginsForgotten, 1); // the next person is not signed in to a shop
     },
   );
 }

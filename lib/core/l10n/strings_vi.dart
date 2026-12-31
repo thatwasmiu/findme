@@ -1422,4 +1422,6 @@ class StringsVi implements Strings {
   String get storeCantOpen => 'Chưa mở được trang này, thử lại sau chút nhé.';
   @override
   String get openInBrowser => 'Mở bằng trình duyệt';
+  @override
+  String get storeBack => 'Quay lại';
 }

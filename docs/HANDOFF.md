@@ -8,7 +8,7 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
   `2026-12-31-map-stores`): places the admin puts on the map at `/admin`; a tap shows a card, **Mở** opens the store's web
   page inside the app. Needs the server's chapter 36 deployed; without it nothing shows. **Not yet seen** on a phone: sound
   and touch in a game, back inside a page, a page asking for location, camera or microphone, no signal then Thử lại, open in
-  browser. On iPhone a page that wants the location makes WebKit ask the person; the plugin can't refuse for them. Next, as
+  browser, a link to a PDF, ✕ while sound plays. On iPhone a page that wants the location makes WebKit ask the person; the plugin can't refuse for them. Next, as
   its own project: the shogi play house. Before a real shop or paid game: Apple's and Google's payment rules.
 - **A friend's "Chia sẻ" is its own sheet** (2026-12-30), no longer a long list of checkboxes inside their card: live
   location, photos and bag on top, then the 3 newest trips with their dates and "Xem thêm" for the rest (`_FriendSetup` in `friends_sheet.dart`; `MenuSwitch`
