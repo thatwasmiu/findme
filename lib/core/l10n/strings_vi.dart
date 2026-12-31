@@ -1414,4 +1414,8 @@ class StringsVi implements Strings {
   String callsOnFor(String label) => '"$label" gọi được cho bạn.';
   @override
   String callsOffFor(String label) => '"$label" không gọi được cho bạn nữa.';
+  @override
+  String storeLabel(String name) => 'Cửa hàng: $name';
+  @override
+  String get storeOpen => 'Mở';
 }

@@ -1424,4 +1424,8 @@ class StringsEn implements Strings {
   String callsOnFor(String label) => '"$label" can call you.';
   @override
   String callsOffFor(String label) => '"$label" can\'t call you any more.';
+  @override
+  String storeLabel(String name) => 'Store: $name';
+  @override
+  String get storeOpen => 'Open';
 }

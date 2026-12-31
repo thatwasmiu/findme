@@ -18,6 +18,8 @@ import 'package:findme/features/pins/presentation/pin_layer.dart';
 import 'package:findme/features/plans/domain/plan.dart';
 import 'package:findme/features/plans/presentation/plan_layer.dart';
 import 'package:findme/features/replay/presentation/replay_controller.dart';
+import 'package:findme/features/stores/domain/map_store.dart';
+import 'package:findme/features/stores/presentation/store_layer.dart';
 import 'package:findme/features/trail/data/vector_map.dart';
 import 'package:findme/features/trail/domain/models.dart';
 import 'package:findme/features/trail/domain/trail_math.dart';
@@ -78,7 +80,13 @@ class MapView extends ConsumerStatefulWidget {
     this.onPickAt,
     this.noteAt,
     this.onNoteAt,
+    this.stores = const [],
+    this.onStore,
   });
+
+  /// The admin's stores (features/stores), under everything personal.
+  final List<MapStore> stores;
+  final void Function(MapStore)? onStore;
 
   /// A share link viewer's spot from their note (features/notes): a 💬 pin with their name; a tap calls [onNoteAt].
   final ({Spot at, String who})? noteAt;
@@ -325,6 +333,7 @@ class _MapViewState extends ConsumerState<MapView>
               : PawLayer(points: f.points, color: f.color);
         },
       ),
+      storeLayer(widget.stores, onStore: widget.onStore),
       MarkerLayer(
         markers: [for (final stop in widget.stops) _stopMarker(stop)],
       ),
