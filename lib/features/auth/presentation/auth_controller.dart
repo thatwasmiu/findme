@@ -14,6 +14,7 @@ import 'package:findme/features/auth/data/session_store.dart';
 import 'package:findme/features/nearby/presentation/nearby_watch.dart';
 import 'package:findme/features/plans/data/plan_store.dart';
 import 'package:findme/features/push/presentation/push_controller.dart';
+import 'package:findme/features/stores/data/stores_cache.dart';
 import 'package:findme/features/tracker/data/notice_channel.dart';
 import 'package:findme/features/tracker/data/tracker_store.dart';
 import 'package:findme/features/tracker/presentation/tracker_controller.dart';
@@ -229,6 +230,7 @@ class AuthController extends Notifier<AuthPhase> {
     await Future.wait([
       ref.read(authRepositoryProvider).logout(),
       ref.read(planStoreProvider).clear(),
+      ref.read(storesCacheProvider).clear(),
       ref.read(nearbyWatchProvider).clear(),
       forgetPictures(ref.read(pictureCacheProvider)),
       _leaveGoogle(),
@@ -254,6 +256,7 @@ class AuthController extends Notifier<AuthPhase> {
     // The next login may be someone else: forget where this account's map was and whom it showed.
     unawaited(ref.read(prefsProvider).clear());
     unawaited(ref.read(planStoreProvider).clear());
+    unawaited(ref.read(storesCacheProvider).clear());
     unawaited(ref.read(nearbyWatchProvider).clear());
     forgetPicturesSoon(ref.read(pictureCacheProvider));
   }

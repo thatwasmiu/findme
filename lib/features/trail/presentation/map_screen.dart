@@ -27,6 +27,7 @@ import 'package:findme/features/push/presentation/push_controller.dart';
 import 'package:findme/features/replay/presentation/replay_bar.dart';
 import 'package:findme/features/replay/presentation/replay_controller.dart';
 import 'package:findme/features/shares/presentation/shares_sheet.dart';
+import 'package:findme/features/stores/presentation/stores_controller.dart';
 import 'package:findme/features/together/presentation/together_controller.dart';
 import 'package:findme/features/tracker/data/trip_channel.dart';
 import 'package:findme/features/tracker/presentation/track_button.dart';
@@ -79,6 +80,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         ref.read(friendPinsControllerProvider.notifier).resumed();
         ref.read(phoneSpotProvider.notifier).resumed();
         ref.read(plansControllerProvider.notifier).resumed();
+        ref.read(storesControllerProvider.notifier).resumed();
         unawaited(ref.read(checkinControllerProvider.notifier).refresh());
         // A trip ended elsewhere (the web, its timer) stops GPS here too.
         unawaited(ref.read(trackerControllerProvider.notifier).syncTrip());

@@ -19,6 +19,9 @@ import 'package:findme/features/plans/data/plans_repository.dart';
 import 'package:findme/features/plans/domain/plan.dart';
 import 'package:findme/features/push/data/push_service.dart';
 import 'package:findme/features/shares/data/shares_repository.dart';
+import 'package:findme/features/stores/data/stores_cache.dart';
+import 'package:findme/features/stores/data/stores_repository.dart';
+import 'package:findme/features/stores/domain/map_store.dart';
 import 'package:findme/features/tracker/data/charging.dart';
 import 'package:findme/features/tracker/data/notice_channel.dart';
 import 'package:findme/features/tracker/data/tracker_store.dart';
@@ -210,6 +213,33 @@ MockPlans quietPlans() {
   return p;
 }
 
+class MockStores extends Mock implements StoresRepository;
+
+/// No stores on the map.
+MockStores quietStores() {
+  final s = MockStores();
+  when(s.list).thenAnswer((_) async => []);
+  return s;
+}
+
+/// The stores kept in memory.
+class MemoryStoresCache implements StoresCache {
+  List<MapStore> stores = [];
+  int clears = 0;
+
+  @override
+  Future<List<MapStore>> read() async => stores;
+
+  @override
+  Future<void> write(List<MapStore> stores) async => this.stores = stores;
+
+  @override
+  Future<void> clear() async {
+    clears++;
+    stores = [];
+  }
+}
+
 /// The 👥 nearby switches kept in memory.
 class MemoryNearbyStore implements NearbyStore {
   MemoryNearbyStore([Map<String, String>? start]) : saved = {...?start};
@@ -298,6 +328,8 @@ List<Override> baseOverrides({
   PinsRepository? pins,
   MockPlans? plans,
   MemoryPlanStore? planStore,
+  MockStores? stores,
+  MemoryStoresCache? storesCache,
   MemoryPrefs? prefs,
   MemoryTrackerStore? trackerStore,
   FakeTripChannel? trip,
@@ -343,6 +375,8 @@ List<Override> baseOverrides({
   uploadChannelProvider.overrideWithValue(uploadChannel ?? FakeUploadChannel()),
   plansRepositoryProvider.overrideWithValue(plans ?? quietPlans()),
   planStoreProvider.overrideWithValue(planStore ?? MemoryPlanStore()),
+  storesRepositoryProvider.overrideWithValue(stores ?? quietStores()),
+  storesCacheProvider.overrideWithValue(storesCache ?? MemoryStoresCache()),
   nearbyStoreProvider.overrideWithValue(MemoryNearbyStore()),
   trackerStoreProvider.overrideWithValue(trackerStore ?? MemoryTrackerStore()),
   if (fakeTracker) trackerControllerProvider.overrideWith(FakeTracker.new),
