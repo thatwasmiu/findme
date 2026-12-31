@@ -60,6 +60,18 @@ The first build with calls adds the type **Microphone** to the same page. Play m
 
 Data safety: the sound is encrypted between the two devices and never stored, so no "Voice or sound recordings" are collected.
 
+## 4b. Physical activity ("More accurate location", chapter 15)
+
+The first build with this switch adds the permission `ACTIVITY_RECOGNITION`. Play's health policy names it among the permissions
+that can carry health data, so Play Console may ask for the **Health apps** declaration (App content) before the release goes on.
+Read the form as it stands then. Draft:
+
+- **What it does:** "An optional switch, off by default. The app reads whether the phone is still, on foot or in a vehicle, and
+  when the last step was, only to tell GPS drift from real movement. It has no health or fitness features."
+- **Where the data goes:** "Read on the phone, kept in memory, never stored, sent or shared."
+
+Data safety: nothing changes, because data that never leaves the phone is not "collected".
+
 ## 5. Privacy policy (done)
 
 Live page: `travel-heatmap/web/public/privacy.html`, served at `<WEB_ORIGIN>/privacy.html` with the web deploy

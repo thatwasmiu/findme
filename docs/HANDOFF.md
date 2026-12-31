@@ -4,6 +4,12 @@ Written 2026-11-03, tracker added 2026-11-04. Read `CLAUDE.md` first; this file 
 
 ## Where things stand
 
+- **More accurate location: a switch** (2026-12-31, branch `claude/more-accurate`; chapter 15 "More accurate location"). Off by
+  default, Android only, in the 📍 sheet. Android's activity detection, the step sensor and the air pressure sensor hold the
+  spot while you stand, take a lift or stairs, or walk about upstairs. New permission: physical activity, so Play Console may
+  ask for the Health apps declaration (play-store-location.md §4b). `play-services-location` is now named in
+  `build.gradle.kts`; geolocator already brought it. **Not yet seen** on a phone: everything, above all whether Android says
+  "still" with the phone in the hand, and what the numbers in 🐞 GPS read in a lift.
 - **Stores on the map** (2026-12-31, branch `claude/map-stores`; guide 30, spec and plan in travel-heatmap
   `2026-12-31-map-stores`): places the admin puts on the map at `/admin`; a tap shows a card, **Mở** opens the store's web
   page inside the app. Needs the server's chapter 36 deployed; without it nothing shows. **Not yet seen** on a phone: sound

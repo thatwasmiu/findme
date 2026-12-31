@@ -1,15 +1,18 @@
 package app.findme.findme
 
+import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.service.quicksettings.TileService
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.FlutterEngineCache
+import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
     /**
@@ -55,6 +58,40 @@ class MainActivity : FlutterActivity() {
         askAnswer(intent)
     }
 
+    private var sensing: MethodChannel.Result? = null // waits for the permission prompt
+
+    /** "More accurate location" asks for physical activity (sense_channel.dart): only a screen can. */
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, ASK_SENSE).setMethodCallHandler { call, result ->
+            when {
+                call.method != "ask" -> result.notImplemented()
+                MotionSense.allowed(this) || Build.VERSION.SDK_INT < Build.VERSION_CODES.Q -> result.success(true)
+                else -> {
+                    sensing?.success(false)
+                    sensing = result
+                    requestPermissions(arrayOf(Manifest.permission.ACTIVITY_RECOGNITION), SENSE_REQUEST)
+                }
+            }
+        }
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, ASK_SENSE).setMethodCallHandler(null)
+        sensing?.success(false)
+        sensing = null
+        super.cleanUpFlutterEngine(flutterEngine)
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
+        if (requestCode == SENSE_REQUEST) {
+            sensing?.success(grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED)
+            sensing = null
+            return
+        }
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+    }
+
     override fun onResume() {
         super.onResume()
         if (CallBridge.talk != null) TalkService.follow(this) // Android may have refused it before the app was on the screen
@@ -81,6 +118,8 @@ class MainActivity : FlutterActivity() {
     companion object {
         const val ENGINE = "findme.app"
         const val REMINDERS = "reminders"
+        private const val ASK_SENSE = "findme/sense.ask"
+        private const val SENSE_REQUEST = 7301
 
         /**
          * Push notifications (a trip reached its end, a share link expired) arrive on this channel; the server names it

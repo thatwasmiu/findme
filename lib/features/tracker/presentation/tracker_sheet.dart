@@ -7,6 +7,7 @@ import 'package:findme/core/time/format.dart';
 import 'package:findme/core/widgets/card_box.dart';
 import 'package:findme/core/widgets/pill.dart';
 import 'package:findme/core/widgets/sheet_header.dart';
+import 'package:findme/features/tracker/data/sense_channel.dart';
 import 'package:findme/features/tracker/domain/location_source.dart';
 import 'package:findme/features/tracker/domain/trip.dart';
 import 'package:findme/features/tracker/presentation/tracker_controller.dart';
@@ -202,6 +203,45 @@ class _TrackerSheetState extends ConsumerState<TrackerSheet> {
                 for (final p in TripPreset.values)
                   Pill(label: p.label, onTap: () => unawaited(_start(p))),
               ],
+            ),
+          ],
+          if (defaultTargetPlatform == TargetPlatform.android) ...[
+            const SizedBox(height: 8),
+            _row(
+              'precise',
+              s.preciseLocation,
+              value: st.precise,
+              set: ctl.setPrecise,
+            ),
+            // Asked again with every rebuild, like the location access above.
+            FutureBuilder(
+              future: ref.read(senseChannelProvider).parts(),
+              builder: (_, a) {
+                final parts = a.data;
+                final refused =
+                    st.preciseRefused ||
+                    (st.precise && parts != null && !parts.allowed);
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      [
+                        s.preciseHint,
+                        if (parts != null && !parts.air) s.preciseNoAir,
+                      ].join(' '),
+                      style: TextStyle(fontSize: 13, color: Palette.muted),
+                    ),
+                    if (refused) ...[
+                      Notice(s.preciseRefused, error: true),
+                      Pill(
+                        key: const Key('preciseSettings'),
+                        label: s.openSettings,
+                        onTap: () => unawaited(openSettings()),
+                      ),
+                    ],
+                  ],
+                );
+              },
             ),
           ],
           if (defaultTargetPlatform == TargetPlatform.iOS)

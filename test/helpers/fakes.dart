@@ -25,6 +25,7 @@ import 'package:findme/features/stores/data/stores_repository.dart';
 import 'package:findme/features/stores/domain/map_store.dart';
 import 'package:findme/features/tracker/data/charging.dart';
 import 'package:findme/features/tracker/data/notice_channel.dart';
+import 'package:findme/features/tracker/data/sense_channel.dart';
 import 'package:findme/features/tracker/data/tracker_store.dart';
 import 'package:findme/features/tracker/data/trip_channel.dart';
 import 'package:findme/features/tracker/domain/fix.dart';
@@ -348,7 +349,9 @@ List<Override> baseOverrides({
   PlayUpdates? playUpdates,
   UploadStore? uploads,
   FakeUploadChannel? uploadChannel,
+  FakeSenseChannel? sense,
 }) => [
+  senseChannelProvider.overrideWithValue(sense ?? FakeSenseChannel()),
   phoneRepositoryProvider.overrideWithValue(phone ?? FakePhone()),
   noticeChannelProvider.overrideWithValue(notice ?? FakeNotice()),
   // Play updates: never the real plugin; no update offered.

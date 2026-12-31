@@ -127,6 +127,31 @@ position at the start), the first GPS fix after nothing but Wi-Fi guesses. So co
 marker wait a few steps before they follow you. What it cannot catch is a false place you could really have reached at
 the speed the GPS measured.
 
+### More accurate location: motion and floors (Android, a switch)
+
+**Vị trí chính xác hơn** in the 📍 sheet, off until you turn it on. The guard above believes the GPS's measured speed; between
+or up in tall buildings that can be wrong as well. With the switch on, three more things are asked with every fix
+(`MotionSense.kt` reads them, `domain/motion_sense.dart` decides, `DriftGuard` obeys). None of it is stored or sent.
+
+| Sensor | Says | Needs |
+|---|---|---|
+| Google's activity detection (Activity Recognition Transition API) | still, on foot, or riding | the physical activity permission, Google Play services |
+| step sensor | when the last step was | the same permission |
+| air pressure | going up or down: pressure falls about 0.12 hPa a metre | no permission, but not every phone has the sensor (the sheet says so) |
+
+| What they say | What the spot does |
+|---|---|
+| Android says still and no step since; or no step for 20 s once the phone has counted one | stays |
+| a lift or stairs: 4 m up or down within 20 s | stays while it lasts |
+| 6 m or more above the street, and walking about | stays within 200 m |
+| riding: Android says so, or 4 m/s (14 km/h) measured in the last 2 minutes | the guard decides as without the switch |
+
+The permission is asked for when the switch is turned on; refused, the switch stays off. Weather moves the pressure too, but over
+hours, so only quick changes count. One floor on foot is too little to be sure of, and a ride up a hill is no floor. "Street
+level" is where you were when recording started, after a ride, or once you are 200 m away from the building. It costs a little when
+the sensors are wrong: the trail is up to 300 m late (200 m upstairs), and then goes on. The 🐞 GPS tab ends each line with
+what they said: `still, standing, up 33 m`. iPhone: not built (its motion API needs a permission of its own).
+
 ### The queue: why "delete only after ok"
 
 Every fix (one GPS position) is appended to a file on the phone, `queue.jsonl`, one line each. Uploading reads the
@@ -185,6 +210,7 @@ tracking is ended first, so nobody's points are ever sent with someone else's to
 | `lib/features/tracker/data/tracker_store.dart` | The token (secure storage) and the on/off flag (`shared_preferences`, read by Android's boot receiver). |
 | `lib/features/tracker/data/geolocator_source.dart` | The real GPS through the `geolocator` package. Tests use a fake (`test/helpers/tracker_fakes.dart`). |
 | `lib/features/tracker/domain/drift_guard.dart`, `still_hold.dart` | Takes back fixes that wandered off by themselves (section 1). Pure, one per GPS stream. |
+| `lib/features/tracker/domain/motion_sense.dart`, `data/sense_channel.dart`, `android/.../MotionSense.kt` | "More accurate location": what the sensors say, whether it holds the spot, and the native side. |
 | `lib/features/tracker/presentation/tracker_controller.dart` | The brain: start/stop, each fix into the queue, one upload at a time. |
 | `lib/features/tracker/presentation/tracker_sheet.dart` | The tracker sheet, plus `trackerDisclosed` (the dialog shown before the first location prompt) and `trackerStatus`. |
 | `lib/features/tracker/presentation/track_button.dart` | The map's location controls above 📷: 📍 (a share-location pin, live on/off), the red ⏺ / ■ above it (recording, live or not), the round 🧳 for trips with its name beside it, and the status chip; rides above the trail sheet. |
@@ -322,6 +348,7 @@ Play reviews apps that read location in the background. What it needs, and where
 | Stops after a while (iPhone) | You force-quit it, or Low Power Mode is on, or the sideload expired (reinstall). |
 | **Điểm bị từ chối** above 0 | A bug in the app's batch format. Keep `rejected.jsonl` (in the app's files) for debugging; report it. |
 | A loop of paws where you never went | Drift between buildings. 🐞 → GPS: `held` lines are the ones kept back, with how far off they were. Wrong paws with no `held` beside a speed near 0 mean the guard missed them; a speed that agrees with the loop means the GPS was fooled on both. |
+| **Vị trí chính xác hơn** does not turn on | The physical activity permission was refused; after two refusals Android no longer asks. **Mở cài đặt** → Permissions → Physical activity → Allow. |
 | Points on the map late | Uploads wait for 50 fixes or 5 minutes. **Gửi ngay** sends at once. |
 
 ## 9. The account moves to another phone

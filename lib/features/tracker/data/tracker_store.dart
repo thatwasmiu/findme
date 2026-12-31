@@ -35,6 +35,10 @@ abstract interface class TrackerStore {
   Future<bool> indicator();
   Future<void> setIndicator({required bool on});
 
+  /// "More accurate location": the sensors help the GPS. A phone setting: [forget] keeps it.
+  Future<bool> precise();
+  Future<void> setPrecise({required bool on});
+
   /// The running trip's id (`POST /trips`); null = no trip. `'pending'`: started offline, not on the server yet.
   Future<String?> tripId();
   Future<void> setTripId(String? id);
@@ -89,6 +93,7 @@ class SecureTrackerStore implements TrackerStore {
   static const _onKey = 'findme.tracking';
   static const _ownerKey = 'findme.trackerOwner';
   static const _indicatorKey = 'findme.trackerIndicator';
+  static const _preciseKey = 'findme.trackerPrecise';
   static const _tripIdKey = 'findme.tripId';
   static const _liveKey = 'findme.live';
   static const _recordKey = 'findme.record';
@@ -266,6 +271,15 @@ class SecureTrackerStore implements TrackerStore {
   @override
   Future<void> setIndicator({required bool on}) async {
     await (await SharedPreferences.getInstance()).setBool(_indicatorKey, on);
+  }
+
+  @override
+  Future<bool> precise() async =>
+      (await SharedPreferences.getInstance()).getBool(_preciseKey) ?? false;
+
+  @override
+  Future<void> setPrecise({required bool on}) async {
+    await (await SharedPreferences.getInstance()).setBool(_preciseKey, on);
   }
 
   @override

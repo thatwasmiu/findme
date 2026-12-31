@@ -847,6 +847,17 @@ class StringsEn implements Strings {
   @override
   String get showIndicator => 'Show location indicator';
   @override
+  String get preciseLocation => 'More accurate location';
+  @override
+  String get preciseHint =>
+      "Uses the phone's sensors to keep your spot steady while you stand or change floors. This data never leaves the phone.";
+  @override
+  String get preciseRefused =>
+      'This needs the "Physical activity" permission. If the phone no longer asks, allow it in settings.';
+  @override
+  String get preciseNoAir =>
+      "This phone has no air pressure sensor, so it can't tell when you change floors.";
+  @override
   String get openSettings => 'Open settings';
   @override
   String pointsWaiting(int n) => 'Points waiting to send: $n';

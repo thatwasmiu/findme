@@ -12,6 +12,12 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- "More accurate location" (off until switched on in the 📍 sheet, which then asks): activity detection and steps,
+         read on the phone only (MotionSense.kt). The second name is the one before Android 10. -->
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+    <uses-permission
+        android:name="com.google.android.gms.permission.ACTIVITY_RECOGNITION"
+        android:maxSdkVersion="28" />
     <!-- Voice calls: the microphone (asked for with the first call), the sound's way, and a service that keeps the
          microphone on when the app is left during a call. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />

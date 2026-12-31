@@ -91,6 +91,7 @@ object TripBridge {
     fun attach(context: Context, engine: FlutterEngine) {
         val app = context.applicationContext
         StillDetector.attach(app, engine)
+        MotionSense.attach(app, engine)
         NearbyBridge.attach(app, engine) // nearby buzz shows from whichever engine runs the tracker
         UploadBridge.attach(app, engine)
         CallBridge.attach(app, engine)

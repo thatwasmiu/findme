@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:findme/core/l10n/l10n.dart';
 import 'package:findme/core/theme/palette.dart';
 import 'package:findme/features/tracker/data/motion_channel.dart';
+import 'package:findme/features/tracker/data/sense_channel.dart';
 import 'package:findme/features/tracker/domain/drift_guard.dart';
 import 'package:findme/features/tracker/domain/fix.dart';
 import 'package:findme/features/tracker/domain/location_source.dart';
+import 'package:findme/features/tracker/domain/motion_sense.dart';
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 
@@ -13,10 +15,16 @@ import 'package:geolocator/geolocator.dart';
 /// still answers, mostly 5-30 m), pause when still (not while live), and keep running with the app in the background.
 /// Fixes that wander off by themselves are taken back to the last believed spot ([DriftGuard]).
 class GeolocatorSource implements LocationSource {
-  GeolocatorSource({this.motion = const MotionChannel()});
+  GeolocatorSource({
+    this.motion = const MotionChannel(),
+    this.sensors = const SenseChannel(),
+  });
 
   /// Whether the phone has lain still (Android's accelerometer watch).
   final MotionChannel motion;
+
+  /// Activity, steps and air pressure, for [fixes]' `precise`.
+  final SenseChannel sensors;
 
   @override
   Future<LocationAccess> access() async =>
@@ -51,8 +59,13 @@ class GeolocatorSource implements LocationSource {
   }
 
   @override
-  Stream<Fix> fixes({bool indicator = false, bool keepWhenStill = false}) {
+  Stream<Fix> fixes({
+    bool indicator = false,
+    bool keepWhenStill = false,
+    bool precise = false,
+  }) {
     final guard = DriftGuard();
+    final sense = precise ? MotionSense() : null;
     final source =
         Geolocator.getPositionStream(
               locationSettings: _settings(indicator, keepWhenStill),
@@ -71,22 +84,33 @@ class GeolocatorSource implements LocationSource {
               ),
             )
             // In order: asyncMap waits for each answer before the next fix.
-            .asyncMap(
-              (f) async => guard.add(f, stillSince: await motion.stillSince()),
-            );
-    // The accelerometer watch runs exactly as long as someone listens to the fixes.
+            .asyncMap((f) async {
+              final stillSince = await motion.stillSince();
+              if (sense == null) return guard.add(f, stillSince: stillSince);
+              final stay = sense.read(f, await sensors.read());
+              final out = guard.add(
+                f.sensed(sense.note),
+                stillSince: stillSince,
+                stay: stay,
+              );
+              sense.went(out);
+              return out;
+            });
+    // The sensors are watched exactly as long as someone listens to the fixes.
     StreamSubscription<Fix>? sub;
     var stopped = false;
     void stopMotion() {
       if (stopped) return; // the end of the GPS stream also cancels it
       stopped = true;
       unawaited(motion.stop());
+      if (precise) unawaited(sensors.stop());
     }
 
     late final StreamController<Fix> out;
     out = StreamController<Fix>(
       onListen: () {
         unawaited(motion.start());
+        if (precise) unawaited(sensors.start());
         sub = source.listen(
           out.add,
           onError: out.addError,
@@ -99,8 +123,9 @@ class GeolocatorSource implements LocationSource {
       onPause: () => sub?.pause(),
       onResume: () => sub?.resume(),
       onCancel: () async {
-        await sub?.cancel();
+        // First, not after the wait: a restart starts the next watch meanwhile, which this would stop.
         stopMotion();
+        await sub?.cancel();
       },
     );
     return out.stream;

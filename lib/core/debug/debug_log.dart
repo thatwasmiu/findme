@@ -150,6 +150,7 @@ class DebugLog extends ChangeNotifier {
     double? movedM,
     double? speed,
     double? heldOffM,
+    String? sense,
     bool rough = false,
   }) {
     final gap = _lastFix == null ? null : at.difference(_lastFix!).inSeconds;
@@ -163,6 +164,7 @@ class DebugLog extends ChangeNotifier {
           'late ${DateTime.now().difference(at).inSeconds} s',
           if (speed != null) '${speed.toStringAsFixed(1)} m/s',
           if (heldOffM != null) 'held, ${heldOffM.round()} m off',
+          if (sense != null && sense.isNotEmpty) sense,
         ].join('  '),
         rough: rough,
       ),

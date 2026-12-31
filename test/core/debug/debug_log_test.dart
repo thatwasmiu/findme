@@ -102,6 +102,16 @@ void main() {
     );
   });
 
+  test('gps fixes: what the sensors said', () {
+    final log = DebugLog()
+      ..fix(DateTime.now().toUtc(), 9, heldOffM: 85.4, sense: 'up 12 m')
+      ..fix(DateTime.now().toUtc(), 9, sense: '');
+    expect(log.fixes.map((f) => f.what), [
+      endsWith('late 0 s'), // newest first
+      contains('held, 85 m off  up 12 m'),
+    ]);
+  });
+
   test('gps stopped: a red line between the fixes', () {
     final log = DebugLog()..gps('stopped: X, locationOff', failed: true);
     expect(log.fixes.single.what, 'GPS stopped: X, locationOff');

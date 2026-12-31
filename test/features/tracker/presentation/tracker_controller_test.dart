@@ -84,6 +84,7 @@ void main() {
   late MemoryTrackerStore store;
   late FakeLocation gps;
   late FakeWake wake;
+  late FakeSenseChannel sense;
   late MockIngest ingest;
   late DateTime now;
   late ProviderContainer c;
@@ -111,6 +112,7 @@ void main() {
     store = MemoryTrackerStore()..saved = (token: 'tok', sub: 'sub-1');
     gps = FakeLocation();
     wake = FakeWake();
+    sense = FakeSenseChannel();
     ingest = MockIngest();
     now = DateTime.utc(2026, 11, 4, 12);
     shown = true;
@@ -132,6 +134,7 @@ void main() {
         trips: trips,
         trip: trip,
         charging: power.stream,
+        sense: sense,
         fakeTracker: false,
         powerSaving: () => saving,
         gpsMayStart: () => shown,
@@ -902,6 +905,49 @@ void main() {
       expect(gps.listens, 3);
     },
   );
+
+  test('more accurate: off at first; on asks once and restarts GPS', () async {
+    await ctl().turnOn();
+    expect(gps.lastPrecise, isFalse);
+    expect(sense.asked, 0);
+    await ctl().setPrecise(on: true);
+    expect(sense.asked, 1);
+    expect(gps.listens, 2);
+    expect(gps.lastPrecise, isTrue);
+    expect(gps.listening, isTrue);
+    expect([store.preciseOn, st().precise], [true, true]);
+    await ctl().setPrecise(on: false);
+    expect(sense.asked, 1);
+    expect(gps.lastPrecise, isFalse);
+    expect([store.preciseOn, st().precise], [false, false]);
+  });
+
+  test('more accurate, refused: stays off and says so', () async {
+    sense.allow = false;
+    await ctl().turnOn();
+    await ctl().setPrecise(on: true);
+    expect(gps.listens, 1);
+    expect([store.preciseOn, st().precise], [false, false]);
+    expect(st().preciseRefused, isTrue);
+    sense.allow = true;
+    await ctl().setPrecise(on: true);
+    expect([st().precise, st().preciseRefused], [true, false]);
+  });
+
+  test('more accurate while GPS is off: saved, and used at resume', () async {
+    await ctl().setPrecise(on: true);
+    expect(gps.listens, 0);
+    store.on = true;
+    await ctl().resume();
+    expect(gps.lastPrecise, isTrue);
+    expect(st().precise, isTrue);
+  });
+
+  test('more accurate is a phone setting: signing out keeps it', () async {
+    await ctl().setPrecise(on: true);
+    await ctl().forget(upload: false);
+    expect([store.preciseOn, st().precise], [true, true]);
+  });
 
   test('indicator while off: saved, GPS not started', () async {
     await ctl().setIndicator(on: true);
